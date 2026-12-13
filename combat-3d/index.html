@@ -119,6 +119,7 @@
     filter: drop-shadow(0 4px 0 #2a0402) drop-shadow(0 0 22px #ff3a1a99); }
   .titre-victoire.region { font-size: clamp(24px, 6vw, 60px); top: 42%; background: linear-gradient(180deg, #ffffff, #dfe8ff 60%, #a8b8e8); -webkit-background-clip: text; background-clip: text;
     -webkit-text-stroke: 1.5px #1c2448; filter: drop-shadow(0 3px 0 #0c1230) drop-shadow(0 0 16px #b8c8ff88); z-index: 3; }
+  .titre-victoire.region.monde { white-space: pre-line; text-align: center; width: 94%; line-height: 1.15; font-size: clamp(22px, 5vw, 52px); }
   .fondu { position:absolute; inset:0; background:#05060c; opacity:0; transition: opacity .55s; pointer-events:none; z-index: 2; }
   @keyframes titre { from { transform: translate(-50%,-50%) scale(.2) rotate(-8deg); opacity: 0; } to { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } }
   @keyframes lueur { to { filter: drop-shadow(0 4px 0 #5a2f04) drop-shadow(0 0 34px #ffe27aee); } }
@@ -238,6 +239,9 @@
   .achat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ffffff1a; }
   .achat #detailsArticle { color: var(--doux); font-size: .9rem; } .achat #detailsArticle b { color: var(--texte); }
   #acheter.cher { opacity: .55; } #acheter.confirmer { background: linear-gradient(#ffe27a, #e0a51e); color: #3a2204; }
+  .niv-monstre { --c: #fff; display: inline-block; font-size: .78em; font-weight: 900; padding: 0 .45em; border-radius: 99px; color: #141623; background: var(--c); box-shadow: 0 0 8px var(--c); vertical-align: 1px; }
+  .niv-monstre[hidden] { display: none; }
+  .etape.monde { position: relative; } .etape.monde::after { content: '🌍'; position: absolute; top: -9px; right: -4px; font-size: .75rem; }
   /* ---------- Enchanteur ---------- */
   .carte.enchanteur { grid-column: 1 / -1; background: linear-gradient(135deg, #2a2148, #1d2036 60%); border: 1px solid #b58cff55; }
   .enchanteur h2 { color: #d8c2ff; }
@@ -357,7 +361,7 @@
         <div class="petit" id="combo">&nbsp;</div>
       </div>
       <div class="bloc d">
-        <div class="nom"><span id="nomMonstre">Squelette</span><span id="txtPvM"></span></div>
+        <div class="nom"><span><span id="nomMonstre">Squelette</span> <span class="niv-monstre" id="nivMonstre" hidden></span></span><span id="txtPvM"></span></div>
         <div class="pv"><i id="pvM"></i></div>
         <div class="chrono"><i id="chrono"></i></div>
         <div class="petit">attaque dans <span id="sec">8</span> s</div>
@@ -771,18 +775,71 @@ const REGIONS = {
       M('q_Flying_Ghost_Skull', 'Fantôme crâne', 105, 15, 6), M('Skeleton_Mage', 'Squelette mage', 100, 15, 6, { droite: 'Skeleton_Staff', magie: true })],
     boss: [M('q_Big_Orc_Skull', 'Seigneur crâne', 130, 16, 7, { arme: true, aura: 0xb35cff }), M('q_Flying_Ghost_Skull', 'Grand spectre', 130, 16, 7, { aura: 0x7ad0ff }),
       M('Skeleton_Warrior', 'Roi squelette', 130, 16, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a })] },
+  // ======== Monde 2 : les Terres d'ombre (aventure 5 à 9) — mêmes modèles, nouvelles couleurs ========
+  ruines: { monde: 2, nom: 'Les ruines oubliées', theme: 'ruines', desc: 'Gardiens de pierre et pillards', enfants: ['automne', 'cristaux'],
+    monstres: [M('Skeleton_Rogue', 'Pillard des ruines', 100, 13, 6, { droite: 'Skeleton_Blade', teinte: 0xc8a060 }), M('q_Flying_Goleling', 'Gargouille de pierre', 110, 13, 6, { teinte: 0xa8a8a8 }),
+      M('q_Blob_Wizard', 'Mage des ruines', 105, 14, 6, { magie: true, couleurs: PAL.glace, teinte: 0x6aa0ff }), M('q_Big_Dino', 'Dino fossile', 125, 15, 6.5, { teinte: 0x9a8a6a })],
+    boss: [M('q_Big_Demon', 'Colosse des ruines', 140, 17, 7, { arme: true, teinte: 0xd0b070, aura: 0xffd060 })] },
+  automne: { monde: 2, nom: 'La forêt d’automne', theme: 'automne', desc: 'Frelons, ours et singes roux', enfants: ['nuages', 'toxique'],
+    monstres: [M('q_Big_Monkroose', 'Singe roux', 110, 14, 5.5, { teinte: 0xd0602a }), M('q_Flying_Armabee', 'Frelon d’automne', 100, 14, 5.5, { teinte: 0xff8a20 }),
+      M('q_Blob_Mushnub', 'Champignon rouge', 115, 14, 6, { teinte: 0xc04020 }), M('q_Big_Birb', 'Hibou d’automne', 120, 15, 6, { teinte: 0xb06030 })],
+    boss: [M('q_Big_Yeti', 'Grand ours d’automne', 145, 17, 7, { teinte: 0x8a4a20, aura: 0xff8a2e })] },
+  cristaux: { monde: 2, nom: 'La caverne de cristal', theme: 'cristaux', desc: 'Créatures de cristal', enfants: ['nuages', 'toxique'],
+    monstres: [M('Skeleton_Minion', 'Squelette de cristal', 105, 14, 6, { droite: 'Skeleton_Blade', teinte: 0x9fe0ff, lueur: .5 }),
+      M('q_Blob_GreenSpikyBlob', 'Hérisson de cristal', 115, 14, 6, { teinte: 0x60d0ff, lueur: .4 }), M('q_Flying_Hywirl', 'Esprit de cristal', 110, 15, 6, { magie: true, couleurs: PAL.glace, teinte: 0xa0f0ff, lueur: .6 }),
+      M('q_Big_BlueDemon', 'Diablotin de cristal', 125, 15, 6.5, { arme: true, magie: true, couleurs: PAL.glace, teinte: 0x80e0ff, lueur: .4 })],
+    boss: [M('q_Big_MushroomKing', 'Roi de cristal', 150, 18, 7, { arme: true, teinte: 0x7ad8ff, lueur: .5, aura: 0x7ad8ff })] },
+  nuages: { monde: 2, nom: 'Le royaume des nuages', theme: 'nuages', desc: 'Créatures du ciel', enfants: ['citadelle'],
+    monstres: [M('q_Flying_Pigeon', 'Pigeon céleste', 105, 14, 5.5, { teinte: 0xfff0ff }), M('q_Flying_Alpaking', 'Alpaga des nuages', 115, 15, 5.5, { teinte: 0xffffff }),
+      M('q_Blob_PinkBlob', 'Gelée de nuage', 120, 15, 6, { teinte: 0xffc8ff }), M('q_Flying_Ghost', 'Esprit du ciel', 115, 16, 6, { magie: true, couleurs: PAL.glace, teinte: 0xfff8e0, lueur: .4 })],
+    boss: [M('q_Flying_Dragon_Evolved', 'Dragon céleste', 155, 18, 7, { magie: true, couleurs: PAL.glace, teinte: 0xf0f0ff, aura: 0xffffff })] },
+  toxique: { monde: 2, nom: 'Le marécage toxique', theme: 'toxique', desc: 'Gelées, crapauds et mutants', enfants: ['citadelle'],
+    monstres: [M('q_Blob_GreenBlob', 'Gelée toxique', 110, 15, 6, { teinte: 0xa0ff40, lueur: .4 }), M('q_Big_Frog', 'Crapaud empoisonné', 120, 15, 6, { teinte: 0x9a40d0 }),
+      M('q_Big_Alien', 'Mutant', 115, 16, 6, { magie: true, couleurs: PAL.vert, teinte: 0x80ff60 }), M('q_Blob_Cactoro', 'Ronce venimeuse', 125, 16, 6, { teinte: 0x6a3aa0 })],
+    boss: [M('q_Big_Orc', 'Ogre des marécages', 155, 18, 7, { arme: true, teinte: 0x7acc30, aura: 0x9aff4a })] },
+  citadelle: { monde: 2, nom: 'La citadelle de l’ombre', theme: 'citadelle', desc: 'Chevaliers noirs et nécromanciens', enfants: [],
+    monstres: [M('Skeleton_Warrior', 'Chevalier noir', 130, 16, 6.5, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x4a2a6a, yeux: 0xb070ff }),
+      M('q_Big_Orc_Skull', 'Crâne d’ombre', 135, 17, 6.5, { arme: true, teinte: 0x6a3aa0 }), M('q_Flying_Ghost_Skull', 'Spectre d’ombre', 125, 17, 6, { teinte: 0x8a5aff, lueur: .5 }),
+      M('Skeleton_Mage', 'Nécromancien', 120, 17, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, yeux: 0x9aff4a })],
+    boss: [M('q_Big_Demon', 'Seigneur de l’ombre', 165, 19, 7, { arme: true, teinte: 0x5a2a8a, aura: 0xb35cff }),
+      M('q_Flying_Dragon_Evolved', 'Dragon d’ombre', 165, 19, 7, { magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, aura: 0x8a5aff })] },
+  // ======== Monde 3 : le Royaume du chaos (aventure 10) ========
+  faille: { monde: 3, nom: 'La faille ardente', theme: 'faille', desc: 'Les gardiens de la faille', enfants: ['etoiles', 'obsidienne'],
+    monstres: [M('q_Big_BlueDemon', 'Diable du chaos', 130, 17, 6, { arme: true, magie: true, couleurs: PAL.feu, teinte: 0xff3030 }), M('q_Flying_Goleling', 'Gargouille de feu', 125, 17, 5.5, { teinte: 0xff4a20, lueur: .5 }),
+      M('q_Blob_Ninja', 'Ninja du chaos', 125, 18, 5.5, { teinte: 0x2a2a2a }), M('q_Big_Tribal', 'Guerrier du chaos', 140, 18, 6, { teinte: 0xb02020 })],
+    boss: [M('q_Big_Yeti', 'Bête du chaos', 170, 20, 7, { teinte: 0x6a0a0a, lueur: .3, aura: 0xff3030 })] },
+  etoiles: { monde: 3, nom: 'La mer d’étoiles', theme: 'etoiles', desc: 'Voyageurs des étoiles', enfants: ['trone'],
+    monstres: [M('q_Big_Alien', 'Voyageur des étoiles', 135, 18, 6, { magie: true, couleurs: PAL.ombre, teinte: 0xc0a0ff }), M('q_Flying_Hywirl', 'Comète vivante', 130, 18, 5.5, { teinte: 0xfff0a0, lueur: .8 }),
+      M('q_Flying_Ghost', 'Fantôme cosmique', 135, 18, 6, { magie: true, couleurs: PAL.glace, teinte: 0x8080ff, lueur: .5 }), M('q_Blob_Wizard', 'Astromage', 135, 19, 6, { magie: true, couleurs: PAL.ombre, teinte: 0x4040c0 })],
+    boss: [M('q_Flying_Dragon_Evolved', 'Dragon des étoiles', 175, 20, 7, { magie: true, couleurs: PAL.glace, teinte: 0x6060ff, lueur: .4, aura: 0x8a8aff })] },
+  obsidienne: { monde: 3, nom: 'Les terres d’obsidienne', theme: 'obsidienne', desc: 'Golems et drakes de lave', enfants: ['trone'],
+    monstres: [M('Skeleton_Warrior', 'Squelette d’obsidienne', 140, 18, 6, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x202028, yeux: 0xff6a1a }),
+      M('q_Big_Cactoro', 'Golem d’obsidienne', 145, 19, 6.5, { teinte: 0x302030 }), M('q_Big_Demon', 'Démon d’obsidienne', 145, 19, 6, { arme: true, teinte: 0x401010 }),
+      M('q_Flying_Dragon', 'Drake de lave', 135, 19, 6, { magie: true, couleurs: PAL.feu, teinte: 0x602010, lueur: .4 })],
+    boss: [M('q_Big_MushroomKing', 'Roi d’obsidienne', 180, 21, 7, { arme: true, teinte: 0x301020, aura: 0xff8a2e })] },
+  trone: { monde: 3, nom: 'Le trône du chaos', theme: 'trone', desc: 'L’empereur du chaos vous attend', enfants: [],
+    monstres: [M('q_Big_Orc_Skull', 'Garde du trône', 150, 20, 6, { arme: true, teinte: 0x8a0a0a }), M('q_Flying_Ghost_Skull', 'Spectre rouge', 140, 20, 5.5, { teinte: 0xff2a2a, lueur: .5 }),
+      M('Skeleton_Mage', 'Archimage du chaos', 140, 21, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.feu, teinte: 0x8a0a2a, yeux: 0xffd040 }), M('q_Big_Demon', 'Démon suprême', 155, 21, 6, { arme: true, teinte: 0xff4a00 })],
+    boss: [M('q_Flying_Dragon_Evolved', 'Dragon du chaos', 190, 22, 7, { magie: true, couleurs: PAL.feu, teinte: 0x300000, lueur: .3, aura: 0xff2a2a }),
+      M('q_Big_Demon', 'Empereur du chaos', 190, 22, 7, { arme: true, teinte: 0xffd040, lueur: .3, aura: 0xffd040 })] },
 };
 const COMBATS_PAR_REGION = 5;
+// Trois mondes : l'aventure change de monstres et de décors aux niveaux 5 et 10
+const MONDES = { 1: { nom: 'Le royaume des pins', depart: 'foret' }, 2: { nom: 'Les Terres d’ombre', depart: 'ruines' }, 3: { nom: 'Le royaume du chaos', depart: 'faille' } };
+const mondeDe = L => L >= 10 ? 3 : L >= 5 ? 2 : 1;
+// Plus le niveau est haut, plus les monstres ont l'air dangereux
+const NIV_COUL = [0, 0, 0x9fe0ff, 0x6ee07a, 0xffd34a, 0xffa040, 0xff6a4a, 0xff3a6a, 0xd04aff, 0x8a5aff, 0xffe680];
+const NIV_NOM = ['', '', 'robuste', 'féroce', 'redoutable', 'terrible', 'sauvage', 'implacable', 'indomptable', 'légendaire', 'mythique'];
 let regionId = 'foret', kRegion = 1, chemin = ['foret'], tourFinal = 0;
 let niveauAv = 1;
 function monstreDuCombat(n) {
   const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L];
   if (kRegion === COMBATS_PAR_REGION) {
     const b = R.boss[tourFinal % R.boss.length];
-    return { ...b, boss: true, echelle: 1.7, pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .2 * L) };
+    return { ...b, nom: b.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), boss: true, echelle: 1.7 * (1 + .035 * L), pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .2 * L) };
   }
   const m = R.monstres[(kRegion - 1) % R.monstres.length];
-  return { ...m, echelle: 1, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3, m.delai - .2 * (n - 1) - .2 * L) };
+  return { ...m, nom: m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3, m.delai - .2 * (n - 1) - .2 * L) };
 }
 const modelesRegion = id => [...new Set([...REGIONS[id].monstres, ...REGIONS[id].boss].map(m => m.m))];
 
@@ -856,6 +913,36 @@ const THEMES = {
   cimetiere: { ciel: ['#11132e', '#2f2660', '#5e4a86'], brume: 0x35305a, sol: 0x3d5638, arene: 0x6a5a4a, cailloux: [0x6c6c78, 0x585864],
     arbres: 'mort', feuilles: [], tronc: 0x4a3c3c, buissons: [0x2e4632, 0x384a3a], fleurs: [0x9f7fff], tombes: true,
     lum: [0x9a9ae0, 0x2a2a44, 1.45], soleil: [0xc0c8ff, 1.6], particules: { type: 'lucioles', couleur: 0xd6ff7a } },
+  ruines: { ciel: ['#3a3f7a', '#c08a6a', '#f0c890'], brume: 0xd8b090, sol: 0x6a8a4a, arene: 0xb0a080, cailloux: [0x9a958a, 0x85807a],
+    arbres: 'rond', feuilles: [0x5a7a3a, 0x6a8a40, 0x4a6a30], tronc: 0x5a4030, buissons: [0x5a7a40, 0x6a8a48], fleurs: [0xffd060, 0xffffff], colonnes: 0xb8b0a0,
+    lum: [0xffe0c0, 0x5a4a3a, 1.5], soleil: [0xffc890, 2.2], particules: { type: 'spores', couleur: 0xffe0a0 } },
+  automne: { ciel: ['#5a8ad0', '#e8b890', '#f8e0c0'], brume: 0xe8c8a8, sol: 0x8a8a3a, arene: 0xb08a5a, cailloux: [0x9a8a7a, 0x8a7a6a],
+    arbres: 'rond', feuilles: [0xe06020, 0xf0a020, 0xc03a1a], tronc: 0x5a3a24, buissons: [0xc0602a, 0xd89a30], fleurs: [0xffd040, 0xff8a2a],
+    lum: [0xfff0d8, 0x6a4a2a, 1.6], soleil: [0xffd8a0, 2.4], particules: { type: 'feuilles', couleur: 0xf08a2a } },
+  cristaux: { ciel: ['#05081e', '#1a2a5a', '#3a5a9a'], brume: 0x1a2a4a, sol: 0x2a2f45, arene: 0x4a4a6a, cailloux: [0x4a4f6a, 0x3a3f5a],
+    arbres: 'cristal', couleursCristal: [0x7ad8ff, 0xb08cff, 0x6affd0], tronc: 0x2a2f45, buissons: [0x3a3f5a, 0x30354f], fleurs: [0x7ad8ff, 0xb08cff], cristauxSol: true,
+    lum: [0x9ab8ff, 0x1a1a3a, 1.3], soleil: [0xa0c8ff, 1.4], particules: { type: 'lucioles', couleur: 0x8ad8ff } },
+  nuages: { ciel: ['#4a8ae0', '#a8d0ff', '#ffe8f4'], brume: 0xb8d0f0, sol: 0xd0dcf0, arene: 0xb8b8d8, cailloux: [0xc8c8e0, 0xb8b8d4],
+    arbres: 'rond', feuilles: [0xffc8e8, 0xffffff, 0xd8c8ff], tronc: 0xe0d0c0, buissons: [0xffffff, 0xf0f0ff], fleurs: [0xffd060, 0xffa0d0], nuagesSol: true,
+    lum: [0xffffff, 0x8a8ab0, 1.2], soleil: [0xfff0e0, 1.9], particules: { type: 'spores', couleur: 0xffffff } },
+  toxique: { ciel: ['#1a2a1a', '#4a6a2a', '#9ac04a'], brume: 0x6a8a3a, sol: 0x3a4a2a, arene: 0x5a5a3a, cailloux: [0x4a5a3a, 0x3a4a2a],
+    arbres: 'mort', feuilles: [], tronc: 0x3a2a3a, buissons: [0x5a3a6a, 0x3a5a2a], fleurs: [0xa0ff40, 0xc060ff], etangs: true, etangToxique: true,
+    lum: [0xd0ffa0, 0x2a3a1a, 1.4], soleil: [0xc0ff80, 1.6], particules: { type: 'spores', couleur: 0xa0ff40 } },
+  citadelle: { ciel: ['#0a0614', '#2a1440', '#6a2a6a'], brume: 0x2a1a3a, sol: 0x2a2630, arene: 0x4a4050, cailloux: [0x3a3440, 0x2a2430],
+    arbres: 'mort', feuilles: [], tronc: 0x2a2030, buissons: [0x2a2a3a, 0x3a2a3a], fleurs: [0xb070ff], colonnes: 0x3a3448, tombes: true,
+    lum: [0xb090e0, 0x1a1028, 1.35], soleil: [0xc0a0ff, 1.5], particules: { type: 'braises', couleur: 0xb070ff } },
+  faille: { ciel: ['#1a0000', '#5a0a0a', '#ff4a1a'], brume: 0x5a1a10, sol: 0x2a1a1a, arene: 0x4a2a24, cailloux: [0x3a2020, 0x2a1818],
+    arbres: 'cristal', couleursCristal: [0xff3a1a, 0xff8a2a, 0xffd040], tronc: 0x2a1a1a, buissons: [0x3a1a1a, 0x2a1414], fleurs: [], lave: true,
+    lum: [0xffa080, 0x2a0a0a, 1.35], soleil: [0xff7a40, 2], particules: { type: 'braises', couleur: 0xff5a1a } },
+  etoiles: { ciel: ['#000005', '#0a0a2a', '#2a1a5a'], brume: 0x0a0a2a, sol: 0x1a1a3a, arene: 0x2a2a4a, cailloux: [0x3a3a5a, 0x2a2a4a],
+    arbres: 'cristal', couleursCristal: [0xb08cff, 0xfff0a0, 0x8ab8ff], tronc: 0x1a1a3a, buissons: [0x2a2a4a, 0x1a1a3a], fleurs: [0xfff0a0, 0xb08cff], etoiles: true,
+    lum: [0xa0a0ff, 0x0a0a1a, 1.3], soleil: [0xd0c0ff, 1.5], particules: { type: 'lucioles', couleur: 0xfff0a0 } },
+  obsidienne: { ciel: ['#0a0505', '#3a1a10', '#a04a1a'], brume: 0x3a1a10, sol: 0x18141a, arene: 0x2a2228, cailloux: [0x101014, 0x201a20],
+    arbres: 'cristal', couleursCristal: [0x2a2030, 0x3a2a40, 0x1a1420], tronc: 0x18141a, buissons: [0x1a161c, 0x241e26], fleurs: [], lave: true, volcan: true,
+    lum: [0xffa080, 0x100808, 1.3], soleil: [0xff8a50, 1.8], particules: { type: 'braises', couleur: 0xff8a3a } },
+  trone: { ciel: ['#000000', '#3a0010', '#a01a1a'], brume: 0x2a0008, sol: 0x1a1018, arene: 0x5a1a1a, cailloux: [0x2a1018, 0x3a1420],
+    arbres: 'mort', feuilles: [], tronc: 0x1a0a10, buissons: [0x2a1018, 0x200a12], fleurs: [0xffd040], colonnes: 0x4a1a24, lave: true, etoiles: true,
+    lum: [0xffa0a0, 0x200008, 1.35], soleil: [0xff6a5a, 1.8], particules: { type: 'braises', couleur: 0xffd040 } },
 };
 let themeCourant = '', decorGroupe = null, ambiance = null;
 function texCiel(c3) {
@@ -884,7 +971,14 @@ function decor(nomTheme) {
   }
   const arbre = (x, z, h) => {
     const g = new THREE.Group();
-    if (R.arbres === 'mort') {
+    if (R.arbres === 'cristal') {
+      const c = R.couleursCristal[Math.floor(rnd() * R.couleursCristal.length)];
+      const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .45, flatShading: true, roughness: .2, metalness: .1 });
+      for (let k = 0; k < 4; k++) {
+        const hk = h * (.5 + rnd() * .6), sp = new THREE.Mesh(new THREE.ConeGeometry(h * .09, hk, 5), m);
+        sp.position.set((rnd() - .5) * .6, hk / 2, (rnd() - .5) * .6); sp.rotation.set((rnd() - .5) * .4, rnd() * 3, (rnd() - .5) * .4); g.add(sp);
+      }
+    } else if (R.arbres === 'mort') {
       const tronc = new THREE.Mesh(new THREE.CylinderGeometry(.08, .22, h * .8, 5), mat(R.tronc)); tronc.position.y = h * .4; g.add(tronc);
       for (let k = 0; k < 4; k++) {
         const br = new THREE.Mesh(new THREE.CylinderGeometry(.03, .08, h * .35, 4), mat(R.tronc));
@@ -938,8 +1032,33 @@ function decor(nomTheme) {
     let x, z; do { x = -11 + rnd() * 22; z = -6.5 + rnd() * 4; } while (Math.abs(x) < 6.5 && z > -4);
     g.position.set(x, 0, z); g.rotation.set(0, (rnd() - .5) * .5, (rnd() - .5) * .15); ajout(ombres(g));
   }
+  if (R.colonnes) for (let k = 0; k < 12; k++) {
+    const g = new THREE.Group(), pierre = mat(R.colonnes), hc = k % 3 === 0 ? .8 + rnd() * .8 : 2.4 + rnd() * 1.2;
+    const fut = new THREE.Mesh(new THREE.CylinderGeometry(.28, .32, hc, 8), pierre); fut.position.y = hc / 2; g.add(fut);
+    const socle = new THREE.Mesh(new THREE.BoxGeometry(.8, .2, .8), pierre); socle.position.y = .1; g.add(socle);
+    if (hc > 2) { const chap = new THREE.Mesh(new THREE.BoxGeometry(.8, .22, .8), pierre); chap.position.y = hc + .1; g.add(chap); }
+    let x, z; do { x = -13 + rnd() * 26; z = -9 + rnd() * 6; } while (Math.abs(x) < 7.5 && z > -5);
+    g.position.set(x, 0, z); g.rotation.set(0, rnd() * 3, k % 3 === 0 ? (rnd() - .5) * .3 : 0); ajout(ombres(g));
+  }
+  if (R.cristauxSol) for (let k = 0; k < 26; k++) {
+    const c = R.couleursCristal[k % R.couleursCristal.length], cr = ajout(new THREE.Mesh(new THREE.OctahedronGeometry(.12 + rnd() * .2, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.2, flatShading: true })));
+    const a = rnd() * Math.PI * 2, r = 5.2 + rnd() * 3; cr.position.set(Math.cos(a) * r * 1.4, .1, Math.sin(a) * r * .65 - 1); cr.scale.y = 1.8; cr.rotation.z = (rnd() - .5) * .6;
+  }
+  if (R.nuagesSol) for (let k = 0; k < 18; k++) {
+    const g = new THREE.Group(), blanc = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
+    for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.6 + rnd() * .7, 1), blanc); b.position.set(i * .7 - 1, rnd() * .3, (rnd() - .5) * .6); g.add(b); }
+    let x, z; do { x = -18 + rnd() * 36; z = -16 + rnd() * 13; } while (Math.abs(x) < 8 && z > -5);
+    g.position.set(x, k % 3 ? .1 : 2 + rnd() * 4, z); ajout(g);
+  }
+  if (R.etoiles) {
+    const n = 500, pos = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { const a = rnd() * Math.PI * 2, b = .08 + rnd() * 1.2, r = 55; pos[k * 3] = Math.cos(a) * Math.cos(b) * r; pos[k * 3 + 1] = Math.sin(b) * r; pos[k * 3 + 2] = -Math.abs(Math.sin(a)) * Math.cos(b) * r; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    ajout(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: .35, map: TEX_LUEUR, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  }
   if (R.etangs) for (const [x, z, r] of [[-8.5, 1.5, 1.6], [9, 2.2, 1.9], [-3, -5.5, 2.2], [5, -6, 1.5]]) {
-    const e = ajout(new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: 0x2c4a44, roughness: .15, metalness: .1, emissive: 0x0c2a22, emissiveIntensity: .6 })));
+    const e = ajout(new THREE.Mesh(new THREE.CircleGeometry(r, 24), R.etangToxique ? new THREE.MeshStandardMaterial({ color: 0x5aa01a, roughness: .2, emissive: 0x6aff1a, emissiveIntensity: .7 })
+      : new THREE.MeshStandardMaterial({ color: 0x2c4a44, roughness: .15, metalness: .1, emissive: 0x0c2a22, emissiveIntensity: .6 })));
     e.rotation.x = -Math.PI / 2; e.position.set(x, .02, z); e.scale.y = .6;
     for (let k = 0; k < 7; k++) { const ro = ajout(new THREE.Mesh(new THREE.CylinderGeometry(.02, .03, .8 + rnd() * .6, 4), mat(0x6a7a3a))); const a = rnd() * 6.3; ro.position.set(x + Math.cos(a) * r, .4, z + Math.sin(a) * r * .6); ro.rotation.z = (rnd() - .5) * .3; }
     for (let k = 0; k < 3; k++) { const n = ajout(new THREE.Mesh(new THREE.CircleGeometry(.22, 10), mat(0x5aa04a))); n.rotation.x = -Math.PI / 2; n.position.set(x + (rnd() - .5) * r, .04, z + (rnd() - .5) * r * .5); }
@@ -964,11 +1083,11 @@ function decor(nomTheme) {
   }
   ambiance = null;
   if (R.particules) {
-    const t = R.particules.type, n = t === 'lucioles' ? 60 : t === 'flocons' ? 700 : t === 'braises' ? 160 : 120, pos = new Float32Array(n * 3);
+    const t = R.particules.type, n = t === 'lucioles' ? 60 : t === 'flocons' ? 700 : t === 'braises' ? 160 : t === 'feuilles' ? 150 : 120, pos = new Float32Array(n * 3);
     for (let k = 0; k < n; k++) { pos[k * 3] = -16 + Math.random() * 32; pos[k * 3 + 1] = Math.random() * (t === 'lucioles' ? 3 : 12); pos[k * 3 + 2] = -10 + Math.random() * 16; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const additif = t !== 'flocons';
-    const m = new THREE.PointsMaterial({ color: R.particules.couleur, size: t === 'flocons' ? .09 : t === 'braises' ? .12 : .16, map: TEX_LUEUR, transparent: true, depthWrite: false, blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending });
+    const additif = t !== 'flocons' && t !== 'feuilles';
+    const m = new THREE.PointsMaterial({ color: R.particules.couleur, size: t === 'flocons' ? .09 : t === 'braises' ? .12 : t === 'feuilles' ? .2 : .16, map: TEX_LUEUR, transparent: true, depthWrite: false, blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending });
     ambiance = ajout(new THREE.Points(g, m)); ambiance.userData = { type: t, n };
   }
 }
@@ -981,7 +1100,7 @@ function animerAmbiance(dt) {
     let x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
     if (u.type === 'lucioles') { x += Math.sin(maintenant * 1.3 + k) * dt * .4; y = .4 + (Math.sin(maintenant * .9 + k * 1.7) + 1) * 1.2; z += Math.cos(maintenant * 1.1 + k) * dt * .4; }
     else if (u.type === 'braises' || u.type === 'spores') { y += dt * (u.type === 'braises' ? 1.4 : .45); x += Math.sin(maintenant * 1.2 + k) * dt * .3; if (y > 9) y -= 9; }
-    else { y -= dt * 1.1; x += Math.sin(maintenant * 1.5 + k) * dt * .4; if (y < 0) y += 12; }
+    else { y -= dt * (u.type === 'feuilles' ? .6 : 1.1); x += Math.sin(maintenant * 1.5 + k) * dt * (u.type === 'feuilles' ? 1 : .4); if (y < 0) y += 12; }
     pos.setXYZ(k, x, y, z);
   }
   pos.needsUpdate = true;
@@ -1107,8 +1226,20 @@ function installerMonstre(m) {
   monstre.xMaison = monstre.racine.position.x;
   if (m.droite) porter(monstre, 'droite', 'handslotr', m.droite);
   if (m.gauche) porter(monstre, 'gauche', 'handslotl', m.gauche);
+  const nc = NIV_COUL[niveauAv] || 0, yeux = m.yeux || (niveauAv >= 4 ? nc : 0);
+  if (m.teinte || niveauAv >= 3) monstre.racine.traverse(o => {
+    if (!o.isMesh || !o.material.color || /Eyes/.test(o.name)) return;
+    if (m.teinte) o.material.color.lerp(new THREE.Color(m.teinte), .55);
+    if (m.lueur) { o.material.emissive = new THREE.Color(m.teinte); o.material.emissiveIntensity = m.lueur * .6; }
+    else if (niveauAv >= 3) { o.material.emissive = new THREE.Color(nc); o.material.emissiveIntensity = Math.min(.1, .0125 * (niveauAv - 2)); }
+    memoriserLueur(o);
+  });
+  if (niveauAv >= 2 && !m.aura) { // cercle de menace sous le monstre, de la couleur du niveau
+    const a = new THREE.Mesh(new THREE.RingGeometry(.7, 1, 6), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: Math.min(.7, .2 + .05 * niveauAv), blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    a.rotation.x = -Math.PI / 2; a.position.set(monstre.xMaison, .04, 0); a.scale.setScalar(1.3 * monstre.rayon); scene.add(a); monstre.aura = a; monstre.menace = true;
+  }
   monstre.racine.traverse(o => {
-    if (m.yeux && o.isMesh && /Eyes/.test(o.name)) { o.material.emissive = new THREE.Color(m.yeux); o.material.emissiveIntensity = 4; memoriserLueur(o); }
+    if (yeux && o.isMesh && /Eyes/.test(o.name)) { o.material.emissive = new THREE.Color(yeux); o.material.emissiveIntensity = 4; memoriserLueur(o); }
     else if (m.boss && o.isMesh && o.material.color) o.material.color.multiplyScalar(.85);
   });
   if (m.aura) { // cercle lumineux sous le boss
@@ -1469,6 +1600,7 @@ function majBarres() {
     $('pvM').style.width = Math.max(0, pvM / mCourant.pv * 100) + '%';
     $('txtPvM').textContent = Math.max(0, Math.round(pvM)) + ' PV';
     $('nomMonstre').textContent = mCourant.nom + (mCourant.boss ? ' — BOSS' : '');
+    const bn = $('nivMonstre'); bn.textContent = 'Niv. ' + niveauAv; bn.hidden = niveauAv < 2; bn.style.setProperty('--c', '#' + new THREE.Color(NIV_COUL[niveauAv] || 0xffffff).getHexString());
   }
   $('nomHeros').textContent = CLASSES[choix.heros].nom;
   $('combo').textContent = serie ? 'Série : ' + serie + (serie >= s.critA ? ' — critique!' : '') : ' ';
@@ -2049,7 +2181,11 @@ async function nouvelleAventure() {
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs();
   enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; afficherOr(false); afficherXp();
-  regionId = 'foret'; kRegion = 1; chemin = ['foret']; tourFinal = 0; decor('foret');
+  const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
+  regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
+  if (M_ > 1) { fini = true; try { await assurer(modelesRegion(dep)); } catch {} if (!enCours || mode !== 'aventure') return; }
+  decor(REGIONS[dep].theme);
+  if (M_ > 1) { const t = $('titreRegion'); t.textContent = MONDES[M_].nom + '\n' + REGIONS[dep].nom; t.classList.add('visible', 'monde'); pause(2.4).then(() => t.classList.remove('visible', 'monde')); }
   lancerCombat();
 }
 
@@ -2228,7 +2364,7 @@ function afficherVestiaire() {
   const L = etat.niveauAventure, fx = x => String(+x.toFixed(1)).replace('.', ','), conseil = ARME_CONSEIL[L - 1];
   const exp = document.createElement('small');
   exp.textContent = (L > 1 ? 'Monstres : points de vie ×' + fx(MULT_PV[L - 1]) + ', coups ×' + fx(MULT_DEG[L - 1]) + ' · trésors ×' + fx(1 + .6 * (L - 1)) + ' · expérience ×' + fx(1 + .5 * (L - 1)) + '. '
-    : 'Gagne de l’expérience pour débloquer les niveaux suivants (page Talents). ') + 'Arme conseillée : niveau ' + conseil + ' ou plus' + (niveauCalcul() < conseil ? ' — ton arme est un peu faible pour ce niveau!' : '.');
+    : 'Gagne de l’expérience pour débloquer les niveaux suivants (page Talents). ') + 'Monde : ' + MONDES[mondeDe(L)].nom + '. Arme conseillée : niveau ' + conseil + ' ou plus' + (niveauCalcul() < conseil ? ' — ton arme est un peu faible pour ce niveau!' : '.');
   nv.appendChild(exp);
   const cls = $('classes'); cls.innerHTML = '';
   for (const [id, c] of Object.entries(CLASSES)) {
@@ -2637,7 +2773,7 @@ function afficherTalents() {
   for (let n = 1; n <= NIVEAUX_AV; n++) {
     const d = document.createElement('div'), ok = n <= niveauMax(), suivant = n === niveauMax() + 1;
     d.className = 'etape' + (ok ? ' ok' : '') + (suivant ? ' suivant' : '');
-    d.innerHTML = '<span class="num">' + n + '</span><small>' + (ok ? '✓' : COUT_NIVEAU[n] + ' XP') + '</small>'; d.title = 'Arme conseillée : niveau ' + ARME_CONSEIL[n - 1];
+    d.innerHTML = '<span class="num">' + n + '</span><small>' + (ok ? '✓' : COUT_NIVEAU[n] + ' XP') + '</small>'; d.title = 'Arme conseillée : niveau ' + ARME_CONSEIL[n - 1] + (n === 5 || n === 10 ? ' — nouveau monde : ' + MONDES[mondeDe(n)].nom : ''); if (n === 5 || n === 10) d.classList.add('monde');
     piste.appendChild(d);
   }
   const btN = $('debloquerNiveau'), prochain = niveauMax() + 1;
@@ -2678,7 +2814,7 @@ $('debloquerNiveau').onclick = () => {
   const c = COUT_NIVEAU[n]; if ((etat.xp || 0) < c) { son('erreur'); return; }
   if (!niveauAConfirmer) { niveauAConfirmer = true; talentAConfirmer = null; afficherTalents(); return; }
   niveauAConfirmer = false; etat.xp -= c; etat.niveauDebloque = n; etat.niveauAventure = n; sauver();
-  effetTalent(0xffd34a); texte(torse(heros).add(new THREE.Vector3(0, 1, 0)), 'Niveau ' + n + ' débloqué!', '#ffd84a', true); afficherTalents();
+  effetTalent(0xffd34a); texte(torse(heros).add(new THREE.Vector3(0, 1, 0)), n === 5 || n === 10 ? 'Nouveau monde : ' + MONDES[mondeDe(n)].nom + '!' : 'Niveau ' + n + ' débloqué!', '#ffd84a', true); afficherTalents();
 };
 
 // ================= Le bazar de Crapaudin (magasin) =================
@@ -2895,6 +3031,11 @@ function boucle() {
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
   animerForge(dt); animerCercle(dt); animerMagasin(dt);
+  if (mode === 'aventure' && monstre && !fini && niveauAv >= 3 && Math.random() < dt * niveauAv * 1.6) {
+    const c = NIV_COUL[niveauAv], p = monstre.racine.position, r = .5 * monstre.rayon;
+    flamme(new THREE.Vector3(p.x + (Math.random() - .5) * 2 * r, .1 + Math.random() * .3, (Math.random() - .5) * r), { v: new THREE.Vector3(0, .8 + Math.random(), 0), taille: .12 + .01 * niveauAv, vie: .9, couleurs: [0xffffff, c, c], monte: .4 });
+  }
+  if (monstre && monstre.menace && monstre.aura) monstre.aura.rotation.z += dt * .6;
   auraArme(dt);
   animerAmbiance(dt);
   if (monstre && monstre.aura) { monstre.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; monstre.aura.rotation.z += dt * .6; }

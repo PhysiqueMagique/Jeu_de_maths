@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.26.0
+
+Combat de maths : on voit maintenant la force des monstres! Plus le niveau d'aventure est haut, plus ils sont grands, avec un titre (robuste, féroce… jusqu'à mythique), une pastille de niveau, un cercle magique, des yeux qui brillent et une aura. Et deux nouveaux mondes : au niveau 5, les Terres d'ombre (ruines, forêt d'automne, caverne de cristal, royaume des nuages, marécage toxique, citadelle de l'ombre) et au niveau 10, le royaume du chaos (faille ardente, mer d'étoiles, terres d'obsidienne, trône du chaos), chacun avec ses propres monstres.
+
 ## 0.25.0
 
 Combat de maths : l'aventure va maintenant jusqu'au niveau 10! Les monstres deviennent beaucoup plus résistants à chaque niveau, pour rester un vrai défi même avec une arme très améliorée. Le vestiaire indique le niveau d'arme conseillé pour chaque niveau d'aventure.

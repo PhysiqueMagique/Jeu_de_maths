@@ -40,6 +40,12 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   (les tables se mémorisent) mais les dégâts font un bond.
 - **Niveau de l'aventure** (1 à 10, débloqué avec l'XP) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
   délai −0,2 s par niveau, trésors ×(1 + 0,6 × (niveau − 1)). Arme conseillée (`ARME_CONSEIL`) : 1, 2, 3, 4, 6, 7, 8, 9, 10, 12 — un monstre moyen demande alors ~5 coups, un boss ~15.
+- **Trois mondes** (0.26.0, `MONDES`, `mondeDe(L)`) : niveaux 1–4 le royaume des pins (départ `foret`), 5–9 les Terres d'ombre
+  (ruines → automne ou caverne de cristal → royaume des nuages ou marécage toxique → citadelle de l'ombre), 10 le royaume du chaos
+  (faille ardente → mer d'étoiles ou terres d'obsidienne → trône du chaos). Les monstres des mondes 2 et 3 réutilisent les modèles avec une teinte (`teinte`, `lueur`).
+  Nouveaux décors : colonnes, cristaux lumineux, nuages, ciel étoilé, étangs toxiques, feuilles qui tombent.
+- **Force visible des monstres** (0.26.0) : adjectif selon le niveau (`NIV_NOM` : robuste, féroce, … mythique), pastille « Niv. N » colorée (`NIV_COUL`),
+  cercle de menace tournant sous le monstre, taille +3,5 % par niveau, lueur du corps (niv. 3+), yeux brillants (niv. 4+) et volutes qui montent (niv. 3+, de plus en plus nombreuses).
 - **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);
   le héros et le monstre attaquent **sur place** (plus de course), animations accélérées (`VIT_HEROS` 1,6, `VIT_MONSTRE` 1,4); au corps à corps, une lame d'énergie (`vague`) file vers la cible.
   Le chrono du monstre ne s'arrête que pendant sa propre attaque. La victoire est vérifiée à chaque coup (`verifierVictoire`).
