@@ -182,7 +182,9 @@
   .bulle-forge b { display: block; color: #7a3a10; font-size: .85em; text-transform: uppercase; letter-spacing: .05em; }
   .bulle-forge p { margin: .15em 0 0; min-height: 2.7em; font-weight: 700; }
   .bulle-forge::after { content: ''; position: absolute; right: 18%; bottom: -16px; border: 9px solid transparent; border-top: 9px solid #7a5232; }
-  .scene.forge .bulle-forge { display: block; }
+  .scene.pnj .bulle-forge { display: block; }
+  .scene.large { aspect-ratio: 21 / 9; }
+  @media (max-width: 700px) { .scene.large { aspect-ratio: 16 / 10; } }
   .panneau-forge h2, .panneau-xp h2 { margin-top: .2em; }
   .expl { margin: -4px 0 10px; color: var(--doux); font-size: .9rem; }
   .armes-forge { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -215,6 +217,25 @@
   .t-achat { margin-top: auto; font-size: .82rem; text-align: left; background: #2d3250; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
   .talent.max .t-achat { color: var(--or); font-weight: 900; text-align: center; }
   @media (max-width: 600px) { .armes-forge { grid-template-columns: 1fr; } .bulle-forge { max-width: 80%; } }
+  /* ---------- Vestiaire simplifié, magasin, panneaux sous la scène ---------- */
+  .classes-grandes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .classe-grande { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; border-radius: 16px; background: #2d3250; border: 3px solid transparent; }
+  .classe-grande .ic { font-size: 2.4rem; line-height: 1.1; } .classe-grande b { font-size: 1.35rem; } .classe-grande small { color: var(--doux); font-size: .8rem; text-align: center; }
+  .classe-grande.actif { border-color: var(--or); background: linear-gradient(#3a3a5a, #2d3250); box-shadow: 0 0 18px #f5c54255; }
+  .objet.vers-magasin { border: 2px dashed #ffffff40; background: #ffffff08; }
+  #cadreMagasin, #cadreForge { margin-bottom: 10px; }
+  .panneau-bas .tete-panneau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .panneau-bas .tete-panneau h2 { margin: 0; } .panneau-bas .tete-panneau .tresor { margin: 0; }
+  .forge-bas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: end; }
+  @media (max-width: 700px) { .forge-bas { grid-template-columns: 1fr; } }
+  .onglets-magasin { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .onglets-magasin button.actif { background: var(--or); color: #222; }
+  #articles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+  @media (max-width: 600px) { #articles { grid-template-columns: 1fr 1fr; } }
+  .objet.possede { opacity: .7; } .objet.possede .prix { color: var(--vert); }
+  .achat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #ffffff1a; }
+  .achat #detailsArticle { color: var(--doux); font-size: .9rem; } .achat #detailsArticle b { color: var(--texte); }
+  #acheter.cher { opacity: .55; } #acheter.confirmer { background: linear-gradient(#ffe27a, #e0a51e); color: #3a2204; }
   /* ---------- Enchanteur ---------- */
   .carte.enchanteur { grid-column: 1 / -1; background: linear-gradient(135deg, #2a2148, #1d2036 60%); border: 1px solid #b58cff55; }
   .enchanteur h2 { color: #d8c2ff; }
@@ -321,7 +342,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletForge">Forge</button><button id="ongletTalents">Talents</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletTalents">Talents</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -350,7 +371,7 @@
         <span class="xp-bourse">✦ <b id="xpAv">0</b> XP</span>
       </div>
       <div class="message" id="message"></div>
-      <div class="bulle-forge" id="bulleForge"><b>Grognak</b><p id="texteForge"></p></div>
+      <div class="bulle-forge" id="bulleForge"><b id="nomPnj">Grognak</b><p id="texteForge"></p></div>
       <div class="zone-q" id="zoneQ">
         <div class="info-fontaine" id="infoFontaine"></div>
         <div class="question" id="question">&nbsp;</div>
@@ -401,8 +422,8 @@
       <div id="cadreVest"></div>
       <div class="carte">
         <div class="tresor" id="tresor"></div>
-        <h2>Classe</h2>
-        <div class="classes" id="classes"></div>
+        <h2>Choisis ton héros</h2>
+        <div class="classes-grandes" id="classes"></div>
         <div class="totaux" id="totaux"></div>
         <div class="niveaux" id="niveaux"></div>
         <button class="principal" id="partir" style="width:100%">Partir à l’aventure</button>
@@ -411,16 +432,24 @@
     <div class="emplacements" id="emplacements"></div>
   </section>
 
+  <section class="vue" id="vueMagasin" hidden>
+    <div id="cadreMagasin"></div>
+    <div class="carte panneau-bas">
+      <div class="tete-panneau"><h2>🛒 Le bazar de Crapaudin</h2><div class="tresor" id="tresorMagasin"></div></div>
+      <div class="onglets-magasin" id="ongletsMagasin"></div>
+      <div class="grille-objets" id="articles"></div>
+      <div class="achat"><div id="detailsArticle"></div><button class="principal" id="acheter">Acheter</button></div>
+    </div>
+  </section>
+
   <section class="vue" id="vueForge" hidden>
-    <div class="haut-vest">
-      <div id="cadreForge"></div>
-      <div class="carte panneau-forge">
-        <div class="tresor" id="tresorForge"></div>
-        <h2>🔨 La forge de Grognak</h2>
-        <p class="expl">Grognak améliore ton épée et ton bâton magique, un niveau à la fois. Chaque niveau rend l’arme plus forte… et les calculs plus difficiles!</p>
+    <div id="cadreForge"></div>
+    <div class="carte panneau-bas panneau-forge">
+      <div class="tete-panneau"><h2>🔨 La forge de Grognak</h2><div class="tresor" id="tresorForge"></div></div>
+      <p class="expl">Grognak améliore ton épée et ton bâton magique, un niveau à la fois. Chaque niveau rend l’arme beaucoup plus forte… et les calculs plus difficiles!</p>
+      <div class="forge-bas">
         <div class="armes-forge" id="armesForge"></div>
-        <div class="details-forge" id="detailsForge"></div>
-        <button class="principal ameliorer" id="ameliorer">Améliorer</button>
+        <div class="forge-action"><div class="details-forge" id="detailsForge"></div><button class="principal ameliorer" id="ameliorer">Améliorer</button></div>
       </div>
     </div>
   </section>
@@ -489,20 +518,20 @@ const OBJETS = {
   Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 1800 },
   Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 4000 },
   Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 5000 },
-  // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 7)
+  // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 8)
   '1H_Sword': { nom: 'Épée', arme: 15, niveau: 1, prix: 0, ench: true },
   '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, deuxMains: true, niveau: 1, prix: 0, ench: true },
   '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
-  Knife: { nom: 'Couteau', arme: 18, esquive: .05, niveau: 2, prix: 3000 },
-  '1H_Axe': { nom: 'Hache', arme: 22, niveau: 3, prix: 6000 },
-  Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 21, magie: true, niveau: 3, prix: 6000 },
-  '1H_Crossbow': { nom: 'Arbalète', arme: 26, tir: true, niveau: 4, prix: 10000 },
-  '2H_Sword': { nom: 'Grande épée', arme: 31, deuxMains: true, niveau: 5, prix: 16000 },
-  Wand_Storm: { base: '1H_Wand', teinte: 0xc8b0ff, lueur: 1.3, nom: 'Baguette d’orage', arme: 30, magie: true, niveau: 5, prix: 16000 },
-  '2H_Axe': { nom: 'Grande hache', arme: 37, deuxMains: true, niveau: 6, prix: 25000 },
-  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 36, tir: true, deuxMains: true, niveau: 6, prix: 25000 },
-  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 46, deuxMains: true, niveau: 7, prix: 40000 },
-  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 44, magie: true, deuxMains: true, niveau: 7, prix: 40000 },
+  Knife: { nom: 'Couteau', arme: 28, esquive: .05, niveau: 3, prix: 3000 },
+  '1H_Axe': { nom: 'Hache', arme: 37, niveau: 4, prix: 6000 },
+  Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 36, magie: true, niveau: 4, prix: 6000 },
+  '1H_Crossbow': { nom: 'Arbalète', arme: 46, tir: true, niveau: 5, prix: 10000 },
+  '2H_Sword': { nom: 'Grande épée', arme: 60, deuxMains: true, niveau: 6, prix: 16000 },
+  Wand_Storm: { base: '1H_Wand', teinte: 0xc8b0ff, lueur: 1.3, nom: 'Baguette d’orage', arme: 58, magie: true, niveau: 6, prix: 16000 },
+  '2H_Axe': { nom: 'Grande hache', arme: 74, deuxMains: true, niveau: 7, prix: 25000 },
+  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 72, tir: true, deuxMains: true, niveau: 7, prix: 25000 },
+  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 94, deuxMains: true, niveau: 8, prix: 40000 },
+  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 92, magie: true, deuxMains: true, niveau: 8, prix: 40000 },
   Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 3000 },
   Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 4500 },
   Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 9000 },
@@ -511,11 +540,11 @@ const OBJETS = {
 };
 // Enchanteur : l'épée et le bâton magique de départ montent de niveau (rang 0 à 6 = niveau 1 à 7)
 const ENCHANT = {
-  couts: [1800, 3600, 6000, 9600, 15000, 24000], // en cuivre, pour passer au rang suivant
-  '1H_Sword': { degats: [15, 19, 23, 27, 32, 38, 47],
-    visuels: [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x5aff9a, .8], [0xb070ff, 1], [0xffc83a, 1.3], [0xffe680, 2.2]] },
-  '2H_Staff': { degats: [15, 19, 23, 27, 32, 38, 47],
-    visuels: [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.1], [0xfff0a0, 1.4], [0xffb040, 1.8]] },
+  couts: [1200, 2400, 4000, 6500, 10000, 15000, 24000], // en cuivre, pour passer au rang suivant
+  '1H_Sword': { degats: [15, 22, 30, 38, 48, 60, 75, 95],
+    visuels: [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x4ae0e0, .7], [0x5aff9a, .85], [0xb070ff, 1], [0xffc83a, 1.3], [0xffe680, 2.2]] },
+  '2H_Staff': { degats: [15, 22, 30, 38, 48, 60, 75, 95],
+    visuels: [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.1], [0xd8c0ff, 1.3], [0xfff0a0, 1.5], [0xffb040, 1.9]] },
 };
 const RANG_MAX = ENCHANT.couts.length;
 const rang = id => (etat.enchant && etat.enchant[id]) || 0;
@@ -524,8 +553,8 @@ function obj(id) { // l'objet avec son enchantement
   const r = rang(id), e = ENCHANT[id], v = e.visuels[r];
   return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: e.degats[r], niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .04 * r, etincelles: r >= 4 && !o.magie });
 }
-const CALCULS = { 1: 'additions simples', 2: 'additions à 2 chiffres', 3: 'soustractions', 4: 'soustractions avec emprunt',
-  5: 'multiplications (tables 2, 3, 4, 5, 10)', 6: 'multiplications (tables 6 à 9)', 7: 'calculs en 2 étapes' };
+const CALCULS = { 1: 'additions simples', 2: 'additions (2 chiffres + 1 chiffre)', 3: 'additions à 2 chiffres', 4: 'soustractions', 5: 'soustractions avec emprunt',
+  6: 'multiplications (tables 2, 3, 4, 5, 10)', 7: 'multiplications (tables 6 à 9)', 8: 'calculs en 2 étapes' };
 const EMPLACEMENTS = {
   tete:   { titre: 'Tête',        os: 'head',      ids: ['', 'Knight_Helmet', 'Mage_Hat', 'Barbarian_Hat'] },
   cape:   { titre: 'Dos',         os: 'chest',     ids: ['', 'Knight_Cape', 'Mage_Cape', 'Rogue_Cape', 'Barbarian_Cape'] },
@@ -614,16 +643,16 @@ const niveauMax = () => Math.min(7, Math.max(1, etat.niveauDebloque || 1));
 // Expérience : débloquer les niveaux d'aventure et acheter des talents permanents
 const COUT_NIVEAU = { 2: 150, 3: 400, 4: 800, 5: 1400, 6: 2200, 7: 3200 };
 const TALENTS = [
-  { id: 'vitalite', nom: 'Vitalité', icone: '❤️', texte: r => '+' + 10 * r + ' PV', effet: { pv: 10 }, couts: [60, 120, 200, 320, 480], couleur: 0xff6b7a },
-  { id: 'force', nom: 'Force', icone: '💪', texte: r => 'Dégâts +' + 5 * r + ' %', effet: { degatsPct: .05 }, couts: [80, 160, 260, 400, 600], couleur: 0xffa040 },
-  { id: 'peau', nom: 'Peau de pierre', icone: '🪨', texte: r => 'Dégâts reçus −' + 3 * r + ' %', effet: { armure: .03 }, couts: [70, 140, 230, 360, 540], couleur: 0xb9c2d0 },
-  { id: 'reflexes', nom: 'Réflexes', icone: '💨', texte: r => 'Esquive +' + 3 * r + ' %', effet: { esquive: .03 }, couts: [70, 140, 230, 360, 540], couleur: 0x9fe0ff },
-  { id: 'patience', nom: 'Patience', icone: '⏳', texte: r => 'Le monstre attaque ' + (r * .5).toString().replace('.', ',') + ' s plus tard', effet: { temps: .5 }, couts: [100, 200, 350, 550], couleur: 0xc8b0ff },
-  { id: 'recup', nom: 'Récupération', icone: '🌿', texte: r => '+' + 4 * r + ' PV après chaque monstre vaincu', effet: { regen: 4 }, couts: [90, 180, 300, 460, 660], couleur: 0x6ee07a },
-  { id: 'fortune', nom: 'Fortune', icone: '💰', texte: r => 'Pièces +' + 10 * r + ' %', effet: { orPct: .1 }, couts: [60, 120, 200, 320, 480], couleur: 0xffd34a },
-  { id: 'sagesse', nom: 'Sagesse', icone: '📘', texte: r => 'Expérience +' + 10 * r + ' %', effet: { xpPct: .1 }, couts: [80, 160, 260, 400, 600], couleur: 0x6fa8ff },
-  { id: 'source', nom: 'Source pure', icone: '⛲', texte: r => 'Fontaine +' + 15 * r + ' % de soin', effet: { soinPct: .15 }, couts: [80, 170, 300], couleur: 0x7ad8ff },
-  { id: 'precision', nom: 'Précision', icone: '🎯', texte: r => r ? 'Coup critique 1 bonne réponse plus tôt' : 'Coup critique 1 bonne réponse plus tôt', effet: { critMoins: 1 }, couts: [1200], couleur: 0xfff2a0 },
+  { id: 'vitalite', nom: 'Vitalité', icone: '❤️', texte: r => '+' + 10 * r + ' PV', effet: { pv: 10 }, couts: [120, 240, 400, 640, 960], couleur: 0xff6b7a },
+  { id: 'force', nom: 'Force', icone: '💪', texte: r => 'Dégâts +' + 5 * r + ' %', effet: { degatsPct: .05 }, couts: [160, 320, 520, 800, 1200], couleur: 0xffa040 },
+  { id: 'peau', nom: 'Peau de pierre', icone: '🪨', texte: r => 'Dégâts reçus −' + 3 * r + ' %', effet: { armure: .03 }, couts: [140, 280, 460, 720, 1080], couleur: 0xb9c2d0 },
+  { id: 'reflexes', nom: 'Réflexes', icone: '💨', texte: r => 'Esquive +' + 3 * r + ' %', effet: { esquive: .03 }, couts: [140, 280, 460, 720, 1080], couleur: 0x9fe0ff },
+  { id: 'patience', nom: 'Patience', icone: '⏳', texte: r => 'Le monstre attaque ' + (r * .5).toString().replace('.', ',') + ' s plus tard', effet: { temps: .5 }, couts: [200, 400, 700, 1100], couleur: 0xc8b0ff },
+  { id: 'recup', nom: 'Récupération', icone: '🌿', texte: r => '+' + 4 * r + ' PV après chaque monstre vaincu', effet: { regen: 4 }, couts: [180, 360, 600, 920, 1320], couleur: 0x6ee07a },
+  { id: 'fortune', nom: 'Fortune', icone: '💰', texte: r => 'Pièces +' + 10 * r + ' %', effet: { orPct: .1 }, couts: [120, 240, 400, 640, 960], couleur: 0xffd34a },
+  { id: 'sagesse', nom: 'Sagesse', icone: '📘', texte: r => 'Expérience +' + 10 * r + ' %', effet: { xpPct: .1 }, couts: [160, 320, 520, 800, 1200], couleur: 0x6fa8ff },
+  { id: 'source', nom: 'Source pure', icone: '⛲', texte: r => 'Fontaine +' + 15 * r + ' % de soin', effet: { soinPct: .15 }, couts: [160, 340, 600], couleur: 0x7ad8ff },
+  { id: 'precision', nom: 'Précision', icone: '🎯', texte: r => r ? 'Coup critique 1 bonne réponse plus tôt' : 'Coup critique 1 bonne réponse plus tôt', effet: { critMoins: 1 }, couts: [2400], couleur: 0xfff2a0 },
 ];
 const rangTalent = id => (etat.talents && etat.talents[id]) || 0;
 const talent = k => TALENTS.reduce((s, t) => s + (t.effet[k] || 0) * rangTalent(t.id), 0);
@@ -964,7 +993,7 @@ function chargerModele(n) {
   })());
 }
 const assurer = liste => Promise.all(liste.map(chargerModele));
-const DEPART = [...Object.keys(CLASSES), ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'q_Blob_Mushnub', 'q_Big_Yeti', 'q_Flying_Dragon', 'q_Big_Orc'];
+const DEPART = [...Object.keys(CLASSES), ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'q_Blob_Mushnub', 'q_Big_Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -1248,7 +1277,7 @@ function lancer(depart, arrivee, { couleurs = PALETTES.feu, grand = false, echel
 const PAL_EL = { feu: PALETTES.feu, glace: [0xffffff, 0x9fe0ff, 0x3a7ad8], foudre: [0xffffff, 0xfff27a, 0x9a6aff],
   lumiere: [0xffffff, 0xfff0b0, 0xffc860], brasier: [0xfff0b0, 0xff9a2a, 0xd8300a] };
 const NOM_EL = { feu: 'boule de feu', glace: 'éclat de glace', foudre: 'éclair', lumiere: 'rayon de lumière', brasier: 'grande boule de feu' };
-const elementSort = niv => niv <= 2 ? 'feu' : niv <= 4 ? 'glace' : niv === 5 ? 'foudre' : niv === 6 ? 'lumiere' : 'brasier';
+const elementSort = niv => niv <= 2 ? 'feu' : niv <= 4 ? 'glace' : niv <= 6 ? 'foudre' : niv === 7 ? 'lumiere' : 'brasier';
 const elementHeros = () => elementSort(obj(choix.droite).niveau || 1);
 const matAdd = (couleur, opacite = 1) => new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, blending: THREE.AdditiveBlending, depthWrite: false });
 const geoCyl = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true), haut3 = new THREE.Vector3(0, 1, 0);
@@ -1708,8 +1737,8 @@ function son(type, ...args) {
   try { SONS[type](audio.currentTime + .01, ...args); } catch {}
 }
 // --- Musique ---
-const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'forge', 'talents'].map(n => [n, 'musique/' + n + '.ogg']));
-const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', forge: 'forge', talents: 'talents' };
+const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents'].map(n => [n, 'musique/' + n + '.ogg']));
+const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents' };
 const tampons = {};
 function tampon(nom) {
   if (!tampons[nom] && initAudio()) tampons[nom] = fetch(MUSIQUES[nom]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -2012,11 +2041,12 @@ let q = { texte: '', reponse: 0 }, saisie = '', enAttente = false, phase = 'comb
 const alea = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 function genererCalcul(niv) {
   if (niv === 1) { const a = alea(1, 9), b = alea(1, 9); return { texte: a + ' + ' + b, reponse: a + b }; }
-  if (niv === 2) { const a = alea(12, 68), b = alea(11, 99 - a); return { texte: a + ' + ' + b, reponse: a + b }; }
-  if (niv === 3) { const ta = alea(3, 9), ua = alea(1, 9), tb = alea(1, ta - 1), ub = alea(0, ua); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
-  if (niv === 4) { const ta = alea(3, 9), ua = alea(0, 8), tb = alea(1, ta - 1), ub = alea(ua + 1, 9); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
-  if (niv === 5) { const t = [2, 3, 4, 5, 10][alea(0, 4)], n = alea(1, 10); return Math.random() < .5 ? { texte: t + ' × ' + n, reponse: t * n } : { texte: n + ' × ' + t, reponse: t * n }; }
-  if (niv === 6) { const a = alea(6, 9), b = alea(2, 9); return Math.random() < .5 ? { texte: a + ' × ' + b, reponse: a * b } : { texte: b + ' × ' + a, reponse: a * b }; }
+  if (niv === 2) { const a = alea(11, 89), b = alea(2, Math.min(9, 99 - a)); return Math.random() < .75 ? { texte: a + ' + ' + b, reponse: a + b } : { texte: b + ' + ' + a, reponse: a + b }; }
+  if (niv === 3) { const a = alea(12, 68), b = alea(11, 99 - a); return { texte: a + ' + ' + b, reponse: a + b }; }
+  if (niv === 4) { const ta = alea(3, 9), ua = alea(1, 9), tb = alea(1, ta - 1), ub = alea(0, ua); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
+  if (niv === 5) { const ta = alea(3, 9), ua = alea(0, 8), tb = alea(1, ta - 1), ub = alea(ua + 1, 9); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
+  if (niv === 6) { const t = [2, 3, 4, 5, 10][alea(0, 4)], n = alea(1, 10); return Math.random() < .5 ? { texte: t + ' × ' + n, reponse: t * n } : { texte: n + ' × ' + t, reponse: t * n }; }
+  if (niv === 7) { const a = alea(6, 9), b = alea(2, 9); return Math.random() < .5 ? { texte: a + ' × ' + b, reponse: a * b } : { texte: b + ' × ' + a, reponse: a * b }; }
   const a = alea(2, 9), b = alea(2, 9), c = alea(3, 30);
   if (Math.random() < .5 || a * b <= c) return { texte: a + ' × ' + b + ' + ' + c, reponse: a * b + c };
   return { texte: a + ' × ' + b + ' − ' + c, reponse: a * b - c };
@@ -2025,8 +2055,8 @@ function genererCalcul(niv) {
 const choisir = l => l[Math.floor(Math.random() * l.length)];
 function genererEnigme(niv) {
   const P = (texte, reponse) => ({ texte, reponse, probleme: true });
-  if (niv <= 2) {
-    const g = niv === 1 ? () => alea(3, 9) : () => alea(11, 39), a = g(), b = g();
+  if (niv <= 3) {
+    const a = niv === 1 ? alea(3, 9) : alea(11, 39), b = niv === 3 ? alea(11, 39) : alea(3, 9);
     const grand = Math.max(a, b) + alea(2, 9), petit = alea(2, Math.min(9, grand - 1));
     return choisir([
       () => P('Un lutin a ' + a + ' pommes. Il en cueille encore ' + b + '. Combien de pommes a-t-il maintenant?', a + b),
@@ -2035,7 +2065,7 @@ function genererEnigme(niv) {
       () => P('Le dragon a ' + grand + ' écailles dorées. Le bébé dragon en a ' + petit + ' de moins. Combien d’écailles dorées a le bébé dragon?', grand - petit),
     ])();
   }
-  if (niv <= 4) {
+  if (niv <= 5) {
     const a = alea(52, 95), r = alea(13, a - 14), b = alea(14, 39), d = alea(12, 30), c = alea(5, 18), p = alea(a + 6, 99);
     return choisir([
       () => P('Un marchand avait ' + a + ' potions ce matin. Ce soir, il lui en reste ' + r + '. Combien de potions a-t-il vendues?', a - r),
@@ -2044,14 +2074,14 @@ function genererEnigme(niv) {
       () => P('Un archer a ' + b + ' flèches. Il en reçoit ' + d + ' de plus, puis il en tire ' + c + '. Combien de flèches lui reste-t-il?', b + d - c),
     ])();
   }
-  if (niv <= 6) {
-    const T = niv === 5 ? [2, 3, 4, 5, 10] : [6, 7, 8, 9], k = choisir(T), n = alea(3, 9);
+  if (niv <= 7) {
+    const T = niv === 6 ? [2, 3, 4, 5, 10] : [6, 7, 8, 9], k = choisir(T), n = alea(3, 9);
     return choisir([
       () => P('Il y a ' + n + ' coffres. Chaque coffre contient ' + k + ' pièces. Combien de pièces y a-t-il en tout?', n * k),
       () => P('Une potion coûte ' + k + ' pièces. Combien coûtent ' + n + ' potions?', n * k),
       () => P('Le magicien partage ' + n * k + ' bonbons également entre ' + n + ' apprentis. Combien de bonbons chaque apprenti reçoit-il?', k),
       () => P('Tu ranges ' + n * k + ' flèches dans des carquois de ' + k + ' flèches. Combien de carquois remplis-tu?', n),
-      ...(niv === 6 ? [() => P('Une araignée géante a 8 pattes. Combien de pattes ont ' + n + ' araignées géantes?', 8 * n)] : []),
+      ...(niv === 7 ? [() => P('Une araignée géante a 8 pattes. Combien de pattes ont ' + n + ' araignées géantes?', 8 * n)] : []),
     ])();
   }
   const n = alea(3, 9), k = alea(3, 9), c = alea(5, 25), poules = alea(3, 9), vaches = alea(2, 6), g = n * k + alea(10, 40);
@@ -2144,11 +2174,12 @@ function afficherVestiaire() {
   const exp = document.createElement('small'); exp.textContent = etat.niveauAventure > 1 ? 'Monstres plus forts, trésors plus gros (×' + (1 + .6 * (etat.niveauAventure - 1)).toFixed(1).replace('.', ',') + ')' : 'Gagne de l’expérience pour débloquer les niveaux suivants (page Talents)'; nv.appendChild(exp);
   const cls = $('classes'); cls.innerHTML = '';
   for (const [id, c] of Object.entries(CLASSES)) {
-    const bt = document.createElement('button'); bt.className = 'objet' + (choix.heros === id ? ' actif' : '') + (c.verrou ? ' verrou' : '');
-    bt.innerHTML = '<b></b><small></small>'; bt.querySelector('b').textContent = c.nom;
-    bt.querySelector('small').textContent = c.verrou ? 'Bientôt' : c.pv + ' PV · ' + c.effet;
-    if (c.verrou) bt.disabled = true;
-    else bt.onclick = () => { choix.heros = id; sauver(); installerHeros(); jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros))); afficherVestiaire(); };
+    if (c.verrou) continue;
+    const bt = document.createElement('button'); bt.className = 'classe-grande' + (choix.heros === id ? ' actif' : '');
+    bt.innerHTML = '<span class="ic"></span><b></b><small></small>';
+    bt.querySelector('.ic').textContent = id === 'Mage' ? '🔮' : '⚔️'; bt.querySelector('b').textContent = c.nom;
+    bt.querySelector('small').textContent = c.pv + ' PV · ' + c.effet;
+    bt.onclick = () => { if (choix.heros === id) return; choix.heros = id; sauver(); installerHeros(); jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros))); afficherVestiaire(); };
     cls.appendChild(bt);
   }
   const s = stats();
@@ -2160,31 +2191,27 @@ function afficherVestiaire() {
     const d = document.createElement('div'); d.textContent = lib + ' : '; const v = document.createElement('b'); v.textContent = val; d.appendChild(v); $('totaux').appendChild(d);
   }
   const em = $('emplacements'); em.innerHTML = '';
-
   for (const [k, e] of Object.entries(EMPLACEMENTS)) {
     const c = document.createElement('div'); c.className = 'carte';
     const h = document.createElement('h2'); h.textContent = e.titre; c.appendChild(h);
     const g = document.createElement('div'); g.className = 'grille-objets';
-    for (const id of e.ids) {
-      const o = obj(id), bt = document.createElement('button'), possede = etat.possede.includes(id), cher = !possede && etat.cuivre < o.prix;
-      const confirmer = achatAConfirmer === id;
-      bt.className = 'objet' + (possede && choix[k] === id ? ' actif' : '') + (cher ? ' cher' : '') + (confirmer ? ' confirmer' : '');
-      bt.innerHTML = '<b></b><small></small><em class="calc"></em><span class="prix"></span>'; bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
-      if (o.niveau) bt.querySelector('.calc').textContent = 'Niveau ' + o.niveau + ' : ' + CALCULS[o.niveau]; else bt.querySelector('.calc').remove();
-      bt.querySelector('.prix').innerHTML = possede ? '' : (confirmer ? 'Acheter pour ' : '') + htmlPrix(o.prix) + (confirmer ? ' ?' : '');
+    const ids = e.ids.filter(id => etat.possede.includes(id));
+    for (const id of ids) {
+      const o = obj(id), bt = document.createElement('button');
+      bt.className = 'objet' + (choix[k] === id ? ' actif' : '');
+      bt.innerHTML = '<b></b><small></small><em class="calc"></em>'; bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
+      if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau]; else bt.querySelector('.calc').remove();
       if (k === 'gauche' && DEUX_MAINS() && id) { bt.disabled = true; bt.title = 'Ton arme se tient à deux mains'; }
       bt.onclick = () => {
-        if (!possede) {
-          if (cher) return;
-          if (!confirmer) { achatAConfirmer = id; enchantAConfirmer = null; afficherVestiaire(); return; }
-          etat.cuivre -= o.prix; etat.possede.push(id); son('piece'); achatAConfirmer = null;
-        } else achatAConfirmer = null;
         choix[k] = id; sauver(); habiller(); jouer(heros, poseRepos(heros));
         if (k === 'droite') { const anim = obj(id).magie ? 'Spellcast_Shoot' : (obj(id).deuxMains ? '2H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'); jouer(heros, anim, { une: true }).then(() => jouer(heros, poseRepos(heros))); }
-        else if (!possede) jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros)));
         afficherVestiaire();
       };
       g.appendChild(bt);
+    }
+    if (enVente(k).some(id => !etat.possede.includes(id))) {
+      const m = document.createElement('button'); m.className = 'objet vers-magasin'; m.innerHTML = '<b>🛒 Plus d’objets</b><small>au magasin de Crapaudin</small>';
+      m.onclick = () => { rayon = k; article = null; afficherVue('magasin'); }; g.appendChild(m);
     }
     c.appendChild(g); em.appendChild(c);
   }
@@ -2422,7 +2449,7 @@ function poserArmeForge() {
   forge.arme.position.set(ENCLUME.x, 1.85, ENCLUME.z); forge.arme.userData.flotte = true;
 }
 function entrerForge() {
-  construireForge(); scene.add(forge.g); poserArmeForge(); forgeAConfirmer = false;
+  construireForge(); scene.add(forge.g); poserArmeForge(); forgeAConfirmer = false; $('nomPnj').textContent = 'Grognak';
   dire(choisirIn(DIRE.salut)); afficherForge();
 }
 function quitterForge() { if (forge) scene.remove(forge.g); clearInterval(parole); }
@@ -2596,6 +2623,131 @@ $('debloquerNiveau').onclick = () => {
   effetTalent(0xffd34a); texte(torse(heros).add(new THREE.Vector3(0, 1, 0)), 'Niveau ' + n + ' débloqué!', '#ffd84a', true); afficherTalents();
 };
 
+// ================= Le bazar de Crapaudin (magasin) =================
+VUES.magasin = { pos: new THREE.Vector3(.2, 2.35, 7.2), cible: new THREE.Vector3(.1, 1.35, 0) };
+const COMPTOIR = new THREE.Vector3(-.35, 0, .5), HAUT_COMPTOIR = 1.0;
+let bazar = null, rayon = 'droite', article = null, achatEnCours = false;
+const RAYONS = [['droite', '⚔️ Armes'], ['gauche', '🛡️ Boucliers et livres'], ['tete', '🎩 Chapeaux et casques'], ['cape', '🧣 Capes']];
+const PARLE = {
+  salut: ['Crôa! Bienvenue au bazar de Crapaudin! Tout est neuf. Enfin… presque tout.', 'Ah, un client! Crapaudin adore les clients. Surtout ceux qui ont des pièces.',
+    'Bienvenue! Ne touche pas au bocal de mouches, c’est mon dîner.', 'Crôa crôa! Ça veut dire « bonjour » en grenouille. Et aussi « achète quelque chose ».',
+    'Approche, approche! Aujourd’hui, tout est en solde! … Non, c’est pas vrai. Mais c’est joli quand même.'],
+  pauvre: ['Hmm, il te manque quelques pièces. Reviens après quelques combats!', 'Pas assez de pièces! Je n’accepte pas les mouches. Enfin… peut-être deux ou trois.'],
+  confirmer: n => 'Ça fera ' + n + '. Marché conclu?',
+  achete: ['Merci! Excellent choix! Crôa!', 'Vendu! Tu as l’air très fort avec ça.', 'Merci beaucoup! Je vais m’acheter une montagne de mouches!', 'C’est à toi! Va montrer ça aux monstres!'],
+  deja: 'Tu l’as déjà! Il est dans ton vestiaire. Crapaudin n’oublie jamais un client.',
+  objet: {
+    Knife: 'Un couteau très pointu. Je m’en sers pour couper mes gâteaux aux mouches.', '1H_Axe': 'Cette hache a appartenu à un bûcheron très poli. Il disait merci à chaque arbre.',
+    Wand_Crystal: 'Une baguette en cristal. Ne la fais pas tomber, je n’ai pas d’assurance.', '1H_Crossbow': 'Une arbalète! Pour attaquer de loin. Moi, j’attaque avec ma langue.',
+    '2H_Sword': 'Une très grande épée. Elle est plus grande que moi! Bon, ce n’est pas très difficile.', Wand_Storm: 'Attention, cette baguette fait des étincelles. Mes sourcils s’en souviennent.',
+    '2H_Axe': 'Une hache à deux mains. J’ai deux mains moi aussi! Mais elles sont palmées.', '2H_Crossbow': 'L’arbalète lourde. Très lourde. Comme mon oncle Gaston.',
+    Sword_Light: 'L’Épée de lumière! Elle brille même la nuit. Parfait pour aller aux toilettes.', Staff_Star: 'Le Bâton des étoiles! Fait avec un vrai morceau d’étoile. Ou de fromage. Je ne me souviens plus.',
+    '1H_Wand': 'Une petite baguette. Tu l’as déjà, c’est un cadeau de la maison!',
+    Round_Shield: 'Un bouclier rond. Pratique pour bloquer les coups… et pour faire des crêpes.', Barbarian_Round_Shield: 'Un bouclier en bois. Ne le laisse pas près du feu!',
+    Badge_Shield: 'L’écusson royal. Le roi l’a oublié ici. Chut!', Spike_Shield: 'Le bouclier à pics! Les monstres qui te frappent se piquent. Hi hi!',
+    Spellbook_open: 'Un livre de sorts. J’ai essayé de le lire, mais il n’y a pas d’images.', Knight_Helmet: 'Un casque solide. Ta tête te dira merci.',
+    Mage_Hat: 'Un chapeau de mage. Il rend plus intelligent. Regarde-moi, j’en ai porté un!', Barbarian_Hat: 'Le casque à cornes! Attention aux portes basses.',
+    Knight_Cape: 'Une belle cape bleue. Pour voler… Non, elle ne fait pas voler. Désolé.', Mage_Cape: 'La cape de mage. Elle est douce comme un nénuphar.',
+    Rogue_Cape: 'Le capuchon du voleur. Avec ça, personne ne te voit. Hé! Où es-tu passé?', Barbarian_Cape: 'Une cape de fourrure. Bien chaude pour l’hiver.',
+  },
+};
+const enVente = k => EMPLACEMENTS[k].ids.filter(id => id && OBJETS[id] && !OBJETS[id].ench && OBJETS[id].prix > 0);
+function construireBazar() {
+  if (bazar) return bazar;
+  const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x8a5a32, roughness: .85 }), boisF = new THREE.MeshStandardMaterial({ color: 0x5e3a1e, roughness: .9 });
+  const boite = (l, h, p, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(l, h, p), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
+  // comptoir
+  boite(3.4, .9, .8, boisF, COMPTOIR.x + .3, .45, COMPTOIR.z); boite(3.6, .1, .95, bois, COMPTOIR.x + .3, .95, COMPTOIR.z);
+  // poteaux et auvent rayé
+  for (const x of [-1.6, 2.2]) boite(.12, 2.9, .12, boisF, x, 1.45, -.9);
+  for (let i = 0; i < 8; i++) { const b = boite(.5, .08, 1.5, new THREE.MeshStandardMaterial({ color: i % 2 ? 0xfff3e0 : 0xd8433a, roughness: .9 }), -1.55 + i * .5, 2.95, -.35); b.rotation.x = -.28; }
+  // caisses, sac, pièces, bocal de mouches
+  for (const [x, z, t] of [[-2.6, -.6, .7], [-2.4, .3, .5], [3.0, -.5, .8]]) boite(t, t, t, bois, x, t / 2, z).rotation.y = Math.random();
+  const or = new THREE.MeshStandardMaterial({ color: 0xffc83a, metalness: .8, roughness: .3, emissive: 0x6a4a00, emissiveIntensity: .3 });
+  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .025, 12), or); c.position.set(COMPTOIR.x + 1.3 + (Math.random() - .5) * .3, 1.02 + i * .026, COMPTOIR.z + .15); g.add(c); }
+  const bocal = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .35, 14), new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: .35, roughness: .1 }));
+  bocal.position.set(COMPTOIR.x - 1.1, 1.18, COMPTOIR.z - .1); g.add(bocal);
+  // présentoir : quelques objets accrochés au fond
+  boite(2.0, .08, .35, bois, -.7, 1.55, -1.0);
+  for (const [k, id] of [[0, 'Round_Shield'], [1, 'Mage_Hat'], [2, 'Knight_Helmet']]) if (garderobe[id]) { const a = pieceSeule(id), t = a.userData.taille; a.scale.setScalar(.38 / Math.max(t.x, t.y, t.z)); a.position.set(-1.4 + k * .65, 1.78, -1.0); g.add(a); }
+  // le marchand
+  const vendeur = creerActeur('q_Big_Frog'); vendeur.P = profil('q_Big_Frog');
+  vendeur.racine.scale.setScalar(H_HEROS * 1.05 / modeles.q_Big_Frog.hauteur); vendeur.racine.position.set(1.15, 0, -.35); vendeur.racine.rotation.y = -.35;
+  g.add(vendeur.racine); jouer(vendeur, 'Idle');
+  const lanterne = new THREE.PointLight(0xffc070, 6, 6, 1.6); lanterne.position.set(-1.45, 2.35, -.75); g.add(lanterne);
+  const flamme_ = sprite(TEX_LUEUR, 0xffd080, .22); flamme_.position.copy(lanterne.position); g.add(flamme_);
+  bazar = { g, vendeur, objet: null, lanterne };
+  return bazar;
+}
+function montrerArticle(id) {
+  if (bazar.objet) { bazar.g.remove(bazar.objet); bazar.objet = null; }
+  if (!id || !garderobe[OBJETS[id].base || id]) return;
+  const o = pieceSeule(id), t = o.userData.taille, long = Math.max(t.x, t.y, t.z);
+  o.scale.setScalar(Math.min(2.6, 1.15 / long)); o.position.set(COMPTOIR.x - .2, HAUT_COMPTOIR + .55, COMPTOIR.z); bazar.objet = o; bazar.g.add(o);
+}
+function entrerMagasin() {
+  construireBazar(); scene.add(bazar.g);
+  $('nomPnj').textContent = 'Crapaudin'; dire(choisirIn(PARLE.salut));
+  if (!article || !enVente(rayon).includes(article)) article = enVente(rayon)[0];
+  montrerArticle(article); afficherMagasin();
+}
+function quitterMagasin() { if (bazar) scene.remove(bazar.g); }
+function animerMagasin(dt) {
+  if (!bazar || !bazar.g.parent) return;
+  bazar.vendeur.mixer.update(dt);
+  bazar.lanterne.intensity = 6 + Math.sin(maintenant * 7) * .6;
+  const o = bazar.objet; if (o) { o.rotation.y += dt * .9; o.position.y = HAUT_COMPTOIR + .55 + Math.sin(maintenant * 2) * .05; }
+}
+function afficherMagasin() {
+  $('tresorMagasin').innerHTML = htmlArgent(etat.cuivre);
+  const on = $('ongletsMagasin'); on.innerHTML = '';
+  for (const [k, lib] of RAYONS) {
+    const b = document.createElement('button'); b.textContent = lib; if (k === rayon) b.className = 'actif';
+    b.onclick = () => { if (achatEnCours) return; rayon = k; article = enVente(k)[0]; montrerArticle(article); parlerArticle(); afficherMagasin(); };
+    on.appendChild(b);
+  }
+  const box = $('articles'); box.innerHTML = '';
+  for (const id of enVente(rayon)) {
+    const o = obj(id), a = etat.possede.includes(id), bt = document.createElement('button');
+    bt.className = 'objet' + (id === article ? ' actif' : '') + (a ? ' possede' : (etat.cuivre < o.prix ? ' cher' : ''));
+    bt.innerHTML = '<b></b><small></small><em class="calc"></em><span class="prix"></span>';
+    bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
+    if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau]; else bt.querySelector('.calc').remove();
+    bt.querySelector('.prix').innerHTML = a ? '✔ À toi' : htmlPrix(o.prix);
+    bt.onclick = () => { if (achatEnCours || article === id) return; article = id; achatAConfirmer = null; montrerArticle(id); parlerArticle(); afficherMagasin(); };
+    box.appendChild(bt);
+  }
+  const btA = $('acheter'), o = article ? obj(article) : null;
+  btA.classList.remove('confirmer', 'cher'); btA.disabled = !o || achatEnCours;
+  if (!o) { btA.textContent = 'Choisis un objet'; $('detailsArticle').textContent = ''; return; }
+  $('detailsArticle').innerHTML = '<b></b> — <span></span>'; $('detailsArticle').querySelector('b').textContent = o.nom; $('detailsArticle').querySelector('span').textContent = effets(o);
+  if (etat.possede.includes(article)) { btA.disabled = true; btA.textContent = '✔ Déjà à toi (voir le vestiaire)'; return; }
+  btA.innerHTML = (achatAConfirmer === article ? 'Oui, acheter pour ' : 'Acheter pour ') + htmlPrix(o.prix);
+  if (etat.cuivre < o.prix) btA.classList.add('cher'); if (achatAConfirmer === article) btA.classList.add('confirmer');
+}
+function parlerArticle() {
+  if (!article) return;
+  dire(etat.possede.includes(article) ? PARLE.deja : (PARLE.objet[article] || 'Un très bel objet. Crôa!'));
+  if (Math.random() < .5) jouer(bazar.vendeur, 'Wave', { une: true, fondu: .1 }).then(() => jouer(bazar.vendeur, 'Idle', { fondu: .3 }));
+}
+$('acheter').onclick = async () => {
+  if (!article || achatEnCours || etat.possede.includes(article)) return;
+  const id = article, o = obj(id);
+  if (etat.cuivre < o.prix) { dire(choisirIn(PARLE.pauvre)); son('erreur'); return; }
+  if (achatAConfirmer !== id) { achatAConfirmer = id; dire(PARLE.confirmer(texteArgent(o.prix))); afficherMagasin(); return; }
+  achatAConfirmer = null; etat.cuivre -= o.prix; etat.possede.push(id);
+  const k = Object.keys(EMPLACEMENTS).find(e => EMPLACEMENTS[e].ids.includes(id)); choix[k] = id;
+  if (k === 'droite' && obj(id).deuxMains) choix.gauche = '';
+  sauver(); son('piece'); son('coffre'); achatEnCours = true; afficherMagasin();
+  // petite fête : pièces qui sautent et éclat sur l'objet
+  const p = bazar.objet ? bazar.objet.position.clone() : new THREE.Vector3(COMPTOIR.x, 1.5, COMPTOIR.z);
+  etincelles(p, [0xffffff, 0xffd84a, 0xffa020], 30, 3.5); eclairLumineux(p, 0xffd84a, 25, 5, .5); etoile(p, 3, 0xfff2c0);
+  texte(p.clone().add(new THREE.Vector3(0, .5, 0)), 'Vendu!', '#ffd84a', true);
+  dire(choisirIn(PARLE.achete));
+  await jouer(bazar.vendeur, 'Jump', { une: true, fondu: .1 }); jouer(bazar.vendeur, 'Idle', { fondu: .3 });
+  achatEnCours = false; afficherMagasin();
+};
+
 // ================= Pages =================
 function quitterAventure() {
   fini = true; enCours = false; retirerMonstre(); mCourant = null; achatAConfirmer = null;
@@ -2615,14 +2767,16 @@ function afficherVue(v) {
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein);
-  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletForge', 'forge'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
+  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents';
+  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin';
   if (v !== 'forge') quitterForge();
+  if (v !== 'magasin') quitterMagasin();
   if (v !== 'talents' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
-  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', forge: 'cadreForge', talents: 'cadreTalents', aventure: 'cadreAv' }[v]).appendChild(zone);
-  zone.classList.toggle('vestiaire', v === 'vestiaire' || v === 'forge' || v === 'talents'); zone.classList.toggle('plein', plein); zone.classList.toggle('forge', v === 'forge');
+  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', talents: 'cadreTalents', aventure: 'cadreAv' }[v]).appendChild(zone);
+  zone.classList.toggle('vestiaire', ['vestiaire', 'forge', 'talents', 'magasin'].includes(v)); zone.classList.toggle('plein', plein);
+  zone.classList.toggle('pnj', v === 'forge' || v === 'magasin'); zone.classList.toggle('large', v === 'forge' || v === 'magasin');
   if (plein) {
     quitterAventure(); decor('foret'); installerTableau();
     if (heros) heros.racine.visible = false;
@@ -2637,6 +2791,9 @@ function afficherVue(v) {
       heros.racine.visible = true;
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
       vueCam = VUES.vestiaire; afficherVestiaire();
+    } else if (v === 'magasin') {
+      quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false; achatAConfirmer = null;
+      vueCam = VUES.magasin; entrerMagasin();
     } else if (v === 'forge') {
       quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false;
       vueCam = VUES.forge; entrerForge();
@@ -2655,6 +2812,7 @@ function afficherVue(v) {
 $('ongletVest').onclick = () => afficherVue('vestiaire');
 $('ongletAv').onclick = () => afficherVue('aventure');
 $('ongletForge').onclick = () => afficherVue('forge');
+$('ongletMagasin').onclick = () => afficherVue('magasin');
 $('ongletTalents').onclick = () => afficherVue('talents');
 $('partir').onclick = () => afficherVue('aventure');
 
@@ -2675,7 +2833,7 @@ function boucle() {
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
-  animerForge(dt); animerCercle(dt);
+  animerForge(dt); animerCercle(dt); animerMagasin(dt);
   auraArme(dt);
   animerAmbiance(dt);
   if (monstre && monstre.aura) { monstre.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; monstre.aura.rotation.z += dt * .6; }

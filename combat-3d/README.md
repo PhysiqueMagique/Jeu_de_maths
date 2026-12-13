@@ -19,19 +19,21 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 
 ## Comment ça se joue
 
-- **Vestiaire** : choisir le guerrier ou le mage, acheter de l'équipement avec les pièces (cuivre, argent, or; 100 pour 1).
+- **Vestiaire** : choisir le guerrier ou le mage (grandes cartes) et équiper les objets qu'on possède.
+- **Magasin** (0.23.0) : Crapaudin, grenouille marchande (`q_Big_Frog`) derrière son comptoir; rayons (armes, boucliers et livres, chapeaux et casques, capes),
+  l'objet choisi tourne sur le comptoir, une réplique amusante par objet (`PARLE`), achat en 2 clics (l'objet est aussitôt équipé). Pièces : cuivre, argent, or (100 pour 1).
 - **Expérience** : chaque monstre vaincu donne `(5 + 2 × combat) × 4 si boss × (1 + 0,5 par niveau d'aventure au-dessus de 1) × (1 + Sagesse)` XP.
 - **Page Talents** : débloquer les niveaux d'aventure 2 à 7 (150, 400, 800, 1 400, 2 200, 3 200 XP) et acheter des talents permanents à plusieurs rangs (`TALENTS`) :
   Vitalité (+10 PV), Force (+5 % dégâts), Peau de pierre (−3 % dégâts reçus), Réflexes (+3 % esquive), Patience (+0,5 s), Récupération (+4 PV après chaque victoire),
   Fortune (+10 % pièces), Sagesse (+10 % XP), Source pure (+15 % soin de la fontaine), Précision (critique 1 réponse plus tôt). Le héros est dans un cercle magique.
 - **La Forge de Grognak** (orc forgeron, `q_Big_Orc`) : enclume, brasero, dialogues amusants qui s'écrivent dans une bulle (`DIRE`), et animation d'amélioration
   (trois coups de marteau, l'arme s'élève dans un tourbillon de lumière, grand éclat).
-- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 6 fois (+1 à +6 = niveau 2 à 7), à 18 argent, 36 argent, 60 argent,
-  96 argent, 1 or 50 et 2 or 40. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 7 fois (+1 à +7 = niveau 2 à 8), à 12, 24, 40, 65 argent, 1 or, 1 or 50 et 2 or 40;
+  dégâts 15, 22, 30, 38, 48, 60, 75, 95. Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
   Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
-- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5 éclair, 6 rayon de lumière, 7 grande boule de feu.
+- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7 rayon de lumière, 8 grande boule de feu.
   Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
-- **Le calcul dépend de l'arme** (niveau 1 à 7) : additions simples, additions à 2 chiffres, soustractions,
+- **Le calcul dépend de l'arme** (niveau 1 à 8, depuis 0.23.0) : additions simples, additions 2 chiffres + 1 chiffre, additions à 2 chiffres, soustractions,
   soustractions avec emprunt, multiplications (tables 2, 3, 4, 5, 10), multiplications (tables 6 à 9), calculs en 2 étapes.
 - **Niveau de l'aventure** : monstres plus forts et trésors plus gros (jusqu'au niveau de la meilleure arme possédée).
 - **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);

@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.23.0
+
+Combat de maths : voici le magasin de Crapaudin, une grenouille marchande très bavarde (et sa musique)! Le vestiaire est plus simple : on choisit son héros, guerrier ou mage, et on équipe ses objets. Les armes ont maintenant 8 niveaux de calculs, avec une nouvelle étape facile (un nombre à 2 chiffres + un nombre à 1 chiffre), et chaque amélioration donne beaucoup plus de dégâts. La forge est plus grande, et les talents coûtent plus d'expérience.
+
 ## 0.22.0
 
 Combat de maths : de nouvelles musiques pour l'écran titre, le vestiaire, la forge de Grognak et la page des talents! Les combats sont aussi plus rythmés : le héros attaque sur place, tout de suite après chaque bonne réponse, et le monstre n'attend plus que le héros ait fini pour attaquer. Attention, il faut répondre vite!
