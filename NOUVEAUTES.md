@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.25.0
+
+Combat de maths : l'aventure va maintenant jusqu'au niveau 10! Les monstres deviennent beaucoup plus résistants à chaque niveau, pour rester un vrai défi même avec une arme très améliorée. Le vestiaire indique le niveau d'arme conseillé pour chaque niveau d'aventure.
+
 ## 0.24.0
 
 Combat de maths : les armes vont maintenant jusqu'au niveau 12, avec de nouveaux calculs : divisions, puissances (3², 2³), parenthèses et calculs combinés (priorité des opérations). Les calculs qui demandent plus de réflexion ralentissent le monstre; avec les tables de multiplication, les dégâts font un grand bond, mais le monstre redevient rapide : il faut connaître ses tables! Après une amélioration, il revient aussi des calculs des niveaux précédents. Six nouvelles armes au magasin de Crapaudin.

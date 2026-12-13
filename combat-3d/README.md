@@ -23,7 +23,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Magasin** (0.23.0) : Crapaudin, grenouille marchande (`q_Big_Frog`) derrière son comptoir; rayons (armes, boucliers et livres, chapeaux et casques, capes),
   l'objet choisi tourne sur le comptoir, une réplique amusante par objet (`PARLE`), achat en 2 clics (l'objet est aussitôt équipé). Pièces : cuivre, argent, or (100 pour 1).
 - **Expérience** : chaque monstre vaincu donne `(5 + 2 × combat) × 4 si boss × (1 + 0,5 par niveau d'aventure au-dessus de 1) × (1 + Sagesse)` XP.
-- **Page Talents** : débloquer les niveaux d'aventure 2 à 7 (150, 400, 800, 1 400, 2 200, 3 200 XP) et acheter des talents permanents à plusieurs rangs (`TALENTS`) :
+- **Page Talents** : débloquer les niveaux d'aventure 2 à 10 (150, 400, 800, 1 400, 2 200, 3 200, 4 500, 6 200, 8 500 XP) et acheter des talents permanents à plusieurs rangs (`TALENTS`) :
   Vitalité (+10 PV), Force (+5 % dégâts), Peau de pierre (−3 % dégâts reçus), Réflexes (+3 % esquive), Patience (+0,5 s), Récupération (+4 PV après chaque victoire),
   Fortune (+10 % pièces), Sagesse (+10 % XP), Source pure (+15 % soin de la fontaine), Précision (critique 1 réponse plus tôt). Le héros est dans un cercle magique.
 - **La Forge de Grognak** (orc forgeron, `q_Big_Orc`) : enclume, brasero, dialogues amusants qui s'écrivent dans une bulle (`DIRE`), et animation d'amélioration
@@ -38,7 +38,8 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   11 parenthèses simples, 12 calculs combinés (priorité des opérations). `calculPourArme(n)` : 65 % du niveau n, 23 % du niveau n − 1, 12 % du niveau n − 2.
 - **Temps de réflexion** (`TEMPS_CALC`, ajouté au délai du monstre) : 0, 1, 2, 1,5, 3, 0,5, 1, 3, 1,5, 2, 4, 5,5 s. Aux multiplications, le monstre redevient rapide
   (les tables se mémorisent) mais les dégâts font un bond.
-- **Niveau de l'aventure** : monstres plus forts et trésors plus gros (jusqu'au niveau de la meilleure arme possédée).
+- **Niveau de l'aventure** (1 à 10, débloqué avec l'XP) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
+  délai −0,2 s par niveau, trésors ×(1 + 0,6 × (niveau − 1)). Arme conseillée (`ARME_CONSEIL`) : 1, 2, 3, 4, 6, 7, 8, 9, 10, 12 — un monstre moyen demande alors ~5 coups, un boss ~15.
 - **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);
   le héros et le monstre attaquent **sur place** (plus de course), animations accélérées (`VIT_HEROS` 1,6, `VIT_MONSTRE` 1,4); au corps à corps, une lame d'énergie (`vague`) file vers la cible.
   Le chrono du monstre ne s'arrête que pendant sa propre attaque. La victoire est vérifiée à chaque coup (`verifierVictoire`).

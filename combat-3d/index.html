@@ -204,7 +204,9 @@
   .xp-total small { display: block; color: var(--doux); font-weight: 600; }
   .piste-niveaux { display: flex; gap: 6px; margin: 6px 0 10px; }
   .etape { flex: 1; text-align: center; padding: 6px 2px; border-radius: 10px; background: #ffffff0d; border: 2px solid #ffffff1a; color: var(--doux); }
-  .etape .num { display: block; font-size: 1.2rem; font-weight: 900; } .etape small { font-size: .66rem; }
+  .etape .num { display: block; font-size: 1.1rem; font-weight: 900; } .etape small { font-size: .58rem; white-space: nowrap; }
+  .niveaux .choix { display: flex !important; flex-wrap: nowrap !important; gap: 4px !important; } .niveaux .choix button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
+  .piste-niveaux { gap: 4px !important; } .etape { min-width: 0; padding: 5px 1px !important; }
   .etape.ok { background: #f5c54222; border-color: #f5c542aa; color: var(--or); }
   .etape.suivant { border-color: #b58cff; border-style: dashed; color: #d8c2ff; }
   .debloquer { width: 100%; background: linear-gradient(#5a3fa0, #3f2b78); border: 2px solid #b58cff; color: #fff; font-weight: 800; }
@@ -651,9 +653,13 @@ const choix = new Proxy({}, {
 
 const DEUX_MAINS = () => !!obj(choix.droite).deuxMains;
 const niveauCalcul = () => obj(choix.droite).niveau || 1;
-const niveauMax = () => Math.min(7, Math.max(1, etat.niveauDebloque || 1));
+const NIVEAUX_AV = 10;
+const niveauMax = () => Math.min(NIVEAUX_AV, Math.max(1, etat.niveauDebloque || 1));
+// Force des monstres selon le niveau d'aventure (1 à 10) : suit la montée des dégâts des armes
+const MULT_PV = [1, 1.5, 2.1, 2.8, 4, 5.5, 7.5, 10, 14, 20], MULT_DEG = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8];
+const ARME_CONSEIL = [1, 2, 3, 4, 6, 7, 8, 9, 10, 12]; // niveau d'arme conseillé pour chaque niveau d'aventure
 // Expérience : débloquer les niveaux d'aventure et acheter des talents permanents
-const COUT_NIVEAU = { 2: 150, 3: 400, 4: 800, 5: 1400, 6: 2200, 7: 3200 };
+const COUT_NIVEAU = { 2: 150, 3: 400, 4: 800, 5: 1400, 6: 2200, 7: 3200, 8: 4500, 9: 6200, 10: 8500 };
 const TALENTS = [
   { id: 'vitalite', nom: 'Vitalité', icone: '❤️', texte: r => '+' + 10 * r + ' PV', effet: { pv: 10 }, couts: [120, 240, 400, 640, 960], couleur: 0xff6b7a },
   { id: 'force', nom: 'Force', icone: '💪', texte: r => 'Dégâts +' + 5 * r + ' %', effet: { degatsPct: .05 }, couts: [160, 320, 520, 800, 1200], couleur: 0xffa040 },
@@ -770,13 +776,13 @@ const COMBATS_PAR_REGION = 5;
 let regionId = 'foret', kRegion = 1, chemin = ['foret'], tourFinal = 0;
 let niveauAv = 1;
 function monstreDuCombat(n) {
-  const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * (1 + .45 * L), fd = (1 + .06 * (n - 1)) * (1 + .25 * L);
+  const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L];
   if (kRegion === COMBATS_PAR_REGION) {
     const b = R.boss[tourFinal % R.boss.length];
-    return { ...b, boss: true, echelle: 1.7, pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .25 * L) };
+    return { ...b, boss: true, echelle: 1.7, pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .2 * L) };
   }
   const m = R.monstres[(kRegion - 1) % R.monstres.length];
-  return { ...m, echelle: 1, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3, m.delai - .2 * (n - 1) - .25 * L) };
+  return { ...m, echelle: 1, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3, m.delai - .2 * (n - 1) - .2 * L) };
 }
 const modelesRegion = id => [...new Set([...REGIONS[id].monstres, ...REGIONS[id].boss].map(m => m.m))];
 
@@ -2212,14 +2218,18 @@ function afficherVestiaire() {
   const nv = $('niveaux'); nv.innerHTML = '';
   const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = 'Niveau de l’aventure'; nv.appendChild(lab);
   const rangee = document.createElement('div'); rangee.className = 'choix';
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= NIVEAUX_AV; n++) {
     const bt = document.createElement('button'); bt.textContent = n; if (n === etat.niveauAventure) bt.className = 'actif';
     if (n > niveauMax()) { bt.disabled = true; bt.title = 'Débloque ce niveau dans Talents avec ton expérience'; bt.textContent = '🔒'; }
     bt.onclick = () => { etat.niveauAventure = n; sauver(); afficherVestiaire(); };
     rangee.appendChild(bt);
   }
   nv.appendChild(rangee);
-  const exp = document.createElement('small'); exp.textContent = etat.niveauAventure > 1 ? 'Monstres plus forts, trésors plus gros (×' + (1 + .6 * (etat.niveauAventure - 1)).toFixed(1).replace('.', ',') + ')' : 'Gagne de l’expérience pour débloquer les niveaux suivants (page Talents)'; nv.appendChild(exp);
+  const L = etat.niveauAventure, fx = x => String(+x.toFixed(1)).replace('.', ','), conseil = ARME_CONSEIL[L - 1];
+  const exp = document.createElement('small');
+  exp.textContent = (L > 1 ? 'Monstres : points de vie ×' + fx(MULT_PV[L - 1]) + ', coups ×' + fx(MULT_DEG[L - 1]) + ' · trésors ×' + fx(1 + .6 * (L - 1)) + ' · expérience ×' + fx(1 + .5 * (L - 1)) + '. '
+    : 'Gagne de l’expérience pour débloquer les niveaux suivants (page Talents). ') + 'Arme conseillée : niveau ' + conseil + ' ou plus' + (niveauCalcul() < conseil ? ' — ton arme est un peu faible pour ce niveau!' : '.');
+  nv.appendChild(exp);
   const cls = $('classes'); cls.innerHTML = '';
   for (const [id, c] of Object.entries(CLASSES)) {
     if (c.verrou) continue;
@@ -2624,15 +2634,15 @@ function afficherTalents() {
   $('xpDispo').textContent = etat.xp || 0; $('xpTotal').textContent = etat.xpTotal || 0;
   // les niveaux de difficulté
   const piste = $('pisteNiveaux'); piste.innerHTML = '';
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= NIVEAUX_AV; n++) {
     const d = document.createElement('div'), ok = n <= niveauMax(), suivant = n === niveauMax() + 1;
     d.className = 'etape' + (ok ? ' ok' : '') + (suivant ? ' suivant' : '');
-    d.innerHTML = '<span class="num">' + n + '</span><small>' + (ok ? 'débloqué' : COUT_NIVEAU[n] + ' XP') + '</small>';
+    d.innerHTML = '<span class="num">' + n + '</span><small>' + (ok ? '✓' : COUT_NIVEAU[n] + ' XP') + '</small>'; d.title = 'Arme conseillée : niveau ' + ARME_CONSEIL[n - 1];
     piste.appendChild(d);
   }
   const btN = $('debloquerNiveau'), prochain = niveauMax() + 1;
   btN.classList.remove('confirmer', 'cher');
-  if (prochain > 7) { btN.disabled = true; btN.textContent = 'Tous les niveaux sont débloqués!'; }
+  if (prochain > NIVEAUX_AV) { btN.disabled = true; btN.textContent = 'Tous les niveaux sont débloqués!'; }
   else {
     const c = COUT_NIVEAU[prochain]; btN.disabled = false;
     btN.textContent = (niveauAConfirmer ? 'Oui, débloquer le niveau ' + prochain + ' pour ' : 'Débloquer le niveau ' + prochain + ' : ') + c + ' XP' + (niveauAConfirmer ? ' ?' : '');
@@ -2664,7 +2674,7 @@ function afficherTalents() {
   }
 }
 $('debloquerNiveau').onclick = () => {
-  const n = niveauMax() + 1; if (n > 7) return;
+  const n = niveauMax() + 1; if (n > NIVEAUX_AV) return;
   const c = COUT_NIVEAU[n]; if ((etat.xp || 0) < c) { son('erreur'); return; }
   if (!niveauAConfirmer) { niveauAConfirmer = true; talentAConfirmer = null; afficherTalents(); return; }
   niveauAConfirmer = false; etat.xp -= c; etat.niveauDebloque = n; etat.niveauAventure = n; sauver();
