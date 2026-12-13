@@ -34,6 +34,9 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Le calcul dépend de l'arme** (niveau 1 à 7) : additions simples, additions à 2 chiffres, soustractions,
   soustractions avec emprunt, multiplications (tables 2, 3, 4, 5, 10), multiplications (tables 6 à 9), calculs en 2 étapes.
 - **Niveau de l'aventure** : monstres plus forts et trésors plus gros (jusqu'au niveau de la meilleure arme possédée).
+- **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);
+  le héros et le monstre attaquent **sur place** (plus de course), animations accélérées (`VIT_HEROS` 1,6, `VIT_MONSTRE` 1,4); au corps à corps, une lame d'énergie (`vague`) file vers la cible.
+  Le chrono du monstre ne s'arrête que pendant sa propre attaque. La victoire est vérifiée à chaque coup (`verifierVictoire`).
 - **Aventure** : 5 combats par région, le 5ᵉ est un boss. Coup critique après 4 bonnes réponses de suite.
   Après chaque boss : un bonus à choisir (pour cette partie seulement), une fontaine de guérison (petit problème écrit, 3 essais),
   puis le choix du chemin (forêt → marais ou montagnes → … → cimetière hanté).
@@ -46,7 +49,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 ## Sons et musique
 
 - **Effets sonores** synthétisés avec Web Audio (`SONS`, `son(nom)`) : épée, flèche, chaque sort (lancer et impact, version critique), coups du monstre, blocage, esquive, boss qui tombe, erreur, pièces, enchantement.
-- **Musique** (`musique(nom)`, boucles sans couture) : `combat` pendant les combats ordinaires, `boss` pendant les boss; la musique baisse pendant le coffre,
+- **Musique** (`musique(nom)`, boucles sans couture) : une par page (`MUS_PAGE` : `accueil` pour l'écran titre et les profils, `vestiaire`, `forge`, `talents`), `combat` pendant les combats ordinaires, `boss` pendant les boss; la musique baisse pendant le coffre,
   s'arrête après un boss (fanfare `victoire`) ou à la défaite (fanfare `defaite`), et hors de l'aventure.
 - Boutons 🎵 (musique) et 🔊 (sons) dans l'en-tête et sur l'écran titre; réglages gardés dans `combat3d.reglages`.
 

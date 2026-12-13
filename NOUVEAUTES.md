@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.22.0
+
+Combat de maths : de nouvelles musiques pour l'écran titre, le vestiaire, la forge de Grognak et la page des talents! Les combats sont aussi plus rythmés : le héros attaque sur place, tout de suite après chaque bonne réponse, et le monstre n'attend plus que le héros ait fini pour attaquer. Attention, il faut répondre vite!
+
 ## 0.21.0
 
 Combat de maths : chaque monstre vaincu donne maintenant de l'expérience (XP)! Dans la nouvelle page Talents, dépense-la pour débloquer des niveaux d'aventure plus difficiles, ou pour apprendre des talents qui restent pour toujours : Vitalité, Force, Peau de pierre, Réflexes, Patience, Récupération, Fortune, Sagesse, Source pure et Précision. Et voici la Forge de Grognak, un orc forgeron un peu bizarre : il tape sur ton épée ou ton bâton magique pour les rendre plus forts, avec un grand éclat de lumière!

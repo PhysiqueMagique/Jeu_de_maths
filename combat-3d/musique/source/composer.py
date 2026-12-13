@@ -174,7 +174,139 @@ def defaite():
     timb.note(12 * E, 38, E * 4, 80)
     return [cor, cordes, timb], 84, 0
 
-for nom, f in [('combat', combat), ('boss', boss), ('victoire', victoire), ('defaite', defaite)]:
+
+def bar_chords(prog):  # entrée : 'G' ou ('Am','D') (deux accords dans la mesure)
+    return [c if isinstance(c, tuple) else (c,) for c in prog]
+
+# ======================= ACCUEIL : do majeur, 96 bpm, 24 mesures (thème principal) =======================
+def accueil():
+    prog = ['C','F','C','G', 'C','G','Am','F','C','G','F','G', 'F','G','Em','Am','F','G','C','C', 'Am','F','G','G']
+    mel = {0: [('R',4),('G4',2),('C5',2)], 1: [('E5',6),('D5',2)], 2: [('C5',4),('G4',4)], 3: [('B4',4),('D5',4)],
+           4: [('C5',3),('G4',1),('C5',2),('E5',2)], 5: [('D5',4),('B4',2),('G4',2)], 6: [('C5',3),('D5',1),('E5',2),('A5',2)], 7: [('A5',4),('G5',2),('F5',2)],
+           8: [('E5',3),('C5',1),('G5',4)], 9: [('G5',2),('F5',2),('E5',2),('D5',2)], 10: [('C5',2),('D5',2),('E5',2),('F5',2)], 11: [('G5',8)],
+           12: [('A5',3),('G5',1),('F5',2),('A5',2)], 13: [('G5',4),('D5',4)], 14: [('E5',3),('G5',1),('B5',4)], 15: [('A5',4),('E5',4)],
+           16: [('F5',3),('G5',1),('A5',2),('C6',2)], 17: [('B5',4),('D6',4)], 18: [('C6',6),('G5',2)], 19: [('C6',8)],
+           20: [('A4',4),('C5',4)], 21: [('F5',4),('E5',4)], 22: [('D5',4),('B4',4)], 23: [('G4',8)]}
+    trp, cor, choeur, cordes, celli, harpe, timb, bat = Piste(0, 56), Piste(1, 60), Piste(2, 52), Piste(3, 48), Piste(4, 42), Piste(5, 46), Piste(6, 47), Piste(9)
+    for pp in (trp, cor, choeur, cordes, celli, harpe, timb): pp.cc(0, 91, 70); pp.cc(0, 7, 100)
+    choeur.cc(0, 7, 80); harpe.cc(0, 7, 85); cordes.cc(0, 10, 70); cor.cc(0, 10, 50); harpe.cc(0, 10, 40)
+    for b, ch in enumerate(prog):
+        t = b * BAR; r, iv = accord(ch); plein = 12 <= b < 20
+        for h in voix(ch, 55, 74)[:4]: cordes.note(t, h, BAR - 20, 70 if plein else 58)
+        rac = 36 + r if 36 + r >= 36 else 48 + r
+        for k in range(4): celli.note(t + k * 2 * E, rac + (12 if k % 2 else 0), 2 * E - 30, 82 if k == 0 else 66)
+        if 4 <= b < 20:
+            arp = voix(ch, 60, 84)
+            for k in range(8): harpe.note(t + k * E, arp[(k * 2) % len(arp)] if k < 4 else arp[(7 - k) * 2 % len(arp)], E * 2, 66)
+        if plein:
+            for h in voix(ch, 60, 72)[:3]: choeur.note(t, h, BAR - 20, 62)
+            bat.note(t, 36, E, 80); bat.note(t + 4 * E, 36, E, 70)
+        timb.note(t, 36 + r if 36 + r >= 40 else 48 + r, E * 2, 92 if b % 4 == 0 else 72)
+        if b in (3, 11, 19, 23):
+            for k in range(8): timb.note(t + BAR // 2 + k * E // 2, 36 + r if 36 + r >= 40 else 48 + r, E // 2, 50 + k * 7)
+            bat.note(t + BAR // 2, 49, BAR // 2, 40)
+        if b in (4, 12): bat.note(t, 49, BAR, 96)
+    for b in range(24):
+        t = b * BAR; m = mel[b]
+        if b < 4 or b >= 20: melodie(cor, t, m, 86)
+        elif b < 12: melodie(trp, t, m, 90); melodie(cor, t, m, 72, -12)
+        else: melodie(trp, t, m, 98); melodie(cor, t, m, 84, -12); melodie(choeur, t, m, 54)
+    return [trp, cor, choeur, cordes, celli, harpe, timb, bat], 96, 24
+
+# ======================= VESTIAIRE : sol majeur, 100 bpm, 24 mesures (calme, joyeux) =======================
+def vestiaire():
+    A = ['G','Em','C','D','G','Em',('Am','D'),'G']
+    B = ['C','D','Bm','Em','Am','D','G','D']
+    prog = A + B + A
+    melA = [[('B4',2),('D5',2),('G5',3),('F#5',1)], [('E5',4),('B4',4)], [('C5',2),('E5',2),('G5',2),('E5',2)], [('F#5',4),('D5',4)],
+            [('B4',2),('D5',2),('G5',3),('A5',1)], [('B5',4),('G5',4)], [('A5',2),('G5',2),('F#5',2),('E5',2)], [('G5',6),('R',2)]]
+    melB = [[('E5',3),('F#5',1),('G5',4)], [('A5',3),('G5',1),('F#5',4)], [('D5',2),('F#5',2),('B5',4)], [('G5',4),('E5',4)],
+            [('C6',3),('B5',1),('A5',2),('G5',2)], [('F#5',4),('A5',4)], [('G5',2),('B5',2),('D6',2),('B5',2)], [('A5',6),('R',2)]]
+    flute, violon, guit, pizz, cordes, bat = Piste(0, 73), Piste(1, 40), Piste(2, 24), Piste(3, 45), Piste(4, 49), Piste(9)
+    for pp in (flute, violon, guit, pizz, cordes): pp.cc(0, 91, 60); pp.cc(0, 7, 100)
+    cordes.cc(0, 7, 70); guit.cc(0, 10, 44); violon.cc(0, 10, 76)
+    for b, chs in enumerate(bar_chords(prog)):
+        t = b * BAR; n = len(chs)
+        for i, ch in enumerate(chs):
+            t0, L = t + i * BAR // n, BAR // n
+            r, iv = accord(ch)
+            for h in voix(ch, 55, 71)[:3]: cordes.note(t0, h, L - 20, 52)
+            arp = voix(ch, 50, 67)
+            for k in range(L // E): guit.note(t0 + k * E, arp[[0, 2, 1, 3, 2, 1, 3, 2][k % 8] % len(arp)], E * 2, 72 if k % 2 == 0 else 60)
+            rac = 36 + r if 36 + r >= 40 else 48 + r
+            pizz.note(t0, rac, E, 84)
+            if L == BAR: pizz.note(t0 + 4 * E, rac + 7, E, 74)
+        for k in range(8): bat.note(t + k * E, 70, E // 2, 42 + (12 if k % 2 == 0 else 0))
+        bat.note(t, 35, E, 62)
+        if 8 <= b < 16:
+            for k in (2, 6): bat.note(t + k * E, 54, E, 50)
+    for b in range(24):
+        t = b * BAR
+        if b < 8: melodie(flute, t, melA[b], 80)
+        elif b < 16: melodie(flute, t, melB[b - 8], 84); melodie(violon, t, melB[b - 8], 60, -12)
+        else: melodie(violon, t, melA[b - 16], 80); melodie(flute, t, melA[b - 16], 62, 12)
+    return [flute, violon, guit, pizz, cordes, bat], 100, 24
+
+# ======================= FORGE : la mineur, 116 bpm, 16 mesures (gigue de forgeron) =======================
+def forgeM():
+    prog = ['Am','Am','G','G','F','G','Am','E'] * 2
+    mel = [[('A4',1),('B4',1),('C5',1),('E5',1),('A5',2),('E5',2)], [('G5',1),('F5',1),('E5',1),('D5',1),('C5',2),('A4',2)],
+           [('B4',1),('C5',1),('D5',1),('G5',1),('B5',2),('G5',2)], [('A5',1),('G5',1),('F5',1),('E5',1),('D5',4)],
+           [('C5',1),('D5',1),('F5',1),('A5',1),('C6',2),('A5',2)], [('B5',1),('A5',1),('G5',1),('F5',1),('D5',2),('B4',2)],
+           [('C5',1),('E5',1),('A5',1),('E5',1),('C5',1),('E5',1),('A5',2)], [('G#5',2),('B5',2),('E5',4)]]
+    violon, accord_, tuba, flute, bat = Piste(0, 40), Piste(1, 21), Piste(2, 58), Piste(3, 75), Piste(9)
+    for pp in (violon, accord_, tuba, flute): pp.cc(0, 91, 45); pp.cc(0, 7, 100)
+    accord_.cc(0, 7, 78); flute.cc(0, 7, 80); accord_.cc(0, 10, 44); violon.cc(0, 10, 80)
+    for b, ch in enumerate(prog):
+        t = b * BAR; r, iv = accord(ch); fort = b >= 8
+        rac = 36 + r if 36 + r >= 36 else 48 + r
+        if rac > 45: rac -= 12
+        tuba.note(t, rac, E * 2 - 40, 92); tuba.note(t + 4 * E, rac + 7, E * 2 - 40, 84)
+        for k in (2, 6):
+            for h in voix(ch, 57, 69)[:3]: accord_.note(t + k * E, h, E + 40, 74)
+        # l'enclume : triangle + agogo
+        for k in ([0, 3, 4, 6] if fort else [0, 4]):
+            bat.note(t + k * E, 81, E, 80 if k in (0, 4) else 60); bat.note(t + k * E, 67, E // 2, 70 if k in (0, 4) else 54)
+        bat.note(t, 36, E, 88); bat.note(t + 4 * E, 36, E, 80)
+        for k in (2, 6): bat.note(t + k * E, 54, E, 58 if fort else 44)
+        if fort:
+            for k in range(8): bat.note(t + k * E, 42, E // 2, 40)
+    for b in range(16):
+        t = b * BAR
+        melodie(violon, t, mel[b % 8], 88 if b < 8 else 94, 0, .8)
+        if b >= 8: melodie(flute, t, mel[b % 8], 60, 12, .8)
+    return [violon, accord_, tuba, flute, bat], 116, 16
+
+# ======================= TALENTS : mi mineur, 76 bpm, 16 mesures (sanctuaire mystérieux) =======================
+def talents():
+    prog = ['Em','C','G','D','Em','C','Am','B'] * 2
+    longues = ['E5','E5','D5','F#5','G5','E5','C5','D#5']
+    mel = [[('E5',2),('G5',2),('B5',4)], [('C6',4),('B5',2),('G5',2)], [('D6',4),('B5',4)], [('A5',6),('F#5',2)],
+           [('G5',2),('B5',2),('E6',4)], [('D6',2),('C6',2),('B5',4)], [('C6',2),('B5',2),('A5',2),('E5',2)], [('D#6',4),('B5',4)]]
+    nappe, choeur, celesta, harpe, glock, flute, cordes = Piste(0, 89), Piste(1, 52), Piste(2, 8), Piste(3, 46), Piste(4, 9), Piste(5, 73), Piste(6, 49)
+    for pp in (nappe, choeur, celesta, harpe, glock, flute, cordes): pp.cc(0, 91, 100); pp.cc(0, 93, 60); pp.cc(0, 7, 100)
+    choeur.cc(0, 7, 70); celesta.cc(0, 7, 78); glock.cc(0, 7, 70); flute.cc(0, 7, 76); cordes.cc(0, 7, 72)
+    celesta.cc(0, 10, 40); harpe.cc(0, 10, 84)
+    for b, ch in enumerate(prog):
+        t = b * BAR; r, iv = accord(ch)
+        for h in voix(ch, 52, 67)[:3]: nappe.note(t, h, BAR - 10, 64)
+        if b >= 8:
+            for h in voix(ch, 60, 72)[:3]: choeur.note(t, h, BAR - 10, 54)
+        for h in voix(ch, 40, 52)[:1]: cordes.note(t, h, BAR - 10, 70)
+        arp = voix(ch, 72, 91)
+        for k in range(8): celesta.note(t + k * E, arp[[0, 2, 1, 3, 2, 4, 3, 1][k] % len(arp)], E * 2, 56 + (8 if k == 0 else 0))
+        hp = voix(ch, 48, 79)
+        for k, h in enumerate(hp[:8]): harpe.note(t + k * E // 2, h, BAR, 58 + k * 3)
+    for b in range(16):
+        t = b * BAR
+        if b < 8: flute.note(t, p(longues[b]), BAR - 60, 62)
+        else: melodie(glock, t, mel[b - 8], 70); melodie(flute, t, mel[b - 8], 50, -12)
+    return [nappe, choeur, celesta, harpe, glock, flute, cordes], 76, 16
+
+import sys as _s
+CHOIX = _s.argv[1:] or ['combat', 'boss', 'victoire', 'defaite']
+TOUS = {'combat': combat, 'boss': boss, 'victoire': victoire, 'defaite': defaite, 'accueil': accueil, 'vestiaire': vestiaire, 'forge': forgeM, 'talents': talents}
+for nom, f in [(n, TOUS[n]) for n in CHOIX]:
     pistes, tempo, mesures = f()
     if mesures:  # boucle jouée deux fois : on garde la 2e moitié (queue de réverb incluse) pour une boucle sans couture
         L = mesures * BAR

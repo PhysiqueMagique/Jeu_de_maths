@@ -1241,7 +1241,7 @@ function lancer(depart, arrivee, { couleurs = PALETTES.feu, grand = false, echel
     for (let i = 0; i < 14; i++) flamme(depart, { v: aleaDir(2 + Math.random() * 2), taille: .25, vie: .3, couleurs, monte: .5 });
   }
   return new Promise(r => projectiles.push({ g, couches, tailles: t, depart: depart.clone(), arrivee: arrivee.clone(), t: 0,
-    duree: grand ? .34 : droit ? .4 : .5, droit, grand, couleurs, lum, echelle, noyau, monte, dir: arrivee.clone().sub(depart).normalize(), r }));
+    duree: grand ? .34 : droit ? .32 : .36, droit, grand, couleurs, lum, echelle, noyau, monte, dir: arrivee.clone().sub(depart).normalize(), r }));
 }
 
 // ================= Sorts : un projectile et un impact par élément =================
@@ -1400,7 +1400,7 @@ function effetEnchantement() {
   jouer(heros, 'Cheer', { une: true }).then(() => { if (mode === 'vestiaire') jouer(heros, poseRepos(heros)); });
 }
 function auraArme(dt) { // petites étincelles autour des armes enchantées
-  if (!heros || !heros.racine.visible || !heros.pieces.droite || occupe || !(mode === 'vestiaire' || mode === 'aventure')) return;
+  if (!heros || !heros.racine.visible || !heros.pieces.droite || herosAttaque || !(mode === 'vestiaire' || mode === 'aventure')) return;
   const o = obj(choix.droite), magique = o.magie && (o.niveau || 1) >= 3;
   if (!o.etincelles && !magique) return;
   if (Math.random() > dt * (o.etincelles ? 14 : 8)) return;
@@ -1437,94 +1437,115 @@ async function reculer(ac, x) {
   await tween(Math.abs(x - x0) / 4.5, p => { ac.racine.position.x = x0 + (x - x0) * lisse(p); if (ac.aura) ac.aura.position.x = ac.racine.position.x; });
 }
 const ecart = () => 1.35 + (monstre.rayon - 1) * .9;
+// Les attaques ne mettent jamais le temps en pause : chaque bonne réponse relance l'attaque du héros (sans marcher),
+// et le monstre attaque dès que son temps est écoulé, sur place lui aussi.
+const VIT_HEROS = 1.6, VIT_MONSTRE = 1.4;
+let jetonHeros = 0, herosAttaque = false;
+const TEX_CROISSANT = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
+  g.shadowColor = '#fff'; g.shadowBlur = 10; g.fillStyle = '#fff';
+  g.beginPath(); g.arc(-28, 64, 76, -.95, .95); g.arc(-46, 64, 70, .9, -.9, true); g.closePath(); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+function vague(a, b, { couleur = 0xdff3ff, taille = 1, duree = .14, gauche = false } = {}) { // lame d'énergie qui file vers la cible
+  const s = sprite(TEX_CROISSANT, couleur, 1, 1); s.scale.set(.55 * taille, 1.1 * taille, 1); if (gauche) s.material.rotation = Math.PI;
+  const s2 = sprite(TEX_CROISSANT, 0xffffff, 1, .9); s2.scale.set(.35 * taille, .8 * taille, 1); if (gauche) s2.material.rotation = Math.PI;
+  scene.add(s, s2);
+  return tween(duree, q => {
+    const p = a.clone().lerp(b, q); s.position.copy(p); s2.position.copy(p);
+    if (Math.random() < .8) flamme(p.clone().add(aleaDir(.15 * taille)), { taille: .18 * taille, vie: .2, couleurs: [0xffffff, couleur, couleur], monte: 0 });
+  }).then(() => { scene.remove(s, s2); s.material.dispose(); s2.material.dispose(); });
+}
+function verifierVictoire() { if (!fini && enCours && pvM <= 0) victoire(); }
 async function attaqueHeros() {
-  occupe = true;
-  const mo = monstre, parti = () => monstre !== mo || !enCours;
+  const id = ++jetonHeros; herosAttaque = true;
+  const mo = monstre, parti = () => monstre !== mo || !enCours || fini;
+  const dernier = () => id === jetonHeros;
   const s = stats(), crit = serie >= s.critA;
   if (crit) serie = 0;
   const deg = Math.round(s.degats * (crit ? 2 : 1) * (.9 + Math.random() * .2));
   const impact = () => {
+    if (parti()) return;
     pvM -= deg; toucher(monstre, 0xffffff);
     if (s.vampire && pvH > 0) { pvH = Math.min(s.pvMax, pvH + s.vampire); texte(torse(heros).add(new THREE.Vector3(0, .7, 0)), '+' + s.vampire, '#8affb8'); }
     majBarres();
     const p = torse(monstre); etincelles(p, crit ? [0xfff3a0, 0xffc83a, 0xff8a2e] : [0xffffff, 0xffe9a8], crit ? 30 : 16, crit ? 4 : 3);
     texte(p.clone().add(new THREE.Vector3(0, .6, 0)), (crit ? 'CRITIQUE! ' : '') + deg, crit ? '#ffd84a' : '#ffffff', crit);
     if (crit) secousse = Math.max(secousse, .25);
-    if (pvM > 0) jouer(monstre, monstre.P.touche, { une: true, fondu: .05 }).then(() => { if (monstre && !monstre.occupe && pvM > 0) jouer(monstre, poseRepos(monstre)); });
+    if (pvM > 0 && !mo.occupe) jouer(mo, mo.P.touche, { une: true, fondu: .05, vitesse: 1.4 }).then(() => { if (monstre === mo && !mo.occupe && pvM > 0 && !fini) jouer(mo, poseRepos(mo)); });
+    verifierVictoire();
   };
+  const auRepos = anim => Promise.resolve(anim).then(() => { if (dernier() && !parti()) { herosAttaque = false; jouer(heros, poseRepos(heros), { fondu: .15 }); } });
   if (s.magie) {
     const nomAnim = 'Spellcast_Shoot', d = duree(heros, nomAnim), el = elementHeros(), S = SORTS[el];
+    let anim;
     if (crit) {
-      jouer(heros, nomAnim, { une: true, fondu: .1, vitesse: .55 });
-      await charger(heros, d * .42 / .55, PAL_EL[el]);
-      heros.actions[nomAnim].setEffectiveTimeScale(1.2);
+      anim = jouer(heros, nomAnim, { une: true, fondu: .08, vitesse: .6 });
+      await charger(heros, .5, PAL_EL[el]);
+      if (heros.actions[nomAnim]) heros.actions[nomAnim].setEffectiveTimeScale(VIT_HEROS);
     } else {
-      jouer(heros, nomAnim, { une: true, fondu: .1 });
-      await pause(d * .42);
+      anim = jouer(heros, nomAnim, { une: true, fondu: .06, vitesse: VIT_HEROS });
+      await pause(d * .42 / VIT_HEROS);
     }
+    auRepos(anim);
+    if (parti()) return;
     const cible = torse(monstre), sons = SON_EL[el];
     if (sons[0]) son(sons[0], crit);
     await S.lancer(boutArme(heros), cible, crit, monstre);
-    if (parti()) { occupe = false; return; }
+    if (parti()) return;
     S.impact(cible, crit, monstre); son(sons[1], crit);
     impact();
-    await pause(.35);
-    jouer(heros, poseRepos(heros));
   } else if (s.tir) {
     const nomAnim = DEUX_MAINS() ? '2H_Ranged_Shoot' : '1H_Ranged_Shoot';
-    if (crit) await chargerLame(heros, .6);
-    if (parti()) { occupe = false; return; }
-    const fin = jouer(heros, nomAnim, { une: true, fondu: .08 });
-    await pause(duree(heros, nomAnim) * .3);
+    if (crit) await chargerLame(heros, .45);
+    if (parti()) { eteindreArme(heros); return; }
+    const anim = jouer(heros, nomAnim, { une: true, fondu: .06, vitesse: VIT_HEROS });
+    auRepos(anim).then(() => { if (crit) eteindreArme(heros); });
+    await pause(duree(heros, nomAnim) * .3 / VIT_HEROS);
     son('fleche');
     await tirerFleche(boutArme(heros), torse(monstre), crit);
-    if (parti()) { occupe = false; eteindreArme(heros); return; }
+    if (parti()) return;
     son(crit ? 'coupCrit' : 'flecheTouche');
     if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
     impact();
-    await fin; if (crit) eteindreArme(heros);
-    jouer(heros, poseRepos(heros));
   } else {
-    if (crit) await chargerLame(heros, .7);
-    if (parti()) { occupe = false; trainee = null; return; }
-    await courir(heros, monstre.racine.position.x - ecart(), crit ? 1.9 : 1);
-    if (parti()) { occupe = false; return; }
-    const nomAnim = DEUX_MAINS() ? '2H_Melee_Attack_Chop' : (crit ? '1H_Melee_Attack_Slice_Diagonal' : (serie % 2 ? '1H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'));
-    const v = crit ? .95 : 1.15;
-    const fin = jouer(heros, nomAnim, { une: true, fondu: .08, vitesse: v });
+    if (crit) await chargerLame(heros, .45);
+    if (parti()) { trainee = null; eteindreArme(heros); return; }
+    const nomAnim = DEUX_MAINS() ? '2H_Melee_Attack_Chop' : (crit ? '1H_Melee_Attack_Slice_Diagonal' : (id % 2 ? '1H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'));
+    const v = crit ? 1.15 : VIT_HEROS, d = duree(heros, nomAnim);
+    const anim = jouer(heros, nomAnim, { une: true, fondu: .06, vitesse: v });
+    auRepos(anim).then(() => { if (crit) eteindreArme(heros); });
     if (crit) trainee = { ac: heros, avant: boutArme(heros) };
-    pause(duree(heros, nomAnim) * .2 / v).then(() => son('epee'));
-    await pause(duree(heros, nomAnim) * .38 / v);
-    if (parti()) { occupe = false; trainee = null; eteindreArme(heros); return; }
+    pause(d * .2 / v).then(() => son('epee'));
+    await pause(d * .38 / v);
+    if (crit) trainee = null;
+    if (parti()) return;
+    const c = rang(choix.droite) ? couleurArme() : (crit ? 0xffe8a0 : 0xdff3ff);
+    await vague(torse(heros).add(new THREE.Vector3(.5, .1, 0)), torse(monstre), { couleur: c, taille: crit ? 1.7 : 1.1, duree: crit ? .16 : .13 });
+    if (parti()) return;
     son(crit ? 'coupCrit' : 'coup');
     if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
     impact();
-    if (crit) { await pause(.15); trainee = null; }
-    await fin;
-    if (crit) eteindreArme(heros);
-    await reculer(heros, X_HEROS);
-    jouer(heros, poseRepos(heros));
   }
-  if (parti()) { occupe = false; return; }
-  if (pvM <= 0) await victoire();
-  occupe = false;
 }
 async function attaqueMonstre() {
+  const mo = monstre; if (!mo || mo.occupe) return;
   journal.push('monstre attaque');
-  occupe = true; monstre.occupe = true;
-  const m = mCourant, s = stats(), P = monstre.P, mo = monstre, parti = () => monstre !== mo || !enCours;
+  mo.occupe = true;
+  const m = mCourant, s = stats(), P = mo.P, parti = () => monstre !== mo || !enCours || fini;
   const esquive = Math.random() < s.esquive, bloque = !esquive && Math.random() < s.bloc;
   const deg = Math.round(m.degats * (1 - s.armure) * (.9 + Math.random() * .2));
+  const reagir = nom => { if (!herosAttaque) jouer(heros, nom, { une: true, fondu: .05, vitesse: 1.3 }).then(() => { if (pvH > 0 && !herosAttaque && !fini) jouer(heros, poseRepos(heros)); }); };
   const impact = () => {
+    if (parti()) return;
     const p = torse(heros), haut = p.clone().add(new THREE.Vector3(0, .6, 0));
     if (esquive) {
       son('esquive'); texte(haut, 'ESQUIVÉ!', '#c9f7c0');
-      const x0 = heros.racine.position.x; tween(.35, q => { heros.racine.position.x = x0 - Math.sin(q * Math.PI) * .7; });
+      const x0 = heros.racine.position.x; tween(.3, q => { heros.racine.position.x = x0 - Math.sin(q * Math.PI) * .6; });
       return;
     }
     if (bloque) {
-      son('bloque');
-      jouer(heros, 'Block', { une: true, fondu: .05 }).then(() => { if (pvH > 0) jouer(heros, poseRepos(heros)); });
+      son('bloque'); reagir('Block');
       texte(haut, 'BLOQUÉ!', '#9fd3ff'); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0x9fd3ff], 14);
       if (s.riposte) { pvM -= s.riposte; majBarres(); toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
       return;
@@ -1533,46 +1554,44 @@ async function attaqueMonstre() {
     if (s.epines) { pvM -= s.epines; toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Épines ' + s.epines, '#ffd0a0'); }
     majBarres();
     texte(haut, '-' + deg, '#ff7070');
-    jouer(heros, 'Hit_A', { une: true, fondu: .05 }).then(() => { if (pvH > 0) jouer(heros, poseRepos(heros)); });
+    reagir('Hit_A');
   };
   if (m.magie) {
-    jouer(monstre, P.sort, { une: true, fondu: .1 });
-    await pause(duree(monstre, P.sort) * .42);
-    const cible = torse(heros), coul = m.couleurs || PALETTES.ombre;
-    son('ombreLance');
-    await lancer(boutArme(monstre), cible, { couleurs: coul, grand: !!m.boss });
-    if (parti()) { occupe = false; return; }
-    explosion(cible, !!m.boss, coul); son('ombreImpact', !!m.boss);
-    impact(); await pause(.4);
-    if (parti()) { occupe = false; return; }
-    jouer(monstre, poseRepos(monstre));
+    const anim = jouer(mo, P.sort, { une: true, fondu: .08, vitesse: VIT_MONSTRE });
+    await pause(duree(mo, P.sort) * .42 / VIT_MONSTRE);
+    if (!parti()) {
+      const cible = torse(heros), coul = m.couleurs || PALETTES.ombre;
+      son('ombreLance');
+      await lancer(boutArme(mo), cible, { couleurs: coul, grand: !!m.boss });
+      if (!parti()) { explosion(cible, !!m.boss, coul); son('ombreImpact', !!m.boss); impact(); }
+    }
+    await Promise.race([anim, pause(.6)]);
   } else {
-    await courir(monstre, heros.racine.position.x + ecart(), .9);
-    if (parti()) { occupe = false; return; }
     const nomAnim = (m.boss && P.attaqueBoss) || (m.arme && P.attaqueArme) || P.attaque;
-    const v = m.boss ? .85 : 1;
-    const fin = jouer(monstre, nomAnim, { une: true, fondu: .08, vitesse: v });
-    await pause(duree(monstre, nomAnim) * .42 / v);
-    if (parti()) { occupe = false; return; }
-    if (m.boss) { onde(heros.racine.position.clone().add(new THREE.Vector3(.6, 0, 0)), m.aura || 0xffb070); secousse = Math.max(secousse, .3); }
-    impact();
-    await Promise.race([fin, pause(duree(monstre, nomAnim) / v)]);
-    if (parti()) { occupe = false; return; }
-    await reculer(monstre, monstre.xMaison);
-    if (parti()) { occupe = false; return; }
-    jouer(monstre, poseRepos(monstre));
+    const v = m.boss ? 1.15 : VIT_MONSTRE, d = duree(mo, nomAnim);
+    const anim = jouer(mo, nomAnim, { une: true, fondu: .06, vitesse: v });
+    await pause(d * .42 / v);
+    if (!parti()) {
+      await vague(torse(mo).add(new THREE.Vector3(-.5 * (mo.rayon || 1), 0, 0)), torse(heros), { couleur: m.aura || 0xff9a7a, taille: m.boss ? 1.8 : 1.15, duree: .15, gauche: true });
+      if (!parti()) {
+        if (m.boss) { onde(heros.racine.position.clone().add(new THREE.Vector3(.6, 0, 0)), m.aura || 0xffb070); secousse = Math.max(secousse, .3); }
+        impact();
+      }
+    }
+    await Promise.race([anim, pause(d / v)]);
   }
-  monstre.occupe = false;
-  if (pvH <= 0) {
+  if (monstre !== mo) return;
+  mo.occupe = false;
+  if (!fini && pvM > 0) jouer(mo, poseRepos(mo), { fondu: .15 });
+  if (pvH <= 0 && !fini && enCours) {
     const ange = bonusActifs.find(b => b.ange && !b.utilise);
-    if (!ange) { await defaite(); occupe = false; return; }
+    if (!ange) { herosAttaque = false; await defaite(); return; }
     ange.utilise = true; pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
     const p = torse(heros); eclairLumineux(p, 0xfff6d0, 40, 8, 1); flashEcran(.25);
     for (let i = 0; i < 30; i++) flamme(p.clone().add(aleaDir(.6)), { v: new THREE.Vector3(0, 2, 0).add(aleaDir(.5)), taille: .3, vie: 1, couleurs: [0xffffff, 0xfff3b0, 0xffd060], monte: .5 });
     texte(p.clone().add(new THREE.Vector3(0, .8, 0)), 'Ange gardien!', '#fff3b0', true); son('ange');
   }
-  if (pvM <= 0) await victoire();
-  occupe = false;
+  verifierVictoire();
 }
 async function victoire() {
   journal.push('victoire ' + combat);
@@ -1611,7 +1630,7 @@ const reglages = banque.reglages;
 const VOL_MUSIQUE = .5, VOL_SONS = .9;
 function initAudio() {
   try {
-    if (!audio) construireAudio(new AudioContext());
+    if (!audio) { construireAudio(new AudioContext()); setTimeout(() => { if (MUS_PAGE[mode]) musique(MUS_PAGE[mode], 1.5); }); }
     if (audio.state === 'suspended') audio.resume();
   } catch { audio = null; }
   return audio;
@@ -1689,7 +1708,8 @@ function son(type, ...args) {
   try { SONS[type](audio.currentTime + .01, ...args); } catch {}
 }
 // --- Musique ---
-const MUSIQUES = { combat: 'musique/combat.ogg', boss: 'musique/boss.ogg', victoire: 'musique/victoire.ogg', defaite: 'musique/defaite.ogg' };
+const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'forge', 'talents'].map(n => [n, 'musique/' + n + '.ogg']));
+const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', forge: 'forge', talents: 'talents' };
 const tampons = {};
 function tampon(nom) {
   if (!tampons[nom] && initAudio()) tampons[nom] = fetch(MUSIQUES[nom]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -1960,7 +1980,7 @@ function montrerMessage(html, boutons) {
 function cacherMessage() { $('message').style.display = 'none'; }
 function lancerCombat() {
   cacherMessage();
-  mCourant = monstreDuCombat(combat); pvM = mCourant.pv; serie = 0; fini = false; tempsMonstre = 0; occupe = false; enAttente = false; phase = 'combat';
+  mCourant = monstreDuCombat(combat); pvM = mCourant.pv; serie = 0; fini = false; tempsMonstre = 0; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
   installerMonstre(mCourant);
   heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros));
   majBarres(); nouvelleQuestion(); aide('');
@@ -2452,10 +2472,10 @@ $('ameliorer').onclick = async () => {
   if (!forgeAConfirmer) { forgeAConfirmer = true; dire(DIRE.confirmer(texteArgent(cout))); afficherForge(); return; }
   forgeAConfirmer = false; etat.cuivre -= cout; etat.enchant[id] = r + 1;
   if (CLASSES[choix.heros].base.droite === id) choix.droite = id;
-  sauver(); son('piece'); forgeOccupee = true; afficherForge();
+  sauver(); son('piece'); forgeOccupee = true; afficherForge(); volumeMusique(.3);
   dire('Hmmf! Grognak se concentre…');
   await animationForge(id);
-  forgeOccupee = false; afficherForge();
+  forgeOccupee = false; afficherForge(); volumeMusique(1, 1.5);
   dire(rang(id) >= RANG_MAX ? DIRE.max : choisirIn(DIRE.fini));
 };
 async function animationForge(id) {
@@ -2592,7 +2612,7 @@ function afficherVue(v) {
     return;
   }
   mode = v; cacherMessage();
-  if (v !== 'aventure') musique(null); else { tampon('combat'); tampon('boss'); }
+  if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein);
   for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletForge', 'forge'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
@@ -2647,13 +2667,11 @@ function boucle() {
   const qVisible = mode === 'aventure' && (zone.classList.contains('fontaine') || (phase === 'combat' && !fini));
   if (qVisible !== zone.classList.contains('q-visible')) zone.classList.toggle('q-visible', qVisible);
   if (mode === 'aventure' && !fini && monstre) {
-    if (enAttente && !occupe) valider();
-    if (!occupe) {
-      tempsMonstre += dt; const d = Math.max(3, mCourant.delai + stats().temps);
-      if (tempsMonstre >= d) { tempsMonstre = 0; attaqueMonstre(); }
-      $('chrono').style.width = (tempsMonstre / d * 100) + '%';
-      $('sec').textContent = Math.ceil(d - tempsMonstre);
-    }
+    if (enAttente) valider();
+    const d = Math.max(3, mCourant.delai + stats().temps);
+    if (!monstre.occupe) { tempsMonstre += dt; if (tempsMonstre >= d) { tempsMonstre = 0; attaqueMonstre(); } }
+    $('chrono').style.width = (Math.min(tempsMonstre, d) / d * 100) + '%';
+    $('sec').textContent = Math.max(0, Math.ceil(d - tempsMonstre));
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
