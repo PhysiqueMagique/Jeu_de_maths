@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Combat de maths 3D — maquette</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
+<title>Combat de maths 3D</title>
 <meta name="claude:search" content="Maquette jouable d'un jeu de maths en combat 3D, avec des personnages et des monstres low-poly colorés. Au vestiaire, on choisit le guerrier ou la mage et on achète de l'équipement avec les pièces d'or gagnées. Dans l'aventure, on répond à des multiplications pour attaquer des monstres, on bat un boss à chaque région, puis on choisit entre deux chemins vers de nouvelles régions. Rappelle un combat de RPG en 3D.">
 <style>
+  @font-face { font-family: "Cinzel Decorative"; font-weight: 900; font-style: normal; font-display: swap; src: url(polices/CinzelDecorative-900.woff2) format("woff2"); }
   :root { --or:#f5c542; --fond:#17192a; --carte:#23273d; --carte2:#2d3250; --texte:#f2efe6; --doux:#a9a7b8; --vert:#5bd16b; }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   * { box-sizing: border-box; min-width: 0; }
@@ -171,13 +170,95 @@
   .info-fontaine { display:none; color: #7ad8ff; font-weight: 900; font-size: clamp(10px, 1.6vw, 15px); margin: 0 0 .3em; text-transform: uppercase; letter-spacing: .03em; }
   .scene.fontaine .info-fontaine { display:block; }
   .scene.fontaine .bloc.d { display:none; }
+
+  /* ---------- Accueil ---------- */
+  body.plein-ecran { overflow: hidden; }
+  body.plein-ecran header, body.plein-ecran .credits { display: none; }
+  .vue.accueil { position: fixed; inset: 0; z-index: 5; background: #0d0f1a; }
+  #cadreAccueil { position: absolute; inset: 0; }
+  .scene.plein { aspect-ratio: auto; height: 100%; border-radius: 0; box-shadow: none; }
+  .scene.plein .hud { display: none; }
+  .voile { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(#0b0d1ccc, #0b0d1a33 34%, #0000 55%, #0b0d1a55 82%, #0b0d1acc), radial-gradient(ellipse at 50% 60%, #0000 45%, #05060d88); }
+  .ecran-titre, .ecran-profils { position: absolute; inset: 0; }
+  .ecran-titre { display: flex; flex-direction: column; align-items: center; pointer-events: none; padding-top: max(3vh, 14px); text-align: center; }
+  .ecran-titre[hidden], .ecran-profils[hidden] { display: none; }
+  .ecran-titre > * { pointer-events: auto; }
+  .titre-jeu { font-family: "Cinzel Decorative", Georgia, serif; font-weight: 900; line-height: .9; display: flex; flex-direction: column; align-items: center;
+    filter: drop-shadow(0 4px 0 #5a3206) drop-shadow(0 8px 18px #000a); animation: titre-entree 1.1s cubic-bezier(.2,1.4,.4,1) both; }
+  .titre-jeu span { background: linear-gradient(#fff6c8 10%, #ffd34a 45%, #e0901a 70%, #ffe27a 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 1px #7a4a0a; }
+  .titre-jeu .sur { font-size: clamp(22px, 4.6vw, 54px); letter-spacing: .06em; }
+  .titre-jeu .maths { font-size: clamp(54px, 12vw, 150px); letter-spacing: .02em; }
+  @keyframes titre-entree { from { opacity: 0; transform: translateY(-30px) scale(.85); } to { opacity: 1; transform: none; } }
+  .devise { margin: .5em 0 0; font-weight: 800; font-size: clamp(14px, 2vw, 22px); color: #fff; text-shadow: 0 2px 6px #000, 0 0 2px #000; animation: apparait .8s .5s both; }
+  @keyframes apparait { from { opacity: 0; } to { opacity: 1; } }
+  .jouer { margin-top: auto; margin-bottom: .2em; font-family: "Cinzel Decorative", Georgia, serif; font-weight: 900; font-size: clamp(22px, 3.4vw, 38px); letter-spacing: .05em;
+    padding: .35em 1.6em .45em; border-radius: 99px; color: #3a2204; background: linear-gradient(#fff1a8, #ffd34a 45%, #e09a1e); border: 3px solid #fff6c8;
+    box-shadow: 0 6px 0 #8a5208, 0 10px 26px #000a, 0 0 0 0 #ffd84a88; animation: apparait .6s .8s both, appel 2s 1.4s ease-in-out infinite; }
+  .jouer:hover { filter: brightness(1.08); }
+  .jouer:active { transform: translateY(3px); box-shadow: 0 3px 0 #8a5208, 0 6px 16px #000a; }
+  @keyframes appel { 0%, 100% { box-shadow: 0 6px 0 #8a5208, 0 10px 26px #000a, 0 0 0 0 #ffd84a66; } 50% { box-shadow: 0 6px 0 #8a5208, 0 10px 26px #000a, 0 0 0 14px #ffd84a00; } }
+  .indice-entree { color: #ffffffb0; font-size: .85rem; font-weight: 700; text-shadow: 0 1px 3px #000; margin-bottom: max(5vh, 18px); animation: apparait .6s 1s both; }
+  .ancienne { position: absolute; right: 14px; bottom: 14px; min-height: 36px; font-size: .9rem; font-weight: 700; background: #141623b3; border: 1px solid #ffffff44; color: #e8e6f0; backdrop-filter: blur(4px); }
+  .note-ancienne { position: absolute; right: 14px; bottom: 58px; background: #141623e6; border: 1px solid #ffffff33; border-radius: 8px; padding: .4em .8em; font-size: .85rem;
+    opacity: 0; transform: translateY(6px); transition: .25s; pointer-events: none; }
+  .note-ancienne.visible { opacity: 1; transform: none; }
+  @media (max-width: 600px) { .ancienne { position: static; margin-bottom: 16px; } .note-ancienne { bottom: 64px; right: 50%; transform: translateX(50%); } .indice-entree { margin-bottom: 10px; } }
+  @media (hover: none) { .indice-entree { visibility: hidden; } }
+  .coin-app { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+  .coin-app button { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.2rem; background: #141623b3; border: 1px solid #ffffff44; backdrop-filter: blur(4px); }
+  .coin-app button[hidden] { display: none; }
+  .bandeau-maj { position: absolute; top: 12px; left: 12px; width: min(380px, calc(100% - 130px)); display: flex; flex-direction: column; gap: 8px; text-align: left;
+    background: #141623e6; border: 2px solid var(--vert); border-radius: 12px; padding: 10px 12px; font-size: .9rem; box-shadow: 0 8px 24px #0009; }
+  .bandeau-maj[hidden] { display: none; }
+  .bandeau-maj .notes { color: var(--doux); font-size: .82rem; margin-top: 3px; max-height: 7.5em; overflow: auto; white-space: pre-line; }
+  .bandeau-maj button { align-self: flex-start; background: var(--vert); color: #10230f; }
+  /* ---------- Profils ---------- */
+  .ecran-profils { display: flex; align-items: center; justify-content: center; padding: 16px; background: #0b0d1a66; animation: apparait .3s both; }
+  .panneau-profils { width: min(760px, 100%); max-height: 100%; overflow: auto; background: #171a2ce8; border: 2px solid #f5c54266; border-radius: 18px; padding: 14px 18px 18px;
+    box-shadow: 0 20px 60px #000b; backdrop-filter: blur(6px); }
+  .tete-profils { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 12px; }
+  .tete-profils h2 { margin: 0; font-family: "Cinzel Decorative", Georgia, serif; font-size: clamp(22px, 3.4vw, 34px); color: var(--or); text-shadow: 0 2px 0 #5a3206; }
+  .tete-profils .retour { justify-self: start; min-height: 36px; font-size: .9rem; }
+  .liste-profils { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .profil { position: relative; --c: #f5c542; }
+  .profil > .choisir { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 8px 12px; border-radius: 14px;
+    background: linear-gradient(#2d3250, #23273d); border: 2px solid color-mix(in srgb, var(--c) 45%, transparent); transition: transform .15s, border-color .15s; }
+  .profil > .choisir:hover { transform: translateY(-3px); border-color: var(--c); }
+  .embleme { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 900; color: #1b1d2e;
+    background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), var(--c); border: 3px solid #fff6; box-shadow: 0 4px 0 #0006, 0 0 16px color-mix(in srgb, var(--c) 50%, transparent); }
+  .profil .nom { font-size: 1.1rem; margin-top: 4px; overflow-wrap: anywhere; }
+  .profil .cl { color: var(--doux); font-size: .8rem; }
+  .profil .monnaie { font-size: .9rem; font-weight: 800; color: var(--or); }
+  .profil .poubelle { position: absolute; top: 5px; right: 5px; min-height: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: .8rem; background: #0005; color: #fff9; }
+  .profil .poubelle:hover { background: #c0392b; color: #fff; }
+  .profil.nouveau > .choisir { border-style: dashed; border-color: #ffffff44; background: #ffffff08; justify-content: center; }
+  .profil.nouveau .embleme { background: #ffffff14; color: #fff; border-style: dashed; box-shadow: none; }
+  .profil.supprimer, .profil.formulaire { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px; border-radius: 14px; background: #2d3250; border: 2px solid #ff7a6b88; text-align: center; font-size: .95rem; }
+  .profil.formulaire { grid-column: span 2; border-color: var(--or); text-align: left; }
+  .profil .b { display: flex; gap: 6px; justify-content: center; }
+  .profil.formulaire .b { justify-content: flex-end; }
+  .profil.supprimer .oui { background: #c0392b; color: #fff; font-weight: 800; }
+  .profil.formulaire label { font-weight: 800; }
+  .profil.formulaire input { font: inherit; font-size: 1.2rem; font-weight: 700; padding: .4em .6em; border-radius: 8px; border: 2px solid #ffffff33; background: #141623; color: var(--texte); }
+  .profil.formulaire input:focus { outline: none; border-color: var(--or); }
+  .couleurs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pastille { width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%; border: 3px solid transparent; }
+  .pastille.actif { border-color: #fff; box-shadow: 0 0 0 2px #0008; }
+  .secoue { animation: secoue .35s; }
+  @keyframes secoue { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @media (max-width: 420px) { .profil.formulaire { grid-column: 1 / -1; } }
+  /* puce du profil dans l'en-tête */
+  .puce-profil { display: inline-flex; align-items: center; gap: .45em; background: #2d3250; --c: #f5c542; }
+  .puce-profil .initiale { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #1b1d2e; font-weight: 900; font-size: .85rem; }
 </style>
 </head>
 <body>
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletAv">Aventure</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletAv">Aventure</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -224,6 +305,31 @@
       </div></div>
     </div>
   </div>
+
+  <!-- Écran titre et choix du profil, par-dessus la scène 3D en plein écran -->
+  <section class="vue accueil" id="vueAccueil" hidden>
+    <div id="cadreAccueil"></div>
+    <div class="voile"></div>
+    <div class="ecran-titre" id="ecranTitre">
+      <div class="coin-app"><button id="pleinEcran" title="Plein écran (F11)" aria-label="Plein écran">⛶</button><button id="quitter" title="Quitter le jeu" aria-label="Quitter le jeu" hidden>✕</button></div>
+      <div class="bandeau-maj" id="bandeauMaj" hidden>
+        <div><b>🎁 Nouvelle version disponible!</b> <span id="majVersion"></span><div class="notes" id="majNotes"></div></div>
+        <button class="principal" id="btnMaj">Mettre à jour</button>
+      </div>
+      <div class="titre-jeu"><span class="sur">Combat de</span><span class="maths">Maths</span></div>
+      <p class="devise">Résous les calculs, terrasse les monstres!</p>
+      <button class="jouer" id="jouer">Jouer</button>
+      <div class="indice-entree">ou appuie sur Entrée</div>
+      <button class="ancienne" id="ancienne">Ancienne version du jeu</button>
+      <div class="note-ancienne" id="noteAncienne">L’ancienne version sera accessible dans l’application.</div>
+    </div>
+    <div class="ecran-profils" id="ecranProfils" hidden>
+      <div class="panneau-profils">
+        <div class="tete-profils"><button class="retour" id="retourTitre">← Retour</button><h2>Qui joue?</h2><span></span></div>
+        <div class="liste-profils" id="listeProfils"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="vue" id="vueVest">
     <div class="haut-vest">
@@ -320,14 +426,54 @@ const EMPLACEMENTS = {
 // ================= Sauvegarde (dans ce navigateur) =================
 const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const CLE = 'combatMaths.v3';
-const etat = Object.assign({ cuivre: 0, possede: ['', '1H_Sword', '1H_Wand'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1 }, lire(CLE, {}));
-for (const [id, c] of Object.entries(CLASSES)) if (!c.verrou) {
-  etat.equip[id] = Object.assign({}, c.base, etat.equip[id] || {});
-  for (const k of Object.keys(EMPLACEMENTS)) if (!etat.possede.includes(etat.equip[id][k]) || !EMPLACEMENTS[k].ids.includes(etat.equip[id][k])) etat.equip[id][k] = c.base[k];
+// Plusieurs profils; chacun garde sa propre partie (« jeu »)
+// Dans l'application Windows : section « combat3d » du fichier progres.json (Documents\Jeu de maths),
+// à côté de la sauvegarde de l'ancien jeu, à laquelle on ne touche jamais. Dans un fureteur : localStorage.
+const CLE = 'combatMaths.profils';
+const TAURI = window.__TAURI__, APP = !!(TAURI && TAURI.core);
+let fichier = null, fichierOk = false, fileEcriture = Promise.resolve();
+async function chargerBanque() {
+  if (APP) {
+    try {
+      const texte = await TAURI.core.invoke('lire_progres');
+      if (texte) {
+        try { fichier = JSON.parse(texte); }
+        catch { await TAURI.core.invoke('mettre_de_cote'); fichier = null; } // fichier abîmé : gardé à côté, jamais écrasé
+      }
+      if (!fichier || typeof fichier !== 'object' || Array.isArray(fichier)) fichier = {};
+      fichierOk = true;
+      return fichier.combat3d && typeof fichier.combat3d === 'object' ? fichier.combat3d : null;
+    } catch (e) { console.warn('Lecture de la sauvegarde impossible', e); }
+  }
+  return lire(CLE, null);
 }
-if (!CLASSES[etat.heros] || CLASSES[etat.heros].verrou) etat.heros = 'Knight';
-const sauver = () => ecrire(CLE, etat);
+function enregistrerBanque() {
+  if (APP && fichierOk) {
+    fichier.combat3d = banque; fichier.majLe = new Date().toISOString();
+    const texte = JSON.stringify(fichier, null, 2);
+    fileEcriture = fileEcriture.then(() => TAURI.core.invoke('ecrire_progres', { contenu: texte })).catch(e => console.warn('Sauvegarde impossible', e));
+  } else ecrire(CLE, banque);
+}
+const banque = (await chargerBanque()) || { version: 1, courant: null, joueurs: {} };
+if (!banque.joueurs || typeof banque.joueurs !== 'object') banque.joueurs = {};
+{ // on reprend une ancienne partie de la maquette (sans profil), s'il y en a une
+  const vieux = lire('combatMaths.v3', null);
+  if (vieux && !Object.keys(banque.joueurs).length) { banque.joueurs['p-' + Date.now().toString(36)] = { nom: 'Héros 1', couleur: '#f5c542', creeLe: Date.now(), jeu: vieux }; enregistrerBanque(); }
+}
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '1H_Wand'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1 });
+const etat = PARTIE_NEUVE();
+function chargerEtat(d) {
+  for (const k of Object.keys(etat)) delete etat[k];
+  Object.assign(etat, PARTIE_NEUVE(), JSON.parse(JSON.stringify(d || {})));
+  for (const [id, c] of Object.entries(CLASSES)) if (!c.verrou) {
+    etat.equip[id] = Object.assign({}, c.base, etat.equip[id] || {});
+    for (const k of Object.keys(EMPLACEMENTS)) if (!etat.possede.includes(etat.equip[id][k]) || !EMPLACEMENTS[k].ids.includes(etat.equip[id][k])) etat.equip[id][k] = c.base[k];
+  }
+  if (!CLASSES[etat.heros] || CLASSES[etat.heros].verrou) etat.heros = 'Knight';
+  if (etat.niveauAventure > niveauMax()) etat.niveauAventure = niveauMax();
+}
+const joueur = () => banque.joueurs[banque.courant] || null;
+const sauver = () => { const j = joueur(); if (j) { j.jeu = JSON.parse(JSON.stringify(etat)); enregistrerBanque(); } };
 // « choix » = l'équipement de la classe choisie
 const choix = new Proxy({}, {
   get: (t, k) => k === 'heros' ? etat.heros : etat.equip[etat.heros][k],
@@ -337,7 +483,7 @@ const choix = new Proxy({}, {
 const DEUX_MAINS = () => !!OBJETS[choix.droite].deuxMains;
 const niveauCalcul = () => OBJETS[choix.droite].niveau || 1;
 const niveauMax = () => Math.max(1, ...etat.possede.map(id => OBJETS[id] && OBJETS[id].niveau || 1));
-if (etat.niveauAventure > niveauMax()) etat.niveauAventure = niveauMax();
+chargerEtat(joueur() && joueur().jeu);
 // Monnaie : tout est compté en cuivre
 const decomposer = c => ({ or: Math.floor(c / 100), argent: Math.floor(c / 10) % 10, cuivre: c % 10 });
 function texteArgent(c) { const d = decomposer(c), l = []; if (d.or) l.push(d.or + ' or'); if (d.argent) l.push(d.argent + ' argent'); if (d.cuivre || !l.length) l.push(d.cuivre + ' cuivre'); return l.join(', '); }
@@ -673,7 +819,7 @@ function chargerModele(n) {
   })());
 }
 const assurer = liste => Promise.all(liste.map(chargerModele));
-const DEPART = [...Object.keys(CLASSES), ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche'];
+const DEPART = [...Object.keys(CLASSES), ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'q_Blob_Mushnub', 'q_Big_Yeti', 'q_Flying_Dragon'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -1493,6 +1639,8 @@ const cl = $('clavier');
   bt.onclick = () => touche(k); cl.appendChild(bt);
 });
 addEventListener('keydown', e => {
+  if (mode === 'accueil' && e.key === 'Enter' && !e.repeat) { e.preventDefault(); afficherVue('profils'); return; }
+  if (mode === 'profils') { if (e.key === 'Escape') afficherVue('accueil'); return; }
   if (mode === 'aventure' && bonusProposes) {
     if (e.key === '1' || e.key === 'ArrowLeft') { e.preventDefault(); prendreBonus(bonusProposes[0]); }
     else if (e.key === '2' || e.key === 'ArrowRight') { e.preventDefault(); if (bonusProposes[1]) prendreBonus(bonusProposes[1]); }
@@ -1574,32 +1722,212 @@ function afficherVestiaire() {
   }
 }
 
+// ================= Accueil et profils =================
+VUES.accueil = { pos: new THREE.Vector3(0, 1.7, 9.4), cible: new THREE.Vector3(0, 2.05, 0) };
+const TABLEAU = [ // les personnages de l'écran titre
+  { m: 'Knight', x: -.9, z: 1.3, rot: .32, repos: 'Idle', gestes: ['1H_Melee_Attack_Slice_Diagonal', 'Cheer', 'Block'],
+    equip: { tete: 'Knight_Helmet', cape: 'Knight_Cape', droite: '1H_Sword', gauche: 'Round_Shield' } },
+  { m: 'Mage', x: .9, z: 1.3, rot: -.32, repos: '2H_Melee_Idle', gestes: ['Spellcast_Shoot', 'Cheer'],
+    equip: { tete: 'Mage_Hat', cape: 'Mage_Cape', droite: 'Staff_Star', gauche: '' } },
+  { m: 'Skeleton_Warrior', x: -4.4, z: -1.6, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
+  { m: 'q_Blob_Mushnub', x: -2.7, z: .3, rot: .7, taille: .72, gestes: ['Jump', 'Bite_Front'] },
+  { m: 'q_Big_Yeti', x: 4.4, z: -1.8, rot: -.8, taille: 1.3, gestes: ['Punch', 'Wave'] },
+  { m: 'q_Flying_Dragon', x: 2.7, z: -.4, rot: -.7, taille: .8, vol: 1.3, gestes: ['Headbutt', 'Punch'] },
+];
+const MODELES_TITRE = TABLEAU.map(t => t.m).concat(['Skeleton_Blade']);
+let figurants = [], prochainGeste = 2;
+function installerTableau() {
+  if (figurants.length) return;
+  for (const t of TABLEAU) {
+    if (!modeles[t.m]) continue;
+    const ac = creerActeur(t.m), P = profil(t.m); ac.P = P; ac.t = t;
+    let ech = 1;
+    if (P.q) ech = H_HEROS * t.taille / modeles[t.m].hauteur;
+    ac.racine.scale.setScalar(ech);
+    ac.racine.position.set(t.x, t.vol || 0, t.z); ac.racine.rotation.y = t.rot;
+    for (const [k, id] of Object.entries(t.equip || {})) if (id) porter(ac, k, EMPLACEMENTS[k] ? EMPLACEMENTS[k].os : 'handslotr', id);
+    ac.repos = t.repos || P.repos;
+    jouer(ac, ac.repos, { fondu: 0 }); ac.mixer.update(Math.random() * 2);
+    figurants.push(ac);
+  }
+}
+function retirerTableau() { for (const ac of figurants) scene.remove(ac.racine); figurants = []; scene.fog.near = 22; scene.fog.far = 48; }
+function animerTableau(dt) {
+  for (const ac of figurants) {
+    ac.mixer.update(dt);
+    if (ac.t.vol) ac.racine.position.y = ac.t.vol + Math.sin(maintenant * 1.6 + ac.t.x) * .12;
+  }
+  prochainGeste -= dt;
+  if (prochainGeste <= 0 && figurants.length) {
+    prochainGeste = 1.6 + Math.random() * 1.8;
+    const ac = figurants[Math.floor(Math.random() * figurants.length)];
+    if (!ac.occupe) { ac.occupe = true; jouer(ac, choisirIn(ac.t.gestes), { une: true }).then(() => { ac.occupe = false; jouer(ac, ac.repos, { fondu: .3 }); }); }
+  }
+  // la caméra se balance doucement; recul sur écran étroit
+  const asp = camera.aspect || 1.6, z = Math.max(13, 11.5 / asp), ampl = Math.min(1.2, asp * .7);
+  VUES.accueil.pos.set(Math.sin(maintenant * .18) * ampl, 2.0 + Math.sin(maintenant * .13) * .15, z);
+  VUES.accueil.cible.set(0, 2.35 + (z - 13) * .12, 0);
+  scene.fog.near = z + 6; scene.fog.far = z + 30;
+}
+const choisirIn = l => l[Math.floor(Math.random() * l.length)];
+
+// --- Profils ---
+const COULEURS = ['#f5c542', '#ff7a6b', '#ff9de2', '#b58cff', '#6fa8ff', '#4fd6d0', '#6ee07a', '#ffa64d'];
+let profilASupprimer = null, formulaireOuvert = false, couleurChoisie = COULEURS[0];
+const echapper = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function afficherProfils() {
+  const box = $('listeProfils'); box.innerHTML = '';
+  const ids = Object.keys(banque.joueurs).sort((a, b) => banque.joueurs[a].creeLe - banque.joueurs[b].creeLe);
+  for (const id of ids) {
+    const j = banque.joueurs[id], jeu = j.jeu || {}, cl = CLASSES[jeu.heros] || CLASSES.Knight;
+    const carte = document.createElement('div'); carte.className = 'profil'; carte.style.setProperty('--c', j.couleur);
+    if (profilASupprimer === id) {
+      carte.classList.add('supprimer');
+      carte.innerHTML = '<div class="q">Supprimer <b></b> et toute sa partie?</div><div class="b"><button class="non">Non</button><button class="oui">Supprimer</button></div>';
+      carte.querySelector('b').textContent = j.nom;
+      carte.querySelector('.non').onclick = () => { profilASupprimer = null; afficherProfils(); };
+      carte.querySelector('.oui').onclick = () => { delete banque.joueurs[id]; if (banque.courant === id) banque.courant = null; enregistrerBanque(); profilASupprimer = null; afficherProfils(); };
+    } else {
+      carte.innerHTML = '<button class="choisir"><span class="embleme"></span><b class="nom"></b><small class="cl"></small><span class="monnaie"></span></button><button class="poubelle" aria-label="Supprimer ce profil" title="Supprimer">✕</button>';
+      carte.querySelector('.embleme').textContent = j.nom.trim().charAt(0).toUpperCase() || '?';
+      carte.querySelector('.nom').textContent = j.nom;
+      carte.querySelector('.cl').textContent = cl.nom + (jeu.record ? ' · record ' + jeu.record : '');
+      carte.querySelector('.monnaie').innerHTML = htmlPrix(jeu.cuivre || 0) || '<span class="pc cuivre"><i></i>0</span>';
+      carte.querySelector('.choisir').onclick = () => activerProfil(id);
+      carte.querySelector('.poubelle').onclick = () => { profilASupprimer = id; afficherProfils(); };
+    }
+    box.appendChild(carte);
+  }
+  const nv = document.createElement('div'); nv.className = 'profil nouveau';
+  if (formulaireOuvert || !ids.length) {
+    nv.classList.add('formulaire');
+    nv.innerHTML = '<label for="nomProfil">Ton nom de héros</label><input id="nomProfil" maxlength="16" autocomplete="off" spellcheck="false"><div class="couleurs"></div><div class="b">' +
+      (ids.length ? '<button class="annuler">Annuler</button>' : '') + '<button class="principal creer">Créer</button></div>';
+    const cs = nv.querySelector('.couleurs');
+    for (const c of COULEURS) {
+      const bt = document.createElement('button'); bt.className = 'pastille' + (c === couleurChoisie ? ' actif' : ''); bt.style.background = c; bt.setAttribute('aria-label', 'Couleur ' + c);
+      bt.onclick = () => { couleurChoisie = c; cs.querySelectorAll('.pastille').forEach(p => p.classList.toggle('actif', p === bt)); };
+      cs.appendChild(bt);
+    }
+    const champ = nv.querySelector('input');
+    const creer = () => {
+      const nom = champ.value.trim().replace(/\s+/g, ' ');
+      if (!nom) { champ.focus(); champ.classList.add('secoue'); setTimeout(() => champ.classList.remove('secoue'), 400); return; }
+      const id = 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      banque.joueurs[id] = { nom, couleur: couleurChoisie, creeLe: Date.now(), jeu: PARTIE_NEUVE() };
+      enregistrerBanque(); formulaireOuvert = false; activerProfil(id);
+    };
+    nv.querySelector('.creer').onclick = creer;
+    champ.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); creer(); } e.stopPropagation(); };
+    if (nv.querySelector('.annuler')) nv.querySelector('.annuler').onclick = () => { formulaireOuvert = false; afficherProfils(); };
+    box.appendChild(nv); setTimeout(() => champ.focus(), 50);
+  } else {
+    nv.innerHTML = '<button class="choisir"><span class="embleme">+</span><b class="nom">Nouveau profil</b></button>';
+    nv.querySelector('button').onclick = () => { formulaireOuvert = true; couleurChoisie = COULEURS[ids.length % COULEURS.length]; afficherProfils(); };
+    box.appendChild(nv);
+  }
+}
+function activerProfil(id) {
+  banque.courant = id; enregistrerBanque();
+  chargerEtat(joueur().jeu); bonusActifs = []; afficherBonusActifs();
+  if (heros) { scene.remove(heros.racine); heros = null; }
+  majPuceProfil();
+  afficherVue('vestiaire');
+}
+function majPuceProfil() {
+  const j = joueur(); if (!j) return;
+  $('puceProfil').style.setProperty('--c', j.couleur);
+  $('puceNom').textContent = j.nom; $('puceInitiale').textContent = j.nom.charAt(0).toUpperCase();
+}
+$('jouer').onclick = () => afficherVue('profils');
+// --- Application Windows : plein écran, quitter, mises à jour ---
+async function basculerPleinEcran() {
+  try {
+    if (APP && TAURI.window) { const f = TAURI.window.getCurrentWindow(); await f.setFullscreen(!(await f.isFullscreen())); }
+    else if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {}
+}
+$('pleinEcran').onclick = basculerPleinEcran;
+addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); basculerPleinEcran(); } });
+if (APP && TAURI.window) { $('quitter').hidden = false; $('quitter').onclick = async () => { await fileEcriture; TAURI.window.getCurrentWindow().close(); }; }
+let miseAJour = null;
+async function chercherMiseAJour() {
+  if (!APP || !TAURI.updater) return;
+  try { miseAJour = await TAURI.updater.check(); } catch (e) { console.warn('Vérification des mises à jour impossible', e); return; }
+  if (!miseAJour) return;
+  $('majVersion').textContent = '(version ' + miseAJour.version + ')';
+  $('majNotes').textContent = miseAJour.body || '';
+  $('bandeauMaj').hidden = false;
+}
+$('btnMaj').onclick = async () => {
+  if (!miseAJour) return;
+  const b = $('btnMaj'); b.disabled = true; b.textContent = 'Téléchargement…';
+  try {
+    await fileEcriture; // la sauvegarde d'abord
+    let total = 0, recu = 0;
+    await miseAJour.downloadAndInstall(ev => {
+      if (ev.event === 'Started') total = ev.data.contentLength || 0;
+      else if (ev.event === 'Progress') { recu += ev.data.chunkLength; if (total) b.textContent = 'Téléchargement… ' + Math.round(recu / total * 100) + ' %'; }
+    });
+    await TAURI.process.relaunch();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'Réessayer';
+    $('majNotes').textContent = 'La mise à jour n’a pas fonctionné. Vérifie la connexion Internet et réessaie.';
+  }
+};
+chercherMiseAJour();
+$('retourTitre').onclick = () => afficherVue('accueil');
+$('puceProfil').onclick = () => afficherVue('profils');
+$('ancienne').onclick = async () => {
+  // l'ancienne version est à côté, dans l'application (../index.html)
+  let ok = false;
+  try { const r = await fetch('../index.html', { cache: 'no-store' }); ok = r.ok && (await r.text()).includes('<' + 'title>Jeu de maths</' + 'title>'); } catch {}
+  if (ok) { await fileEcriture; location.href = '../index.html'; }
+  else { const n = $('noteAncienne'); n.classList.add('visible'); clearTimeout(n.t); n.t = setTimeout(() => n.classList.remove('visible'), 3200); }
+};
+
 // ================= Pages =================
+function quitterAventure() {
+  fini = true; enCours = false; retirerMonstre(); mCourant = null; achatAConfirmer = null;
+  if (attenteSuite) { attenteSuite = false; nettoyerCoffre(); }
+  if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
+  $('choixChemin').classList.remove('visible'); cheminsProposes = null;
+  $('choixBonus').classList.remove('visible'); bonusProposes = null; if (finBonus) { const r = finBonus; finBonus = null; r(); }
+  if (phase === 'fontaine' || fontaineObj) terminerFontaine(); phase = 'combat';
+}
 function afficherVue(v) {
-  if (v === 'vestiaire' && enCours) {
+  if (v !== 'aventure' && mode === 'aventure' && enCours) {
     const avant = fini; fini = true;
-    montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).', [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue('vestiaire'); }]]);
+    montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).', [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue(v); }]]);
     return;
   }
   mode = v; cacherMessage();
+  const plein = v === 'accueil' || v === 'profils';
+  document.body.classList.toggle('plein-ecran', plein);
   $('ongletVest').classList.toggle('actif', v === 'vestiaire'); $('ongletAv').classList.toggle('actif', v === 'aventure');
-  $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  (v === 'vestiaire' ? $('cadreVest') : $('cadreAv')).appendChild(zone);
-  zone.classList.toggle('vestiaire', v === 'vestiaire');
-  if (v === 'vestiaire') {
-    fini = true; enCours = false; retirerMonstre(); mCourant = null; achatAConfirmer = null;
-    if (attenteSuite) { attenteSuite = false; nettoyerCoffre(); }
-    if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
-    $('choixChemin').classList.remove('visible'); cheminsProposes = null;
-    $('choixBonus').classList.remove('visible'); bonusProposes = null; if (finBonus) { const r = finBonus; finBonus = null; r(); }
-    if (phase === 'fontaine' || fontaineObj) terminerFontaine(); phase = 'combat';
-    decor('foret');
-    if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
-    heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
-    vueCam = VUES.vestiaire; afficherVestiaire();
+  $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
+  $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
+  (plein ? $('cadreAccueil') : v === 'vestiaire' ? $('cadreVest') : $('cadreAv')).appendChild(zone);
+  zone.classList.toggle('vestiaire', v === 'vestiaire'); zone.classList.toggle('plein', plein);
+  if (plein) {
+    quitterAventure(); decor('foret'); installerTableau();
+    if (heros) heros.racine.visible = false;
+    vueCam = VUES.accueil;
+    if (v === 'profils') { profilASupprimer = null; formulaireOuvert = false; afficherProfils(); }
+    else setTimeout(() => $('jouer').focus({ preventScroll: true }), 50);
   } else {
-    vueCam = VUES.combat;
-    if (!enCours) nouvelleAventure();
+    retirerTableau();
+    if (v === 'vestiaire') {
+      quitterAventure(); decor('foret');
+      if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
+      heros.racine.visible = true;
+      heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
+      vueCam = VUES.vestiaire; afficherVestiaire();
+    } else {
+      vueCam = VUES.combat;
+      if (!enCours) nouvelleAventure();
+    }
   }
   ajuster();
 }
@@ -1625,6 +1953,7 @@ function boucle() {
     }
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
+  if (figurants.length) animerTableau(dt);
   animerAmbiance(dt);
   if (monstre && monstre.aura) { monstre.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; monstre.aura.rotation.z += dt * .6; }
   for (const ac of [heros, monstre]) {
@@ -1690,7 +2019,8 @@ function boucle() {
 
 decor('foret');
 installerHeros();
-afficherVue('vestiaire');
+majPuceProfil();
+afficherVue('accueil');
 requestAnimationFrame(boucle);
 window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => tempsMonstre = v, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, setCombat: v => combat = v, setK: v => kRegion = v,

@@ -1,17 +1,18 @@
-# Combat de maths 3D (prototype)
+# Combat de maths (jeu 3D)
 
-Nouvelle version du jeu, en essai : un héros (guerrier ou mage) affronte des monstres en 3D.
-Chaque bonne réponse est une attaque; le monstre attaque à intervalles réguliers.
+Un héros (guerrier ou mage) affronte des monstres en 3D. Chaque bonne réponse est une attaque; le monstre attaque à intervalles réguliers.
+C'est la page d'ouverture de l'application Windows depuis la version 0.18.0 (`"url": "combat-3d/index.html"` dans `src-tauri/tauri.conf.json`).
 
-Pas encore dans l'application Windows : pour l'essayer, servir ce dossier avec un petit serveur web
-(par exemple `python3 -m http.server` dans `combat-3d/`, puis ouvrir `http://localhost:8000`).
-Ouvrir `index.html` directement ne fonctionne pas, parce que le navigateur refuse alors de charger les modèles 3D.
+Pour l'essayer dans un fureteur : servir la **racine du dépôt** avec un petit serveur web
+(par exemple `python3 -m http.server`, puis ouvrir `http://localhost:8000/combat-3d/`).
+Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse alors de charger les modèles 3D.
 
 ## Ce qu'il y a dedans
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Tout le jeu : vestiaire (classe, équipement, boutique), aventure (combats, boss, bonus, fontaine, choix du chemin) |
+| `index.html` | Tout le jeu : écran titre, profils, vestiaire (classe, équipement, boutique), aventure (combats, boss, bonus, fontaine, choix du chemin) |
+| `polices/` | Police Cinzel Decorative (titres), pour qu'elle fonctionne sans Internet |
 | `lib/` | Three.js 0.170 (moteur 3D) et quelques modules : chargeur glTF, bloom |
 | `modeles/*.json` | Modèles 3D au format glTF (données intégrées en JSON) |
 
@@ -24,6 +25,10 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le navigateur refus
 - **Aventure** : 5 combats par région, le 5ᵉ est un boss. Coup critique après 4 bonnes réponses de suite.
   Après chaque boss : un bonus à choisir (pour cette partie seulement), une fontaine de guérison (petit problème écrit, 3 essais),
   puis le choix du chemin (forêt → marais ou montagnes → … → cimetière hanté).
-- La progression est gardée dans le navigateur (`localStorage`, clé `combatMaths.v3`).
+- **Écran titre** : « Jouer » (ou Entrée) mène au choix du profil; « Ancienne version du jeu » mène à `../index.html`.
+  Dans l'application : boutons plein écran et quitter, et bandeau « Nouvelle version disponible » (même mise à jour que l'ancien accueil).
+- **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
+  `{ version, courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure } } } }`.
+  Le reste du fichier (l'ancien jeu) est relu et réécrit tel quel. Dans un fureteur : `localStorage`, clé `combatMaths.profils`.
 
 Crédits et licences : voir [CREDITS.md](CREDITS.md).

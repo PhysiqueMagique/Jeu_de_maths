@@ -364,6 +364,7 @@ a.carte-activite { color: inherit; text-decoration: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .bouton-son[aria-pressed="false"] { opacity: 0.6; }
+.bouton-combat { width: auto; padding: 0 16px; border-radius: 23px; display: inline-flex; align-items: center; gap: 6px; font-size: 1rem; font-weight: 800; text-decoration: none; color: inherit; white-space: nowrap; }
 .boutons-coin { position: absolute; top: 16px; right: 18px; display: flex; gap: 10px; z-index: 2; }
 .page { position: relative; }
 

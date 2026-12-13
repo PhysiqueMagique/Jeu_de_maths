@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.18.0
+
+Un tout nouveau jeu : Combat de maths, en 3D! Choisis le guerrier ou le mage, puis pars à l'aventure : chaque bonne réponse est une attaque, et le monstre attaque aussi! Gagne des pièces pour acheter de l'équipement (une arme plus forte demande des calculs plus difficiles), affronte un boss à la fin de chaque région, choisis un bonus, bois à la fontaine en résolvant un problème, puis choisis ton chemin. Chacun crée son profil au début. L'ancien jeu est toujours là : bouton « Ancienne version du jeu » sur l'écran titre.
+
 ## 0.17.0
 
 Nouvelle activité : les nombres décimaux! Lire et placer des nombres sur la droite numérique, trouver la valeur de chaque chiffre (dixièmes, centièmes, millièmes), comparer (attention au piège : 0,65 n'est pas plus grand que 0,7!), puis additionner et soustraire en alignant les virgules.

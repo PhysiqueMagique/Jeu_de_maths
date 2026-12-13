@@ -13,10 +13,12 @@ Le jeu est fait en HTML, CSS et JavaScript (sans librairie), emballé dans une a
   L'affichage est pensé pour un écran d'ordinateur : il s'agrandit pour remplir l'écran.
 - **Dans un fureteur** (pour tester) : ouvrir `index.html`. Le progrès est alors gardé dans le fureteur.
 
-## Prototype : combat de maths en 3D
+## Combat de maths (le jeu 3D)
 
-Le dossier [`combat-3d/`](combat-3d/) contient une nouvelle version en essai (héros contre monstres, en 3D avec Three.js).
-Elle n'est pas encore dans l'application Windows. Voir [combat-3d/README.md](combat-3d/README.md).
+Depuis la version 0.18.0, l'application s'ouvre sur **Combat de maths**, un jeu de combat en 3D (Three.js) qui est dans le dossier [`combat-3d/`](combat-3d/)
+(voir [combat-3d/README.md](combat-3d/README.md)). Le bouton « Ancienne version du jeu » de son écran titre mène à l'accueil des activités (`index.html`),
+et le bouton « ⚔️ Combat de maths » de cet accueil ramène au jeu 3D. Les deux jeux gardent leur progression dans le même fichier `progres.json`
+(le jeu 3D dans la section `combat3d`, à laquelle l'ancien jeu ne touche pas).
 
 ## Ce qu'il y a dedans
 

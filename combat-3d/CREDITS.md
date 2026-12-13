@@ -17,4 +17,4 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 
 ## Police
 
-- **Cinzel Decorative** (titre « Victoire! »), chargée depuis Google Fonts, licence SIL Open Font License.
+- **Cinzel Decorative**, par Natanael Gama (titres), licence SIL Open Font License 1.1 : voir [polices/OFL-Cinzel-Decorative.txt](polices/OFL-Cinzel-Decorative.txt).
