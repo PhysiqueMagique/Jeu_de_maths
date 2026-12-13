@@ -28,18 +28,21 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Fortune (+10 % pièces), Sagesse (+10 % XP), Source pure (+15 % soin de la fontaine), Précision (critique 1 réponse plus tôt). Le héros est dans un cercle magique.
 - **La Forge de Grognak** (orc forgeron, `q_Big_Orc`) : enclume, brasero, dialogues amusants qui s'écrivent dans une bulle (`DIRE`), et animation d'amélioration
   (trois coups de marteau, l'arme s'élève dans un tourbillon de lumière, grand éclat).
-- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 11 fois (+1 à +11 = niveau 2 à 12), de 12 argent à 10 or 50;
-  dégâts 15, 22, 30, 38, 48, 75, 95, 120, 150, 185, 225, 275. Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 9 fois (+1 à +9 = niveau 2 à 10), de 12 argent à 9 or (`ENCHANT.couts`);
+  dégâts 15, 24, 34, 50, 75, 100, 130, 165, 200, 250. Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
   Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
-- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7–8 rayon de lumière, 9–12 grande boule de feu.
+- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7–8 rayon de lumière, 9–10 grande boule de feu.
   Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
-- **Le calcul dépend de l'arme** (niveau 1 à 12, depuis 0.24.0) : 1 additions simples, 2 deux chiffres + un chiffre, 3 additions à 2 chiffres, 4 soustractions,
-  5 soustractions avec emprunt, 6 tables 2-3-4-5-10, 7 tables 6 à 9, 8 calculs en 2 étapes (a × b + c), 9 divisions, 10 puissances (n², n³),
-  11 parenthèses simples, 12 calculs combinés (priorité des opérations). `calculPourArme(n)` : 65 % du niveau n, 23 % du niveau n − 1, 12 % du niveau n − 2.
-- **Temps de réflexion** (`TEMPS_CALC`, ajouté au délai du monstre) : 0, 1, 2, 1,5, 3, 0,5, 1, 3, 1,5, 2, 4, 5,5 s. Aux multiplications, le monstre redevient rapide
-  (les tables se mémorisent) mais les dégâts font un bond.
+- **Le calcul dépend de l'arme** (0.27.0, demandé après l'essai des enfants : la difficulté montait plus vite que les dégâts) :
+  1 additions 1 chiffre + 1 chiffre, 2 deux chiffres + un chiffre, 3 soustractions deux chiffres − un chiffre, 4 tables 1 à 6, 5 tables 7 à 9, 6 divisions (tables 2 à 9),
+  7 deux opérations (petits nombres), 8 un carré dans un calcul (5² + 3). `calculPourArme(n)` : tous les types jusqu'à n (sans les additions à 1 chiffre dès le niveau 3),
+  poids 4 pour le plus récent, 2 pour le précédent, 1 pour les autres.
+- **Armes extrêmes** (niveaux 9 et 10, `EXTREME`) : calculs ordinaires du niveau 8, mais la question du coup critique (quand la série atteint « critique − 1 ») est difficile :
+  niveau 9 additions/soustractions à 2 chiffres, critique ×3, monstre +3 s pendant cette question; niveau 10 calculs avec parenthèses (30 % 2 chiffres ± 2 chiffres), critique ×4, +5 s.
+  Question rose avec ⚡, « EXTRÊME! » en rose, explosion, éclair d'écran, ralenti. Raté = la série retombe à 0.
+- **Temps de réflexion** (`TEMPS_CALC`, ajouté au délai du monstre) : 0, 1, 1,5, 1, 1, 1,5, 2,5, 3, 3, 3 s.
 - **Niveau de l'aventure** (1 à 10, débloqué avec l'XP) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
-  délai −0,2 s par niveau, trésors ×(1 + 0,6 × (niveau − 1)). Arme conseillée (`ARME_CONSEIL`) : 1, 2, 3, 4, 6, 7, 8, 9, 10, 12 — un monstre moyen demande alors ~5 coups, un boss ~15.
+  délai −0,2 s par niveau, trésors ×(1 + 0,6 × (niveau − 1)). Arme conseillée (`ARME_CONSEIL`) : niveau d'arme = niveau d'aventure — un monstre moyen demande alors ~5 coups, un boss ~15.
 - **Trois mondes** (0.26.0, `MONDES`, `mondeDe(L)`) : niveaux 1–4 le royaume des pins (départ `foret`), 5–9 les Terres d'ombre
   (ruines → automne ou caverne de cristal → royaume des nuages ou marécage toxique → citadelle de l'ombre), 10 le royaume du chaos
   (faille ardente → mer d'étoiles ou terres d'obsidienne → trône du chaos). Les monstres des mondes 2 et 3 réutilisent les modèles avec une teinte (`teinte`, `lueur`).
@@ -55,7 +58,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Écran titre** : « Jouer » (ou Entrée) mène au choix du profil; « Ancienne version du jeu » mène à `../index.html`.
   Dans l'application : boutons plein écran et quitter, et bandeau « Nouvelle version disponible » (même mise à jour que l'ancien accueil).
 - **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
-  `{ version (4 en 0.21.0 : expérience et talents; 2 en 0.18.1 : 100 cuivre = 1 argent; 3 en 0.19.0 : bâton magique offert, remboursé s'il avait été acheté), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure, enchant, xp, xpTotal, niveauDebloque, talents } } } }`.
+  `{ version (4 en 0.21.0 : expérience et talents; 5 en 0.27.0 : 10 niveaux de calcul, rangs de forge convertis (ancien niveau → 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 8, 8) et différence de prix remboursée; 2 en 0.18.1 : 100 cuivre = 1 argent; 3 en 0.19.0 : bâton magique offert, remboursé s'il avait été acheté), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure, enchant, xp, xpTotal, niveauDebloque, talents } } } }`.
   Le reste du fichier (l'ancien jeu) est relu et réécrit tel quel. Dans un fureteur : `localStorage`, clé `combatMaths.profils`.
 
 ## Sons et musique
