@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.18.1
+
+Combat de maths : la monnaie change! Il faut maintenant 100 pièces de cuivre pour une pièce d'argent, et 100 pièces d'argent pour une pièce d'or. Les coffres donnent plus de pièces et l'équipement coûte plus cher, mais ça prend autant de combats qu'avant pour l'acheter. Ta bourse a été convertie : tu ne perds rien.
+
 ## 0.18.0
 
 Un tout nouveau jeu : Combat de maths, en 3D! Choisis le guerrier ou le mage, puis pars à l'aventure : chaque bonne réponse est une attaque, et le monstre attaque aussi! Gagne des pièces pour acheter de l'équipement (une arme plus forte demande des calculs plus difficiles), affronte un boss à la fin de chaque région, choisis un bonus, bois à la fontaine en résolvant un problème, puis choisis ton chemin. Chacun crée son profil au début. L'ancien jeu est toujours là : bouton « Ancienne version du jeu » sur l'écran titre.

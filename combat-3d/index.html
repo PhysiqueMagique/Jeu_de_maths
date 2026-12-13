@@ -385,34 +385,34 @@ const CLASSES = {
   Barbarian: { nom: 'Barbare',  verrou: true, effet: 'Bientôt' },
   Rogue:     { nom: 'Voleuse',  verrou: true, effet: 'Bientôt' },
 };
-// Prix en pièces de cuivre (10 cuivre = 1 argent, 10 argent = 1 or)
+// Prix en pièces de cuivre (100 cuivre = 1 argent, 100 argent = 1 or)
 const OBJETS = {
   '': { nom: 'Rien', prix: 0 },
-  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 250 },
-  Mage_Hat: { nom: 'Chapeau de mage', temps: 2, bonusSort: 3, prix: 250 },
-  Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 600 },
-  Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 180 },
-  Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 180 },
-  Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 400 },
-  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 500 },
+  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 2500 },
+  Mage_Hat: { nom: 'Chapeau de mage', temps: 2, bonusSort: 3, prix: 2500 },
+  Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 6000 },
+  Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 1800 },
+  Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 1800 },
+  Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 4000 },
+  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 5000 },
   // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 7)
   '1H_Sword': { nom: 'Épée', arme: 15, niveau: 1, prix: 0 },
   '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
-  Knife: { nom: 'Couteau', arme: 18, esquive: .05, niveau: 2, prix: 300 },
-  '1H_Axe': { nom: 'Hache', arme: 22, niveau: 3, prix: 600 },
-  Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 21, magie: true, niveau: 3, prix: 600 },
-  '1H_Crossbow': { nom: 'Arbalète', arme: 26, tir: true, niveau: 4, prix: 1000 },
-  '2H_Sword': { nom: 'Grande épée', arme: 31, deuxMains: true, niveau: 5, prix: 1600 },
-  '2H_Staff': { nom: 'Bâton magique', arme: 30, magie: true, deuxMains: true, niveau: 5, prix: 1600 },
-  '2H_Axe': { nom: 'Grande hache', arme: 37, deuxMains: true, niveau: 6, prix: 2500 },
-  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 36, tir: true, deuxMains: true, niveau: 6, prix: 2500 },
-  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 46, deuxMains: true, niveau: 7, prix: 4000 },
-  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 44, magie: true, deuxMains: true, niveau: 7, prix: 4000 },
-  Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 300 },
-  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 450 },
-  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 900 },
-  Spike_Shield: { nom: 'Bouclier à pics', bloc: .25, riposte: 8, prix: 1500 },
-  Spellbook_open: { nom: 'Livre de sorts', bonusSort: 5, prix: 700 },
+  Knife: { nom: 'Couteau', arme: 18, esquive: .05, niveau: 2, prix: 3000 },
+  '1H_Axe': { nom: 'Hache', arme: 22, niveau: 3, prix: 6000 },
+  Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 21, magie: true, niveau: 3, prix: 6000 },
+  '1H_Crossbow': { nom: 'Arbalète', arme: 26, tir: true, niveau: 4, prix: 10000 },
+  '2H_Sword': { nom: 'Grande épée', arme: 31, deuxMains: true, niveau: 5, prix: 16000 },
+  '2H_Staff': { nom: 'Bâton magique', arme: 30, magie: true, deuxMains: true, niveau: 5, prix: 16000 },
+  '2H_Axe': { nom: 'Grande hache', arme: 37, deuxMains: true, niveau: 6, prix: 25000 },
+  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 36, tir: true, deuxMains: true, niveau: 6, prix: 25000 },
+  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 46, deuxMains: true, niveau: 7, prix: 40000 },
+  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 44, magie: true, deuxMains: true, niveau: 7, prix: 40000 },
+  Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 3000 },
+  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 4500 },
+  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 9000 },
+  Spike_Shield: { nom: 'Bouclier à pics', bloc: .25, riposte: 8, prix: 15000 },
+  Spellbook_open: { nom: 'Livre de sorts', bonusSort: 5, prix: 7000 },
 };
 const CALCULS = { 1: 'additions simples', 2: 'additions à 2 chiffres', 3: 'soustractions', 4: 'soustractions avec emprunt',
   5: 'multiplications (tables 2, 3, 4, 5, 10)', 6: 'multiplications (tables 6 à 9)', 7: 'calculs en 2 étapes' };
@@ -454,11 +454,15 @@ function enregistrerBanque() {
     fileEcriture = fileEcriture.then(() => TAURI.core.invoke('ecrire_progres', { contenu: texte })).catch(e => console.warn('Sauvegarde impossible', e));
   } else ecrire(CLE, banque);
 }
-const banque = (await chargerBanque()) || { version: 1, courant: null, joueurs: {} };
+const banque = (await chargerBanque()) || { version: 2, courant: null, joueurs: {} };
 if (!banque.joueurs || typeof banque.joueurs !== 'object') banque.joueurs = {};
 { // on reprend une ancienne partie de la maquette (sans profil), s'il y en a une
   const vieux = lire('combatMaths.v3', null);
   if (vieux && !Object.keys(banque.joueurs).length) { banque.joueurs['p-' + Date.now().toString(36)] = { nom: 'Héros 1', couleur: '#f5c542', creeLe: Date.now(), jeu: vieux }; enregistrerBanque(); }
+}
+if ((banque.version || 1) < 2) { // version 2 : 100 cuivre = 1 argent (avant : 10); prix et trésors × 10, donc les bourses aussi
+  for (const j of Object.values(banque.joueurs)) if (j.jeu && j.jeu.cuivre) j.jeu.cuivre *= 10;
+  banque.version = 2; enregistrerBanque();
 }
 const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '1H_Wand'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1 });
 const etat = PARTIE_NEUVE();
@@ -485,7 +489,7 @@ const niveauCalcul = () => OBJETS[choix.droite].niveau || 1;
 const niveauMax = () => Math.max(1, ...etat.possede.map(id => OBJETS[id] && OBJETS[id].niveau || 1));
 chargerEtat(joueur() && joueur().jeu);
 // Monnaie : tout est compté en cuivre
-const decomposer = c => ({ or: Math.floor(c / 100), argent: Math.floor(c / 10) % 10, cuivre: c % 10 });
+const decomposer = c => ({ or: Math.floor(c / 10000), argent: Math.floor(c / 100) % 100, cuivre: c % 100 });
 function texteArgent(c) { const d = decomposer(c), l = []; if (d.or) l.push(d.or + ' or'); if (d.argent) l.push(d.argent + ' argent'); if (d.cuivre || !l.length) l.push(d.cuivre + ' cuivre'); return l.join(', '); }
 function htmlArgent(c) { const d = decomposer(c); return ['or', 'argent', 'cuivre'].map(k => '<span class="pc ' + k + '"><i></i>' + d[k] + '</span>').join(''); }
 function htmlPrix(c) { const d = decomposer(c); return ['or', 'argent', 'cuivre'].filter(k => d[k]).map(k => '<span class="pc ' + k + '"><i></i>' + d[k] + '</span>').join(' '); }
@@ -1262,7 +1266,7 @@ async function victoire() {
   $('titreVictoire').classList.add('visible');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
-  const s = stats(), base = mCourant.boss ? 45 + 10 * combat : 8 + 3 * combat;
+  const s = stats(), base = mCourant.boss ? 450 + 100 * combat : 80 + 30 * combat;
   if (attenteSuite) coffre(Math.round(base * (1 + .6 * (niveauAv - 1)) * (1 + s.orPct)));
 }
 
@@ -1308,7 +1312,7 @@ async function coffre(gain) {
   for (let i = 0; i < 16; i++) flamme(haut, { v: aleaDir(1.5).setY(2 + Math.random() * 2), taille: .18, vie: .7, couleurs: PALETTES.grand, monte: -2 });
   // une pièce par unité : or, argent, puis cuivre (au plus 24 pièces)
   const d = decomposer(gain), liste = [];
-  for (const [type, val] of [['or', 100], ['argent', 10], ['cuivre', 1]]) for (let i = 0; i < d[type]; i++) liste.push({ type, valeur: val });
+  for (const [type, val] of [['or', 10000], ['argent', 100], ['cuivre', 1]]) for (let i = 0; i < d[type]; i++) liste.push({ type, valeur: val });
   while (liste.length > 24) { const a = liste.pop(); liste[liste.length - 1].valeur += a.valeur; }
   const TEINTES = { or: null, argent: 0xdfe5ee, cuivre: 0xc8763a };
   for (const pc of liste) {

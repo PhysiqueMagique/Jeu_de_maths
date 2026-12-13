@@ -18,7 +18,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 
 ## Comment ça se joue
 
-- **Vestiaire** : choisir le guerrier ou le mage, acheter de l'équipement avec les pièces (cuivre, argent, or; 10 pour 1).
+- **Vestiaire** : choisir le guerrier ou le mage, acheter de l'équipement avec les pièces (cuivre, argent, or; 100 pour 1).
 - **Le calcul dépend de l'arme** (niveau 1 à 7) : additions simples, additions à 2 chiffres, soustractions,
   soustractions avec emprunt, multiplications (tables 2, 3, 4, 5, 10), multiplications (tables 6 à 9), calculs en 2 étapes.
 - **Niveau de l'aventure** : monstres plus forts et trésors plus gros (jusqu'au niveau de la meilleure arme possédée).
@@ -28,7 +28,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Écran titre** : « Jouer » (ou Entrée) mène au choix du profil; « Ancienne version du jeu » mène à `../index.html`.
   Dans l'application : boutons plein écran et quitter, et bandeau « Nouvelle version disponible » (même mise à jour que l'ancien accueil).
 - **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
-  `{ version, courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure } } } }`.
+  `{ version (2 depuis 0.18.1 : 100 cuivre = 1 argent), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure } } } }`.
   Le reste du fichier (l'ancien jeu) est relu et réécrit tel quel. Dans un fureteur : `localStorage`, clé `combatMaths.profils`.
 
 Crédits et licences : voir [CREDITS.md](CREDITS.md).
