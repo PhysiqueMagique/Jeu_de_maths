@@ -518,7 +518,7 @@ const OBJETS = {
   Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 1800 },
   Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 4000 },
   Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 5000 },
-  // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 8)
+  // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 12)
   '1H_Sword': { nom: 'Épée', arme: 15, niveau: 1, prix: 0, ench: true },
   '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, deuxMains: true, niveau: 1, prix: 0, ench: true },
   '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
@@ -526,12 +526,18 @@ const OBJETS = {
   '1H_Axe': { nom: 'Hache', arme: 37, niveau: 4, prix: 6000 },
   Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 36, magie: true, niveau: 4, prix: 6000 },
   '1H_Crossbow': { nom: 'Arbalète', arme: 46, tir: true, niveau: 5, prix: 10000 },
-  '2H_Sword': { nom: 'Grande épée', arme: 60, deuxMains: true, niveau: 6, prix: 16000 },
-  Wand_Storm: { base: '1H_Wand', teinte: 0xc8b0ff, lueur: 1.3, nom: 'Baguette d’orage', arme: 58, magie: true, niveau: 6, prix: 16000 },
-  '2H_Axe': { nom: 'Grande hache', arme: 74, deuxMains: true, niveau: 7, prix: 25000 },
-  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 72, tir: true, deuxMains: true, niveau: 7, prix: 25000 },
-  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 94, deuxMains: true, niveau: 8, prix: 40000 },
-  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 92, magie: true, deuxMains: true, niveau: 8, prix: 40000 },
+  '2H_Sword': { nom: 'Grande épée', arme: 74, deuxMains: true, niveau: 6, prix: 16000 },
+  Wand_Storm: { base: '1H_Wand', teinte: 0xc8b0ff, lueur: 1.3, nom: 'Baguette d’orage', arme: 72, magie: true, niveau: 6, prix: 16000 },
+  '2H_Axe': { nom: 'Grande hache', arme: 94, deuxMains: true, niveau: 7, prix: 25000 },
+  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 92, tir: true, deuxMains: true, niveau: 7, prix: 25000 },
+  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 118, deuxMains: true, niveau: 8, prix: 40000 },
+  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 116, magie: true, deuxMains: true, niveau: 8, prix: 40000 },
+  Axe_Frost: { base: '1H_Axe', teinte: 0x9fe0ff, lueur: 1.4, nom: 'Hache de givre', arme: 146, niveau: 9, prix: 60000 },
+  Wand_Moon: { base: '1H_Wand', teinte: 0xe0e8ff, lueur: 1.6, nom: 'Baguette de lune', arme: 144, magie: true, niveau: 9, prix: 60000 },
+  Crossbow_Royal: { base: '2H_Crossbow', teinte: 0xffd34a, lueur: 1.5, nom: 'Arbalète royale', arme: 180, tir: true, deuxMains: true, niveau: 10, prix: 85000 },
+  Sword_Abyss: { base: '2H_Sword', teinte: 0x8a5aff, lueur: 1.9, nom: 'Épée des abysses', arme: 220, deuxMains: true, niveau: 11, prix: 120000 },
+  Axe_Dragon: { base: '2H_Axe', teinte: 0xff5a2a, lueur: 2, nom: 'Hache du dragon', arme: 270, deuxMains: true, niveau: 12, prix: 160000 },
+  Staff_Sun: { base: '2H_Staff', teinte: 0xffb040, lueur: 2.2, nom: 'Bâton du soleil', arme: 268, magie: true, deuxMains: true, niveau: 12, prix: 160000 },
   Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 3000 },
   Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 4500 },
   Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 9000 },
@@ -540,25 +546,31 @@ const OBJETS = {
 };
 // Enchanteur : l'épée et le bâton magique de départ montent de niveau (rang 0 à 6 = niveau 1 à 7)
 const ENCHANT = {
-  couts: [1200, 2400, 4000, 6500, 10000, 15000, 24000], // en cuivre, pour passer au rang suivant
-  '1H_Sword': { degats: [15, 22, 30, 38, 48, 60, 75, 95],
-    visuels: [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x4ae0e0, .7], [0x5aff9a, .85], [0xb070ff, 1], [0xffc83a, 1.3], [0xffe680, 2.2]] },
-  '2H_Staff': { degats: [15, 22, 30, 38, 48, 60, 75, 95],
-    visuels: [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.1], [0xd8c0ff, 1.3], [0xfff0a0, 1.5], [0xffb040, 1.9]] },
+  couts: [1200, 2400, 4000, 6500, 10000, 15000, 24000, 36000, 52000, 75000, 105000], // en cuivre, pour passer au rang suivant
+  '1H_Sword': { degats: [15, 22, 30, 38, 48, 75, 95, 120, 150, 185, 225, 275],
+    visuels: [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x4ae0e0, .7], [0x5aff9a, .85], [0xb070ff, 1], [0xffc83a, 1.3], [0xffe680, 1.8],
+      [0xff6a8a, 1.9], [0xcfe8ff, 2.1], [0xa070ff, 2.3], [0xfff0a0, 2.6]] },
+  '2H_Staff': { degats: [15, 22, 30, 38, 48, 75, 95, 120, 150, 185, 225, 275],
+    visuels: [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.1], [0xd8c0ff, 1.3], [0xfff0a0, 1.4], [0xfff6c8, 1.6],
+      [0xffb040, 1.8], [0xff9a30, 2], [0xff8a20, 2.2], [0xffd060, 2.5]] },
 };
 const RANG_MAX = ENCHANT.couts.length;
 const rang = id => (etat.enchant && etat.enchant[id]) || 0;
 function obj(id) { // l'objet avec son enchantement
   const o = OBJETS[id]; if (!o) return {}; if (!o.ench) return o;
   const r = rang(id), e = ENCHANT[id], v = e.visuels[r];
-  return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: e.degats[r], niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .04 * r, etincelles: r >= 4 && !o.magie });
+  return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: e.degats[r], niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .03 * Math.min(r, 10), etincelles: r >= 4 && !o.magie });
 }
 const CALCULS = { 1: 'additions simples', 2: 'additions (2 chiffres + 1 chiffre)', 3: 'additions à 2 chiffres', 4: 'soustractions', 5: 'soustractions avec emprunt',
-  6: 'multiplications (tables 2, 3, 4, 5, 10)', 7: 'multiplications (tables 6 à 9)', 8: 'calculs en 2 étapes' };
+  6: 'multiplications (tables 2, 3, 4, 5, 10)', 7: 'multiplications (tables 6 à 9)', 8: 'calculs en 2 étapes', 9: 'divisions',
+  10: 'puissances (carrés et cubes)', 11: 'parenthèses (priorité des opérations)', 12: 'calculs combinés (priorité des opérations)' };
+// Temps de réflexion : les calculs plus longs ralentissent le monstre (s); les tables se mémorisent, donc le monstre redevient rapide
+const TEMPS_CALC = { 1: 0, 2: 1, 3: 2, 4: 1.5, 5: 3, 6: .5, 7: 1, 8: 3, 9: 1.5, 10: 2, 11: 4, 12: 5.5 };
+const texteTemps = n => TEMPS_CALC[n] ? 'monstre +' + String(TEMPS_CALC[n]).replace('.', ',') + ' s' : '';
 const EMPLACEMENTS = {
   tete:   { titre: 'Tête',        os: 'head',      ids: ['', 'Knight_Helmet', 'Mage_Hat', 'Barbarian_Hat'] },
   cape:   { titre: 'Dos',         os: 'chest',     ids: ['', 'Knight_Cape', 'Mage_Cape', 'Rogue_Cape', 'Barbarian_Cape'] },
-  droite: { titre: 'Main droite', os: 'handslotr', ids: ['1H_Sword', '2H_Staff', '1H_Wand', 'Knife', '1H_Axe', 'Wand_Crystal', '1H_Crossbow', '2H_Sword', 'Wand_Storm', '2H_Axe', '2H_Crossbow', 'Sword_Light', 'Staff_Star'] },
+  droite: { titre: 'Main droite', os: 'handslotr', ids: ['1H_Sword', '2H_Staff', '1H_Wand', 'Knife', '1H_Axe', 'Wand_Crystal', '1H_Crossbow', '2H_Sword', 'Wand_Storm', '2H_Axe', '2H_Crossbow', 'Sword_Light', 'Staff_Star', 'Axe_Frost', 'Wand_Moon', 'Crossbow_Royal', 'Sword_Abyss', 'Axe_Dragon', 'Staff_Sun'] },
   gauche: { titre: 'Main gauche', os: 'handslotl', ids: ['', 'Round_Shield', 'Barbarian_Round_Shield', 'Badge_Shield', 'Spike_Shield', 'Spellbook_open'] },
 };
 
@@ -689,7 +701,7 @@ function stats() {
     degats: Math.round(base * (1 + (magie ? (C.sorts || 0) : (C.melee || 0)) + sommeBonus('degatsPct') + talent('degatsPct'))),
     magie, tir: !!arme.tir,
     armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure') + talent('armure')),
-    temps: somme('temps') + sommeBonus('temps') + talent('temps'), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
+    temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
     riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct'),
     regen: talent('regen'), xpPct: talent('xpPct'), soinPct: talent('soinPct'),
     critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins') - talent('critMoins')),
@@ -1277,7 +1289,7 @@ function lancer(depart, arrivee, { couleurs = PALETTES.feu, grand = false, echel
 const PAL_EL = { feu: PALETTES.feu, glace: [0xffffff, 0x9fe0ff, 0x3a7ad8], foudre: [0xffffff, 0xfff27a, 0x9a6aff],
   lumiere: [0xffffff, 0xfff0b0, 0xffc860], brasier: [0xfff0b0, 0xff9a2a, 0xd8300a] };
 const NOM_EL = { feu: 'boule de feu', glace: 'éclat de glace', foudre: 'éclair', lumiere: 'rayon de lumière', brasier: 'grande boule de feu' };
-const elementSort = niv => niv <= 2 ? 'feu' : niv <= 4 ? 'glace' : niv <= 6 ? 'foudre' : niv === 7 ? 'lumiere' : 'brasier';
+const elementSort = niv => niv <= 2 ? 'feu' : niv <= 4 ? 'glace' : niv <= 6 ? 'foudre' : niv <= 8 ? 'lumiere' : 'brasier';
 const elementHeros = () => elementSort(obj(choix.droite).niveau || 1);
 const matAdd = (couleur, opacite = 1) => new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: opacite, blending: THREE.AdditiveBlending, depthWrite: false });
 const geoCyl = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true), haut3 = new THREE.Vector3(0, 1, 0);
@@ -2039,6 +2051,7 @@ async function nouvelleAventure() {
 // Le calcul dépend de l'arme : plus elle est forte, plus le calcul est difficile
 let q = { texte: '', reponse: 0 }, saisie = '', enAttente = false, phase = 'combat';
 const alea = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const choisir = l => l[Math.floor(Math.random() * l.length)];
 function genererCalcul(niv) {
   if (niv === 1) { const a = alea(1, 9), b = alea(1, 9); return { texte: a + ' + ' + b, reponse: a + b }; }
   if (niv === 2) { const a = alea(11, 89), b = alea(2, Math.min(9, 99 - a)); return Math.random() < .75 ? { texte: a + ' + ' + b, reponse: a + b } : { texte: b + ' + ' + a, reponse: a + b }; }
@@ -2047,12 +2060,46 @@ function genererCalcul(niv) {
   if (niv === 5) { const ta = alea(3, 9), ua = alea(0, 8), tb = alea(1, ta - 1), ub = alea(ua + 1, 9); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
   if (niv === 6) { const t = [2, 3, 4, 5, 10][alea(0, 4)], n = alea(1, 10); return Math.random() < .5 ? { texte: t + ' × ' + n, reponse: t * n } : { texte: n + ' × ' + t, reponse: t * n }; }
   if (niv === 7) { const a = alea(6, 9), b = alea(2, 9); return Math.random() < .5 ? { texte: a + ' × ' + b, reponse: a * b } : { texte: b + ' × ' + a, reponse: a * b }; }
-  const a = alea(2, 9), b = alea(2, 9), c = alea(3, 30);
-  if (Math.random() < .5 || a * b <= c) return { texte: a + ' × ' + b + ' + ' + c, reponse: a * b + c };
-  return { texte: a + ' × ' + b + ' − ' + c, reponse: a * b - c };
+  if (niv === 8) {
+    const a = alea(2, 9), b = alea(2, 9), c = alea(3, 30);
+    if (Math.random() < .5 || a * b <= c) return { texte: a + ' × ' + b + ' + ' + c, reponse: a * b + c };
+    return { texte: a + ' × ' + b + ' − ' + c, reponse: a * b - c };
+  }
+  if (niv === 9) { const d = alea(2, 9), q = alea(2, 10); return { texte: d * q + ' ÷ ' + d, reponse: q }; }
+  const EXP = { 2: '²', 3: '³' };
+  if (niv === 10) {
+    if (Math.random() < .7) { const n = alea(2, 10); return { texte: n + EXP[2], reponse: n * n }; }
+    const n = alea(2, 5); return { texte: n + EXP[3], reponse: n * n * n };
+  }
+  if (niv === 11) { // parenthèses simples
+    const a = alea(2, 9), b = alea(1, 9), c = alea(2, 5);
+    return choisir([
+      () => ({ texte: '(' + a + ' + ' + b + ') × ' + c, reponse: (a + b) * c }),
+      () => ({ texte: c + ' × (' + a + ' + ' + b + ')', reponse: (a + b) * c }),
+      () => { const x = a + b + alea(1, 6); return { texte: '(' + x + ' − ' + b + ') × ' + c, reponse: (x - b) * c }; },
+      () => { const x = a + b + alea(5, 20); return { texte: x + ' − (' + a + ' + ' + b + ')', reponse: x - a - b }; },
+      () => { const k = alea(2, 6), s = c * k, x = alea(1, s - 1); return { texte: '(' + x + ' + ' + (s - x) + ') ÷ ' + c, reponse: k }; },
+    ])();
+  }
+  // 12 : calculs combinés (priorité des opérations)
+  const a = alea(2, 9), b = alea(2, 9), c = alea(2, 9), d = alea(2, 6);
+  return choisir([
+    () => { const x = alea(3, 30); return { texte: x + ' + ' + a + ' × ' + b, reponse: x + a * b }; },
+    () => ({ texte: a + ' × ' + b + ' + ' + c + ' × ' + d, reponse: a * b + c * d }),
+    () => { const k = alea(2, 9); return { texte: d * k + ' ÷ ' + d + ' + ' + a + ' × ' + b, reponse: k + a * b }; },
+    () => { const n = alea(2, 9); return { texte: n + EXP[2] + ' + ' + a + ' × ' + c, reponse: n * n + a * c }; },
+    () => { const x = alea(1, 9), m = alea(2, Math.min(9, (a + x) * d - 1)); return { texte: '(' + a + ' + ' + x + ') × ' + d + ' − ' + m, reponse: (a + x) * d - m }; },
+    () => { const n = alea(2, 4); return { texte: n + EXP[3] + ' − ' + a + ' + ' + b, reponse: n * n * n - a + b }; },
+  ])();
+}
+// Avec une arme améliorée, on garde aussi des calculs des niveaux précédents
+function calculPourArme(n) {
+  const r = Math.random();
+  if (n >= 3 && r < .12) return genererCalcul(n - 2);
+  if (n >= 2 && r < .35) return genererCalcul(n - 1);
+  return genererCalcul(n);
 }
 // Question de la fontaine : un petit problème écrit
-const choisir = l => l[Math.floor(Math.random() * l.length)];
 function genererEnigme(niv) {
   const P = (texte, reponse) => ({ texte, reponse, probleme: true });
   if (niv <= 3) {
@@ -2074,6 +2121,7 @@ function genererEnigme(niv) {
       () => P('Un archer a ' + b + ' flèches. Il en reçoit ' + d + ' de plus, puis il en tire ' + c + '. Combien de flèches lui reste-t-il?', b + d - c),
     ])();
   }
+  if (niv >= 9 && Math.random() < .5) niv = 7;
   if (niv <= 7) {
     const T = niv === 6 ? [2, 3, 4, 5, 10] : [6, 7, 8, 9], k = choisir(T), n = alea(3, 9);
     return choisir([
@@ -2092,7 +2140,7 @@ function genererEnigme(niv) {
     () => P('Dans la ferme du château, il y a ' + poules + ' poules et ' + vaches + ' vaches. Combien de pattes y a-t-il en tout?', 2 * poules + 4 * vaches),
   ])();
 }
-function nouvelleQuestion() { q = genererCalcul(niveauCalcul()); saisie = ''; afficherQ(); }
+function nouvelleQuestion() { q = calculPourArme(niveauCalcul()); saisie = ''; afficherQ(); }
 function afficherQ() {
   const el = $('question'), sp = document.createElement('span');
   sp.className = 'reponse'; sp.textContent = saisie || '\u00a0';
@@ -2200,7 +2248,7 @@ function afficherVestiaire() {
       const o = obj(id), bt = document.createElement('button');
       bt.className = 'objet' + (choix[k] === id ? ' actif' : '');
       bt.innerHTML = '<b></b><small></small><em class="calc"></em>'; bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
-      if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau]; else bt.querySelector('.calc').remove();
+      if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : ''); else bt.querySelector('.calc').remove();
       if (k === 'gauche' && DEUX_MAINS() && id) { bt.disabled = true; bt.title = 'Ton arme se tient à deux mains'; }
       bt.onclick = () => {
         choix[k] = id; sauver(); habiller(); jouer(heros, poseRepos(heros));
@@ -2474,7 +2522,7 @@ function afficherForge() {
     carte.style.setProperty('--c', new THREE.Color(o.teinte || 0xcfd6e6).getStyle());
     carte.innerHTML = '<button class="choisir-arme"><b></b><small></small><span class="rangs"></span></button>';
     carte.querySelector('b').textContent = o.nom;
-    carte.querySelector('small').textContent = (o.magie ? 'Sort ' + o.arme + ' · ' + NOM_EL[elementSort(o.niveau)] : 'Dégâts ' + o.arme) + ' · calculs : ' + CALCULS[o.niveau];
+    carte.querySelector('small').textContent = (o.magie ? 'Sort ' + o.arme + ' · ' + NOM_EL[elementSort(o.niveau)] : 'Dégâts ' + o.arme) + ' · calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : '');
     carte.querySelector('.rangs').innerHTML = Array.from({ length: RANG_MAX }, (_, i) => '<i' + (i < r ? ' class="ok"' : '') + '></i>').join('');
     carte.querySelector('.choisir-arme').onclick = () => {
       if (forgeOccupee || armeForge === id) return;
@@ -2487,7 +2535,7 @@ function afficherForge() {
   if (r >= RANG_MAX) { bt.disabled = true; bt.textContent = 'Puissance maximale!'; det.textContent = ''; return; }
   const cout = ENCHANT.couts[r], suiv = ENCHANT[armeForge].degats[r + 1], nouvEl = o.magie && elementSort(r + 2) !== elementSort(r + 1) ? elementSort(r + 2) : null;
   det.innerHTML = '<b>' + OBJETS[armeForge].nom + ' +' + (r + 1) + '</b> : ' + (o.magie ? 'sort ' : 'dégâts ') + o.arme + ' → ' + suiv +
-    (nouvEl ? ' · <b>nouveau sort : ' + NOM_EL[nouvEl] + '!</b>' : '') + '<br>Calculs : ' + CALCULS[r + 2];
+    (nouvEl ? ' · <b>nouveau sort : ' + NOM_EL[nouvEl] + '!</b>' : '') + '<br>Calculs : ' + CALCULS[r + 2] + ' · temps de réflexion : ' + (TEMPS_CALC[r + 2] ? texteTemps(r + 2) : 'aucun') + (TEMPS_CALC[r + 2] < TEMPS_CALC[r + 1] ? ' (les tables se mémorisent : le monstre redevient rapide!)' : '');
   bt.innerHTML = (forgeAConfirmer ? 'Oui, améliorer pour ' : 'Améliorer pour ') + htmlPrix(cout);
   if (etat.cuivre < cout) bt.classList.add('cher'); if (forgeAConfirmer) bt.classList.add('confirmer');
 }
@@ -2642,6 +2690,9 @@ const PARLE = {
     '2H_Sword': 'Une très grande épée. Elle est plus grande que moi! Bon, ce n’est pas très difficile.', Wand_Storm: 'Attention, cette baguette fait des étincelles. Mes sourcils s’en souviennent.',
     '2H_Axe': 'Une hache à deux mains. J’ai deux mains moi aussi! Mais elles sont palmées.', '2H_Crossbow': 'L’arbalète lourde. Très lourde. Comme mon oncle Gaston.',
     Sword_Light: 'L’Épée de lumière! Elle brille même la nuit. Parfait pour aller aux toilettes.', Staff_Star: 'Le Bâton des étoiles! Fait avec un vrai morceau d’étoile. Ou de fromage. Je ne me souviens plus.',
+    Axe_Frost: 'La hache de givre! Elle garde mes boissons au frais.', Wand_Moon: 'La baguette de lune. Elle ne marche que la nuit. Non, je blague! Crôa!',
+    Crossbow_Royal: 'L’arbalète royale! Le roi s’en servait pour viser les pommes. Il visait mal.', Sword_Abyss: 'L’épée des abysses… Brrr. Même moi, elle me donne des frissons.',
+    Axe_Dragon: 'La hache du dragon! Forgée dans le feu d’un vrai dragon. Il était fâché.', Staff_Sun: 'Le bâton du soleil! Mets tes lunettes fumées avant de l’allumer.',
     '1H_Wand': 'Une petite baguette. Tu l’as déjà, c’est un cadeau de la maison!',
     Round_Shield: 'Un bouclier rond. Pratique pour bloquer les coups… et pour faire des crêpes.', Barbarian_Round_Shield: 'Un bouclier en bois. Ne le laisse pas près du feu!',
     Badge_Shield: 'L’écusson royal. Le roi l’a oublié ici. Chut!', Spike_Shield: 'Le bouclier à pics! Les monstres qui te frappent se piquent. Hi hi!',
@@ -2712,7 +2763,7 @@ function afficherMagasin() {
     bt.className = 'objet' + (id === article ? ' actif' : '') + (a ? ' possede' : (etat.cuivre < o.prix ? ' cher' : ''));
     bt.innerHTML = '<b></b><small></small><em class="calc"></em><span class="prix"></span>';
     bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
-    if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau]; else bt.querySelector('.calc').remove();
+    if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : ''); else bt.querySelector('.calc').remove();
     bt.querySelector('.prix').innerHTML = a ? '✔ À toi' : htmlPrix(o.prix);
     bt.onclick = () => { if (achatEnCours || article === id) return; article = id; achatAConfirmer = null; montrerArticle(id); parlerArticle(); afficherMagasin(); };
     box.appendChild(bt);

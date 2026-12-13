@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.24.0
+
+Combat de maths : les armes vont maintenant jusqu'au niveau 12, avec de nouveaux calculs : divisions, puissances (3², 2³), parenthèses et calculs combinés (priorité des opérations). Les calculs qui demandent plus de réflexion ralentissent le monstre; avec les tables de multiplication, les dégâts font un grand bond, mais le monstre redevient rapide : il faut connaître ses tables! Après une amélioration, il revient aussi des calculs des niveaux précédents. Six nouvelles armes au magasin de Crapaudin.
+
 ## 0.23.0
 
 Combat de maths : voici le magasin de Crapaudin, une grenouille marchande très bavarde (et sa musique)! Le vestiaire est plus simple : on choisit son héros, guerrier ou mage, et on équipe ses objets. Les armes ont maintenant 8 niveaux de calculs, avec une nouvelle étape facile (un nombre à 2 chiffres + un nombre à 1 chiffre), et chaque amélioration donne beaucoup plus de dégâts. La forge est plus grande, et les talents coûtent plus d'expérience.

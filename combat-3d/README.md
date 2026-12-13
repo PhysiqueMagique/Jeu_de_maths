@@ -28,13 +28,16 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Fortune (+10 % pièces), Sagesse (+10 % XP), Source pure (+15 % soin de la fontaine), Précision (critique 1 réponse plus tôt). Le héros est dans un cercle magique.
 - **La Forge de Grognak** (orc forgeron, `q_Big_Orc`) : enclume, brasero, dialogues amusants qui s'écrivent dans une bulle (`DIRE`), et animation d'amélioration
   (trois coups de marteau, l'arme s'élève dans un tourbillon de lumière, grand éclat).
-- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 7 fois (+1 à +7 = niveau 2 à 8), à 12, 24, 40, 65 argent, 1 or, 1 or 50 et 2 or 40;
-  dégâts 15, 22, 30, 38, 48, 60, 75, 95. Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 11 fois (+1 à +11 = niveau 2 à 12), de 12 argent à 10 or 50;
+  dégâts 15, 22, 30, 38, 48, 75, 95, 120, 150, 185, 225, 275. Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
   Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
-- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7 rayon de lumière, 8 grande boule de feu.
+- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7–8 rayon de lumière, 9–12 grande boule de feu.
   Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
-- **Le calcul dépend de l'arme** (niveau 1 à 8, depuis 0.23.0) : additions simples, additions 2 chiffres + 1 chiffre, additions à 2 chiffres, soustractions,
-  soustractions avec emprunt, multiplications (tables 2, 3, 4, 5, 10), multiplications (tables 6 à 9), calculs en 2 étapes.
+- **Le calcul dépend de l'arme** (niveau 1 à 12, depuis 0.24.0) : 1 additions simples, 2 deux chiffres + un chiffre, 3 additions à 2 chiffres, 4 soustractions,
+  5 soustractions avec emprunt, 6 tables 2-3-4-5-10, 7 tables 6 à 9, 8 calculs en 2 étapes (a × b + c), 9 divisions, 10 puissances (n², n³),
+  11 parenthèses simples, 12 calculs combinés (priorité des opérations). `calculPourArme(n)` : 65 % du niveau n, 23 % du niveau n − 1, 12 % du niveau n − 2.
+- **Temps de réflexion** (`TEMPS_CALC`, ajouté au délai du monstre) : 0, 1, 2, 1,5, 3, 0,5, 1, 3, 1,5, 2, 4, 5,5 s. Aux multiplications, le monstre redevient rapide
+  (les tables se mémorisent) mais les dégâts font un bond.
 - **Niveau de l'aventure** : monstres plus forts et trésors plus gros (jusqu'au niveau de la meilleure arme possédée).
 - **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);
   le héros et le monstre attaquent **sur place** (plus de course), animations accélérées (`VIT_HEROS` 1,6, `VIT_MONSTRE` 1,4); au corps à corps, une lame d'énergie (`vague`) file vers la cible.
