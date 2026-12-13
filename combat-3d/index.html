@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat de maths 3D — maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Maquette jouable d'un jeu de maths en combat 3D, avec des personnages et des monstres low-poly colorés. Au vestiaire, on choisit le guerrier ou la mage et on achète de l'équipement avec les pièces d'or gagnées. Dans l'aventure, on répond à des multiplications pour attaquer des monstres, on bat un boss à chaque région, puis on choisit entre deux chemins vers de nouvelles régions. Rappelle un combat de RPG en 3D.">
+<style>
+  :root { --or:#f5c542; --fond:#17192a; --carte:#23273d; --carte2:#2d3250; --texte:#f2efe6; --doux:#a9a7b8; --vert:#5bd16b; }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin:0; background:var(--fond); color:var(--texte); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; }
+  .page { max-width: 1060px; margin: 0 auto; padding: 12px; }
+  header { display:flex; flex-wrap: wrap; align-items:center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  nav { display:flex; gap: 6px; }
+  nav button { font-weight: 700; }
+  nav button.actif { background: var(--or); color: #222; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: .5em .8em; min-height: 42px; background:#3a3f5c; color: var(--texte); cursor:pointer; }
+  button:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  button:active { transform: translateY(1px); }
+  .principal { background: var(--or); color:#222; font-weight: 800; }
+  .vue[hidden] { display:none; }
+  .scene { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #9fd0f2; box-shadow: 0 6px 24px #0008; }
+  .scene canvas { width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; inset: 0; pointer-events: none; }
+  .scene.vestiaire .bloc { display:none; }
+  .bloc { position: absolute; top: 3%; width: 33%; background:#141623e6; border: 2px solid #ffffff22; border-radius: 9px; padding: .35em .6em .45em; font-size: clamp(10px, 1.8vw, 15px); }
+  .bloc.g { left: 2%; } .bloc.d { right: 2%; }
+  .nom { font-weight: 700; display:flex; justify-content: space-between; gap:.5em; }
+  .pv { height: .75em; background:#00000088; border-radius: 99px; margin-top:.3em; overflow:hidden; }
+  .pv > i { display:block; height:100%; width:100%; background: linear-gradient(#7ef08a, #3fb34f); transition: width .35s; }
+  .bloc.d .pv > i { background: linear-gradient(#ff8b8b, #d64545); }
+  .chrono { height: .4em; background:#00000088; border-radius: 99px; margin-top:.35em; overflow:hidden; }
+  .chrono > i { display:block; height:100%; width:0%; background: var(--or); }
+  .petit { color: var(--doux); font-size: .8em; margin-top:.2em; }
+  .degat { position:absolute; transform: translate(-50%,-50%); font-weight: 900; font-size: clamp(16px, 3.4vw, 30px); color:#fff;
+           -webkit-text-stroke: 2px #1a1020; paint-order: stroke fill; white-space: nowrap; }
+  .eclair { position:absolute; inset:0; background:#fff6d8; opacity:0; pointer-events:none; }
+  .message { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width: min(90%, 30em); background:#141623f2; border:2px solid var(--or); border-radius: 12px;
+             padding: .8em 1.1em; text-align:center; font-size: clamp(13px, 2.3vw, 19px); display:none; pointer-events:auto; }
+  .message b { color: var(--or); }
+  .message .boutons { display:flex; flex-wrap: wrap; justify-content:center; gap: 8px; margin-top: .7em; }
+  .chargement { position:absolute; inset:0; display:grid; place-items:center; color:#1b2a3a; font-weight:700; font-size: clamp(14px,2.4vw,20px); background:#9fd0f2; }
+  .carte { background: var(--carte); border-radius: 12px; padding: 12px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  /* Vestiaire */
+  .haut-vest { display:grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
+  @media (min-width: 820px) { .haut-vest { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); } }
+  .classes { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .objet { text-align:left; background: var(--carte2); border: 2px solid transparent; padding: .5em .6em; display:flex; flex-direction:column; gap: 2px; }
+  .objet b { font-size: .98rem; }
+  .objet small { color: var(--doux); font-size: .82rem; line-height: 1.3; }
+  .objet.actif { border-color: var(--or); background: #3a3a2e; }
+  .objet:disabled { opacity: .4; cursor: default; }
+  .totaux { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 12px; margin: 10px 0; font-size: .92rem; color: var(--doux); }
+  .totaux b { color: var(--texte); }
+  .emplacements { display:grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 10px; }
+  @media (min-width: 820px) { .emplacements { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .grille-objets { display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+  /* Aventure */
+  .jeu { display:grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 10px; }
+  @media (min-width: 820px) { .jeu { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); } }
+  /* Calcul affiché dans la scène, sous la ligne héros-monstre */
+  .zone-q { position:absolute; left: 50%; top: 66%; transform: translateX(-50%); display:none; flex-direction: column; align-items: center; width: max-content; max-width: 92%; }
+  .scene.q-visible .zone-q { display:flex; }
+  @media (max-width: 600px) { .zone-q { top: 61%; } .bourse { font-size: 11px !important; bottom: 3%; } .aide { font-size: 10px; } }
+  .question { --s: 1; display:inline-block; font-size: calc(clamp(18px, 3.6vw, 38px) * var(--s)); font-weight: 900; white-space: nowrap; color: #fff;
+    background: #141623d9; border: 2px solid #ffffff2a; border-radius: 14px; padding: .08em .55em .14em;
+    transition: font-size .35s cubic-bezier(.3,1.6,.5,1), border-color .3s, box-shadow .3s;
+    text-shadow: 0 2px 0 #0008; position: relative; }
+  .question.chaud { border-color: #f5c54288; box-shadow: 0 0 14px #f5c54233; }
+  .question.pret { border-color: #ffe27a; color: #fff6c8; background: radial-gradient(ellipse at 50% 40%, #6a4a12f0, #241a08f0 75%);
+    animation: pret-entree .5s ease-out, pret-lueur 1s ease-in-out .5s infinite alternate; }
+  .question.pret::before, .question.pret::after { content: '✦'; position:absolute; top: 50%; color: #ffe27a; font-size: .55em; text-shadow: 0 0 8px #ffd84a;
+    animation: etincelle 1.1s ease-in-out infinite; }
+  .question.pret::before { left: -.9em; } .question.pret::after { right: -.9em; animation-delay: .55s; }
+  @keyframes pret-entree { 0% { box-shadow: 0 0 0 0 #ffe27aff; filter: brightness(2.2); } 100% { box-shadow: 0 0 0 26px #ffe27a00; filter: brightness(1); } }
+  @keyframes pret-lueur { from { box-shadow: 0 0 10px 2px #ffd84a88, inset 0 0 10px #ffd84a44; text-shadow: 0 0 6px #ffd84a, 0 2px 0 #0008; }
+                          to   { box-shadow: 0 0 26px 8px #ffd84acc, inset 0 0 16px #ffd84a77; text-shadow: 0 0 16px #ffe9a0, 0 0 4px #fff, 0 2px 0 #0008; } }
+  @keyframes etincelle { 0%,100% { transform: translateY(-50%) scale(.6) rotate(0); opacity: .5; } 50% { transform: translateY(-50%) scale(1.3) rotate(45deg); opacity: 1; } }
+  .reponse { display:inline-block; min-width: 1.6em; border-bottom: 4px solid var(--or); color: var(--or); }
+  .question.pret .reponse { color: #fff; border-color: #fff; }
+  .aide { margin-top: .4em; color: #e8ebf5; font-size: clamp(11px, 1.9vw, 17px); font-weight: 700; background: #141623cc; border-radius: 99px; padding: 0 .8em; }
+  .aide:empty { display:none; }
+  .aide.ok { color: #8affb8; } .aide.non { color: #ffc58a; }
+  /* Fontaine : un petit problème écrit, en haut à droite */
+  .scene.fontaine .zone-q { left: 37%; right: 2%; top: 3%; transform: none; width: auto; max-width: none; align-items: stretch;
+    background: #0d2a3af0; border: 2px solid #7ad8ff; border-radius: 12px; padding: .45em .8em .55em; box-shadow: 0 0 18px #7ad8ff44; }
+  .scene.fontaine .question { display:block; white-space: normal; font-size: clamp(12px, 2.1vw, 21px); font-weight: 700; line-height: 1.35;
+    background: none; border: 0; padding: 0; text-shadow: none; }
+  .scene.fontaine .info-fontaine { display:block; }
+  .scene.fontaine .aide { align-self: flex-start; margin-left: -.3em; }
+  .question .rep-ligne { display:block; margin-top: .35em; font-weight: 900; font-size: 1.15em; color: #dff6ff; }
+  .clavier { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+  .clavier button { font-size: 1.35rem; font-weight: 700; }
+  .clavier .eff { background:#5a4050; } .clavier .zero { grid-column: span 2; }
+  .jeu > .carte:last-child { align-self: start; }
+  .suivi { margin-bottom: 0 !important; display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; text-align:center; margin-bottom: 10px; }
+  .suivi div { background: var(--carte2); border-radius: 10px; padding: 6px; }
+  .suivi b { display:block; font-size: 1.5rem; color: var(--or); }
+  .suivi span { font-size: .8rem; color: var(--doux); }
+  .bourse { position:absolute; left: 2%; bottom: 4%; display:flex; align-items:center; gap: .35em; background:#141623d9; border: 2px solid #f5c54255;
+            border-radius: 99px; padding: .25em .8em .25em .35em; font-weight: 900; font-size: clamp(14px, 2.6vw, 24px); color: var(--or); }
+  .bourse svg { width: 1.8em; height: 1.8em; display:block; }
+  .bourse.saute { animation: saute .25s ease-out; }
+  @keyframes saute { 50% { transform: scale(1.18); } }
+  .scene.vestiaire .bourse { display:none; }
+  .piece { position:absolute; width: clamp(16px, 2.8vw, 26px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
+           background: radial-gradient(circle at 35% 30%, #fff6c4 0 18%, #ffd34a 40%, #c98a12 100%); box-shadow: 0 0 8px #ffd34aaa, inset 0 0 0 2px #a86d08; }
+  .titre-victoire { position:absolute; left:50%; top: 36%; transform: translate(-50%,-50%); white-space: nowrap; pointer-events:none; display:none;
+    font-family: "Cinzel Decorative", Georgia, serif; font-weight: 900; font-size: clamp(36px, 10vw, 104px); letter-spacing: .02em;
+    background: linear-gradient(180deg, #fffbe0 0%, #ffe066 38%, #f0a81e 62%, #fff0a0 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    -webkit-text-stroke: 2px #6b3c06; filter: drop-shadow(0 4px 0 #5a2f04) drop-shadow(0 0 18px #ffcf4a99); }
+  .titre-victoire.visible { display:block; animation: titre .7s cubic-bezier(.2,1.6,.4,1) both, lueur 1.6s ease-in-out .7s infinite alternate; }
+  .titre-victoire.boss { background: linear-gradient(180deg, #ffe0d0 0%, #ff5a3a 45%, #a3120a 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px #3a0604;
+    filter: drop-shadow(0 4px 0 #2a0402) drop-shadow(0 0 22px #ff3a1a99); }
+  .titre-victoire.region { font-size: clamp(24px, 6vw, 60px); top: 42%; background: linear-gradient(180deg, #ffffff, #dfe8ff 60%, #a8b8e8); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-stroke: 1.5px #1c2448; filter: drop-shadow(0 3px 0 #0c1230) drop-shadow(0 0 16px #b8c8ff88); z-index: 3; }
+  .fondu { position:absolute; inset:0; background:#05060c; opacity:0; transition: opacity .55s; pointer-events:none; z-index: 2; }
+  @keyframes titre { from { transform: translate(-50%,-50%) scale(.2) rotate(-8deg); opacity: 0; } to { transform: translate(-50%,-50%) scale(1) rotate(0); opacity: 1; } }
+  @keyframes lueur { to { filter: drop-shadow(0 4px 0 #5a2f04) drop-shadow(0 0 34px #ffe27aee); } }
+  .credits { margin-top: 14px; color: #8d8b9c; font-size: .8rem; }
+  /* Choix du chemin */
+  .choix-chemin { position:absolute; inset:0; display:none; place-items:center; background:#0a0c18b8; pointer-events:auto; z-index: 4; }
+  .choix-chemin.visible { display:grid; }
+  .choix-chemin > div { width: min(94%, 46em); text-align:center; }
+  .choix-chemin h3 { margin: 0 0 .2em; font-family: "Cinzel Decorative", Georgia, serif; font-size: clamp(18px, 4vw, 38px); color: var(--or); text-shadow: 0 3px 0 #000; }
+  .fil { color: #d8d6e8; font-size: clamp(11px, 1.8vw, 15px); margin-bottom: .8em; }
+  .fil b { color: var(--or); }
+  .options { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 3%; }
+  .option { position:relative; text-align:left; padding: 0; overflow:hidden; border: 3px solid #ffffff33; border-radius: 14px; background:#1c2036; min-height: 0; }
+  .option.choisie, .option:hover, .option:focus-visible { border-color: var(--or); transform: translateY(-2px); }
+  .option .ciel { height: clamp(40px, 9vw, 90px); display:flex; align-items:flex-end; padding: .3em .6em; }
+  .option .ciel span { background:#000a; color:#fff; font-weight: 900; border-radius: 6px; padding: 0 .45em; font-size: clamp(11px, 1.8vw, 15px); }
+  .option b { display:block; padding: .45em .7em 0; font-size: clamp(13px, 2.3vw, 20px); }
+  .option small { display:block; padding: .2em .7em .6em; color: var(--doux); font-size: clamp(11px, 1.7vw, 14px); }
+  .attente-chemin { margin-top: .6em; color: var(--doux); font-size: .9em; min-height: 1.2em; }
+  /* Boutique */
+  .tresor { display:flex; align-items:center; gap: .4em; font-weight: 800; color: var(--or); font-size: 1.15rem; margin-bottom: 8px; }
+  .tresor svg { width: 1.7em; height: 1.7em; }
+  .objet .prix { color: var(--or); font-weight: 800; font-size: .86rem; }
+  .objet.cher { opacity: .55; }
+  .objet.confirmer { border-color: #7fd38a; background: #24412c; }
+  .objet.verrou { opacity: .45; cursor: default; }
+  .objet .calc { font-style: normal; color: #9fd3ff; font-size: .8rem; line-height: 1.25; }
+  /* Monnaie : or, argent, cuivre */
+  .monnaie { display:inline-flex; align-items:center; gap: .45em; }
+  .pc { display:inline-flex; align-items:center; gap: .2em; font-weight: 900; }
+  .pc i { width: .85em; height: .85em; border-radius: 50%; display:inline-block; box-shadow: inset 0 0 0 1.5px #0005; }
+  .pc.or i { background: radial-gradient(circle at 35% 30%, #fff6c4 0 18%, #ffd34a 45%, #c98a12); } .pc.or { color: #ffd34a; }
+  .pc.argent i { background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, #d8dee8 45%, #8a94a6); } .pc.argent { color: #e3e8f0; }
+  .pc.cuivre i { background: radial-gradient(circle at 35% 30%, #ffd6b0 0 18%, #d98a4a 45%, #8a4a1c); } .pc.cuivre { color: #f0a86a; }
+  .piece.argent { background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, #d8dee8 40%, #7a8496 100%); box-shadow: 0 0 8px #ffffffaa, inset 0 0 0 2px #6a7486; }
+  .piece.cuivre { background: radial-gradient(circle at 35% 30%, #ffd6b0 0 18%, #d98a4a 40%, #7a3c12 100%); box-shadow: 0 0 8px #e8904aaa, inset 0 0 0 2px #6a3010; }
+  .tresor .monnaie { font-size: 1.15rem; }
+  .niveaux { margin: 4px 0 10px; }
+  .niveaux .lab { color: var(--doux); font-size: .9rem; margin-bottom: 4px; }
+  .niveaux .choix { display:flex; gap: 5px; flex-wrap: wrap; }
+  .niveaux .choix button { min-width: 40px; font-weight: 800; }
+  .niveaux .choix button.actif { background: var(--or); color: #222; }
+  .niveaux .choix button:disabled { opacity: .3; }
+  .niveaux small { display:block; color: var(--doux); font-size: .8rem; margin-top: 4px; }
+  /* Bonus et fontaine */
+  .bonus-actifs { display:flex; flex-wrap: wrap; gap: 6px; color: var(--doux); font-size: .88rem; }
+  .puce { background: #3a3a2e; border: 1px solid #f5c54277; color: #ffe27a; border-radius: 99px; padding: .2em .7em; font-weight: 700; }
+  .puce.utilise { opacity: .4; text-decoration: line-through; }
+  .option.bonus .ciel { background: radial-gradient(circle at 50% 120%, #ffe27a, #b5761a 55%, #3a2410); }
+  .info-fontaine { display:none; color: #7ad8ff; font-weight: 900; font-size: clamp(10px, 1.6vw, 15px); margin: 0 0 .3em; text-transform: uppercase; letter-spacing: .03em; }
+  .scene.fontaine .info-fontaine { display:block; }
+  .scene.fontaine .bloc.d { display:none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Combat de maths</h1>
+    <nav><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletAv">Aventure</button></nav>
+  </header>
+
+  <!-- La scène 3D : elle passe d'une page à l'autre -->
+  <div class="scene vestiaire" id="scene">
+    <div class="chargement" id="chargement">Chargement des modèles…</div>
+    <div class="hud" id="hud">
+      <div class="bloc g">
+        <div class="nom"><span id="nomHeros">Chevalier</span><span id="txtPvH"></span></div>
+        <div class="pv"><i id="pvH"></i></div>
+        <div class="petit" id="combo">&nbsp;</div>
+      </div>
+      <div class="bloc d">
+        <div class="nom"><span id="nomMonstre">Squelette</span><span id="txtPvM"></span></div>
+        <div class="pv"><i id="pvM"></i></div>
+        <div class="chrono"><i id="chrono"></i></div>
+        <div class="petit">attaque dans <span id="sec">8</span> s</div>
+      </div>
+      <div class="eclair" id="eclair"></div>
+      <div class="titre-victoire" id="titreVictoire">Victoire!</div>
+      <div class="titre-victoire boss" id="titreBoss">Boss!</div>
+      <div class="titre-victoire region" id="titreRegion"></div>
+      <div class="fondu" id="fondu"></div>
+      <div class="bourse" id="bourse" aria-label="Pièces d’or">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 9c2-3 10-3 12 0l-3 3h-6z" fill="#8a5a2b"/><path d="M15 12h10c8 6 11 13 9 19-2 5-7 6-14 6s-12-1-14-6c-2-6 1-13 9-19z" fill="#b57a3c" stroke="#5e3a17" stroke-width="2"/><path d="M14 12h12" stroke="#5e3a17" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="5" fill="#ffd34a" stroke="#a86d08" stroke-width="1.5"/></svg>
+        <span class="monnaie" id="monnaie"></span>
+      </div>
+      <div class="message" id="message"></div>
+      <div class="zone-q" id="zoneQ">
+        <div class="info-fontaine" id="infoFontaine"></div>
+        <div class="question" id="question">&nbsp;</div>
+        <div class="aide" id="aide"></div>
+      </div>
+      <div class="choix-chemin" id="choixBonus"><div>
+        <h3>Choisis un bonus</h3>
+        <div class="fil">Il dure jusqu’à la fin de cette aventure</div>
+        <div class="options" id="optionsBonus"></div>
+        <div class="attente-chemin">Touche 1 ou 2, ou clique sur un bonus</div>
+      </div></div>
+      <div class="choix-chemin" id="choixChemin"><div>
+        <h3>Choisis ton chemin</h3>
+        <div class="fil" id="fil"></div>
+        <div class="options" id="options"></div>
+        <div class="attente-chemin" id="attenteChemin"></div>
+      </div></div>
+    </div>
+  </div>
+
+  <section class="vue" id="vueVest">
+    <div class="haut-vest">
+      <div id="cadreVest"></div>
+      <div class="carte">
+        <div class="tresor" id="tresor"></div>
+        <h2>Classe</h2>
+        <div class="classes" id="classes"></div>
+        <div class="totaux" id="totaux"></div>
+        <div class="niveaux" id="niveaux"></div>
+        <button class="principal" id="partir" style="width:100%">Partir à l’aventure</button>
+      </div>
+    </div>
+    <div class="emplacements" id="emplacements"></div>
+  </section>
+
+  <section class="vue" id="vueAv" hidden>
+    <div id="cadreAv"></div>
+    <div class="jeu">
+      <div class="carte">
+        <div class="clavier" id="clavier"></div>
+      </div>
+      <div class="carte">
+        <div class="suivi">
+          <div><b id="nNiveau">1</b><span>niveau</span></div>
+          <div><b id="nCombat">1</b><span>combat</span></div>
+          <div><b id="nVaincus">0</b><span>monstres vaincus</span></div>
+          <div><b id="nRecord">0</b><span>record</span></div>
+        </div>
+        <h2 style="margin-top:12px">Bonus de l’aventure</h2>
+        <div class="bonus-actifs" id="bonusActifs"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="credits">Modèles 3D : KayKit Adventurers, Skeletons et Dungeon Remastered, par Kay Lousberg (kaylousberg.com), et Ultimate Monsters, par Quaternius (quaternius.com), licence CC0. Moteur 3D : Three.js (licence MIT). Décor fait de formes simples en attendant un vrai décor.</p>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
+import { clone as clonerSquelette } from './lib/jsm/utils/SkeletonUtils.js';
+import { EffectComposer } from './lib/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './lib/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './lib/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './lib/jsm/postprocessing/OutputPass.js';
+{
+// ================= Classes et équipement =================
+const CLASSES = {
+  Knight:    { nom: 'Guerrier', pv: 120, effet: 'Armure −10 %', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
+  Mage:      { nom: 'Mage',     pv: 95,  effet: 'Dégâts des sorts +25 %', sorts: .25, base: { tete: '', cape: '', droite: '1H_Wand', gauche: '' } },
+  Barbarian: { nom: 'Barbare',  verrou: true, effet: 'Bientôt' },
+  Rogue:     { nom: 'Voleuse',  verrou: true, effet: 'Bientôt' },
+};
+// Prix en pièces de cuivre (10 cuivre = 1 argent, 10 argent = 1 or)
+const OBJETS = {
+  '': { nom: 'Rien', prix: 0 },
+  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 250 },
+  Mage_Hat: { nom: 'Chapeau de mage', temps: 2, bonusSort: 3, prix: 250 },
+  Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 600 },
+  Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 180 },
+  Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 180 },
+  Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 400 },
+  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 500 },
+  // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 7)
+  '1H_Sword': { nom: 'Épée', arme: 15, niveau: 1, prix: 0 },
+  '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
+  Knife: { nom: 'Couteau', arme: 18, esquive: .05, niveau: 2, prix: 300 },
+  '1H_Axe': { nom: 'Hache', arme: 22, niveau: 3, prix: 600 },
+  Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 21, magie: true, niveau: 3, prix: 600 },
+  '1H_Crossbow': { nom: 'Arbalète', arme: 26, tir: true, niveau: 4, prix: 1000 },
+  '2H_Sword': { nom: 'Grande épée', arme: 31, deuxMains: true, niveau: 5, prix: 1600 },
+  '2H_Staff': { nom: 'Bâton magique', arme: 30, magie: true, deuxMains: true, niveau: 5, prix: 1600 },
+  '2H_Axe': { nom: 'Grande hache', arme: 37, deuxMains: true, niveau: 6, prix: 2500 },
+  '2H_Crossbow': { nom: 'Arbalète lourde', arme: 36, tir: true, deuxMains: true, niveau: 6, prix: 2500 },
+  Sword_Light: { base: '2H_Sword', teinte: 0xffe28a, lueur: 1.6, nom: 'Épée de lumière', arme: 46, deuxMains: true, niveau: 7, prix: 4000 },
+  Staff_Star: { base: '2H_Staff', teinte: 0xc8a0ff, lueur: 1.6, nom: 'Bâton des étoiles', arme: 44, magie: true, deuxMains: true, niveau: 7, prix: 4000 },
+  Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 300 },
+  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 450 },
+  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 900 },
+  Spike_Shield: { nom: 'Bouclier à pics', bloc: .25, riposte: 8, prix: 1500 },
+  Spellbook_open: { nom: 'Livre de sorts', bonusSort: 5, prix: 700 },
+};
+const CALCULS = { 1: 'additions simples', 2: 'additions à 2 chiffres', 3: 'soustractions', 4: 'soustractions avec emprunt',
+  5: 'multiplications (tables 2, 3, 4, 5, 10)', 6: 'multiplications (tables 6 à 9)', 7: 'calculs en 2 étapes' };
+const EMPLACEMENTS = {
+  tete:   { titre: 'Tête',        os: 'head',      ids: ['', 'Knight_Helmet', 'Mage_Hat', 'Barbarian_Hat'] },
+  cape:   { titre: 'Dos',         os: 'chest',     ids: ['', 'Knight_Cape', 'Mage_Cape', 'Rogue_Cape', 'Barbarian_Cape'] },
+  droite: { titre: 'Main droite', os: 'handslotr', ids: ['1H_Sword', '1H_Wand', 'Knife', '1H_Axe', 'Wand_Crystal', '1H_Crossbow', '2H_Sword', '2H_Staff', '2H_Axe', '2H_Crossbow', 'Sword_Light', 'Staff_Star'] },
+  gauche: { titre: 'Main gauche', os: 'handslotl', ids: ['', 'Round_Shield', 'Barbarian_Round_Shield', 'Badge_Shield', 'Spike_Shield', 'Spellbook_open'] },
+};
+
+// ================= Sauvegarde (dans ce navigateur) =================
+const lire = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const CLE = 'combatMaths.v3';
+const etat = Object.assign({ cuivre: 0, possede: ['', '1H_Sword', '1H_Wand'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1 }, lire(CLE, {}));
+for (const [id, c] of Object.entries(CLASSES)) if (!c.verrou) {
+  etat.equip[id] = Object.assign({}, c.base, etat.equip[id] || {});
+  for (const k of Object.keys(EMPLACEMENTS)) if (!etat.possede.includes(etat.equip[id][k]) || !EMPLACEMENTS[k].ids.includes(etat.equip[id][k])) etat.equip[id][k] = c.base[k];
+}
+if (!CLASSES[etat.heros] || CLASSES[etat.heros].verrou) etat.heros = 'Knight';
+const sauver = () => ecrire(CLE, etat);
+// « choix » = l'équipement de la classe choisie
+const choix = new Proxy({}, {
+  get: (t, k) => k === 'heros' ? etat.heros : etat.equip[etat.heros][k],
+  set: (t, k, v) => { if (k === 'heros') etat.heros = v; else etat.equip[etat.heros][k] = v; return true; },
+});
+
+const DEUX_MAINS = () => !!OBJETS[choix.droite].deuxMains;
+const niveauCalcul = () => OBJETS[choix.droite].niveau || 1;
+const niveauMax = () => Math.max(1, ...etat.possede.map(id => OBJETS[id] && OBJETS[id].niveau || 1));
+if (etat.niveauAventure > niveauMax()) etat.niveauAventure = niveauMax();
+// Monnaie : tout est compté en cuivre
+const decomposer = c => ({ or: Math.floor(c / 100), argent: Math.floor(c / 10) % 10, cuivre: c % 10 });
+function texteArgent(c) { const d = decomposer(c), l = []; if (d.or) l.push(d.or + ' or'); if (d.argent) l.push(d.argent + ' argent'); if (d.cuivre || !l.length) l.push(d.cuivre + ' cuivre'); return l.join(', '); }
+function htmlArgent(c) { const d = decomposer(c); return ['or', 'argent', 'cuivre'].map(k => '<span class="pc ' + k + '"><i></i>' + d[k] + '</span>').join(''); }
+function htmlPrix(c) { const d = decomposer(c); return ['or', 'argent', 'cuivre'].filter(k => d[k]).map(k => '<span class="pc ' + k + '"><i></i>' + d[k] + '</span>').join(' '); }
+// ---------- Bonus de la tentative (roguelite)
+const BONUS = [
+  { id: 'force', nom: 'Force du lion', desc: 'Dégâts +20 %', degatsPct: .2 },
+  { id: 'pierre', nom: 'Peau de pierre', desc: 'Armure −15 %', armure: .15 },
+  { id: 'sablier', nom: 'Sablier', desc: 'Le monstre attaque 1,5 s plus tard', temps: 1.5 },
+  { id: 'coeur', nom: 'Cœur vaillant', desc: 'PV max +25 et soin de 25', pv: 25 },
+  { id: 'eclair', nom: 'Éclair', desc: 'Coup critique une bonne réponse plus tôt', critMoins: 1, unique: true },
+  { id: 'sangsue', nom: 'Sangsue', desc: 'Chaque coup réussi soigne 4 PV', vampire: 4 },
+  { id: 'bouclier', nom: 'Bouclier magique', desc: 'Blocage +15 %', bloc: .15 },
+  { id: 'plume', nom: 'Pieds légers', desc: 'Esquive +10 %', esquive: .1 },
+  { id: 'tresor', nom: 'Pluie de pièces', desc: 'Les coffres donnent 50 % de plus', orPct: .5 },
+  { id: 'epines', nom: 'Épines', desc: 'Le monstre se blesse de 6 quand il te frappe', epines: 6 },
+  { id: 'ange', nom: 'Ange gardien', desc: 'Une fois : tu te relèves avec la moitié de tes PV', ange: true, unique: true },
+];
+let bonusActifs = [];
+const sommeBonus = k => bonusActifs.reduce((s, b) => s + (b[k] || 0), 0);
+function objetsPortes() { return Object.keys(EMPLACEMENTS).map(k => (k === 'gauche' && DEUX_MAINS()) ? '' : choix[k]); }
+function stats() {
+  const C = CLASSES[choix.heros], objs = objetsPortes().map(id => OBJETS[id]);
+  const somme = k => objs.reduce((s, o) => s + (o[k] || 0), 0);
+  const arme = OBJETS[choix.droite], magie = !!arme.magie;
+  const base = arme.arme + somme('degats') + (magie ? somme('bonusSort') : 0);
+  return {
+    pvMax: C.pv + somme('pv') + sommeBonus('pv'),
+    degats: Math.round(base * (1 + (magie ? (C.sorts || 0) : (C.melee || 0)) + sommeBonus('degatsPct'))),
+    magie, tir: !!arme.tir,
+    armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure')),
+    temps: somme('temps') + sommeBonus('temps'), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive')),
+    riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct'),
+    critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins')),
+  };
+}
+function effets(o) {
+  const l = [];
+  if (o.arme) l.push((o.magie ? 'Sort ' : o.tir ? 'Tir ' : 'Dégâts ') + o.arme);
+  if (o.deuxMains) l.push('deux mains');
+  if (o.degats) l.push('Dégâts +' + o.degats);
+  if (o.bonusSort) l.push('Sorts +' + o.bonusSort);
+  if (o.armure) l.push('Armure −' + Math.round(o.armure * 100) + ' %');
+  if (o.temps) l.push('Temps ' + (o.temps > 0 ? '+' : '−') + Math.abs(o.temps) + ' s');
+  if (o.bloc) l.push('Blocage ' + Math.round(o.bloc * 100) + ' %');
+  if (o.riposte) l.push('Riposte ' + o.riposte);
+  if (o.esquive) l.push('Esquive ' + Math.round(o.esquive * 100) + ' %');
+  if (o.pv) l.push('PV +' + o.pv);
+  return l.length ? l.join(' · ') : 'Aucun effet';
+}
+
+// ================= Monstres =================
+// Façon de bouger de chaque famille de modèles
+const PROFILS = {
+  kaykit: { repos: 'Idle_Combat', course: 'Running_A', recul: ['Walking_Backwards', 1.7], attaque: '1H_Melee_Attack_Chop', attaqueBoss: '2H_Melee_Attack_Chop', sort: 'Spellcast_Shoot', touche: 'Hit_A', mort: 'Death_A' },
+  Big:    { q: true, taille: 1.0,  repos: 'Idle', course: 'Run', recul: ['Walk', -1.6], attaque: 'Punch', attaqueArme: 'Weapon', sort: 'Wave', touche: 'HitReact', mort: 'Death' },
+  Blob:   { q: true, taille: .78, repos: 'Idle', course: 'Walk', recul: ['Walk', -1.8], attaque: 'Bite_Front', sort: 'Jump', touche: 'HitRecieve', mort: 'Death' },
+  Flying: { q: true, taille: .72, vol: .1, repos: 'Flying_Idle', course: 'Fast_Flying', recul: ['Fast_Flying', -1], attaque: 'Headbutt', sort: 'Punch', touche: 'HitReact', mort: 'Death' },
+};
+const profil = m => m.startsWith('q_Big') ? PROFILS.Big : m.startsWith('q_Blob') ? PROFILS.Blob : m.startsWith('q_Flying') ? PROFILS.Flying : PROFILS.kaykit;
+const PAL = { feu: [0xfff3b0, 0xffa22e, 0xe0401a], ombre: [0xf4dcff, 0xb070ff, 0x5a1fb8], vert: [0xe8ffd0, 0x7aff5a, 0x1f9a3a], glace: [0xffffff, 0x9fe0ff, 0x3a7ad8] };
+const M = (m, nom, pv, degats, delai, x = {}) => ({ m, nom, pv, degats, delai, ...x });
+// L'arbre des régions : la forêt d'abord, puis 2 choix, puis 2 autres selon le premier choix, puis le cimetière
+const REGIONS = {
+  foret: { nom: 'La forêt des pins', theme: 'foret', desc: 'Des squelettes', enfants: ['marais', 'neige'],
+    monstres: [M('Skeleton_Minion', 'Squelette', 62, 9, 6.5, { droite: 'Skeleton_Blade' }), M('Skeleton_Rogue', 'Squelette voleur', 72, 10, 6, { droite: 'Skeleton_Blade' }),
+      M('Skeleton_Warrior', 'Squelette guerrier', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A' }), M('Skeleton_Mage', 'Squelette mage', 82, 12, 6.5, { droite: 'Skeleton_Staff', magie: true })],
+    boss: [M('Skeleton_Warrior', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a })] },
+  marais: { nom: 'Le marais gluant', theme: 'marais', desc: 'Gelées, grenouilles et orcs', enfants: ['champignons', 'jungle'],
+    monstres: [M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Big_Frog', 'Grenouille géante', 80, 11, 6), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
+    boss: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 110, 13, 7, { aura: 0x7aff5a })] },
+  neige: { nom: 'Les montagnes enneigées', theme: 'neige', desc: 'Yétis et créatures des glaces', enfants: ['desert', 'volcan'],
+    monstres: [M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Blob_Yeti', 'Petit yéti', 85, 11, 6.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
+      M('q_Big_BlueDemon', 'Diablotin des glaces', 95, 12, 6.5, { arme: true, magie: true, couleurs: PAL.glace })],
+    boss: [M('q_Big_Yeti', 'Yéti géant', 115, 14, 7, { aura: 0x9fe0ff })] },
+  champignons: { nom: 'La forêt des champignons', theme: 'champignons', desc: 'Champignons, abeilles et sorciers', enfants: ['cimetiere'],
+    monstres: [M('q_Blob_Mushnub', 'Champignon', 85, 12, 6), M('q_Flying_Armabee', 'Abeille', 75, 12, 5.5), M('q_Blob_Wizard', 'Sorcier', 90, 13, 6, { magie: true, couleurs: PAL.ombre }),
+      M('q_Blob_Mushnub_Evolved', 'Champignon épineux', 110, 14, 6.5)],
+    boss: [M('q_Big_MushroomKing', 'Roi champignon', 120, 15, 7, { arme: true, aura: 0xff9ae0 })] },
+  jungle: { nom: 'La jungle tribale', theme: 'jungle', desc: 'Singes, dinos et ninjas', enfants: ['cimetiere'],
+    monstres: [M('q_Big_Monkroose', 'Singe farceur', 85, 12, 5.5), M('q_Big_Dino', 'Petit dino', 100, 13, 6.5), M('q_Blob_Ninja', 'Ninja', 85, 13, 5.5), M('q_Flying_Hywirl', 'Esprit du vent', 90, 13, 6, { magie: true, couleurs: PAL.vert })],
+    boss: [M('q_Big_Tribal', 'Grand chef masqué', 120, 15, 7, { aura: 0xffb020 })] },
+  desert: { nom: 'Le désert brûlant', theme: 'desert', desc: 'Cactus et extraterrestres', enfants: ['cimetiere'],
+    monstres: [M('q_Blob_Cactoro', 'Petit cactus', 85, 12, 6), M('q_Flying_Alpaking', 'Alpaga volant', 85, 13, 5.5), M('q_Big_Alien', 'Extraterrestre', 95, 13, 6, { magie: true, couleurs: PAL.vert }),
+      M('q_Big_Cactoro', 'Cactus bandit', 105, 14, 6.5)],
+    boss: [M('q_Big_Cactoro', 'El Gran Cactoro', 125, 15, 7, { aura: 0xffd060 })] },
+  volcan: { nom: 'Le volcan des dragons', theme: 'volcan', desc: 'Dragons et démons', enfants: ['cimetiere'],
+    monstres: [M('q_Flying_Goleling', 'Gargouille', 85, 13, 5.5), M('q_Flying_Dragon', 'Bébé dragon', 90, 13, 6, { magie: true, couleurs: PAL.feu }), M('q_Big_Demon', 'Démon', 110, 14, 6.5, { arme: true })],
+    boss: [M('q_Flying_Dragon_Evolved', 'Dragon de lave', 125, 16, 7, { magie: true, couleurs: PAL.feu, aura: 0xff6a1a })] },
+  cimetiere: { nom: 'Le cimetière hanté', theme: 'cimetiere', desc: 'Fantômes et morts-vivants', enfants: [],
+    monstres: [M('q_Flying_Ghost', 'Fantôme', 95, 14, 6, { magie: true, couleurs: PAL.ombre }), M('q_Big_Orc_Skull', 'Orc squelette', 120, 15, 6.5, { arme: true }),
+      M('q_Flying_Ghost_Skull', 'Fantôme crâne', 105, 15, 6), M('Skeleton_Mage', 'Squelette mage', 100, 15, 6, { droite: 'Skeleton_Staff', magie: true })],
+    boss: [M('q_Big_Orc_Skull', 'Seigneur crâne', 130, 16, 7, { arme: true, aura: 0xb35cff }), M('q_Flying_Ghost_Skull', 'Grand spectre', 130, 16, 7, { aura: 0x7ad0ff }),
+      M('Skeleton_Warrior', 'Roi squelette', 130, 16, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a })] },
+};
+const COMBATS_PAR_REGION = 5;
+let regionId = 'foret', kRegion = 1, chemin = ['foret'], tourFinal = 0;
+let niveauAv = 1;
+function monstreDuCombat(n) {
+  const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * (1 + .45 * L), fd = (1 + .06 * (n - 1)) * (1 + .25 * L);
+  if (kRegion === COMBATS_PAR_REGION) {
+    const b = R.boss[tourFinal % R.boss.length];
+    return { ...b, boss: true, echelle: 1.7, pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .25 * L) };
+  }
+  const m = R.monstres[(kRegion - 1) % R.monstres.length];
+  return { ...m, echelle: 1, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3, m.delai - .2 * (n - 1) - .25 * L) };
+}
+const modelesRegion = id => [...new Set([...REGIONS[id].monstres, ...REGIONS[id].boss].map(m => m.m))];
+
+// ================= Rendu =================
+const zone = document.getElementById('scene');
+const rendu = new THREE.WebGLRenderer({ antialias: true });
+rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+rendu.outputColorSpace = THREE.SRGBColorSpace;
+zone.prepend(rendu.domElement);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe9e6, 22, 48);
+const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 120);
+const VUES = {
+  combat:    { pos: new THREE.Vector3(0.8, 4.4, 15.2), cible: new THREE.Vector3(0, 1.0, 0) },
+  vestiaire: { pos: new THREE.Vector3(0.3, 1.8, 7.8),  cible: new THREE.Vector3(0, 0.95, 0) },
+};
+let vueCam = VUES.vestiaire;
+const camPos = vueCam.pos.clone(), camCible = vueCam.cible.clone();
+camera.position.copy(camPos); camera.lookAt(camCible);
+const compo = new EffectComposer(rendu);
+compo.addPass(new RenderPass(scene, camera));
+compo.addPass(new UnrealBloomPass(new THREE.Vector2(960, 540), .5, .4, .95));
+compo.addPass(new OutputPass());
+function ajuster() {
+  const w = zone.clientWidth, h = zone.clientHeight; if (!w || !h) return;
+  rendu.setSize(w, h, false); compo.setPixelRatio(rendu.getPixelRatio()); compo.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(ajuster); ro.observe(zone);
+const lumCiel = new THREE.HemisphereLight(0xdff2ff, 0x5c7a3a, 1.6); scene.add(lumCiel);
+const soleil = new THREE.DirectionalLight(0xfff1d6, 2.4);
+soleil.position.set(-5, 9, 6); soleil.castShadow = true;
+soleil.shadow.mapSize.set(2048, 2048);
+Object.assign(soleil.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
+soleil.shadow.bias = -0.0005; soleil.shadow.normalBias = 0.02;
+scene.add(soleil);
+
+// ================= Textures de lueur =================
+function texRadiale(arrets) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); arrets.forEach(([o, col]) => g.addColorStop(o, col));
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const TEX_LUEUR = texRadiale([[0, 'rgba(255,255,255,1)'], [.22, 'rgba(255,255,255,.85)'], [.55, 'rgba(255,255,255,.25)'], [1, 'rgba(255,255,255,0)']]);
+const TEX_FUMEE = texRadiale([[0, 'rgba(255,255,255,.55)'], [.6, 'rgba(255,255,255,.2)'], [1, 'rgba(255,255,255,0)']]);
+
+// ================= Décors =================
+const THEMES = {
+  foret: { ciel: ['#5b9fe0', '#a6d4f2', '#d9efe6'], brume: 0xcfe9e6, sol: 0x79bf5a, arene: 0xcfa572, cailloux: [0xb9a58a, 0x9f8f7a],
+    arbres: 'pin', feuilles: [0x3f8a4a, 0x4f9e52, 0x367a40], tronc: 0x7a5233, buissons: [0x5aa64a, 0x4b9440], fleurs: [0xffd84a, 0xff7aa8, 0xffffff, 0xb38cff],
+    lum: [0xdff2ff, 0x5c7a3a, 1.6], soleil: [0xfff1d6, 2.4] },
+  marais: { ciel: ['#4f6b6a', '#8fa89a', '#c4cfb4'], brume: 0x9fb09a, sol: 0x4c6a38, arene: 0x6b5a3a, cailloux: [0x6b6f5a, 0x5a5e4a],
+    arbres: 'rond', feuilles: [0x3a5a2a, 0x4a6a30, 0x2e4a24], tronc: 0x4a3a28, buissons: [0x3e5e2e, 0x4c6c34], fleurs: [0xc8f070, 0xffffff],
+    lum: [0xd8e8d0, 0x3a4a2a, 1.5], soleil: [0xe8f0d0, 1.8], etangs: true, particules: { type: 'lucioles', couleur: 0xc8ff7a } },
+  neige: { ciel: ['#7aa4d6', '#cfe2f4', '#f2f7fb'], brume: 0xe6eef7, sol: 0xeef3f8, arene: 0xb9c5d4, cailloux: [0x9aa6b4, 0x8894a3],
+    arbres: 'pin', neige: true, feuilles: [0x2f6a50, 0x3a7a5c, 0x2a5e48], tronc: 0x5a4030, buissons: [0xdde7f0, 0xcbd8e4], fleurs: [],
+    lum: [0xe8f2ff, 0x9aa8b8, 1.5], soleil: [0xffffff, 2.1], particules: { type: 'flocons', couleur: 0xffffff } },
+  champignons: { ciel: ['#3b2f6b', '#8a5fa8', '#e0a8c8'], brume: 0xb890c0, sol: 0x5a7a4a, arene: 0x8a6a5a, cailloux: [0x8a7a8a, 0x6a5a6a],
+    arbres: 'champignon', chapeaux: [0xd03a3a, 0x6a4ad0, 0x3a8ad0, 0xe0a020], tronc: 0xf0e6d0, buissons: [0x6a8a4a, 0x7a5a9a], fleurs: [0xff9ae0, 0xa0e0ff, 0xffffff],
+    lum: [0xf0d8ff, 0x4a3a5a, 1.6], soleil: [0xffd0f0, 1.8], particules: { type: 'spores', couleur: 0xff9ae0 } },
+  jungle: { ciel: ['#3f9fd8', '#9fe0e8', '#e0f8e0'], brume: 0xbfe8d0, sol: 0x4fae48, arene: 0xb08a5a, cailloux: [0x8a9a7a, 0x7a8a6a],
+    arbres: 'palmier', feuilles: [0x2f9a3a, 0x3fb048, 0x258a30], tronc: 0x8a6a40, buissons: [0x2f9a40, 0x4abf50], fleurs: [0xff4a7a, 0xffb020, 0xb04aff, 0xffffff],
+    lum: [0xe8fff0, 0x3a6a2a, 1.7], soleil: [0xfff4c0, 2.6] },
+  desert: { ciel: ['#4f9ae0', '#f0d8a0', '#fbe8c0'], brume: 0xf2dcb0, sol: 0xe2c48a, arene: 0xd4a868, cailloux: [0xc08a5a, 0xa8784a],
+    arbres: 'cactus', feuilles: [0x4a9a4a, 0x3a8a3a, 0x5aaa4a], tronc: 0x4a9a4a, buissons: [0xb0a060, 0x9a8a50], fleurs: [], dunes: true,
+    lum: [0xfff0d8, 0x9a7a4a, 1.6], soleil: [0xffe8b8, 2.9] },
+  volcan: { ciel: ['#1a0a0a', '#5a1a10', '#c0501a'], brume: 0x5a2a1a, sol: 0x3a3236, arene: 0x5a4038, cailloux: [0x2a2428, 0x4a3a3a],
+    arbres: 'mort', feuilles: [], tronc: 0x2a2020, buissons: [0x3a2a2a, 0x2a2424], fleurs: [], lave: true, volcan: true,
+    lum: [0xffb090, 0x2a1010, 1.35], soleil: [0xff9a60, 1.9], particules: { type: 'braises', couleur: 0xff8a3a } },
+  cimetiere: { ciel: ['#11132e', '#2f2660', '#5e4a86'], brume: 0x35305a, sol: 0x3d5638, arene: 0x6a5a4a, cailloux: [0x6c6c78, 0x585864],
+    arbres: 'mort', feuilles: [], tronc: 0x4a3c3c, buissons: [0x2e4632, 0x384a3a], fleurs: [0x9f7fff], tombes: true,
+    lum: [0x9a9ae0, 0x2a2a44, 1.45], soleil: [0xc0c8ff, 1.6], particules: { type: 'lucioles', couleur: 0xd6ff7a } },
+};
+let themeCourant = '', decorGroupe = null, ambiance = null;
+function texCiel(c3) {
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, c3[0]); g.addColorStop(.6, c3[1]); g.addColorStop(1, c3[2]);
+  x.fillStyle = g; x.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function decor(nomTheme) {
+  if (themeCourant === nomTheme) return; themeCourant = nomTheme;
+  const R = THEMES[nomTheme];
+  if (decorGroupe) { scene.remove(decorGroupe); decorGroupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== matLave) o.material.dispose(); }); }
+  decorGroupe = new THREE.Group(); scene.add(decorGroupe);
+  if (scene.background) scene.background.dispose();
+  scene.background = texCiel(R.ciel); scene.fog.color.set(R.brume);
+  lumCiel.color.set(R.lum[0]); lumCiel.groundColor.set(R.lum[1]); lumCiel.intensity = R.lum[2];
+  soleil.color.set(R.soleil[0]); soleil.intensity = R.soleil[1];
+  const ajout = o => { decorGroupe.add(o); return o; };
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .9 });
+  const ombres = g => { g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+  const sol = ajout(new THREE.Mesh(new THREE.CircleGeometry(60, 48), mat(R.sol))); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true;
+  const arene = ajout(new THREE.Mesh(new THREE.CircleGeometry(5, 40), mat(R.arene))); arene.rotation.x = -Math.PI / 2; arene.position.y = .01; arene.scale.set(1.45, .66, 1); arene.receiveShadow = true;
+  for (let k = 0; k < 30; k++) {
+    const p = ajout(new THREE.Mesh(new THREE.DodecahedronGeometry(.14 + rnd() * .2, 0), mat(R.cailloux[k % 2])));
+    const a = rnd() * Math.PI * 2, r = 4.8 + rnd() * 1.6; p.position.set(Math.cos(a) * r * 1.35, .05, Math.sin(a) * r * .62); p.castShadow = true; p.receiveShadow = true;
+  }
+  const arbre = (x, z, h) => {
+    const g = new THREE.Group();
+    if (R.arbres === 'mort') {
+      const tronc = new THREE.Mesh(new THREE.CylinderGeometry(.08, .22, h * .8, 5), mat(R.tronc)); tronc.position.y = h * .4; g.add(tronc);
+      for (let k = 0; k < 4; k++) {
+        const br = new THREE.Mesh(new THREE.CylinderGeometry(.03, .08, h * .35, 4), mat(R.tronc));
+        br.position.set(0, h * (.45 + k * .1), 0); br.rotation.set(0, k * 1.7, .7 + rnd() * .4); br.translateY(h * .15); g.add(br);
+      }
+    } else if (R.arbres === 'champignon') {
+      const pied = new THREE.Mesh(new THREE.CylinderGeometry(h * .07, h * .1, h * .6, 8), mat(R.tronc)); pied.position.y = h * .3; g.add(pied);
+      const c = R.chapeaux[Math.floor(rnd() * R.chapeaux.length)];
+      const chap = new THREE.Mesh(new THREE.SphereGeometry(h * .34, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(c)); chap.position.y = h * .55; chap.scale.y = .7; g.add(chap);
+      for (let k = 0; k < 6; k++) { const pt = new THREE.Mesh(new THREE.IcosahedronGeometry(h * .035, 0), mat(0xfff8f0)); const a = rnd() * 6.3, r = h * (.1 + rnd() * .2); pt.position.set(Math.cos(a) * r, h * .55 + Math.sqrt(Math.max(0, (h * .34) ** 2 - r * r)) * .7, Math.sin(a) * r); g.add(pt); }
+    } else if (R.arbres === 'palmier') {
+      const n = 5, inc = (rnd() - .5) * .5;
+      for (let k = 0; k < n; k++) { const seg = new THREE.Mesh(new THREE.CylinderGeometry(.1, .13, h * .17, 6), mat(k % 2 ? R.tronc : 0x7a5a34)); seg.position.set(inc * k * .25, h * (.085 + k * .16), 0); seg.rotation.z = -inc * .4; g.add(seg); }
+      const haut = new THREE.Vector3(inc * n * .25, h * .82, 0);
+      for (let k = 0; k < 7; k++) {
+        const f = new THREE.Mesh(new THREE.ConeGeometry(h * .09, h * .55, 4), mat(R.feuilles[k % 3]));
+        f.position.copy(haut); f.rotation.set(0, k / 7 * Math.PI * 2, 0); f.rotateZ(-1.9); f.translateY(h * .26); f.scale.set(1, 1, .35); g.add(f);
+      }
+    } else if (R.arbres === 'cactus') {
+      const v = mat(R.feuilles[Math.floor(rnd() * 3)]);
+      const corps = new THREE.Mesh(new THREE.CapsuleGeometry(h * .09, h * .55, 4, 8), v); corps.position.y = h * .36; g.add(corps);
+      for (const sgn of [-1, 1]) if (rnd() < .8) {
+        const yb = h * (.3 + rnd() * .2), bras = new THREE.Mesh(new THREE.CapsuleGeometry(h * .06, h * .12, 4, 8), v);
+        bras.position.set(sgn * h * .15, yb, 0); bras.rotation.z = Math.PI / 2; g.add(bras);
+        const haut = new THREE.Mesh(new THREE.CapsuleGeometry(h * .06, h * .18, 4, 8), v); haut.position.set(sgn * h * .22, yb + h * .12, 0); g.add(haut);
+      }
+    } else {
+      const tronc = new THREE.Mesh(new THREE.CylinderGeometry(.12, .18, h * .35, 6), mat(R.tronc)); tronc.position.y = h * .17; g.add(tronc);
+      if (R.arbres === 'rond') {
+        for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(h * (.3 - k * .05), 0), mat(R.feuilles[(k + Math.floor(rnd() * 3)) % 3])); c.position.set((rnd() - .5) * .5, h * (.5 + k * .17), (rnd() - .5) * .5); g.add(c); }
+      } else {
+        for (let k = 0; k < 3; k++) {
+          const c = new THREE.Mesh(new THREE.ConeGeometry(h * (.42 - k * .1), h * .45, 7), mat(R.feuilles[k])); c.position.y = h * (.42 + k * .2); g.add(c);
+          if (R.neige) { const n = new THREE.Mesh(new THREE.ConeGeometry(h * (.42 - k * .1) * .62, h * .2, 7), mat(0xf4f8fc)); n.position.y = h * (.42 + k * .2) + h * .13; g.add(n); }
+        }
+      }
+    }
+    g.position.set(x, 0, z); g.rotation.y = rnd() * 6; ajout(ombres(g));
+  };
+  const nb = R.arbres === 'cactus' ? 26 : 44;
+  for (let k = 0; k < nb; k++) arbre(-24 + rnd() * 48, -21 + rnd() * 11, (R.arbres === 'cactus' ? 1.6 : 2.2) + rnd() * 2.6);
+  for (const [x, z] of [[-10, -3.5], [10.2, -4], [-12.5, 0], [12.5, -1]]) arbre(x, z, 3 + rnd());
+  for (let k = 0; k < 22; k++) {
+    const b = ajout(new THREE.Mesh(new THREE.IcosahedronGeometry(.35 + rnd() * .35, 0), mat(R.buissons[k % 2])));
+    b.position.set(-13 + rnd() * 26, .2, -7 + rnd() * 3.5); b.scale.y = .7; b.castShadow = true;
+  }
+  if (R.tombes) for (let k = 0; k < 16; k++) {
+    const g = new THREE.Group(), pierre = mat(k % 3 ? 0x8a8a96 : 0x75757f);
+    if (k % 4 === 3) { const v = new THREE.Mesh(new THREE.BoxGeometry(.12, .9, .12), pierre), hz = new THREE.Mesh(new THREE.BoxGeometry(.5, .12, .12), pierre); v.position.y = .45; hz.position.y = .62; g.add(v, hz); }
+    else { const b = new THREE.Mesh(new THREE.BoxGeometry(.55, .6, .14), pierre), t = new THREE.Mesh(new THREE.CylinderGeometry(.275, .275, .14, 12, 1, false, 0, Math.PI), pierre); b.position.y = .3; t.rotation.set(Math.PI / 2, 0, Math.PI / 2); t.position.y = .6; g.add(b, t); }
+    let x, z; do { x = -11 + rnd() * 22; z = -6.5 + rnd() * 4; } while (Math.abs(x) < 6.5 && z > -4);
+    g.position.set(x, 0, z); g.rotation.set(0, (rnd() - .5) * .5, (rnd() - .5) * .15); ajout(ombres(g));
+  }
+  if (R.etangs) for (const [x, z, r] of [[-8.5, 1.5, 1.6], [9, 2.2, 1.9], [-3, -5.5, 2.2], [5, -6, 1.5]]) {
+    const e = ajout(new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshStandardMaterial({ color: 0x2c4a44, roughness: .15, metalness: .1, emissive: 0x0c2a22, emissiveIntensity: .6 })));
+    e.rotation.x = -Math.PI / 2; e.position.set(x, .02, z); e.scale.y = .6;
+    for (let k = 0; k < 7; k++) { const ro = ajout(new THREE.Mesh(new THREE.CylinderGeometry(.02, .03, .8 + rnd() * .6, 4), mat(0x6a7a3a))); const a = rnd() * 6.3; ro.position.set(x + Math.cos(a) * r, .4, z + Math.sin(a) * r * .6); ro.rotation.z = (rnd() - .5) * .3; }
+    for (let k = 0; k < 3; k++) { const n = ajout(new THREE.Mesh(new THREE.CircleGeometry(.22, 10), mat(0x5aa04a))); n.rotation.x = -Math.PI / 2; n.position.set(x + (rnd() - .5) * r, .04, z + (rnd() - .5) * r * .5); }
+  }
+  if (R.dunes) for (let k = 0; k < 12; k++) {
+    const d = ajout(new THREE.Mesh(new THREE.SphereGeometry(4 + rnd() * 5, 12, 8), mat(k % 2 ? 0xe8cc94 : 0xd8b67a)));
+    d.position.set(-28 + k * 5 + rnd() * 3, -2.8, -16 - rnd() * 8); d.scale.set(1.6, .55, 1); d.receiveShadow = true;
+  }
+  if (R.lave) for (const [x, z, sx, sz] of [[-9, 1, 2.6, .9], [8.5, 2.5, 3.2, 1], [-2, -6.2, 5, .9], [12, -3, 2, 1.4], [-14, -2, 3, 1]]) {
+    const l = ajout(new THREE.Mesh(new THREE.CircleGeometry(1, 20), matLave)); l.rotation.x = -Math.PI / 2; l.position.set(x, .03, z); l.scale.set(sx, sz, 1);
+  }
+  if (R.volcan) {
+    const v = ajout(new THREE.Mesh(new THREE.ConeGeometry(14, 12, 9, 1, true), mat(0x2a2224))); v.position.set(6, 5, -34);
+    const cr = ajout(new THREE.Mesh(new THREE.CircleGeometry(3.2, 12), matLave)); cr.rotation.x = -Math.PI / 2; cr.position.set(6, 10.6, -34);
+  }
+  for (let k = 0; k < (R.fleurs.length ? 90 : 0); k++) {
+    const x = -11 + rnd() * 22, z = -6 + rnd() * 11;
+    if ((x / 7.2) ** 2 + (z / 3.3) ** 2 < 1.1) continue;
+    const c = R.fleurs[k % R.fleurs.length];
+    const f = ajout(new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: R.particules && R.particules.type === 'lucioles' ? .8 : .15 })));
+    f.position.set(x, .06, z);
+  }
+  ambiance = null;
+  if (R.particules) {
+    const t = R.particules.type, n = t === 'lucioles' ? 60 : t === 'flocons' ? 700 : t === 'braises' ? 160 : 120, pos = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { pos[k * 3] = -16 + Math.random() * 32; pos[k * 3 + 1] = Math.random() * (t === 'lucioles' ? 3 : 12); pos[k * 3 + 2] = -10 + Math.random() * 16; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const additif = t !== 'flocons';
+    const m = new THREE.PointsMaterial({ color: R.particules.couleur, size: t === 'flocons' ? .09 : t === 'braises' ? .12 : .16, map: TEX_LUEUR, transparent: true, depthWrite: false, blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending });
+    ambiance = ajout(new THREE.Points(g, m)); ambiance.userData = { type: t, n };
+  }
+}
+const matLave = new THREE.MeshStandardMaterial({ color: 0xff6a1a, emissive: 0xff5a10, emissiveIntensity: 2.2, roughness: .6 });
+function animerAmbiance(dt) {
+  if (matLave) matLave.emissiveIntensity = 2 + Math.sin(maintenant * 1.7) * .4;
+  if (!ambiance) return;
+  const pos = ambiance.geometry.attributes.position, u = ambiance.userData;
+  for (let k = 0; k < u.n; k++) {
+    let x = pos.getX(k), y = pos.getY(k), z = pos.getZ(k);
+    if (u.type === 'lucioles') { x += Math.sin(maintenant * 1.3 + k) * dt * .4; y = .4 + (Math.sin(maintenant * .9 + k * 1.7) + 1) * 1.2; z += Math.cos(maintenant * 1.1 + k) * dt * .4; }
+    else if (u.type === 'braises' || u.type === 'spores') { y += dt * (u.type === 'braises' ? 1.4 : .45); x += Math.sin(maintenant * 1.2 + k) * dt * .3; if (y > 9) y -= 9; }
+    else { y -= dt * 1.1; x += Math.sin(maintenant * 1.5 + k) * dt * .4; if (y < 0) y += 12; }
+    pos.setXYZ(k, x, y, z);
+  }
+  pos.needsUpdate = true;
+  if (u.type === 'lucioles') ambiance.material.opacity = .6 + Math.sin(maintenant * 3) * .3;
+}
+
+// ================= Chargement des modèles =================
+const chargeur = new GLTFLoader();
+const modeles = {}, enCharge = {};
+const txtCharge = document.getElementById('chargement');
+// La page ne peut pas lire d'adresses data: : on les change en blob: avant de donner le modèle à Three.js
+function versBlob(uri) {
+  const v = uri.indexOf(','), type = uri.slice(5, v).split(';')[0], bin = atob(uri.slice(v + 1));
+  const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([u8], { type }));
+}
+function chargerModele(n) {
+  if (modeles[n]) return Promise.resolve(modeles[n]);
+  return enCharge[n] || (enCharge[n] = (async () => {
+    const r = await fetch('./modeles/' + n + '.json');
+    if (!r.ok) throw new Error(n + ' : ' + r.status);
+    const j = await r.json();
+    for (const x of [...(j.buffers || []), ...(j.images || [])]) if (x.uri && x.uri.startsWith('data:')) x.uri = versBlob(x.uri);
+    const g = await chargeur.parseAsync(JSON.stringify(j), './modeles/');
+    if (n.startsWith('q_')) { const b = new THREE.Box3().setFromObject(g.scene); g.hauteur = b.max.y - b.min.y; g.bas = b.min.y; }
+    return (modeles[n] = g);
+  })());
+}
+const assurer = liste => Promise.all(liste.map(chargerModele));
+const DEPART = [...Object.keys(CLASSES), ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche'];
+let charges = 0;
+const uniques = [...new Set(DEPART)];
+try {
+  await Promise.all(uniques.map(n => chargerModele(n).then(() => { txtCharge.textContent = 'Chargement des modèles… ' + (++charges) + ' / ' + uniques.length; })));
+} catch (e) {
+  txtCharge.textContent = 'Les modèles n’ont pas pu être chargés (' + (e && e.message ? e.message.slice(0, 120) : e) + ').';
+  throw e;
+}
+txtCharge.remove();
+const H_HEROS = (() => { const b = new THREE.Box3(); modeles.Knight.scene.traverse(o => { if (o.isSkinnedMesh) b.expandByObject(o); }); return b.max.y - b.min.y; })();
+
+// Garde-robe : toutes les pièces rigides accrochées aux os, prises dans tous les héros
+const OS_EQUIP = new Set(['head', 'chest', 'handslotr', 'handslotl']);
+const garderobe = {};
+for (const n of Object.keys(CLASSES)) modeles[n].scene.traverse(o => {
+  if (o.isMesh && !o.isSkinnedMesh && o.parent && OS_EQUIP.has(o.parent.name) && !garderobe[o.name]) garderobe[o.name] = o;
+});
+for (const n of ['Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff']) garderobe[n] = modeles[n].scene;
+
+function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
+function materiauxPropres(racine) {
+  racine.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.castShadow = true; o.receiveShadow = true; memoriserLueur(o); } });
+}
+function creerActeur(nom) {
+  const g = modeles[nom];
+  const racine = clonerSquelette(g.scene);
+  const aRetirer = [];
+  racine.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && o.parent && OS_EQUIP.has(o.parent.name)) aRetirer.push(o); });
+  aRetirer.forEach(o => o.parent.remove(o));
+  materiauxPropres(racine);
+  const mixer = new THREE.AnimationMixer(racine);
+  const actions = {}; for (const c of g.animations) actions[c.name] = mixer.clipAction(c);
+  scene.add(racine);
+  return { nom, racine, mixer, actions, pieces: {}, courante: null, flash: 0, couleurFlash: new THREE.Color(), hTorse: 1.25, base: 0 };
+}
+function porter(ac, emplacement, os, id) {
+  if (ac.pieces[emplacement]) { ac.pieces[emplacement].removeFromParent(); delete ac.pieces[emplacement]; }
+  if (!id) return;
+  const o = OBJETS[id] || {}, p = garderobe[o.base || id].clone(true); materiauxPropres(p);
+  if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
+  ac.racine.getObjectByName(os).add(p); ac.pieces[emplacement] = p;
+}
+function jouer(ac, nom, { une = false, fondu = .18, vitesse = 1 } = {}) {
+  const a = ac.actions[nom]; if (!a) return Promise.resolve();
+  a.reset(); a.setEffectiveTimeScale(vitesse); a.setEffectiveWeight(1);
+  if (vitesse < 0) a.time = a.getClip().duration;
+  a.setLoop(une ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = une;
+  if (ac.courante && ac.courante !== a) ac.courante.fadeOut(fondu);
+  a.fadeIn(fondu).play(); ac.courante = a;
+  if (!une) return Promise.resolve();
+  return new Promise(r => { const f = e => { if (e.action === a) { ac.mixer.removeEventListener('finished', f); r(); } }; ac.mixer.addEventListener('finished', f); });
+}
+const duree = (ac, nom) => ac.actions[nom] ? ac.actions[nom].getClip().duration : .5;
+
+// ================= Temps =================
+const taches = [];
+let maintenant = 0, dtCourant = 0, ralentiJusqua = 0, vitesseTest = 1;
+const tween = (dur, f) => new Promise(r => taches.push({ t0: maintenant, dur, f, r }));
+const pause = s => tween(s, () => {});
+const lisse = p => p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2;
+
+// ================= Acteurs =================
+const X_HEROS = -3.3, X_MONSTRE = 3.3, ANGLE = .25;
+const P_HEROS = { course: 'Running_A', recul: ['Walking_Backwards', 1.7], touche: 'Hit_A', mort: 'Death_A' };
+let heros = null, monstre = null, mode = 'vestiaire';
+function poseRepos(ac) {
+  if (ac === heros) return DEUX_MAINS() ? '2H_Melee_Idle' : 'Idle';
+  return ac.actions[ac.P.repos] ? ac.P.repos : 'Idle';
+}
+function installerHeros() {
+  const pos = heros ? heros.racine.position.clone() : new THREE.Vector3(), rot = heros ? heros.racine.rotation.y : 0;
+  if (heros) scene.remove(heros.racine);
+  heros = creerActeur(choix.heros); heros.P = P_HEROS;
+  heros.racine.position.copy(pos); heros.racine.rotation.y = rot;
+  habiller(); jouer(heros, poseRepos(heros), { fondu: 0 });
+}
+function habiller() {
+  const ids = objetsPortes();
+  Object.entries(EMPLACEMENTS).forEach(([k, e], i) => porter(heros, k, e.os, ids[i]));
+}
+function installerMonstre(m) {
+  retirerMonstre();
+  const P = profil(m.m);
+  monstre = creerActeur(m.m); monstre.P = P;
+  let ech = m.echelle || 1, h = H_HEROS * (m.taille || 1) * ech;
+  if (P.q) { const g = modeles[m.m]; h = H_HEROS * (m.taille || P.taille) * ech; ech = h / g.hauteur; }
+  monstre.racine.scale.setScalar(ech);
+  monstre.rayon = (m.echelle || 1) * (P.q ? (m.taille || P.taille) : 1);
+  monstre.base = (P.vol || 0) * (m.echelle || 1);
+  monstre.hTorse = P.q ? h * .5 : 1.25 * ech;
+  monstre.racine.position.set(X_MONSTRE + (monstre.rayon - 1) * .8, monstre.base, 0); monstre.racine.rotation.y = -Math.PI / 2 + ANGLE;
+  monstre.xMaison = monstre.racine.position.x;
+  if (m.droite) porter(monstre, 'droite', 'handslotr', m.droite);
+  if (m.gauche) porter(monstre, 'gauche', 'handslotl', m.gauche);
+  monstre.racine.traverse(o => {
+    if (m.yeux && o.isMesh && /Eyes/.test(o.name)) { o.material.emissive = new THREE.Color(m.yeux); o.material.emissiveIntensity = 4; memoriserLueur(o); }
+    else if (m.boss && o.isMesh && o.material.color) o.material.color.multiplyScalar(.85);
+  });
+  if (m.aura) { // cercle lumineux sous le boss
+    const a = new THREE.Mesh(new THREE.RingGeometry(.6, 1, 48), new THREE.MeshBasicMaterial({ color: m.aura, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    a.rotation.x = -Math.PI / 2; a.position.set(monstre.xMaison, .05, 0); a.scale.setScalar(1.6 * monstre.rayon); scene.add(a); monstre.aura = a;
+  }
+  jouer(monstre, poseRepos(monstre), { fondu: 0 });
+}
+function retirerMonstre() {
+  if (!monstre) return;
+  scene.remove(monstre.racine);
+  if (monstre.aura) { scene.remove(monstre.aura); monstre.aura.geometry.dispose(); monstre.aura.material.dispose(); }
+  monstre = null;
+}
+
+// ================= Effets =================
+const hud = document.getElementById('hud');
+const v3 = new THREE.Vector3();
+function versEcran(p) { v3.copy(p).project(camera); return [(v3.x + 1) / 2 * 100, (1 - v3.y) / 2 * 100]; }
+function texte(pos, s, couleur, gros) {
+  const d = document.createElement('div'); d.className = 'degat'; d.textContent = s; d.style.color = couleur; if (gros) d.style.fontSize = 'clamp(20px, 4.4vw, 40px)';
+  hud.appendChild(d);
+  const p0 = pos.clone();
+  tween(1.1, p => {
+    const q = p0.clone(); q.y += p * 1.1; const [x, y] = versEcran(q);
+    d.style.left = x + '%'; d.style.top = y + '%'; d.style.opacity = p < .7 ? 1 : 1 - (p - .7) / .3;
+    d.style.transform = 'translate(-50%,-50%) scale(' + (p < .12 ? .6 + p * 4 : 1) + ')';
+  }).then(() => d.remove());
+}
+const eclats = [];
+const geoEclat = new THREE.OctahedronGeometry(.06, 0);
+function etincelles(pos, couleurs, n = 16, force = 3) {
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Mesh(geoEclat, new THREE.MeshBasicMaterial({ color: couleurs[i % couleurs.length], transparent: true }));
+    m.position.copy(pos);
+    const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI - Math.PI / 2, v = force * (.4 + Math.random() * .8);
+    m.userData = { v: new THREE.Vector3(Math.cos(a) * Math.cos(b) * v, Math.abs(Math.sin(b)) * v + 1.5, Math.sin(a) * Math.cos(b) * v * .6), vie: .7 + Math.random() * .4 };
+    scene.add(m); eclats.push(m);
+  }
+}
+let secousse = 0;
+function toucher(ac, couleur) { ac.flash = 1; ac.couleurFlash.set(couleur); }
+function sprite(tex, couleur, taille, opacite = 1, additif = true) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: couleur, transparent: true, opacity: opacite, depthWrite: false,
+    blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending }));
+  s.scale.setScalar(taille); return s;
+}
+const PALETTES = { feu: PAL.feu, grand: [0xffffff, 0xffd060, 0xff6a1a], ombre: PAL.ombre, lame: [0xffffff, 0xfff0a0, 0x7ac8ff] };
+const flammes = [];
+function flamme(pos, { v = new THREE.Vector3(), taille = .4, vie = .5, couleurs = PALETTES.feu, monte = 1.2, fumee = false } = {}) {
+  const s = sprite(fumee ? TEX_FUMEE : TEX_LUEUR, fumee ? 0x3a3438 : couleurs[0], taille, fumee ? .45 : 1, !fumee);
+  s.position.copy(pos); scene.add(s);
+  flammes.push({ s, v: v.clone(), vie, vie0: vie, taille, couleurs: couleurs.map(c => new THREE.Color(c)), monte, fumee });
+}
+const aleaDir = (f = 1) => new THREE.Vector3((Math.random() - .5) * 2, (Math.random() - .5) * 2, (Math.random() - .5) * 2).normalize().multiplyScalar(f);
+// Lumières toujours présentes (éteintes au repos) : en ajouter en cours de jeu ferait recompiler les matériaux
+const reserve = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0xffffff, 0, 6); l.userData.libre = true; scene.add(l); return l; });
+function prendreLumiere(couleur, portee) {
+  const l = reserve.find(x => x.userData.libre) || reserve[0];
+  l.userData.libre = false; l.color.set(couleur); l.distance = portee; l.intensity = 0; return l;
+}
+function rendre(l) { l.intensity = 0; l.userData.libre = true; }
+const lumieres = [];
+function eclairLumineux(pos, couleur, intensite, portee, dureeL) {
+  const l = prendreLumiere(couleur, portee); l.position.copy(pos);
+  lumieres.push({ l, i0: intensite, vie: dureeL, vie0: dureeL });
+}
+const ecranEclair = document.getElementById('eclair');
+function flashEcran(force) { tween(.3, p => { ecranEclair.style.opacity = force * (1 - p); }); }
+function onde(pos, couleur, taille = 4.2) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(.75, 1, 48), new THREE.MeshBasicMaterial({ color: couleur, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.set(pos.x, .06, pos.z); scene.add(m);
+  tween(.55, p => { m.scale.setScalar(.2 + p * taille); m.material.opacity = 1 - p; }).then(() => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+}
+function explosion(pos, grand, couleurs) {
+  const n = grand ? 34 : 14;
+  for (let i = 0; i < n; i++) flamme(pos, { v: aleaDir((grand ? 3 : 1.8) + Math.random() * (grand ? 4 : 2)), taille: (grand ? .55 : .38) + Math.random() * .3, vie: .4 + Math.random() * .35, couleurs, monte: 1.5 });
+  for (let i = 0; i < (grand ? 12 : 4); i++) flamme(pos.clone().add(aleaDir(.3)), { v: aleaDir(.8).add(new THREE.Vector3(0, .8, 0)), taille: .9 + Math.random() * .6, vie: 1 + Math.random() * .5, monte: .6, fumee: true });
+  eclairLumineux(pos, couleurs[1], grand ? 50 : 18, grand ? 9 : 5, grand ? .5 : .3);
+  if (grand) { onde(pos, couleurs[1]); flashEcran(.18); secousse = .35; ralentiJusqua = performance.now() + 380; }
+}
+const torse = ac => ac.racine.position.clone().add(new THREE.Vector3(0, ac.hTorse, 0));
+function boutArme(ac) { // le sommet le plus loin de la main = le bout de l'arme
+  const arme = ac.pieces.droite, p = new THREE.Vector3();
+  if (!arme) {
+    const main = ac.racine.getObjectByName('handslotr');
+    if (main) { main.getWorldPosition(p); return p; }
+    return torse(ac).add(new THREE.Vector3(ac === heros ? .7 : -.7 * (ac.rayon || 1), .15, 0));
+  }
+  let maille = null; arme.traverse(o => { if (!maille && o.isMesh) maille = o; });
+  if (!maille.userData.bout) {
+    const pos = maille.geometry.attributes.position, v = new THREE.Vector3(), loin = new THREE.Vector3(); let d = -1;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (v.lengthSq() > d) { d = v.lengthSq(); loin.copy(v); } }
+    maille.userData.bout = loin;
+  }
+  return maille.localToWorld(p.copy(maille.userData.bout));
+}
+async function charger(ac, dureeC) { // charge d'un sort critique
+  const orbe = sprite(TEX_LUEUR, 0xffd060, .1); scene.add(orbe);
+  const l = prendreLumiere(0xffa040, 5);
+  await tween(dureeC, p => {
+    const bout = boutArme(ac); orbe.position.copy(bout); l.position.copy(bout);
+    orbe.scale.setScalar(.15 + p * .75 + Math.sin(maintenant * 40) * .05); l.intensity = p * 12;
+    if (Math.random() < dtCourant * 55) { const d = aleaDir(.7 + Math.random() * .4); flamme(bout.clone().add(d), { v: d.multiplyScalar(-1 / .28), taille: .18, vie: .28, monte: 0, couleurs: PALETTES.grand }); }
+  });
+  scene.remove(orbe); rendre(l); orbe.material.dispose();
+}
+// ----- Coup critique à l'épée : la lame brille, puis frappe -----
+function lueurArme(ac, force, couleur = 0xffe8a0) {
+  const arme = ac.pieces.droite; if (!arme) return;
+  arme.traverse(o => { if (o.isMesh && o.material.emissive) { o.material.emissive.set(couleur); o.material.emissiveIntensity = force; } });
+}
+function eteindreArme(ac) {
+  const arme = ac.pieces.droite; if (!arme) return;
+  arme.traverse(o => { if (o.isMesh && o.userData.em0) { o.material.emissive.copy(o.userData.em0); o.material.emissiveIntensity = o.userData.ei0; } });
+}
+let trainee = null; // traînée lumineuse derrière la lame
+async function chargerLame(ac, dureeC) {
+  const l = prendreLumiere(0xffe0a0, 4);
+  const halo = sprite(TEX_LUEUR, 0xfff0c0, .2); scene.add(halo);
+  jouer(ac, 'Block', { fondu: .15, vitesse: .6 });
+  await tween(dureeC, p => {
+    const bout = boutArme(ac); lueurArme(ac, p * 3.2); l.position.copy(bout); l.intensity = p * 14;
+    halo.position.copy(bout); halo.scale.setScalar(.2 + p * .9 + Math.sin(maintenant * 35) * .08);
+    if (Math.random() < dtCourant * 70) flamme(bout.clone().add(aleaDir(.35)), { v: aleaDir(.6).setY(1.2), taille: .14, vie: .45, couleurs: PALETTES.lame, monte: .6 });
+  });
+  rendre(l); scene.remove(halo); halo.material.dispose();
+}
+function impactLame(pos) {
+  for (const r of [-.75, .75]) { // grand X lumineux
+    const s = sprite(TEX_LUEUR, 0xfff6d0, 1, .85); s.material.rotation = r; s.position.copy(pos); scene.add(s);
+    tween(.4, p => { s.scale.set(.6 + p * 4, (.3 - p * .26), 1); s.material.opacity = .85 * (1 - p * p); }).then(() => { scene.remove(s); s.material.dispose(); });
+  }
+  for (let i = 0; i < 30; i++) flamme(pos, { v: aleaDir(3 + Math.random() * 4), taille: .3 + Math.random() * .25, vie: .35 + Math.random() * .3, couleurs: PALETTES.lame, monte: 0 });
+  etincelles(pos, [0xffffff, 0xfff0a0, 0x9fd8ff], 26, 4.5);
+  eclairLumineux(pos, 0xfff0c0, 28, 8, .4);
+  onde(new THREE.Vector3(pos.x, 0, pos.z), 0xffe8a0, 5);
+  flashEcran(.14); secousse = .42; ralentiJusqua = performance.now() + 420;
+}
+// Flèche d'arbalète : le modèle est tourné dans la direction du tir
+async function tirerFleche(depart, arrivee, crit) {
+  const g = modeles.Fleche;
+  if (!g.axe) { const b = new THREE.Box3().setFromObject(g.scene), t = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    g.axe = t.x >= t.y && t.x >= t.z ? new THREE.Vector3(1, 0, 0) : t.y >= t.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+    const pointe = c.clone().add(g.axe.clone().multiplyScalar(t.dot(g.axe) / 2)); g.pointeSigne = pointe.dot(g.axe) >= 0 ? 1 : -1; }
+  const f = g.scene.clone(true); materiauxPropres(f);
+  const dir = arrivee.clone().sub(depart).normalize();
+  f.quaternion.setFromUnitVectors(g.axe.clone().multiplyScalar(g.pointeSigne), dir);
+  f.scale.setScalar(crit ? 1.6 : 1.2); f.position.copy(depart); scene.add(f);
+  if (crit) f.traverse(o => { if (o.isMesh) { o.material.emissive = new THREE.Color(0xfff0a0); o.material.emissiveIntensity = 2.5; } });
+  const avant = depart.clone();
+  await tween(crit ? .2 : .26, p => {
+    f.position.lerpVectors(depart, arrivee, p);
+    for (let k = 0; k < (crit ? 4 : 1); k++) flamme(avant.clone().lerp(f.position, k / 4), { taille: crit ? .3 : .12, vie: crit ? .25 : .15, couleurs: crit ? PALETTES.lame : [0xffffff, 0xdddddd, 0x999999], monte: 0 });
+    avant.copy(f.position);
+  });
+  scene.remove(f);
+  etincelles(arrivee, [0xffffff, 0xffe9a8], 10, 2.5);
+}
+const projectiles = [];
+function lancer(depart, arrivee, { couleurs = PALETTES.feu, grand = false } = {}) {
+  const g = new THREE.Group();
+  const t = grand ? [1.6, 1.0, .55] : [.8, .5, .28];
+  const couches = [sprite(TEX_LUEUR, couleurs[2], t[0], .55), sprite(TEX_LUEUR, couleurs[1], t[1], .85), sprite(TEX_LUEUR, couleurs[0], t[2])];
+  const lum = prendreLumiere(couleurs[1], grand ? 8 : 5); lum.intensity = grand ? 25 : 10;
+  g.add(...couches); g.position.copy(depart); scene.add(g);
+  if (grand) {
+    const e = sprite(TEX_LUEUR, 0xfff2c0, .4); e.position.copy(depart); scene.add(e);
+    tween(.3, p => { e.scale.setScalar(.4 + p * 2.4); e.material.opacity = .8 * (1 - p); }).then(() => { scene.remove(e); e.material.dispose(); });
+    eclairLumineux(depart, couleurs[1], 15, 6, .3); flashEcran(.12);
+    for (let i = 0; i < 14; i++) flamme(depart, { v: aleaDir(2 + Math.random() * 2), taille: .25, vie: .3, couleurs, monte: .5 });
+  }
+  return new Promise(r => projectiles.push({ g, couches, tailles: t, depart: depart.clone(), arrivee: arrivee.clone(), t: 0,
+    duree: grand ? .34 : .5, droit: grand, grand, couleurs, lum, dir: arrivee.clone().sub(depart).normalize(), r }));
+}
+
+// ================= Aventure =================
+let pvH = 100, pvM = 50, serie = 0, occupe = false, fini = true, tempsMonstre = 0, combat = 1, vaincus = 0, enCours = false, mCourant = null;
+const $ = id => document.getElementById(id);
+const journal = [];
+function majBarres() {
+  const s = stats();
+  $('pvH').style.width = Math.max(0, pvH / s.pvMax * 100) + '%';
+  $('txtPvH').textContent = Math.max(0, Math.round(pvH)) + ' / ' + s.pvMax + ' PV';
+  if (mCourant) {
+    $('pvM').style.width = Math.max(0, pvM / mCourant.pv * 100) + '%';
+    $('txtPvM').textContent = Math.max(0, Math.round(pvM)) + ' PV';
+    $('nomMonstre').textContent = mCourant.nom + (mCourant.boss ? ' — BOSS' : '');
+  }
+  $('nomHeros').textContent = CLASSES[choix.heros].nom;
+  $('combo').textContent = serie ? 'Série : ' + serie + (serie >= s.critA ? ' — critique!' : '') : ' ';
+  $('nCombat').textContent = combat; $('nVaincus').textContent = vaincus; $('nRecord').textContent = etat.record; $('nNiveau').textContent = niveauAv;
+}
+async function courir(ac, x, vitesse = 1) {
+  const x0 = ac.racine.position.x; const d = Math.abs(x - x0);
+  jouer(ac, ac.P.course, { fondu: .12, vitesse: ac === heros ? 1 : 1.1 });
+  await tween(d / (6 * vitesse), p => { ac.racine.position.x = x0 + (x - x0) * lisse(p); if (ac.aura) ac.aura.position.x = ac.racine.position.x; });
+}
+async function reculer(ac, x) {
+  const x0 = ac.racine.position.x; jouer(ac, ac.P.recul[0], { fondu: .12, vitesse: ac.P.recul[1] });
+  await tween(Math.abs(x - x0) / 4.5, p => { ac.racine.position.x = x0 + (x - x0) * lisse(p); if (ac.aura) ac.aura.position.x = ac.racine.position.x; });
+}
+const ecart = () => 1.35 + (monstre.rayon - 1) * .9;
+async function attaqueHeros() {
+  occupe = true;
+  const mo = monstre, parti = () => monstre !== mo || !enCours;
+  const s = stats(), crit = serie >= s.critA;
+  if (crit) serie = 0;
+  const deg = Math.round(s.degats * (crit ? 2 : 1) * (.9 + Math.random() * .2));
+  const impact = () => {
+    pvM -= deg; toucher(monstre, 0xffffff);
+    if (s.vampire && pvH > 0) { pvH = Math.min(s.pvMax, pvH + s.vampire); texte(torse(heros).add(new THREE.Vector3(0, .7, 0)), '+' + s.vampire, '#8affb8'); }
+    majBarres();
+    const p = torse(monstre); etincelles(p, crit ? [0xfff3a0, 0xffc83a, 0xff8a2e] : [0xffffff, 0xffe9a8], crit ? 30 : 16, crit ? 4 : 3);
+    texte(p.clone().add(new THREE.Vector3(0, .6, 0)), (crit ? 'CRITIQUE! ' : '') + deg, crit ? '#ffd84a' : '#ffffff', crit);
+    if (crit) secousse = Math.max(secousse, .25);
+    if (pvM > 0) jouer(monstre, monstre.P.touche, { une: true, fondu: .05 }).then(() => { if (monstre && !monstre.occupe && pvM > 0) jouer(monstre, poseRepos(monstre)); });
+  };
+  if (s.magie) {
+    const nomAnim = 'Spellcast_Shoot', d = duree(heros, nomAnim);
+    if (crit) {
+      jouer(heros, nomAnim, { une: true, fondu: .1, vitesse: .55 });
+      await charger(heros, d * .42 / .55);
+      heros.actions[nomAnim].setEffectiveTimeScale(1.2);
+    } else {
+      jouer(heros, nomAnim, { une: true, fondu: .1 });
+      await pause(d * .42);
+    }
+    const cible = torse(monstre);
+    await lancer(boutArme(heros), cible, { couleurs: crit ? PALETTES.grand : PALETTES.feu, grand: crit });
+    if (parti()) { occupe = false; return; }
+    explosion(cible, crit, crit ? PALETTES.grand : PALETTES.feu);
+    impact();
+    await pause(.35);
+    jouer(heros, poseRepos(heros));
+  } else if (s.tir) {
+    const nomAnim = DEUX_MAINS() ? '2H_Ranged_Shoot' : '1H_Ranged_Shoot';
+    if (crit) await chargerLame(heros, .6);
+    if (parti()) { occupe = false; return; }
+    const fin = jouer(heros, nomAnim, { une: true, fondu: .08 });
+    await pause(duree(heros, nomAnim) * .3);
+    await tirerFleche(boutArme(heros), torse(monstre), crit);
+    if (parti()) { occupe = false; eteindreArme(heros); return; }
+    if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
+    impact();
+    await fin; if (crit) eteindreArme(heros);
+    jouer(heros, poseRepos(heros));
+  } else {
+    if (crit) await chargerLame(heros, .7);
+    if (parti()) { occupe = false; trainee = null; return; }
+    await courir(heros, monstre.racine.position.x - ecart(), crit ? 1.9 : 1);
+    if (parti()) { occupe = false; return; }
+    const nomAnim = DEUX_MAINS() ? '2H_Melee_Attack_Chop' : (crit ? '1H_Melee_Attack_Slice_Diagonal' : (serie % 2 ? '1H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'));
+    const v = crit ? .95 : 1.15;
+    const fin = jouer(heros, nomAnim, { une: true, fondu: .08, vitesse: v });
+    if (crit) trainee = { ac: heros, avant: boutArme(heros) };
+    await pause(duree(heros, nomAnim) * .38 / v);
+    if (parti()) { occupe = false; trainee = null; eteindreArme(heros); return; }
+    if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
+    impact();
+    if (crit) { await pause(.15); trainee = null; }
+    await fin;
+    if (crit) eteindreArme(heros);
+    await reculer(heros, X_HEROS);
+    jouer(heros, poseRepos(heros));
+  }
+  if (parti()) { occupe = false; return; }
+  if (pvM <= 0) await victoire();
+  occupe = false;
+}
+async function attaqueMonstre() {
+  journal.push('monstre attaque');
+  occupe = true; monstre.occupe = true;
+  const m = mCourant, s = stats(), P = monstre.P, mo = monstre, parti = () => monstre !== mo || !enCours;
+  const esquive = Math.random() < s.esquive, bloque = !esquive && Math.random() < s.bloc;
+  const deg = Math.round(m.degats * (1 - s.armure) * (.9 + Math.random() * .2));
+  const impact = () => {
+    const p = torse(heros), haut = p.clone().add(new THREE.Vector3(0, .6, 0));
+    if (esquive) {
+      texte(haut, 'ESQUIVÉ!', '#c9f7c0');
+      const x0 = heros.racine.position.x; tween(.35, q => { heros.racine.position.x = x0 - Math.sin(q * Math.PI) * .7; });
+      return;
+    }
+    if (bloque) {
+      jouer(heros, 'Block', { une: true, fondu: .05 }).then(() => { if (pvH > 0) jouer(heros, poseRepos(heros)); });
+      texte(haut, 'BLOQUÉ!', '#9fd3ff'); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0x9fd3ff], 14);
+      if (s.riposte) { pvM -= s.riposte; majBarres(); toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
+      return;
+    }
+    pvH -= deg; toucher(heros, 0xff3030); secousse = Math.max(secousse, .12);
+    if (s.epines) { pvM -= s.epines; toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Épines ' + s.epines, '#ffd0a0'); }
+    majBarres();
+    texte(haut, '-' + deg, '#ff7070');
+    jouer(heros, 'Hit_A', { une: true, fondu: .05 }).then(() => { if (pvH > 0) jouer(heros, poseRepos(heros)); });
+  };
+  if (m.magie) {
+    jouer(monstre, P.sort, { une: true, fondu: .1 });
+    await pause(duree(monstre, P.sort) * .42);
+    const cible = torse(heros), coul = m.couleurs || PALETTES.ombre;
+    await lancer(boutArme(monstre), cible, { couleurs: coul, grand: !!m.boss });
+    if (parti()) { occupe = false; return; }
+    explosion(cible, !!m.boss, coul);
+    impact(); await pause(.4);
+    if (parti()) { occupe = false; return; }
+    jouer(monstre, poseRepos(monstre));
+  } else {
+    await courir(monstre, heros.racine.position.x + ecart(), .9);
+    if (parti()) { occupe = false; return; }
+    const nomAnim = (m.boss && P.attaqueBoss) || (m.arme && P.attaqueArme) || P.attaque;
+    const v = m.boss ? .85 : 1;
+    const fin = jouer(monstre, nomAnim, { une: true, fondu: .08, vitesse: v });
+    await pause(duree(monstre, nomAnim) * .42 / v);
+    if (parti()) { occupe = false; return; }
+    if (m.boss) { onde(heros.racine.position.clone().add(new THREE.Vector3(.6, 0, 0)), m.aura || 0xffb070); secousse = Math.max(secousse, .3); }
+    impact();
+    await Promise.race([fin, pause(duree(monstre, nomAnim) / v)]);
+    if (parti()) { occupe = false; return; }
+    await reculer(monstre, monstre.xMaison);
+    if (parti()) { occupe = false; return; }
+    jouer(monstre, poseRepos(monstre));
+  }
+  monstre.occupe = false;
+  if (pvH <= 0) {
+    const ange = bonusActifs.find(b => b.ange && !b.utilise);
+    if (!ange) { await defaite(); occupe = false; return; }
+    ange.utilise = true; pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
+    const p = torse(heros); eclairLumineux(p, 0xfff6d0, 40, 8, 1); flashEcran(.25);
+    for (let i = 0; i < 30; i++) flamme(p.clone().add(aleaDir(.6)), { v: new THREE.Vector3(0, 2, 0).add(aleaDir(.5)), taille: .3, vie: 1, couleurs: [0xffffff, 0xfff3b0, 0xffd060], monte: .5 });
+    texte(p.clone().add(new THREE.Vector3(0, .8, 0)), 'Ange gardien!', '#fff3b0', true);
+  }
+  if (pvM <= 0) await victoire();
+  occupe = false;
+}
+async function victoire() {
+  journal.push('victoire ' + combat);
+  fini = true; vaincus++;
+  if (vaincus > etat.record) { etat.record = vaincus; sauver(); }
+  majBarres();
+  if (monstre.aura) monstre.aura.visible = false;
+  await Promise.race([jouer(monstre, monstre.P.mort, { une: true, fondu: .1 }), pause(2.2)]);
+  etincelles(torse(monstre).add(new THREE.Vector3(0, -.4, 0)), [0xffd84a, 0xfff4a0, 0xffffff], 28, 3.5);
+  jouer(heros, 'Cheer', { fondu: .2 });
+  const mats = []; monstre.racine.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.needsUpdate = true; mats.push(o.material); } });
+  $('titreVictoire').classList.add('visible');
+  attenteSuite = true;
+  const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
+  const s = stats(), base = mCourant.boss ? 45 + 10 * combat : 8 + 3 * combat;
+  if (attenteSuite) coffre(Math.round(base * (1 + .6 * (niveauAv - 1)) * (1 + s.orPct)));
+}
+
+// ---------- Coffre au trésor et pièces d'or ----------
+let orAventure = 0, orCible = 0, attenteSuite = false, jetonCoffre = 0, coffreObj = null;
+const piecesVol = [];
+function afficherOr(saut) { $('monnaie').innerHTML = htmlArgent(orAventure); if (saut) { const b = $('bourse'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); } }
+let audio = null;
+function son(type) {
+  try {
+    audio = audio || new AudioContext();
+    const t = audio.currentTime, g = audio.createGain(); g.connect(audio.destination);
+    if (type === 'piece') {
+      for (const [f, d] of [[1900 + Math.random() * 300, 0], [2800 + Math.random() * 300, .04]]) {
+        const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t + d); o.stop(t + d + .25);
+      }
+      g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .28);
+    } else {
+      const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(320, t + .25);
+      o.connect(g); o.start(t); o.stop(t + .3); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+    }
+  } catch {}
+}
+async function coffre(gain) {
+  const jeton = ++jetonCoffre;
+  orCible = orAventure + gain;
+  etat.cuivre += gain; sauver(); // les pièces vont tout de suite dans la bourse permanente
+  const c = modeles.Coffre.scene.clone(true); materiauxPropres(c);
+  const couvercle = c.getObjectByName('chest_gold_lid');
+  const x = monstre ? monstre.xMaison : X_MONSTRE;
+  c.position.set(x - .3, 3.5, .4); c.rotation.y = -.45; c.scale.setScalar(mCourant && mCourant.boss ? 1.15 : .8); scene.add(c); coffreObj = c;
+  await tween(.45, p => { const r = p < .75 ? 1 - (p / .75) ** 2 : Math.sin((p - .75) / .25 * Math.PI) * .12; c.position.y = r * 3.5; });
+  if (jeton !== jetonCoffre) return;
+  for (let i = 0; i < 10; i++) flamme(c.position.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, .1, (Math.random() - .5) * .6)), { v: aleaDir(.8).setY(.5), taille: .5, vie: .6, monte: .3, fumee: true });
+  await tween(.35, p => { c.rotation.z = Math.sin(p * 40) * .04 * (1 - p); });
+  if (jeton !== jetonCoffre) return;
+  son('coffre');
+  const haut = c.position.clone().add(new THREE.Vector3(0, .75, 0));
+  eclairLumineux(haut, 0xffd060, 30, 6, .8);
+  const lueur = sprite(TEX_LUEUR, 0xffe08a, .3, .9); lueur.position.copy(haut); scene.add(lueur);
+  tween(.9, p => { lueur.scale.setScalar(.3 + p * 2.6); lueur.material.opacity = .9 * (1 - p); }).then(() => { scene.remove(lueur); lueur.material.dispose(); });
+  tween(.35, p => { couvercle.rotation.x = -1.9 * lisse(p); });
+  for (let i = 0; i < 16; i++) flamme(haut, { v: aleaDir(1.5).setY(2 + Math.random() * 2), taille: .18, vie: .7, couleurs: PALETTES.grand, monte: -2 });
+  // une pièce par unité : or, argent, puis cuivre (au plus 24 pièces)
+  const d = decomposer(gain), liste = [];
+  for (const [type, val] of [['or', 100], ['argent', 10], ['cuivre', 1]]) for (let i = 0; i < d[type]; i++) liste.push({ type, valeur: val });
+  while (liste.length > 24) { const a = liste.pop(); liste[liste.length - 1].valeur += a.valeur; }
+  const TEINTES = { or: null, argent: 0xdfe5ee, cuivre: 0xc8763a };
+  for (const pc of liste) {
+    await pause(.06); if (jeton !== jetonCoffre) return;
+    const m = modeles.Piece.scene.clone(true); m.scale.setScalar(2.2); m.position.copy(haut);
+    if (TEINTES[pc.type]) { materiauxPropres(m); m.traverse(o => { if (o.isMesh) o.material.color.set(TEINTES[pc.type]); }); }
+    scene.add(m);
+    piecesVol.push({ m, v: new THREE.Vector3((Math.random() - .5) * 2.4, 4.5 + Math.random() * 2, 1 + Math.random() * 1.5), vie: .55 + Math.random() * .15, valeur: pc.valeur, type: pc.type, jeton });
+  }
+}
+function versBourse(pc) {
+  const [x, y] = versEcran(pc.m.position); scene.remove(pc.m);
+  const d = document.createElement('div'); d.className = 'piece ' + (pc.type || 'or'); hud.appendChild(d);
+  const zr = zone.getBoundingClientRect(), br = $('bourse').querySelector('svg').getBoundingClientRect();
+  const bx = (br.left + br.width / 2 - zr.left) / zr.width * 100, by = (br.top + br.height / 2 - zr.top) / zr.height * 100;
+  const cx = (x + bx) / 2, cy = Math.min(y, by) - 25;
+  tween(.7, p => {
+    const q = lisse(p), u = 1 - q;
+    d.style.left = (u * u * x + 2 * u * q * cx + q * q * bx) + '%'; d.style.top = (u * u * y + 2 * u * q * cy + q * q * by) + '%';
+    d.style.transform = 'translate(-50%,-50%) scale(' + (1 - .35 * q) + ') rotateY(' + p * 720 + 'deg)';
+  }).then(() => {
+    d.remove();
+    if (pc.jeton !== jetonCoffre) return;
+    orAventure = Math.min(orCible, orAventure + pc.valeur); afficherOr(true); son('piece');
+  });
+}
+function nettoyerCoffre() {
+  jetonCoffre++;
+  orAventure = Math.max(orAventure, orCible); afficherOr(false);
+  hud.querySelectorAll('.piece').forEach(e => e.remove());
+  piecesVol.forEach(pc => scene.remove(pc.m)); piecesVol.length = 0;
+  if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
+  $('titreVictoire').classList.remove('visible');
+}
+async function continuer() {
+  if (!attenteSuite) return;
+  attenteSuite = false; nettoyerCoffre();
+  const apresBoss = mCourant && mCourant.boss;
+  combat++;
+  if (!apresBoss) { kRegion++; lancerCombat(); return; }
+  // après un boss : un bonus pour la tentative, puis la fontaine, puis le chemin
+  retirerMonstre();
+  await choisirBonus(); if (!enCours) return;
+  await fontaine(); if (!enCours) return;
+  const R = REGIONS[regionId];
+  if (R.enfants.length === 0) { kRegion = 1; tourFinal++; lancerCombat(); return; }
+  if (R.enfants.length === 1) { allerVers(R.enfants[0]); return; }
+  montrerChemins(R.enfants);
+}
+zone.addEventListener('click', e => { if (attenteSuite && !e.target.closest('.choix-chemin')) continuer(); });
+
+// ---------- Bonus de la tentative ----------
+let bonusProposes = null, finBonus = null;
+function choisirBonus() {
+  fini = true; phase = 'pause';
+  const pris = new Set(bonusActifs.filter(b => b.unique).map(b => b.id));
+  const dispo = BONUS.filter(b => !pris.has(b.id)), deux = [];
+  while (deux.length < 2 && dispo.length) deux.push(dispo.splice(Math.floor(Math.random() * dispo.length), 1)[0]);
+  bonusProposes = deux;
+  const box = $('optionsBonus'); box.innerHTML = '';
+  deux.forEach((b, i) => {
+    const bt = document.createElement('button'); bt.className = 'option bonus';
+    bt.innerHTML = '<div class="ciel"><span></span></div><b></b><small></small>';
+    bt.querySelector('span').textContent = i + 1; bt.querySelector('b').textContent = b.nom; bt.querySelector('small').textContent = b.desc;
+    bt.onclick = () => prendreBonus(b);
+    box.appendChild(bt);
+  });
+  $('choixBonus').classList.add('visible');
+  return new Promise(r => finBonus = r);
+}
+function prendreBonus(b) {
+  if (!bonusProposes) return;
+  bonusProposes = null; $('choixBonus').classList.remove('visible');
+  bonusActifs.push({ ...b });
+  if (b.pv) pvH += b.pv;
+  majBarres(); afficherBonusActifs();
+  const p = torse(heros); etincelles(p, [0xfff3a0, 0xffd84a, 0xffffff], 22, 3); eclairLumineux(p, 0xffe08a, 20, 5, .6);
+  texte(p.clone().add(new THREE.Vector3(0, .7, 0)), b.nom, '#ffe27a', true);
+  jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros)));
+  const r = finBonus; finBonus = null; setTimeout(r, 900);
+}
+function afficherBonusActifs() {
+  const el = $('bonusActifs'); el.innerHTML = '';
+  if (!bonusActifs.length) { el.textContent = 'Aucun bonus pour l’instant : bats un boss pour en choisir un.'; return; }
+  for (const b of bonusActifs) { const c = document.createElement('span'); c.className = 'puce' + (b.utilise ? ' utilise' : ''); c.textContent = b.nom; c.title = b.desc; el.appendChild(c); }
+}
+
+// ---------- Fontaine de guérison ----------
+let fontaineObj = null, finFontaine = null, essais = 0;
+const SOINS = [.5, .3, .15]; // part des PV max rendue selon l'essai
+function construireFontaine() {
+  const g = new THREE.Group(), pierre = new THREE.MeshStandardMaterial({ color: 0xa8a8b4, flatShading: true, roughness: .85 });
+  const eau = new THREE.MeshStandardMaterial({ color: 0x5fd0ff, emissive: 0x2aa8ff, emissiveIntensity: .9, roughness: .2 });
+  const bassin = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.4, .5, 14), pierre); bassin.position.y = .25;
+  const surface = new THREE.Mesh(new THREE.CircleGeometry(1.08, 20), eau); surface.rotation.x = -Math.PI / 2; surface.position.y = .51;
+  const pilier = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 1.2, 8), pierre); pilier.position.y = 1.05;
+  const vasque = new THREE.Mesh(new THREE.CylinderGeometry(.6, .3, .25, 12), pierre); vasque.position.y = 1.7;
+  const eauHaut = new THREE.Mesh(new THREE.CircleGeometry(.52, 14), eau); eauHaut.rotation.x = -Math.PI / 2; eauHaut.position.y = 1.83;
+  g.add(bassin, surface, pilier, vasque, eauHaut);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.userData.eau = eau;
+  return g;
+}
+function fontaine() {
+  phase = 'fontaine'; fini = true; essais = 0;
+  zone.classList.add('fontaine');
+  fontaineObj = construireFontaine(); fontaineObj.position.set(1.2, 0, 0); scene.add(fontaineObj);
+  fontaineObj.userData.lum = prendreLumiere(0x7ad8ff, 6); fontaineObj.userData.lum.position.set(1.2, 2.2, .5); fontaineObj.userData.lum.intensity = 8;
+  q = genererEnigme(niveauCalcul()); saisie = ''; afficherQ();
+  majFontaine();
+  aide('');
+  return new Promise(r => finFontaine = r);
+}
+function majFontaine() {
+  const soin = Math.round(stats().pvMax * SOINS[essais]);
+  $('infoFontaine').textContent = 'Fontaine de guérison — essai ' + (essais + 1) + ' sur 3 : +' + soin + ' PV';
+}
+async function validerFontaine() {
+  enAttente = false;
+  if (+saisie === q.reponse) {
+    const soin = Math.round(stats().pvMax * SOINS[essais]);
+    pvH = Math.min(stats().pvMax, pvH + soin); majBarres();
+    aide('Bravo! La fontaine te soigne.', 'ok'); phase = 'pause';
+    const p = torse(heros);
+    for (let i = 0; i < 26; i++) flamme(p.clone().add(new THREE.Vector3((Math.random() - .5) * .8, -1 + Math.random() * .6, (Math.random() - .5) * .6)), { v: new THREE.Vector3(0, 1.5 + Math.random(), 0), taille: .22, vie: .9, couleurs: [0xe8fff0, 0x7affb0, 0x2ad07a], monte: .5 });
+    eclairLumineux(p, 0x7affb0, 25, 6, .9); texte(p.clone().add(new THREE.Vector3(0, .7, 0)), '+' + soin + ' PV', '#8affb8', true);
+    jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros)));
+    await pause(1.6); terminerFontaine();
+  } else {
+    essais++; saisie = '';
+    if (essais >= 3) {
+      aide('La fontaine s’est tarie… La réponse était ' + q.reponse + '.', 'non'); phase = 'pause'; afficherQ();
+      if (fontaineObj) fontaineObj.userData.eau.emissiveIntensity = .1;
+      await pause(2.2); terminerFontaine();
+    } else { aide('Pas tout à fait… essaie encore!', 'non'); afficherQ(); majFontaine(); }
+  }
+}
+function terminerFontaine() {
+  if (fontaineObj) { rendre(fontaineObj.userData.lum); scene.remove(fontaineObj); fontaineObj.traverse(o => { if (o.geometry) o.geometry.dispose(); }); fontaineObj = null; }
+  zone.classList.remove('fontaine'); phase = 'combat'; aide('');
+  const r = finFontaine; finFontaine = null; if (r) r();
+}
+
+// ---------- Choix du chemin ----------
+let cheminsProposes = null, choixEnCours = false;
+function montrerChemins(ids) {
+  fini = true; cheminsProposes = ids; choixEnCours = false;
+  ids.forEach(id => assurer(modelesRegion(id)).catch(() => {})); // on prépare les deux pendant que l'enfant choisit
+  const fil = $('fil'); fil.textContent = 'Ton chemin : ';
+  chemin.forEach((id, i) => { const b = document.createElement('b'); b.textContent = REGIONS[id].nom; fil.append(i ? ' → ' : '', b); });
+  const box = $('options'); box.innerHTML = '';
+  ids.forEach((id, i) => {
+    const R = REGIONS[id], T = THEMES[R.theme], bt = document.createElement('button'); bt.className = 'option';
+    bt.innerHTML = '<div class="ciel"><span></span></div><b></b><small></small>';
+    bt.querySelector('.ciel').style.background = 'linear-gradient(' + T.ciel[0] + ',' + T.ciel[1] + ' 60%,' + '#' + T.sol.toString(16).padStart(6, '0') + ' 60%)';
+    bt.querySelector('span').textContent = (i + 1);
+    bt.querySelector('b').textContent = R.nom; bt.querySelector('small').textContent = R.desc;
+    bt.onclick = () => choisirChemin(id);
+    box.appendChild(bt);
+  });
+  $('attenteChemin').textContent = 'Touche 1 ou 2, ou clique sur un chemin';
+  $('choixChemin').classList.add('visible');
+}
+async function choisirChemin(id) {
+  if (choixEnCours) return; choixEnCours = true;
+  [...$('options').children].forEach((b, i) => b.classList.toggle('choisie', cheminsProposes[i] === id));
+  $('attenteChemin').textContent = 'En route…';
+  try { await assurer(modelesRegion(id)); } catch (e) { $('attenteChemin').textContent = 'Les monstres n’ont pas pu être chargés.'; choixEnCours = false; return; }
+  $('choixChemin').classList.remove('visible'); cheminsProposes = null;
+  allerVers(id);
+}
+async function allerVers(id) {
+  regionId = id; kRegion = 1; chemin.push(id);
+  await assurer(modelesRegion(id));
+  await changerRegion();
+}
+async function changerRegion() { // fondu au noir, nouveau décor, nom de la région
+  fini = true; retirerMonstre();
+  const f = $('fondu'); f.style.opacity = 1; await pause(.6);
+  decor(REGIONS[regionId].theme); heros.racine.position.set(X_HEROS, 0, 0);
+  const t = $('titreRegion'); t.textContent = REGIONS[regionId].nom; t.classList.add('visible');
+  f.style.opacity = 0; await pause(1.8);
+  t.classList.remove('visible');
+  if (enCours) lancerCombat();
+}
+async function defaite() {
+  journal.push('defaite ' + combat);
+  fini = true; majBarres();
+  await jouer(heros, 'Death_A', { une: true, fondu: .1 });
+  enCours = false;
+  montrerMessage('<b>Défaite…</b><br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
+    '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
+    [['Recommencer', nouvelleAventure, true], ['Retour au vestiaire', () => afficherVue('vestiaire')]]);
+}
+function montrerMessage(html, boutons) {
+  const m = $('message');
+  m.innerHTML = html + '<div class="boutons"></div>';
+  for (const [lib, action, principal] of boutons) {
+    const b = document.createElement('button'); b.textContent = lib; if (principal) b.className = 'principal';
+    b.onclick = () => { m.style.display = 'none'; action(); }; m.querySelector('.boutons').appendChild(b);
+  }
+  m.style.display = 'block';
+}
+function cacherMessage() { $('message').style.display = 'none'; }
+function lancerCombat() {
+  cacherMessage();
+  mCourant = monstreDuCombat(combat); pvM = mCourant.pv; serie = 0; fini = false; tempsMonstre = 0; occupe = false; enAttente = false; phase = 'combat';
+  installerMonstre(mCourant);
+  heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros));
+  majBarres(); nouvelleQuestion(); aide('');
+  if (mCourant.boss) arriveeBoss();
+}
+async function arriveeBoss() { // le boss tombe du ciel
+  fini = true;
+  const r = monstre.racine, base = monstre.base; r.position.y = 9;
+  await pause(.4);
+  await tween(.45, p => { r.position.y = base + (9 - base) * (1 - p * p); });
+  r.position.y = base; onde(r.position, mCourant.aura || 0xffc070); secousse = .45;
+  for (let i = 0; i < 18; i++) flamme(new THREE.Vector3(r.position.x + (Math.random() - .5) * 2.4, .2, (Math.random() - .5) * 1.2), { v: aleaDir(1.2).setY(.6), taille: .9, vie: .9, monte: .4, fumee: true });
+  const t = $('titreBoss'); t.classList.add('visible');
+  await pause(1.5); t.classList.remove('visible');
+  if (enCours && monstre && monstre.racine === r) fini = false;
+}
+async function nouvelleAventure() {
+  if (pvH <= 0 || !enCours) installerHeros();
+  bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs();
+  enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; afficherOr(false);
+  regionId = 'foret'; kRegion = 1; chemin = ['foret']; tourFinal = 0; decor('foret');
+  lancerCombat();
+}
+
+// ================= Questions =================
+// Le calcul dépend de l'arme : plus elle est forte, plus le calcul est difficile
+let q = { texte: '', reponse: 0 }, saisie = '', enAttente = false, phase = 'combat';
+const alea = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function genererCalcul(niv) {
+  if (niv === 1) { const a = alea(1, 9), b = alea(1, 9); return { texte: a + ' + ' + b, reponse: a + b }; }
+  if (niv === 2) { const a = alea(12, 68), b = alea(11, 99 - a); return { texte: a + ' + ' + b, reponse: a + b }; }
+  if (niv === 3) { const ta = alea(3, 9), ua = alea(1, 9), tb = alea(1, ta - 1), ub = alea(0, ua); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
+  if (niv === 4) { const ta = alea(3, 9), ua = alea(0, 8), tb = alea(1, ta - 1), ub = alea(ua + 1, 9); const x = ta * 10 + ua, y = tb * 10 + ub; return { texte: x + ' − ' + y, reponse: x - y }; }
+  if (niv === 5) { const t = [2, 3, 4, 5, 10][alea(0, 4)], n = alea(1, 10); return Math.random() < .5 ? { texte: t + ' × ' + n, reponse: t * n } : { texte: n + ' × ' + t, reponse: t * n }; }
+  if (niv === 6) { const a = alea(6, 9), b = alea(2, 9); return Math.random() < .5 ? { texte: a + ' × ' + b, reponse: a * b } : { texte: b + ' × ' + a, reponse: a * b }; }
+  const a = alea(2, 9), b = alea(2, 9), c = alea(3, 30);
+  if (Math.random() < .5 || a * b <= c) return { texte: a + ' × ' + b + ' + ' + c, reponse: a * b + c };
+  return { texte: a + ' × ' + b + ' − ' + c, reponse: a * b - c };
+}
+// Question de la fontaine : un petit problème écrit
+const choisir = l => l[Math.floor(Math.random() * l.length)];
+function genererEnigme(niv) {
+  const P = (texte, reponse) => ({ texte, reponse, probleme: true });
+  if (niv <= 2) {
+    const g = niv === 1 ? () => alea(3, 9) : () => alea(11, 39), a = g(), b = g();
+    const grand = Math.max(a, b) + alea(2, 9), petit = alea(2, Math.min(9, grand - 1));
+    return choisir([
+      () => P('Un lutin a ' + a + ' pommes. Il en cueille encore ' + b + '. Combien de pommes a-t-il maintenant?', a + b),
+      () => P('Le chevalier a ' + a + ' pièces dans une poche et ' + b + ' dans l’autre. Combien de pièces a-t-il en tout?', a + b),
+      () => P('Il y a ' + grand + ' champignons dans le panier. Un écureuil en mange ' + petit + '. Combien en reste-t-il?', grand - petit),
+      () => P('Le dragon a ' + grand + ' écailles dorées. Le bébé dragon en a ' + petit + ' de moins. Combien d’écailles dorées a le bébé dragon?', grand - petit),
+    ])();
+  }
+  if (niv <= 4) {
+    const a = alea(52, 95), r = alea(13, a - 14), b = alea(14, 39), d = alea(12, 30), c = alea(5, 18), p = alea(a + 6, 99);
+    return choisir([
+      () => P('Un marchand avait ' + a + ' potions ce matin. Ce soir, il lui en reste ' + r + '. Combien de potions a-t-il vendues?', a - r),
+      () => P('La tour du sorcier a ' + a + ' marches. Tu en as déjà monté ' + r + '. Combien de marches te reste-t-il à monter?', a - r),
+      () => P('Tu as ' + a + ' pièces. Le bouclier que tu veux coûte ' + p + ' pièces. Combien de pièces te manque-t-il?', p - a),
+      () => P('Un archer a ' + b + ' flèches. Il en reçoit ' + d + ' de plus, puis il en tire ' + c + '. Combien de flèches lui reste-t-il?', b + d - c),
+    ])();
+  }
+  if (niv <= 6) {
+    const T = niv === 5 ? [2, 3, 4, 5, 10] : [6, 7, 8, 9], k = choisir(T), n = alea(3, 9);
+    return choisir([
+      () => P('Il y a ' + n + ' coffres. Chaque coffre contient ' + k + ' pièces. Combien de pièces y a-t-il en tout?', n * k),
+      () => P('Une potion coûte ' + k + ' pièces. Combien coûtent ' + n + ' potions?', n * k),
+      () => P('Le magicien partage ' + n * k + ' bonbons également entre ' + n + ' apprentis. Combien de bonbons chaque apprenti reçoit-il?', k),
+      () => P('Tu ranges ' + n * k + ' flèches dans des carquois de ' + k + ' flèches. Combien de carquois remplis-tu?', n),
+      ...(niv === 6 ? [() => P('Une araignée géante a 8 pattes. Combien de pattes ont ' + n + ' araignées géantes?', 8 * n)] : []),
+    ])();
+  }
+  const n = alea(3, 9), k = alea(3, 9), c = alea(5, 25), poules = alea(3, 9), vaches = alea(2, 6), g = n * k + alea(10, 40);
+  return choisir([
+    () => P('Tu achètes ' + n + ' potions à ' + k + ' pièces chacune et une carte au trésor à ' + c + ' pièces. Combien dépenses-tu en tout?', n * k + c),
+    () => P('Tu as ' + g + ' pièces. Tu achètes ' + n + ' flèches à ' + k + ' pièces chacune. Combien de pièces te reste-t-il?', g - n * k),
+    () => P('Le roi forme ' + n + ' équipes de ' + k + ' chevaliers. ' + c + ' archers se joignent à eux. Combien de soldats y a-t-il en tout?', n * k + c),
+    () => P('Dans la ferme du château, il y a ' + poules + ' poules et ' + vaches + ' vaches. Combien de pattes y a-t-il en tout?', 2 * poules + 4 * vaches),
+  ])();
+}
+function nouvelleQuestion() { q = genererCalcul(niveauCalcul()); saisie = ''; afficherQ(); }
+function afficherQ() {
+  const el = $('question'), sp = document.createElement('span');
+  sp.className = 'reponse'; sp.textContent = saisie || '\u00a0';
+  if (q.probleme) {
+    el.textContent = q.texte;
+    const l = document.createElement('span'); l.className = 'rep-ligne'; l.append('Réponse : ', sp); el.appendChild(l);
+    el.style.setProperty('--s', 1); el.classList.remove('pret', 'chaud');
+    return;
+  }
+  el.textContent = q.texte + (q.trou ? '    □ = ' : ' = '); el.appendChild(sp);
+  // le calcul grossit en approchant du coup critique; le dernier brille
+  const a = stats().critA, k = Math.min(serie, a - 1) / (a - 1);
+  el.style.setProperty('--s', (1 + .3 * k).toFixed(3));
+  el.classList.toggle('chaud', serie > 0 && serie < a - 1);
+  el.classList.toggle('pret', serie >= a - 1);
+}
+function aide(t, c) { const e = $('aide'); e.textContent = t; e.className = 'aide ' + (c || ''); }
+function touche(k) {
+  if (mode !== 'aventure' || enAttente) return;
+  if (phase === 'combat' ? fini : phase !== 'fontaine') return;
+  if (k === '⌫') saisie = saisie.slice(0, -1);
+  else if (saisie.length < 3) saisie += k;
+  afficherQ();
+  if (saisie.length === String(q.reponse).length) enAttente = true; // envoi automatique
+}
+function valider() {
+  journal.push('valider ' + saisie + ' ' + q.reponse);
+  enAttente = false;
+  if (+saisie === q.reponse) {
+    serie++; aide(serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
+    attaqueHeros().then(majBarres);
+  } else { aide('Presque! ' + q.texte + ' = ' + q.reponse + '. Lâche pas!', 'non'); serie = 0; majBarres(); }
+  nouvelleQuestion();
+}
+const cl = $('clavier');
+['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0'].forEach(k => {
+  const bt = document.createElement('button'); bt.textContent = k;
+  if (k === '⌫') { bt.className = 'eff'; bt.setAttribute('aria-label', 'Effacer'); }
+  if (k === '0') bt.className = 'zero';
+  bt.onclick = () => touche(k); cl.appendChild(bt);
+});
+addEventListener('keydown', e => {
+  if (mode === 'aventure' && bonusProposes) {
+    if (e.key === '1' || e.key === 'ArrowLeft') { e.preventDefault(); prendreBonus(bonusProposes[0]); }
+    else if (e.key === '2' || e.key === 'ArrowRight') { e.preventDefault(); if (bonusProposes[1]) prendreBonus(bonusProposes[1]); }
+    return;
+  }
+  if (mode === 'aventure' && cheminsProposes) {
+    if (e.key === '1' || e.key === 'ArrowLeft') { e.preventDefault(); choisirChemin(cheminsProposes[0]); }
+    else if (e.key === '2' || e.key === 'ArrowRight') { e.preventDefault(); choisirChemin(cheminsProposes[1]); }
+    return;
+  }
+  if (e.key === 'Enter' && mode === 'aventure') {
+    if (attenteSuite) { e.preventDefault(); continuer(); return; }
+    const principal = $('message').style.display === 'block' && $('message').querySelector('button.principal');
+    if (principal) { e.preventDefault(); principal.click(); return; }
+  }
+  if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === 'Backspace') touche('⌫');
+});
+
+// ================= Vestiaire et boutique =================
+const SAC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 9c2-3 10-3 12 0l-3 3h-6z" fill="#8a5a2b"/><path d="M15 12h10c8 6 11 13 9 19-2 5-7 6-14 6s-12-1-14-6c-2-6 1-13 9-19z" fill="#b57a3c" stroke="#5e3a17" stroke-width="2"/><path d="M14 12h12" stroke="#5e3a17" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="5" fill="#ffd34a" stroke="#a86d08" stroke-width="1.5"/></svg>';
+let achatAConfirmer = null;
+function afficherVestiaire() {
+  $('tresor').innerHTML = SAC + '<span class="monnaie">' + htmlArgent(etat.cuivre) + '</span>';
+  // niveau de l'aventure : débloqué par les armes achetées
+  const nv = $('niveaux'); nv.innerHTML = '';
+  const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = 'Niveau de l’aventure'; nv.appendChild(lab);
+  const rang = document.createElement('div'); rang.className = 'choix';
+  for (let n = 1; n <= 7; n++) {
+    const bt = document.createElement('button'); bt.textContent = n; if (n === etat.niveauAventure) bt.className = 'actif';
+    if (n > niveauMax()) { bt.disabled = true; bt.title = 'Achète une arme de niveau ' + n + ' pour débloquer'; }
+    bt.onclick = () => { etat.niveauAventure = n; sauver(); afficherVestiaire(); };
+    rang.appendChild(bt);
+  }
+  nv.appendChild(rang);
+  const exp = document.createElement('small'); exp.textContent = etat.niveauAventure > 1 ? 'Monstres plus forts, trésors plus gros (×' + (1 + .6 * (etat.niveauAventure - 1)).toFixed(1).replace('.', ',') + ')' : 'Achète des armes plus fortes pour débloquer les niveaux suivants'; nv.appendChild(exp);
+  const cls = $('classes'); cls.innerHTML = '';
+  for (const [id, c] of Object.entries(CLASSES)) {
+    const bt = document.createElement('button'); bt.className = 'objet' + (choix.heros === id ? ' actif' : '') + (c.verrou ? ' verrou' : '');
+    bt.innerHTML = '<b></b><small></small>'; bt.querySelector('b').textContent = c.nom;
+    bt.querySelector('small').textContent = c.verrou ? 'Bientôt' : c.pv + ' PV · ' + c.effet;
+    if (c.verrou) bt.disabled = true;
+    else bt.onclick = () => { choix.heros = id; sauver(); installerHeros(); jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros))); afficherVestiaire(); };
+    cls.appendChild(bt);
+  }
+  const s = stats();
+  $('totaux').innerHTML = '';
+  for (const [lib, val] of [['Points de vie', s.pvMax], ['Attaque', s.degats + (s.magie ? ' (sort)' : '')], ['Armure', s.armure ? '−' + Math.round(s.armure * 100) + ' %' : 'aucune'],
+    ['Temps avant l’attaque', (s.temps >= 0 ? '+' : '−') + Math.abs(s.temps) + ' s'], ['Blocage', Math.round(s.bloc * 100) + ' %' + (s.riposte ? ' (riposte ' + s.riposte + ')' : '')],
+    ['Esquive', Math.round(s.esquive * 100) + ' %'], ['Coup critique', 'après ' + s.critA + ' bonnes réponses'], ['Calculs', CALCULS[niveauCalcul()]]]) {
+    const d = document.createElement('div'); d.textContent = lib + ' : '; const v = document.createElement('b'); v.textContent = val; d.appendChild(v); $('totaux').appendChild(d);
+  }
+  const em = $('emplacements'); em.innerHTML = '';
+  for (const [k, e] of Object.entries(EMPLACEMENTS)) {
+    const c = document.createElement('div'); c.className = 'carte';
+    const h = document.createElement('h2'); h.textContent = e.titre; c.appendChild(h);
+    const g = document.createElement('div'); g.className = 'grille-objets';
+    for (const id of e.ids) {
+      const o = OBJETS[id], bt = document.createElement('button'), possede = etat.possede.includes(id), cher = !possede && etat.cuivre < o.prix;
+      const confirmer = achatAConfirmer === id;
+      bt.className = 'objet' + (possede && choix[k] === id ? ' actif' : '') + (cher ? ' cher' : '') + (confirmer ? ' confirmer' : '');
+      bt.innerHTML = '<b></b><small></small><em class="calc"></em><span class="prix"></span>'; bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
+      if (o.niveau) bt.querySelector('.calc').textContent = 'Niveau ' + o.niveau + ' : ' + CALCULS[o.niveau]; else bt.querySelector('.calc').remove();
+      bt.querySelector('.prix').innerHTML = possede ? '' : (confirmer ? 'Acheter pour ' : '') + htmlPrix(o.prix) + (confirmer ? ' ?' : '');
+      if (k === 'gauche' && DEUX_MAINS() && id) { bt.disabled = true; bt.title = 'Ton arme se tient à deux mains'; }
+      bt.onclick = () => {
+        if (!possede) {
+          if (cher) return;
+          if (!confirmer) { achatAConfirmer = id; afficherVestiaire(); return; }
+          etat.cuivre -= o.prix; etat.possede.push(id); son('piece'); achatAConfirmer = null;
+        } else achatAConfirmer = null;
+        choix[k] = id; sauver(); habiller(); jouer(heros, poseRepos(heros));
+        if (k === 'droite') { const anim = OBJETS[id].magie ? 'Spellcast_Shoot' : (OBJETS[id].deuxMains ? '2H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'); jouer(heros, anim, { une: true }).then(() => jouer(heros, poseRepos(heros))); }
+        else if (!possede) jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros)));
+        afficherVestiaire();
+      };
+      g.appendChild(bt);
+    }
+    c.appendChild(g); em.appendChild(c);
+  }
+}
+
+// ================= Pages =================
+function afficherVue(v) {
+  if (v === 'vestiaire' && enCours) {
+    const avant = fini; fini = true;
+    montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).', [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue('vestiaire'); }]]);
+    return;
+  }
+  mode = v; cacherMessage();
+  $('ongletVest').classList.toggle('actif', v === 'vestiaire'); $('ongletAv').classList.toggle('actif', v === 'aventure');
+  $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
+  (v === 'vestiaire' ? $('cadreVest') : $('cadreAv')).appendChild(zone);
+  zone.classList.toggle('vestiaire', v === 'vestiaire');
+  if (v === 'vestiaire') {
+    fini = true; enCours = false; retirerMonstre(); mCourant = null; achatAConfirmer = null;
+    if (attenteSuite) { attenteSuite = false; nettoyerCoffre(); }
+    if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
+    $('choixChemin').classList.remove('visible'); cheminsProposes = null;
+    $('choixBonus').classList.remove('visible'); bonusProposes = null; if (finBonus) { const r = finBonus; finBonus = null; r(); }
+    if (phase === 'fontaine' || fontaineObj) terminerFontaine(); phase = 'combat';
+    decor('foret');
+    if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
+    heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
+    vueCam = VUES.vestiaire; afficherVestiaire();
+  } else {
+    vueCam = VUES.combat;
+    if (!enCours) nouvelleAventure();
+  }
+  ajuster();
+}
+$('ongletVest').onclick = () => afficherVue('vestiaire');
+$('ongletAv').onclick = () => afficherVue('aventure');
+$('partir').onclick = () => afficherVue('aventure');
+
+// ================= Boucle =================
+const horloge = new THREE.Clock();
+function boucle() {
+  const dt = Math.min(.05, horloge.getDelta()) * (performance.now() < ralentiJusqua ? .3 : 1) * vitesseTest; maintenant += dt; dtCourant = dt;
+  for (let i = taches.length - 1; i >= 0; i--) { const k = taches[i], p = Math.min(1, (maintenant - k.t0) / k.dur); k.f(p); if (p >= 1) { taches.splice(i, 1); k.r(); } }
+  if (mode === 'aventure' && phase === 'fontaine' && enAttente) validerFontaine();
+  const qVisible = mode === 'aventure' && (zone.classList.contains('fontaine') || (phase === 'combat' && !fini));
+  if (qVisible !== zone.classList.contains('q-visible')) zone.classList.toggle('q-visible', qVisible);
+  if (mode === 'aventure' && !fini && monstre) {
+    if (enAttente && !occupe) valider();
+    if (!occupe) {
+      tempsMonstre += dt; const d = Math.max(3, mCourant.delai + stats().temps);
+      if (tempsMonstre >= d) { tempsMonstre = 0; attaqueMonstre(); }
+      $('chrono').style.width = (tempsMonstre / d * 100) + '%';
+      $('sec').textContent = Math.ceil(d - tempsMonstre);
+    }
+  }
+  if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
+  animerAmbiance(dt);
+  if (monstre && monstre.aura) { monstre.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; monstre.aura.rotation.z += dt * .6; }
+  for (const ac of [heros, monstre]) {
+    if (!ac) continue;
+    ac.mixer.update(dt);
+    if (ac.flash > 0 || ac.flashAvant) {
+      ac.flash = Math.max(0, ac.flash - dt * 5);
+      ac.racine.traverse(o => { if (o.isMesh && o.material.emissive && !(trainee && ac === heros && ac.pieces.droite && o.parent === ac.pieces.droite.parent && o === ac.pieces.droite)) {
+        if (ac.flash > 0) { o.material.emissive.copy(ac.couleurFlash); o.material.emissiveIntensity = ac.flash * 1.4; }
+        else if (o.userData.em0) { o.material.emissive.copy(o.userData.em0); o.material.emissiveIntensity = o.userData.ei0; }
+      } });
+      ac.flashAvant = ac.flash > 0;
+    }
+  }
+  if (trainee) { // traînée de lumière derrière la lame
+    const bout = boutArme(trainee.ac), av = trainee.avant;
+    for (let k = 0; k < 6; k++) flamme(av.clone().lerp(bout, k / 6), { taille: .32, vie: .22, couleurs: PALETTES.lame, monte: 0 });
+    trainee.avant = bout;
+  }
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i]; p.t += dt / p.duree; const e = Math.min(1, p.t);
+    p.g.position.lerpVectors(p.depart, p.arrivee, e); if (!p.droit) p.g.position.y += Math.sin(e * Math.PI) * .7;
+    p.couches.forEach((c, k) => c.scale.setScalar(p.tailles[k] * (1 + (Math.random() - .5) * .25)));
+    p.lum.position.copy(p.g.position);
+    p.acc = (p.acc || 0) + dt * (p.grand ? 260 : 110);
+    for (; p.acc >= 1; p.acc--) flamme(p.g.position.clone().add(aleaDir(p.grand ? .25 : .1)), {
+      v: p.dir.clone().multiplyScalar(-1.2).add(aleaDir(.4)), taille: (p.grand ? .55 : .3) * (.6 + Math.random() * .6), vie: .3 + Math.random() * .25, couleurs: p.couleurs, monte: 1 });
+    if (p.grand && Math.random() < dt * 20) flamme(p.g.position, { v: aleaDir(.3), taille: .6, vie: .9, monte: .5, fumee: true });
+    if (p.t >= 1) { scene.remove(p.g); rendre(p.lum); p.couches.forEach(c => c.material.dispose()); projectiles.splice(i, 1); p.r(); }
+  }
+  for (let i = flammes.length - 1; i >= 0; i--) {
+    const f = flammes[i]; f.vie -= dt; const q = 1 - Math.max(0, f.vie) / f.vie0;
+    f.v.multiplyScalar(Math.pow(.05, dt)); f.v.y += f.monte * dt; f.s.position.addScaledVector(f.v, dt);
+    if (f.fumee) { f.s.scale.setScalar(f.taille * (1 + q * 1.5)); f.s.material.opacity = .45 * (1 - q); }
+    else {
+      const k = Math.min(1.999, q * 2), c0 = f.couleurs[Math.floor(k)], c1 = f.couleurs[Math.floor(k) + 1];
+      f.s.material.color.copy(c0).lerp(c1, k - Math.floor(k));
+      f.s.scale.setScalar(f.taille * (1 - q * .55)); f.s.material.opacity = 1 - q * q;
+    }
+    if (f.vie <= 0) { scene.remove(f.s); f.s.material.dispose(); flammes.splice(i, 1); }
+  }
+  for (let i = lumieres.length - 1; i >= 0; i--) {
+    const L = lumieres[i]; L.vie -= dt; L.l.intensity = L.i0 * Math.max(0, L.vie / L.vie0) ** 2;
+    if (L.vie <= 0) { rendre(L.l); lumieres.splice(i, 1); }
+  }
+  for (let i = piecesVol.length - 1; i >= 0; i--) {
+    const pc = piecesVol[i]; pc.vie -= dt; pc.v.y -= 12 * dt;
+    pc.m.position.addScaledVector(pc.v, dt); pc.m.rotation.x += dt * 9; pc.m.rotation.y += dt * 6;
+    if (pc.vie <= 0) { piecesVol.splice(i, 1); versBourse(pc); }
+  }
+  for (let i = eclats.length - 1; i >= 0; i--) {
+    const m = eclats[i], u = m.userData; u.vie -= dt; u.v.y -= 9 * dt;
+    m.position.addScaledVector(u.v, dt); m.rotation.x += dt * 8; m.material.opacity = Math.min(1, u.vie * 2);
+    if (u.vie <= 0) { scene.remove(m); m.material.dispose(); eclats.splice(i, 1); }
+  }
+  const k = 1 - Math.exp(-dt * 5); camPos.lerp(vueCam.pos, k); camCible.lerp(vueCam.cible, k);
+  camera.position.copy(camPos);
+  if (secousse > 0) { camera.position.x += (Math.random() - .5) * secousse; camera.position.y += (Math.random() - .5) * secousse; secousse = Math.max(0, secousse - dt * .8); }
+  camera.lookAt(camCible);
+  compo.render();
+  requestAnimationFrame(boucle);
+}
+
+decor('foret');
+installerHeros();
+afficherVue('vestiaire');
+requestAnimationFrame(boucle);
+window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => tempsMonstre = v, setPvM: v => pvM = v, setPvH: v => pvH = v,
+  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, setCombat: v => combat = v, setK: v => kRegion = v,
+  get fini() { return fini; }, etat, decor, allerVers, get region() { return regionId; } };
+}
+</script>
+</body>
+</html>

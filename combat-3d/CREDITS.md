@@ -1,0 +1,20 @@
+# Crédits
+
+## Modèles 3D
+
+Tous les modèles sont dans le domaine public (licence **CC0 1.0**, https://creativecommons.org/publicdomain/zero/1.0/).
+Ils ont été allégés (animations inutiles retirées, compression) et convertis en glTF JSON pour ce jeu.
+
+- **KayKit**, par Kay Lousberg (https://kaylousberg.com) :
+  - Character Pack: Adventurers 1.0 — héros, armes, armures, boucliers, flèche
+  - Character Pack: Skeletons 1.0 — squelettes et leurs armes
+  - Dungeon Remastered 1.0 — coffre et pièce
+- **Ultimate Monsters**, par Quaternius (https://quaternius.com) — monstres des régions (fichiers `q_*.json`)
+
+## Bibliothèque
+
+- **Three.js** 0.170 (https://threejs.org), licence MIT : voir [lib/LICENSE-three.txt](lib/LICENSE-three.txt).
+
+## Police
+
+- **Cinzel Decorative** (titre « Victoire! »), chargée depuis Google Fonts, licence SIL Open Font License.

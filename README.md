@@ -13,6 +13,11 @@ Le jeu est fait en HTML, CSS et JavaScript (sans librairie), emballé dans une a
   L'affichage est pensé pour un écran d'ordinateur : il s'agrandit pour remplir l'écran.
 - **Dans un fureteur** (pour tester) : ouvrir `index.html`. Le progrès est alors gardé dans le fureteur.
 
+## Prototype : combat de maths en 3D
+
+Le dossier [`combat-3d/`](combat-3d/) contient une nouvelle version en essai (héros contre monstres, en 3D avec Three.js).
+Elle n'est pas encore dans l'application Windows. Voir [combat-3d/README.md](combat-3d/README.md).
+
 ## Ce qu'il y a dedans
 
 | Fichier | Rôle |
