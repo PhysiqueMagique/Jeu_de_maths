@@ -12,6 +12,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Tout le jeu : écran titre, profils, vestiaire (classe, équipement, boutique), aventure (combats, boss, bonus, fontaine, choix du chemin) |
+| `musique/` | Musiques en boucle (combat, boss) et fanfares (victoire contre un boss, défaite), en OGG; partitions et script dans `musique/source/` |
 | `polices/` | Police Cinzel Decorative (titres), pour qu'elle fonctionne sans Internet |
 | `lib/` | Three.js 0.170 (moteur 3D) et quelques modules : chargeur glTF, bloom |
 | `modeles/*.json` | Modèles 3D au format glTF (données intégrées en JSON) |
@@ -35,5 +36,12 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
   `{ version (2 en 0.18.1 : 100 cuivre = 1 argent; 3 en 0.19.0 : bâton magique offert, remboursé s'il avait été acheté), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure } } } }`.
   Le reste du fichier (l'ancien jeu) est relu et réécrit tel quel. Dans un fureteur : `localStorage`, clé `combatMaths.profils`.
+
+## Sons et musique
+
+- **Effets sonores** synthétisés avec Web Audio (`SONS`, `son(nom)`) : épée, flèche, chaque sort (lancer et impact, version critique), coups du monstre, blocage, esquive, boss qui tombe, erreur, pièces, enchantement.
+- **Musique** (`musique(nom)`, boucles sans couture) : `combat` pendant les combats ordinaires, `boss` pendant les boss; la musique baisse pendant le coffre,
+  s'arrête après un boss (fanfare `victoire`) ou à la défaite (fanfare `defaite`), et hors de l'aventure.
+- Boutons 🎵 (musique) et 🔊 (sons) dans l'en-tête et sur l'écran titre; réglages gardés dans `combat3d.reglages`.
 
 Crédits et licences : voir [CREDITS.md](CREDITS.md).

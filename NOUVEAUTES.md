@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.20.0
+
+Combat de maths : le jeu a maintenant du son! Chaque attaque a son bruit (épée, flèche, feu, glace, éclair, lumière…), avec des sons encore plus impressionnants pour les coups critiques. Une musique joue pendant les combats, et une musique plus intense quand un boss arrive, avec une fanfare quand on le bat. Les boutons 🎵 et 🔊 coupent la musique ou les sons.
+
 ## 0.19.0
 
 Combat de maths : voici l'Enchanteur! Dans le vestiaire, fais enchanter ton épée ou ton bâton magique, un niveau à la fois, au lieu de tout dépenser pour une nouvelle arme. Chaque enchantement rend l'arme plus forte (et les calculs plus difficiles), et elle change de couleur et se met à briller. Le bâton magique apprend de nouveaux sorts : boule de feu, éclat de glace, éclair, rayon de lumière, puis une grande boule de feu. Chaque sort a son coup critique : prison de glace, tempête d'éclairs, colonne de lumière et météore! Le mage commence maintenant avec le bâton magique.

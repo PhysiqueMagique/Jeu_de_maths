@@ -171,6 +171,9 @@
   .scene.fontaine .info-fontaine { display:block; }
   .scene.fontaine .bloc.d { display:none; }
 
+  .icone-son { position: relative; min-width: 40px; padding: 0 8px; }
+  .icone-son.coupe { opacity: .5; }
+  .icone-son.coupe::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 3px; background: #ff7a6b; transform: rotate(-35deg); border-radius: 2px; }
   /* ---------- Enchanteur ---------- */
   .carte.enchanteur { grid-column: 1 / -1; background: linear-gradient(135deg, #2a2148, #1d2036 60%); border: 1px solid #b58cff55; }
   .enchanteur h2 { color: #d8c2ff; }
@@ -223,7 +226,7 @@
   .note-ancienne { position: absolute; right: 14px; bottom: 58px; background: #141623e6; border: 1px solid #ffffff33; border-radius: 8px; padding: .4em .8em; font-size: .85rem;
     opacity: 0; transform: translateY(6px); transition: .25s; pointer-events: none; }
   .note-ancienne.visible { opacity: 1; transform: none; }
-  @media (max-width: 600px) { .ancienne { position: static; margin-bottom: 16px; } .note-ancienne { bottom: 64px; right: 50%; transform: translateX(50%); } .indice-entree { margin-bottom: 10px; } }
+  @media (max-width: 600px) { .ecran-titre { padding-top: 66px; } .ancienne { position: static; margin-bottom: 16px; } .note-ancienne { bottom: 64px; right: 50%; transform: translateX(50%); } .indice-entree { margin-bottom: 10px; } }
   @media (hover: none) { .indice-entree { visibility: hidden; } }
   .coin-app { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
   .coin-app button { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.2rem; background: #141623b3; border: 1px solid #ffffff44; backdrop-filter: blur(4px); }
@@ -277,7 +280,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletAv">Aventure</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -330,7 +333,7 @@
     <div id="cadreAccueil"></div>
     <div class="voile"></div>
     <div class="ecran-titre" id="ecranTitre">
-      <div class="coin-app"><button id="pleinEcran" title="Plein écran (F11)" aria-label="Plein écran">⛶</button><button id="quitter" title="Quitter le jeu" aria-label="Quitter le jeu" hidden>✕</button></div>
+      <div class="coin-app"><button id="btnMusiqueT" class="icone-son" title="Musique" aria-label="Musique">🎵</button><button id="btnSonsT" class="icone-son" title="Effets sonores" aria-label="Effets sonores">🔊</button><button id="pleinEcran" title="Plein écran (F11)" aria-label="Plein écran">⛶</button><button id="quitter" title="Quitter le jeu" aria-label="Quitter le jeu" hidden>✕</button></div>
       <div class="bandeau-maj" id="bandeauMaj" hidden>
         <div><b>🎁 Nouvelle version disponible!</b> <span id="majVersion"></span><div class="notes" id="majNotes"></div></div>
         <button class="principal" id="btnMaj">Mettre à jour</button>
@@ -1060,6 +1063,7 @@ function boutArme(ac) { // le sommet le plus loin de la main = le bout de l'arme
   return maille.localToWorld(p.copy(maille.userData.bout));
 }
 async function charger(ac, dureeC, pal = PALETTES.grand) { // charge d'un sort critique
+  son('charge', dureeC);
   const orbe = sprite(TEX_LUEUR, pal[1], .1); scene.add(orbe);
   const l = prendreLumiere(pal[1], 5);
   await tween(dureeC, p => {
@@ -1080,6 +1084,7 @@ function eteindreArme(ac) {
 }
 let trainee = null; // traînée lumineuse derrière la lame
 async function chargerLame(ac, dureeC) {
+  son('charge', dureeC);
   const pal = rang(choix.droite) ? paletteArme() : PALETTES.lame, c = rang(choix.droite) ? pal[1] : 0xffe8a0;
   const l = prendreLumiere(c, 4);
   const halo = sprite(TEX_LUEUR, rang(choix.droite) ? c : 0xfff0c0, .2); scene.add(halo);
@@ -1198,6 +1203,7 @@ function eclairVisuel(a, b, { amp = .45, r = .035, couleur = 0xc8a8ff, n = 10 } 
 }
 async function eclair(a, b) {
   eclairLumineux(a, 0xfff27a, 10, 4, .2);
+  son('eclair');
   for (let k = 0; k < 3; k++) {
     const g = eclairVisuel(a, b); eclairLumineux(b, 0xd8c8ff, 22, 6, .15); if (k === 0) flashEcran(.07);
     await pause(.06); enleverGroupe(g);
@@ -1205,7 +1211,7 @@ async function eclair(a, b) {
 }
 async function tempete(b) { // coup critique : trois éclairs tombent du ciel
   for (let k = 0; k < 3; k++) {
-    const haut = new THREE.Vector3(b.x + (Math.random() - .5) * 3, 13, b.z + (Math.random() - .5) * 2);
+    const haut = new THREE.Vector3(b.x + (Math.random() - .5) * 3, 13, b.z + (Math.random() - .5) * 2); son('tonnerre');
     for (let f = 0; f < 2; f++) {
       const g = eclairVisuel(haut, b, { amp: 1.3, r: .07, couleur: 0xa88aff, n: 16 });
       eclairLumineux(b, 0xe8dcff, 45, 10, .25); flashEcran(.22); secousse = Math.max(secousse, .3);
@@ -1227,7 +1233,7 @@ async function rayonLumiere(a, b) {
   const g = new THREE.Group(), coeur = matAdd(0xffffff), halo = matAdd(0xffd870, .4);
   const c1 = segment(a, b, .04, coeur), c2 = segment(a, b, .14, halo); g.add(c1, c2); scene.add(g);
   const e = sprite(TEX_LUEUR, 0xfff2c0, .5); e.position.copy(a); scene.add(e);
-  eclairLumineux(a, 0xfff0b0, 12, 4, .25);
+  eclairLumineux(a, 0xfff0b0, 12, 4, .25); son('lumiere');
   tween(.4, q => { const r = q < .3 ? q / .3 : 1 - (q - .3) / .7; c1.scale.x = c1.scale.z = .02 + .06 * r; c2.scale.x = c2.scale.z = .06 + .2 * r;
     halo.opacity = .45 * r; coeur.opacity = r; e.scale.setScalar(.5 + q * 1.2); e.material.opacity = 1 - q; })
     .then(() => { enleverGroupe(g); scene.remove(e); e.material.dispose(); });
@@ -1253,7 +1259,7 @@ async function colonneCeleste(b, mo) { // coup critique : une colonne de lumièr
   const anneaux = [];
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 40), matAdd(0xffe08a, .8)); m.material.side = THREE.DoubleSide; m.rotation.x = -Math.PI / 2; m.position.copy(bas); g.add(m); anneaux.push(m); }
   const l = prendreLumiere(0xfff0b0, 10); l.position.copy(b);
-  flashEcran(.15);
+  flashEcran(.15); son('colonne');
   const fin = tween(1.1, q => {
     const r = q < .2 ? lisse(q / .2) : q > .75 ? 1 - (q - .75) / .25 : 1;
     c1.scale.x = c1.scale.z = R * .45 * r; c2.scale.x = c2.scale.z = R * r * (1 + Math.sin(maintenant * 30) * .05); l.intensity = 22 * r;
@@ -1272,6 +1278,7 @@ function brasierCrit(p) {
   onde(new THREE.Vector3(p.x, 0, p.z), 0xffffff, 7); pause(.1).then(() => onde(new THREE.Vector3(p.x, 0, p.z), 0xff8a2e, 9));
   flashEcran(.4); secousse = .7; ralentiJusqua = performance.now() + 700;
 }
+const SON_EL = { feu: ['feuLance', 'feuImpact'], glace: ['glaceLance', 'glaceImpact'], foudre: [null, 'foudreImpact'], lumiere: [null, 'lumiereImpact'], brasier: ['brasierLance', 'brasierImpact'] };
 const SORTS = {
   feu: { lancer: (a, b, crit) => lancer(a, b, { couleurs: crit ? PALETTES.grand : PALETTES.feu, grand: crit }),
          impact: (p, crit) => explosion(p, crit, crit ? PALETTES.grand : PALETTES.feu) },
@@ -1287,6 +1294,7 @@ function couleurArme() { const o = obj(choix.droite); return o.teinte || 0xffe8a
 function paletteArme() { const c = new THREE.Color(couleurArme()); return [0xffffff, c.getHex(), c.clone().multiplyScalar(.55).getHex()]; }
 function effetEnchantement() {
   if (!heros || !heros.pieces.droite) return;
+  son('enchante');
   const bout = boutArme(heros), pal = paletteArme();
   for (let i = 0; i < 40; i++) flamme(bout, { v: aleaDir(1.5 + Math.random() * 2.5), taille: .25 + Math.random() * .2, vie: .5 + Math.random() * .3, couleurs: pal, monte: .8 });
   etincelles(bout, pal, 24, 3.5); eclairLumineux(bout, pal[1], 30, 6, .6);
@@ -1357,10 +1365,11 @@ async function attaqueHeros() {
       jouer(heros, nomAnim, { une: true, fondu: .1 });
       await pause(d * .42);
     }
-    const cible = torse(monstre);
+    const cible = torse(monstre), sons = SON_EL[el];
+    if (sons[0]) son(sons[0], crit);
     await S.lancer(boutArme(heros), cible, crit, monstre);
     if (parti()) { occupe = false; return; }
-    S.impact(cible, crit, monstre);
+    S.impact(cible, crit, monstre); son(sons[1], crit);
     impact();
     await pause(.35);
     jouer(heros, poseRepos(heros));
@@ -1370,8 +1379,10 @@ async function attaqueHeros() {
     if (parti()) { occupe = false; return; }
     const fin = jouer(heros, nomAnim, { une: true, fondu: .08 });
     await pause(duree(heros, nomAnim) * .3);
+    son('fleche');
     await tirerFleche(boutArme(heros), torse(monstre), crit);
     if (parti()) { occupe = false; eteindreArme(heros); return; }
+    son(crit ? 'coupCrit' : 'flecheTouche');
     if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
     impact();
     await fin; if (crit) eteindreArme(heros);
@@ -1385,8 +1396,10 @@ async function attaqueHeros() {
     const v = crit ? .95 : 1.15;
     const fin = jouer(heros, nomAnim, { une: true, fondu: .08, vitesse: v });
     if (crit) trainee = { ac: heros, avant: boutArme(heros) };
+    pause(duree(heros, nomAnim) * .2 / v).then(() => son('epee'));
     await pause(duree(heros, nomAnim) * .38 / v);
     if (parti()) { occupe = false; trainee = null; eteindreArme(heros); return; }
+    son(crit ? 'coupCrit' : 'coup');
     if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
     impact();
     if (crit) { await pause(.15); trainee = null; }
@@ -1408,17 +1421,18 @@ async function attaqueMonstre() {
   const impact = () => {
     const p = torse(heros), haut = p.clone().add(new THREE.Vector3(0, .6, 0));
     if (esquive) {
-      texte(haut, 'ESQUIVÉ!', '#c9f7c0');
+      son('esquive'); texte(haut, 'ESQUIVÉ!', '#c9f7c0');
       const x0 = heros.racine.position.x; tween(.35, q => { heros.racine.position.x = x0 - Math.sin(q * Math.PI) * .7; });
       return;
     }
     if (bloque) {
+      son('bloque');
       jouer(heros, 'Block', { une: true, fondu: .05 }).then(() => { if (pvH > 0) jouer(heros, poseRepos(heros)); });
       texte(haut, 'BLOQUÉ!', '#9fd3ff'); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0x9fd3ff], 14);
       if (s.riposte) { pvM -= s.riposte; majBarres(); toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
       return;
     }
-    pvH -= deg; toucher(heros, 0xff3030); secousse = Math.max(secousse, .12);
+    pvH -= deg; toucher(heros, 0xff3030); secousse = Math.max(secousse, .12); son('frappeMonstre');
     if (s.epines) { pvM -= s.epines; toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Épines ' + s.epines, '#ffd0a0'); }
     majBarres();
     texte(haut, '-' + deg, '#ff7070');
@@ -1428,9 +1442,10 @@ async function attaqueMonstre() {
     jouer(monstre, P.sort, { une: true, fondu: .1 });
     await pause(duree(monstre, P.sort) * .42);
     const cible = torse(heros), coul = m.couleurs || PALETTES.ombre;
+    son('ombreLance');
     await lancer(boutArme(monstre), cible, { couleurs: coul, grand: !!m.boss });
     if (parti()) { occupe = false; return; }
-    explosion(cible, !!m.boss, coul);
+    explosion(cible, !!m.boss, coul); son('ombreImpact', !!m.boss);
     impact(); await pause(.4);
     if (parti()) { occupe = false; return; }
     jouer(monstre, poseRepos(monstre));
@@ -1457,7 +1472,7 @@ async function attaqueMonstre() {
     ange.utilise = true; pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
     const p = torse(heros); eclairLumineux(p, 0xfff6d0, 40, 8, 1); flashEcran(.25);
     for (let i = 0; i < 30; i++) flamme(p.clone().add(aleaDir(.6)), { v: new THREE.Vector3(0, 2, 0).add(aleaDir(.5)), taille: .3, vie: 1, couleurs: [0xffffff, 0xfff3b0, 0xffd060], monte: .5 });
-    texte(p.clone().add(new THREE.Vector3(0, .8, 0)), 'Ange gardien!', '#fff3b0', true);
+    texte(p.clone().add(new THREE.Vector3(0, .8, 0)), 'Ange gardien!', '#fff3b0', true); son('ange');
   }
   if (pvM <= 0) await victoire();
   occupe = false;
@@ -1471,6 +1486,7 @@ async function victoire() {
   await Promise.race([jouer(monstre, monstre.P.mort, { une: true, fondu: .1 }), pause(2.2)]);
   etincelles(torse(monstre).add(new THREE.Vector3(0, -.4, 0)), [0xffd84a, 0xfff4a0, 0xffffff], 28, 3.5);
   jouer(heros, 'Cheer', { fondu: .2 });
+  if (mCourant.boss) { musique(null, .6); fanfare('victoire'); } else volumeMusique(.45);
   const mats = []; monstre.racine.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.needsUpdate = true; mats.push(o.material); } });
   $('titreVictoire').classList.add('visible');
   attenteSuite = true;
@@ -1483,22 +1499,133 @@ async function victoire() {
 let orAventure = 0, orCible = 0, attenteSuite = false, jetonCoffre = 0, coffreObj = null;
 const piecesVol = [];
 function afficherOr(saut) { $('monnaie').innerHTML = htmlArgent(orAventure); if (saut) { const b = $('bourse'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); } }
-let audio = null;
-function son(type) {
+// ================= Sons (synthétisés) et musique (fichiers dans musique/) =================
+let audio = null, busSons = null, busMusique = null, reverbe = null, bruitBuf = null;
+if (!banque.reglages || typeof banque.reglages !== 'object') banque.reglages = { musique: true, sons: true };
+const reglages = banque.reglages;
+const VOL_MUSIQUE = .5, VOL_SONS = .9;
+function initAudio() {
   try {
-    audio = audio || new AudioContext();
-    const t = audio.currentTime, g = audio.createGain(); g.connect(audio.destination);
-    if (type === 'piece') {
-      for (const [f, d] of [[1900 + Math.random() * 300, 0], [2800 + Math.random() * 300, .04]]) {
-        const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t + d); o.stop(t + d + .25);
-      }
-      g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t + .28);
-    } else {
-      const o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(320, t + .25);
-      o.connect(g); o.start(t); o.stop(t + .3); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
-    }
-  } catch {}
+    if (!audio) construireAudio(new AudioContext());
+    if (audio.state === 'suspended') audio.resume();
+  } catch { audio = null; }
+  return audio;
 }
+function construireAudio(ctx) {
+      audio = ctx;
+      const comp = audio.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(audio.destination);
+      busSons = audio.createGain(); busSons.gain.value = reglages.sons ? VOL_SONS : 0; busSons.connect(comp);
+      busMusique = audio.createGain(); busMusique.gain.value = reglages.musique ? VOL_MUSIQUE : 0; busMusique.connect(comp);
+      const n = audio.sampleRate * 2; bruitBuf = audio.createBuffer(1, n, audio.sampleRate);
+      const d = bruitBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      // réverbération : impulsion de bruit qui décroît
+      const L = audio.sampleRate * 2.2, imp = audio.createBuffer(2, L, audio.sampleRate);
+      for (let c = 0; c < 2; c++) { const x = imp.getChannelData(c); for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3); }
+      reverbe = audio.createConvolver(); reverbe.buffer = imp;
+      const rg = audio.createGain(); rg.gain.value = .4; reverbe.connect(rg); rg.connect(busSons);
+}
+function sortieSon(gain, rev = 0) {
+  const g = audio.createGain(); g.gain.value = gain; g.connect(busSons);
+  if (rev) { const r = audio.createGain(); r.gain.value = rev; g.connect(r); r.connect(reverbe); }
+  return g;
+}
+function bruit(t, duree, { type = 'bandpass', f = 1000, f2 = f, q = 1, gain = .3, attaque = .005, rev = 0 } = {}) {
+  const s = audio.createBufferSource(); s.buffer = bruitBuf; s.playbackRate.value = .8 + Math.random() * .4;
+  const fl = audio.createBiquadFilter(); fl.type = type; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t); fl.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + duree);
+  const g = audio.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attaque); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  s.connect(fl); fl.connect(g); g.connect(sortieSon(1, rev)); s.start(t, Math.random()); s.stop(t + duree + .05);
+}
+function ton(t, duree, { type = 'sine', f = 440, f2 = f, gain = .2, attaque = .005, rev = 0, filtre = 0 } = {}) {
+  const o = audio.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + duree);
+  const g = audio.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attaque); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  let n = o; if (filtre) { const fl = audio.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filtre; o.connect(fl); n = fl; }
+  n.connect(g); g.connect(sortieSon(1, rev)); o.start(t); o.stop(t + duree + .05);
+}
+const metal = (t, base, gain, duree = 1, rev = .5) => [1, 2.76, 5.4, 8.93].forEach((k, i) => ton(t, duree * (1 - i * .18), { f: base * k, gain: gain / (i + 1), rev }));
+const boum = (t, gain, duree = .5, f = 110) => { ton(t, duree, { f, f2: 32, gain }); bruit(t, duree * 1.2, { type: 'lowpass', f: 1400, f2: 120, gain: gain * .6, rev: .3 }); };
+const souffle = (t, duree, f1, f2, gain) => bruit(t, duree, { f: f1, f2, q: 1.2, gain, attaque: duree * .35 });
+const SONS = {
+  piece: t => { for (const [f, d] of [[1900 + Math.random() * 300, 0], [2800 + Math.random() * 300, .04]]) ton(t + d, .25, { type: 'triangle', f, gain: .08 }); },
+  coffre: t => { ton(t, .3, { type: 'sawtooth', f: 140, f2: 320, gain: .1, filtre: 1800 }); bruit(t, .25, { f: 600, f2: 300, gain: .35 }); },
+  erreur: t => { ton(t, .16, { type: 'square', f: 330, gain: .04, filtre: 1200 }); ton(t + .14, .22, { type: 'square', f: 247, gain: .04, filtre: 1200 }); },
+  charge: (t, d = 1) => { ton(t, d, { f: 280, f2: 1300, gain: .07, attaque: d * .8, rev: .4 }); ton(t, d, { type: 'triangle', f: 560, f2: 2600, gain: .03, attaque: d * .8, rev: .4 }); bruit(t, d, { f: 400, f2: 4000, q: 2, gain: .12, attaque: d * .8 }); },
+  epee: t => { souffle(t, .2, 500, 2600, .75); },
+  coup: t => { ton(t, .16, { f: 170, f2: 55, gain: .55 }); bruit(t, .07, { type: 'highpass', f: 2500, gain: .25 }); ton(t, .12, { type: 'triangle', f: 1250, gain: .06 }); },
+  coupCrit: t => { souffle(t, .25, 300, 3500, .5); boum(t, .9, .45, 130); metal(t, 520, .07, 1.4, .6); bruit(t, .5, { type: 'highpass', f: 5000, gain: .12, rev: .6 }); },
+  fleche: t => { ton(t, .22, { type: 'sawtooth', f: 230, f2: 170, gain: .22, filtre: 1600 }); souffle(t + .02, .16, 900, 2500, .5); },
+  flecheTouche: t => { ton(t, .1, { f: 220, f2: 90, gain: .35 }); bruit(t, .05, { type: 'highpass', f: 2000, gain: .2 }); },
+  feuLance: (t, crit) => { souffle(t, crit ? .5 : .38, 250, 900, crit ? .8 : .55); for (let i = 0; i < 6; i++) bruit(t + Math.random() * .3, .03, { type: 'highpass', f: 3000, gain: .08 }); },
+  feuImpact: (t, crit) => boum(t, crit ? 1 : .7, crit ? .9 : .5, crit ? 95 : 120),
+  glaceLance: (t, crit) => { for (let i = 0; i < (crit ? 8 : 5); i++) ton(t + i * .045, .35, { f: 2000 + Math.random() * 2200, gain: .07, rev: .6 }); bruit(t, .35, { type: 'highpass', f: 5000, gain: .08, attaque: .1 }); },
+  glaceImpact: (t, crit) => { for (let i = 0; i < (crit ? 18 : 10); i++) ton(t + Math.random() * .15, .06 + Math.random() * .12, { type: 'triangle', f: 2500 + Math.random() * 4000, gain: .06, rev: .4 });
+    bruit(t, .18, { type: 'highpass', f: 3500, gain: .35 }); if (crit) { bruit(t, .3, { f: 1500, f2: 6000, q: 2, gain: .3 }); ton(t, .5, { f: 200, f2: 60, gain: .5 });
+      const t2 = t + .78; for (let i = 0; i < 16; i++) ton(t2 + Math.random() * .2, .1, { type: 'triangle', f: 2000 + Math.random() * 5000, gain: .06, rev: .4 }); bruit(t2, .3, { type: 'highpass', f: 3000, gain: .3 }); } },
+  eclair: t => { bruit(t, .08, { type: 'highpass', f: 1800, gain: .9 }); bruit(t + .02, .3, { f: 500, f2: 150, gain: .35 }); ton(t, .14, { type: 'sawtooth', f: 1400, f2: 180, gain: .08, filtre: 4000 }); },
+  tonnerre: t => { bruit(t, .1, { type: 'highpass', f: 1500, gain: 1 }); bruit(t + .03, 1.6, { type: 'lowpass', f: 380, f2: 60, gain: .9, attaque: .05, rev: .5 }); ton(t, .6, { f: 70, f2: 35, gain: .5 }); },
+  foudreImpact: (t, crit) => { for (let i = 0; i < (crit ? 10 : 5); i++) bruit(t + Math.random() * .2, .03, { type: 'highpass', f: 4000, gain: .15 }); if (crit) boum(t, .8, .7, 90); },
+  lumiere: t => { [880, 1108.7, 1318.5, 1760].forEach((f, i) => ton(t + i * .03, 1.1, { f, gain: .05, attaque: .02, rev: .8 })); bruit(t, .4, { type: 'highpass', f: 6000, gain: .06, rev: .6 }); },
+  colonne: t => { for (const f of [293.7, 370, 440, 587.3, 740]) for (const det of [-3, 3]) ton(t, 1.6, { type: 'triangle', f: f + det, gain: .035, attaque: .3, rev: .9 }); boum(t + .2, .6, .8, 90); },
+  lumiereImpact: (t, crit) => { for (let i = 0; i < (crit ? 10 : 5); i++) ton(t + Math.random() * .25, .4, { f: 2600 + Math.random() * 2000, gain: .07, rev: .7 }); if (crit) metal(t, 660, .05, 1.8, .9); },
+  brasierLance: (t, crit) => { souffle(t, .55, 200, 700, crit ? .9 : .7); ton(t, .5, { type: 'sawtooth', f: 60, f2: 90, gain: .08, filtre: 400 }); },
+  brasierImpact: (t, crit) => { boum(t, 1.1, crit ? 1.4 : .8, 80); if (crit) { boum(t + .12, .9, 1.2, 70); bruit(t + .1, 1.5, { type: 'lowpass', f: 900, f2: 100, gain: .6, rev: .5 }); } },
+  ombreLance: t => souffle(t, .35, 300, 700, .5),
+  ombreImpact: (t, crit) => boum(t, crit ? .8 : .5, .4, 100),
+  frappeMonstre: t => { ton(t, .2, { f: 95, f2: 45, gain: .8 }); bruit(t, .15, { type: 'lowpass', f: 700, gain: .45 }); },
+  bloque: t => { metal(t, 690, .15, .45, .3); bruit(t, .06, { f: 3000, gain: .5 }); },
+  esquive: t => souffle(t, .22, 700, 2200, .6),
+  chute: t => { boum(t, 1, .7, 70); bruit(t, .9, { type: 'lowpass', f: 500, f2: 80, gain: .5, rev: .4 }); },
+  ange: t => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => ton(t + i * .08, 1.2, { f, gain: .06, rev: .9 })); },
+  enchante: t => { for (let i = 0; i < 7; i++) ton(t + i * .06, .6, { f: [523.3, 659.3, 784, 1046.5, 1318.5, 1568, 2093][i], gain: .05, rev: .8 }); bruit(t, .8, { type: 'highpass', f: 5000, gain: .08, attaque: .3, rev: .6 }); },
+};
+function son(type, ...args) {
+  if (!reglages.sons || !initAudio() || !SONS[type]) return;
+  try { SONS[type](audio.currentTime + .01, ...args); } catch {}
+}
+// --- Musique ---
+const MUSIQUES = { combat: 'musique/combat.ogg', boss: 'musique/boss.ogg', victoire: 'musique/victoire.ogg', defaite: 'musique/defaite.ogg' };
+const tampons = {};
+function tampon(nom) {
+  if (!tampons[nom] && initAudio()) tampons[nom] = fetch(MUSIQUES[nom]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+    .then(b => audio.decodeAudioData(b)).catch(e => { console.warn('Musique introuvable', nom, e); delete tampons[nom]; return null; });
+  return tampons[nom] || Promise.resolve(null);
+}
+let pisteMus = null;
+function arreterPiste(p, fondu = .8) {
+  if (!p || !p.src) return;
+  const t = audio.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + fondu);
+  try { p.src.stop(t + fondu + .05); } catch {}
+}
+async function musique(nom, fondu = 1) {
+  if (!audio) return;
+  if ((pisteMus && pisteMus.nom) === (nom || undefined)) return;
+  const avant = pisteMus; pisteMus = nom ? { nom } : null; arreterPiste(avant, fondu);
+  if (!nom) return;
+  const moi = pisteMus, buf = await tampon(nom);
+  if (!buf || pisteMus !== moi) return;
+  const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = buf; src.loop = true;
+  src.connect(g); g.connect(busMusique); g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(1, audio.currentTime + fondu);
+  src.start(); moi.src = src; moi.g = g;
+}
+function volumeMusique(v, d = .6) { if (audio && pisteMus && pisteMus.g) pisteMus.g.gain.setTargetAtTime(v, audio.currentTime, d / 3); }
+async function fanfare(nom) {
+  if (!audio) return;
+  const buf = await tampon(nom); if (!buf) return;
+  const src = audio.createBufferSource(); src.buffer = buf; src.connect(busMusique); src.start();
+}
+function majBoutonsSon() {
+  for (const [id, cle] of [['btnMusique', 'musique'], ['btnSons', 'sons'], ['btnMusiqueT', 'musique'], ['btnSonsT', 'sons']]) {
+    const b = $(id); if (!b) continue; b.setAttribute('aria-pressed', String(!!reglages[cle])); b.classList.toggle('coupe', !reglages[cle]);
+  }
+  if (busMusique) busMusique.gain.setTargetAtTime(reglages.musique ? VOL_MUSIQUE : 0, audio.currentTime, .1);
+  if (busSons) busSons.gain.setTargetAtTime(reglages.sons ? VOL_SONS : 0, audio.currentTime, .05);
+}
+for (const [id, cle] of [['btnMusique', 'musique'], ['btnSons', 'sons'], ['btnMusiqueT', 'musique'], ['btnSonsT', 'sons']])
+  $(id).onclick = e => { e.currentTarget.blur(); initAudio(); reglages[cle] = !reglages[cle]; enregistrerBanque(); majBoutonsSon(); };
+majBoutonsSon();
+addEventListener('pointerdown', () => initAudio(), { once: true });
+addEventListener('keydown', () => initAudio(), { once: true });
 async function coffre(gain) {
   const jeton = ++jetonCoffre;
   orCible = orAventure + gain;
@@ -1709,7 +1836,7 @@ async function changerRegion() { // fondu au noir, nouveau décor, nom de la ré
 }
 async function defaite() {
   journal.push('defaite ' + combat);
-  fini = true; majBarres();
+  fini = true; majBarres(); musique(null, 1); fanfare('defaite');
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
   montrerMessage('<b>Défaite…</b><br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
@@ -1732,6 +1859,7 @@ function lancerCombat() {
   installerMonstre(mCourant);
   heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros));
   majBarres(); nouvelleQuestion(); aide('');
+  musique(mCourant.boss ? 'boss' : 'combat'); volumeMusique(1);
   if (mCourant.boss) arriveeBoss();
 }
 async function arriveeBoss() { // le boss tombe du ciel
@@ -1739,7 +1867,7 @@ async function arriveeBoss() { // le boss tombe du ciel
   const r = monstre.racine, base = monstre.base; r.position.y = 9;
   await pause(.4);
   await tween(.45, p => { r.position.y = base + (9 - base) * (1 - p * p); });
-  r.position.y = base; onde(r.position, mCourant.aura || 0xffc070); secousse = .45;
+  r.position.y = base; onde(r.position, mCourant.aura || 0xffc070); secousse = .45; son('chute');
   for (let i = 0; i < 18; i++) flamme(new THREE.Vector3(r.position.x + (Math.random() - .5) * 2.4, .2, (Math.random() - .5) * 1.2), { v: aleaDir(1.2).setY(.6), taille: .9, vie: .9, monte: .4, fumee: true });
   const t = $('titreBoss'); t.classList.add('visible');
   await pause(1.5); t.classList.remove('visible');
@@ -1841,7 +1969,7 @@ function valider() {
   if (+saisie === q.reponse) {
     serie++; aide(serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
     attaqueHeros().then(majBarres);
-  } else { aide('Presque! ' + q.texte + ' = ' + q.reponse + '. Lâche pas!', 'non'); serie = 0; majBarres(); }
+  } else { aide('Presque! ' + q.texte + ' = ' + q.reponse + '. Lâche pas!', 'non'); serie = 0; majBarres(); son('erreur'); }
   nouvelleQuestion();
 }
 const cl = $('clavier');
@@ -2151,6 +2279,7 @@ function afficherVue(v) {
     return;
   }
   mode = v; cacherMessage();
+  if (v !== 'aventure') musique(null); else { tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein);
   $('ongletVest').classList.toggle('actif', v === 'vestiaire'); $('ongletAv').classList.toggle('actif', v === 'aventure');
@@ -2275,7 +2404,14 @@ afficherVue('accueil');
 requestAnimationFrame(boucle);
 window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => tempsMonstre = v, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, setCombat: v => combat = v, setK: v => kRegion = v,
-  get fini() { return fini; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
+  get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
+    const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
+    construireAudio(ctx); busSons.gain.value = VOL_SONS; SONS[n](.01, ...a);
+    [audio, busSons, busMusique, reverbe, bruitBuf] = vrai;
+    const buf = await ctx.startRendering(), d = buf.getChannelData(0); let pk = 0, e = 0, fin = 0;
+    for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; e += x * x; if (x > .01) fin = i; }
+    return { pic: +pk.toFixed(2), rms: +Math.sqrt(e / Math.max(1, fin)).toFixed(3), duree: +(fin / 44100).toFixed(2) };
+  }, initAudio, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
 }
 </script>
 </body>

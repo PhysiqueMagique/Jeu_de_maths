@@ -15,6 +15,11 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 
 - **Three.js** 0.170 (https://threejs.org), licence MIT : voir [lib/LICENSE-three.txt](lib/LICENSE-three.txt).
 
+## Musique et sons
+
+- Musiques composées pour le jeu (`musique/source/composer.py`), rendues avec **FluidSynth** et la banque de sons **FluidR3_GM** (Frank Wen, licence MIT).
+- Effets sonores synthétisés dans le jeu (Web Audio), sans fichier.
+
 ## Police
 
 - **Cinzel Decorative**, par Natanael Gama (titres), licence SIL Open Font License 1.1 : voir [polices/OFL-Cinzel-Decorative.txt](polices/OFL-Cinzel-Decorative.txt).
