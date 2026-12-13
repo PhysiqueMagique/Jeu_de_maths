@@ -19,6 +19,11 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 ## Comment ça se joue
 
 - **Vestiaire** : choisir le guerrier ou le mage, acheter de l'équipement avec les pièces (cuivre, argent, or; 100 pour 1).
+- **L'Enchanteur** (vestiaire) : l'épée et le bâton magique de départ s'enchantent 6 fois (+1 à +6 = niveau 2 à 7), à 18 argent, 36 argent, 60 argent,
+  96 argent, 1 or 50 et 2 or 40. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+  Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
+- **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5 éclair, 6 rayon de lumière, 7 grande boule de feu.
+  Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
 - **Le calcul dépend de l'arme** (niveau 1 à 7) : additions simples, additions à 2 chiffres, soustractions,
   soustractions avec emprunt, multiplications (tables 2, 3, 4, 5, 10), multiplications (tables 6 à 9), calculs en 2 étapes.
 - **Niveau de l'aventure** : monstres plus forts et trésors plus gros (jusqu'au niveau de la meilleure arme possédée).
@@ -28,7 +33,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Écran titre** : « Jouer » (ou Entrée) mène au choix du profil; « Ancienne version du jeu » mène à `../index.html`.
   Dans l'application : boutons plein écran et quitter, et bandeau « Nouvelle version disponible » (même mise à jour que l'ancien accueil).
 - **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
-  `{ version (2 depuis 0.18.1 : 100 cuivre = 1 argent), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure } } } }`.
+  `{ version (2 en 0.18.1 : 100 cuivre = 1 argent; 3 en 0.19.0 : bâton magique offert, remboursé s'il avait été acheté), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure } } } }`.
   Le reste du fichier (l'ancien jeu) est relu et réécrit tel quel. Dans un fureteur : `localStorage`, clé `combatMaths.profils`.
 
 Crédits et licences : voir [CREDITS.md](CREDITS.md).

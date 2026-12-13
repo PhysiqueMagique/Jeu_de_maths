@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.19.0
+
+Combat de maths : voici l'Enchanteur! Dans le vestiaire, fais enchanter ton épée ou ton bâton magique, un niveau à la fois, au lieu de tout dépenser pour une nouvelle arme. Chaque enchantement rend l'arme plus forte (et les calculs plus difficiles), et elle change de couleur et se met à briller. Le bâton magique apprend de nouveaux sorts : boule de feu, éclat de glace, éclair, rayon de lumière, puis une grande boule de feu. Chaque sort a son coup critique : prison de glace, tempête d'éclairs, colonne de lumière et météore! Le mage commence maintenant avec le bâton magique.
+
 ## 0.18.1
 
 Combat de maths : la monnaie change! Il faut maintenant 100 pièces de cuivre pour une pièce d'argent, et 100 pièces d'argent pour une pièce d'or. Les coffres donnent plus de pièces et l'équipement coûte plus cher, mais ça prend autant de combats qu'avant pour l'acheter. Ta bourse a été convertie : tu ne perds rien.
