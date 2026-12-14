@@ -194,6 +194,7 @@
   .armes-forge { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .arme-forge { --c: #cfd6e6; }
   .arme-forge .choisir-arme { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px; border-radius: 12px; background: #2d3250; border: 2px solid transparent; }
+  .arme-forge.absente .choisir-arme { opacity: .5; }
   .arme-forge.actif .choisir-arme { border-color: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
   .arme-forge b { color: var(--c); font-size: 1.05rem; } .arme-forge small { color: var(--doux); font-size: .78rem; font-weight: 600; }
   .rangs { display: flex; gap: 10px; margin: 6px 0 0 3px; }
@@ -455,7 +456,7 @@
     <div id="cadreForge"></div>
     <div class="carte panneau-bas panneau-forge">
       <div class="tete-panneau"><h2>🔨 La forge de Grognak</h2><div class="tresor" id="tresorForge"></div></div>
-      <p class="expl">Grognak améliore ton épée et ton bâton magique, un niveau à la fois. Chaque niveau rend l’arme beaucoup plus forte… et les calculs plus difficiles!</p>
+      <p class="expl">Grognak améliore tes armes (épée, hache, arbalète et bâton magique), un niveau à la fois. Chaque niveau rend l’arme beaucoup plus forte… et les calculs plus difficiles!</p>
       <div class="forge-bas">
         <div class="armes-forge" id="armesForge"></div>
         <div class="forge-action"><div class="details-forge" id="detailsForge"></div><button class="principal ameliorer" id="ameliorer">Améliorer</button></div>
@@ -468,10 +469,10 @@
       <div id="cadreTalents"></div>
       <div class="carte panneau-xp">
         <div class="xp-total"><span>✦</span><b id="xpDispo">0</b> XP à dépenser<small>(<span id="xpTotal">0</span> gagnés en tout)</small></div>
-        <p class="expl">Chaque monstre vaincu donne de l’expérience. Dépense-la pour débloquer des niveaux d’aventure plus difficiles (monstres plus forts, trésors plus gros) ou pour apprendre des talents qui restent pour toujours.</p>
+        <p class="expl">Chaque monstre vaincu donne de l’expérience. Dépense-la pour apprendre des talents qui restent pour toujours. Plus le niveau d’aventure est haut, plus on gagne d’expérience et de pièces. Pour débloquer un niveau, il faut battre le dernier boss du niveau d’avant.</p>
         <h2>Niveaux d’aventure</h2>
         <div class="piste-niveaux" id="pisteNiveaux"></div>
-        <button class="debloquer" id="debloquerNiveau">Débloquer</button>
+        <p class="expl" id="infoNiveau"></p>
       </div>
     </div>
     <h2 class="titre-talents">Talents</h2>
@@ -520,21 +521,22 @@ const CLASSES = {
 // Prix en pièces de cuivre (100 cuivre = 1 argent, 100 argent = 1 or)
 const OBJETS = {
   '': { nom: 'Rien', prix: 0 },
-  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 2500 },
-  Mage_Hat: { nom: 'Chapeau de mage', temps: 2, bonusSort: 3, prix: 2500 },
-  Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 6000 },
-  Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 1800 },
-  Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 1800 },
-  Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 4000 },
-  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 5000 },
-  // armes : plus l'arme est forte, plus le calcul est difficile (niveau 1 à 8, puis armes extrêmes 9 et 10)
-  '1H_Sword': { nom: 'Épée', arme: 15, niveau: 1, prix: 0, ench: true },
-  '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, deuxMains: true, niveau: 1, prix: 0, ench: true },
+  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 900 },
+  Mage_Hat: { nom: 'Chapeau de mage', temps: 2, bonusSort: 3, prix: 900 },
+  Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 4000 },
+  Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 600 },
+  Mage_Cape: { nom: 'Cape de mage', temps: 1, prix: 600 },
+  Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 2500 },
+  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 3000 },
+  // Les 4 armes de base : toutes s'améliorent à la forge (niveau 1 à 8, puis armes extrêmes 9 et 10); plus l'arme est forte, plus le calcul est difficile
+  '1H_Sword': { nom: 'Épée', arme: 15, bloc: .1, niveau: 1, prix: 0, ench: true, perk: 'Parade : bloque 10 % des coups' },
+  '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, deuxMains: true, niveau: 1, prix: 0, ench: true, perk: 'Lance des sorts (le mage les rend 25 % plus forts)' },
+  '1H_Axe': { nom: 'Hache', arme: 15, multDeg: 1.15, temps: -.5, niveau: 1, prix: 400, ench: true, perk: 'Frappe 15 % plus fort, mais le monstre attaque 0,5 s plus tôt' },
+  '1H_Crossbow': { nom: 'Arbalète', arme: 15, tir: true, esquive: .08, niveau: 1, prix: 400, ench: true, perk: 'Tire de loin : esquive +8 %' },
+  // anciennes armes (avant 0.29.0) : plus vendues, gardées pour le décor et la conversion des sauvegardes
   '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
   Knife: { nom: 'Couteau', arme: 34, esquive: .05, niveau: 3, prix: 3000 },
-  '1H_Axe': { nom: 'Hache', arme: 50, niveau: 4, prix: 6000 },
   Wand_Crystal: { base: '1H_Wand', teinte: 0x7ad8ff, lueur: 1.2, nom: 'Baguette de cristal', arme: 49, magie: true, niveau: 4, prix: 6000 },
-  '1H_Crossbow': { nom: 'Arbalète', arme: 74, tir: true, niveau: 5, prix: 10000 },
   '2H_Sword': { nom: 'Grande épée', arme: 100, deuxMains: true, niveau: 6, prix: 16000 },
   Wand_Storm: { base: '1H_Wand', teinte: 0xc8b0ff, lueur: 1.3, nom: 'Baguette d’orage', arme: 98, magie: true, niveau: 6, prix: 16000 },
   '2H_Axe': { nom: 'Grande hache', arme: 130, deuxMains: true, niveau: 7, prix: 25000 },
@@ -547,26 +549,31 @@ const OBJETS = {
   Sword_Abyss: { base: '2H_Sword', teinte: 0x8a5aff, lueur: 1.9, nom: 'Épée des abysses', arme: 205, deuxMains: true, niveau: 9, prix: 95000 },
   Axe_Dragon: { base: '2H_Axe', teinte: 0xff5a2a, lueur: 2, nom: 'Hache du dragon', arme: 252, deuxMains: true, niveau: 10, prix: 140000 },
   Staff_Sun: { base: '2H_Staff', teinte: 0xffb040, lueur: 2.2, nom: 'Bâton du soleil', arme: 250, magie: true, deuxMains: true, niveau: 10, prix: 140000 },
-  Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 3000 },
-  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 4500 },
-  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 9000 },
+  Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 800 },
+  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 1500 },
+  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 8000 },
   Spike_Shield: { nom: 'Bouclier à pics', bloc: .25, riposte: 8, prix: 15000 },
-  Spellbook_open: { nom: 'Livre de sorts', bonusSort: 5, prix: 7000 },
+  Spellbook_open: { nom: 'Livre de sorts', bonusSort: 5, prix: 5000 },
 };
-// Enchanteur : l'épée et le bâton magique de départ montent de niveau (rang 0 à 9 = niveau 1 à 10; 9 et 10 = armes extrêmes)
+// Forge : les 4 armes montent de niveau (rang 0 à 9 = niveau 1 à 10; 9 et 10 = armes extrêmes). Coûts très bas au début, puis doublés à chaque rang
 const ENCHANT = {
-  couts: [1200, 2400, 4500, 8000, 14000, 24000, 38000, 60000, 90000], // en cuivre, pour passer au rang suivant
-  '1H_Sword': { degats: [15, 24, 34, 50, 75, 100, 130, 165, 200, 250],
-    visuels: [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x4ae0e0, .75], [0x5aff9a, .9], [0xb070ff, 1.1], [0xffc83a, 1.4], [0xffe680, 1.8], [0xff6a8a, 2.2], [0xfff0a0, 2.8]] },
-  '2H_Staff': { degats: [15, 24, 34, 50, 75, 100, 130, 165, 200, 250],
-    visuels: [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.2], [0xd8c0ff, 1.4], [0xfff0a0, 1.6], [0xfff6c8, 1.8], [0xff9a30, 2.2], [0xffd060, 2.8]] },
+  couts: [500, 1100, 2500, 5000, 10000, 20000, 40000, 80000, 150000], // en cuivre, pour passer au rang suivant
+  degats: [15, 24, 34, 50, 75, 100, 130, 165, 200, 250],
+  visuels: {
+    '1H_Sword': [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x4ae0e0, .75], [0x5aff9a, .9], [0xb070ff, 1.1], [0xffc83a, 1.4], [0xffe680, 1.8], [0xff6a8a, 2.2], [0xfff0a0, 2.8]],
+    '2H_Staff': [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.2], [0xd8c0ff, 1.4], [0xfff0a0, 1.6], [0xfff6c8, 1.8], [0xff9a30, 2.2], [0xffd060, 2.8]],
+    '1H_Axe': [null, [0xffb080, .35], [0xff8a50, .6], [0x9fe0ff, .75], [0x7ad8ff, .9], [0xb0f0ff, 1.1], [0xff6a3a, 1.4], [0xff4a1a, 1.8], [0xff3a6a, 2.2], [0xff8a20, 2.8]],
+    '1H_Crossbow': [null, [0xd8c8a0, .35], [0xb0e070, .6], [0x7ae0a0, .75], [0x5affb0, .9], [0xffd34a, 1.1], [0xffe680, 1.4], [0xfff0a0, 1.8], [0xff6aff, 2.2], [0xffffff, 2.8]],
+  },
 };
+const ARMES = ['1H_Sword', '1H_Axe', '1H_Crossbow', '2H_Staff'];
+const degatsArme = (id, r) => Math.round(ENCHANT.degats[r] * (OBJETS[id].multDeg || 1));
 const RANG_MAX = ENCHANT.couts.length;
 const rang = id => (etat.enchant && etat.enchant[id]) || 0;
 function obj(id) { // l'objet avec son enchantement
   const o = OBJETS[id]; if (!o) return {}; if (!o.ench) return o;
-  const r = rang(id), e = ENCHANT[id], v = e.visuels[r];
-  return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: e.degats[r], niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .03 * Math.min(r, 10), etincelles: r >= 4 && !o.magie });
+  const r = rang(id), v = ENCHANT.visuels[id][r];
+  return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: degatsArme(id, r), niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .03 * Math.min(r, 10), etincelles: r >= 4 && !o.magie });
 }
 const CALCULS = { 1: 'additions (1 chiffre + 1 chiffre)', 2: 'additions (2 chiffres + 1 chiffre)', 3: 'soustractions (2 chiffres − 1 chiffre)',
   4: 'multiplications (tables 1 à 6)', 5: 'multiplications (tables 7 à 9)', 6: 'divisions (tables 2 à 9)', 7: 'calculs en 2 opérations', 8: 'carrés dans un calcul (comme 5² + 3)',
@@ -578,7 +585,7 @@ const texteTemps = n => TEMPS_CALC[n] ? 'monstre +' + String(TEMPS_CALC[n]).repl
 const EMPLACEMENTS = {
   tete:   { titre: 'Tête',        os: 'head',      ids: ['', 'Knight_Helmet', 'Mage_Hat', 'Barbarian_Hat'] },
   cape:   { titre: 'Dos',         os: 'chest',     ids: ['', 'Knight_Cape', 'Mage_Cape', 'Rogue_Cape', 'Barbarian_Cape'] },
-  droite: { titre: 'Main droite', os: 'handslotr', ids: ['1H_Sword', '2H_Staff', '1H_Wand', 'Knife', '1H_Axe', 'Wand_Crystal', '1H_Crossbow', '2H_Sword', 'Wand_Storm', '2H_Axe', '2H_Crossbow', 'Sword_Light', 'Staff_Star', 'Axe_Frost', 'Wand_Moon', 'Crossbow_Royal', 'Sword_Abyss', 'Axe_Dragon', 'Staff_Sun'] },
+  droite: { titre: 'Main droite', os: 'handslotr', ids: ['1H_Sword', '1H_Axe', '1H_Crossbow', '2H_Staff'] },
   gauche: { titre: 'Main gauche', os: 'handslotl', ids: ['', 'Round_Shield', 'Barbarian_Round_Shield', 'Badge_Shield', 'Spike_Shield', 'Spellbook_open'] },
 };
 
@@ -613,7 +620,7 @@ function enregistrerBanque() {
     fileEcriture = fileEcriture.then(() => TAURI.core.invoke('ecrire_progres', { contenu: texte })).catch(e => console.warn('Sauvegarde impossible', e));
   } else ecrire(CLE, banque);
 }
-const banque = (await chargerBanque()) || { version: 5, courant: null, joueurs: {} };
+const banque = (await chargerBanque()) || { version: 6, courant: null, joueurs: {} };
 if (!banque.joueurs || typeof banque.joueurs !== 'object') banque.joueurs = {};
 { // on reprend une ancienne partie de la maquette (sans profil), s'il y en a une
   const vieux = lire('combatMaths.v3', null);
@@ -643,7 +650,23 @@ if (banque.version < 5) { // version 5 : 10 niveaux de calcul au lieu de 12; les
   }
   banque.version = 5; enregistrerBanque();
 }
-const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff', '1H_Wand'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {} });
+if (banque.version < 6) { // version 6 : 4 armes de base améliorables; les armes achetées deviennent des rangs de forge; les niveaux ne coûtent plus d'XP (remboursée)
+  const FAM = { Knife: '1H_Sword', '2H_Sword': '1H_Sword', Sword_Light: '1H_Sword', Sword_Abyss: '1H_Sword', '1H_Axe': '1H_Axe', '2H_Axe': '1H_Axe', Axe_Frost: '1H_Axe', Axe_Dragon: '1H_Axe',
+    '1H_Crossbow': '1H_Crossbow', '2H_Crossbow': '1H_Crossbow', Crossbow_Royal: '1H_Crossbow', '1H_Wand': '2H_Staff', Wand_Crystal: '2H_Staff', Wand_Storm: '2H_Staff', Staff_Star: '2H_Staff', Wand_Moon: '2H_Staff', Staff_Sun: '2H_Staff' };
+  const NIV = { Knife: 3, '1H_Axe': 4, Wand_Crystal: 4, '1H_Crossbow': 5, '2H_Sword': 6, Wand_Storm: 6, '2H_Axe': 7, '2H_Crossbow': 7, Sword_Light: 8, Staff_Star: 8, Axe_Frost: 8,
+    Wand_Moon: 8, Crossbow_Royal: 9, Sword_Abyss: 9, Axe_Dragon: 10, Staff_Sun: 10, '1H_Wand': 1 };
+  const XP_NIVEAU = { 2: 150, 3: 400, 4: 800, 5: 1400, 6: 2200, 7: 3200, 8: 4500, 9: 6200, 10: 8500 };
+  for (const j of Object.values(banque.joueurs)) if (j.jeu) {
+    const p = Array.isArray(j.jeu.possede) ? j.jeu.possede : [], en = j.jeu.enchant = j.jeu.enchant || {};
+    for (const id of [...p]) if (FAM[id]) { const f = FAM[id]; if (!p.includes(f)) p.push(f); en[f] = Math.max(en[f] || 0, NIV[id] - 1); }
+    j.jeu.possede = p.filter(id => !FAM[id] || FAM[id] === id);
+    for (const e of Object.values(j.jeu.equip || {})) if (e && FAM[e.droite]) e.droite = FAM[e.droite];
+    let rembourse = 0; for (let n = 2; n <= Math.min(10, j.jeu.niveauDebloque || 1); n++) rembourse += XP_NIVEAU[n];
+    j.jeu.xp = (j.jeu.xp || 0) + rembourse;
+  }
+  banque.version = 6; enregistrerBanque();
+}
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {} });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
   for (const k of Object.keys(etat)) delete etat[k];
@@ -673,19 +696,20 @@ const niveauMax = () => Math.min(NIVEAUX_AV, Math.max(1, etat.niveauDebloque || 
 // Force des monstres selon le niveau d'aventure (1 à 10) : suit la montée des dégâts des armes
 const MULT_PV = [1, 1.5, 2.1, 2.8, 4, 5.5, 7.5, 10, 14, 20], MULT_DEG = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8];
 const ARME_CONSEIL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // niveau d'arme conseillé pour chaque niveau d'aventure
-// Expérience : débloquer les niveaux d'aventure et acheter des talents permanents
-const COUT_NIVEAU = { 2: 150, 3: 400, 4: 800, 5: 1400, 6: 2200, 7: 3200, 8: 4500, 9: 6200, 10: 8500 };
+// Trésors et expérience : petits au niveau 1, puis ×1,75 (pièces) et ×1,6 (XP) à chaque niveau d'aventure, pour qu'il faille vraiment monter
+const MULT_OR = Array.from({ length: 10 }, (_, i) => 1.75 ** i), MULT_XP = Array.from({ length: 10 }, (_, i) => 1.6 ** i);
+// Expérience : talents permanents (les niveaux d'aventure se débloquent en battant le niveau d'avant)
 const TALENTS = [
-  { id: 'vitalite', nom: 'Vitalité', icone: '❤️', texte: r => '+' + 10 * r + ' PV', effet: { pv: 10 }, couts: [120, 240, 400, 640, 960], couleur: 0xff6b7a },
-  { id: 'force', nom: 'Force', icone: '💪', texte: r => 'Dégâts +' + 5 * r + ' %', effet: { degatsPct: .05 }, couts: [160, 320, 520, 800, 1200], couleur: 0xffa040 },
-  { id: 'peau', nom: 'Peau de pierre', icone: '🪨', texte: r => 'Dégâts reçus −' + 3 * r + ' %', effet: { armure: .03 }, couts: [140, 280, 460, 720, 1080], couleur: 0xb9c2d0 },
-  { id: 'reflexes', nom: 'Réflexes', icone: '💨', texte: r => 'Esquive +' + 3 * r + ' %', effet: { esquive: .03 }, couts: [140, 280, 460, 720, 1080], couleur: 0x9fe0ff },
-  { id: 'patience', nom: 'Patience', icone: '⏳', texte: r => 'Le monstre attaque ' + (r * .5).toString().replace('.', ',') + ' s plus tard', effet: { temps: .5 }, couts: [200, 400, 700, 1100], couleur: 0xc8b0ff },
-  { id: 'recup', nom: 'Récupération', icone: '🌿', texte: r => '+' + 4 * r + ' PV après chaque monstre vaincu', effet: { regen: 4 }, couts: [180, 360, 600, 920, 1320], couleur: 0x6ee07a },
-  { id: 'fortune', nom: 'Fortune', icone: '💰', texte: r => 'Pièces +' + 10 * r + ' %', effet: { orPct: .1 }, couts: [120, 240, 400, 640, 960], couleur: 0xffd34a },
-  { id: 'sagesse', nom: 'Sagesse', icone: '📘', texte: r => 'Expérience +' + 10 * r + ' %', effet: { xpPct: .1 }, couts: [160, 320, 520, 800, 1200], couleur: 0x6fa8ff },
-  { id: 'source', nom: 'Source pure', icone: '⛲', texte: r => 'Fontaine +' + 15 * r + ' % de soin', effet: { soinPct: .15 }, couts: [160, 340, 600], couleur: 0x7ad8ff },
-  { id: 'precision', nom: 'Précision', icone: '🎯', texte: r => r ? 'Coup critique 1 bonne réponse plus tôt' : 'Coup critique 1 bonne réponse plus tôt', effet: { critMoins: 1 }, couts: [2400], couleur: 0xfff2a0 },
+  { id: 'vitalite', nom: 'Vitalité', icone: '❤️', texte: r => '+' + 10 * r + ' PV', effet: { pv: 10 }, couts: [60, 180, 540, 1600, 4800], couleur: 0xff6b7a },
+  { id: 'force', nom: 'Force', icone: '💪', texte: r => 'Dégâts +' + 5 * r + ' %', effet: { degatsPct: .05 }, couts: [100, 300, 900, 2700, 8000], couleur: 0xffa040 },
+  { id: 'peau', nom: 'Peau de pierre', icone: '🪨', texte: r => 'Dégâts reçus −' + 3 * r + ' %', effet: { armure: .03 }, couts: [80, 240, 720, 2200, 6500], couleur: 0xb9c2d0 },
+  { id: 'reflexes', nom: 'Réflexes', icone: '💨', texte: r => 'Esquive +' + 3 * r + ' %', effet: { esquive: .03 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x9fe0ff },
+  { id: 'patience', nom: 'Patience', icone: '⏳', texte: r => 'Le monstre attaque ' + (r * .5).toString().replace('.', ',') + ' s plus tard', effet: { temps: .5 }, couts: [120, 400, 1300, 4000], couleur: 0xc8b0ff },
+  { id: 'recup', nom: 'Récupération', icone: '🌿', texte: r => '+' + 4 * r + ' PV après chaque monstre vaincu', effet: { regen: 4 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x6ee07a },
+  { id: 'fortune', nom: 'Fortune', icone: '💰', texte: r => 'Pièces +' + 10 * r + ' %', effet: { orPct: .1 }, couts: [60, 180, 540, 1600, 4800], couleur: 0xffd34a },
+  { id: 'sagesse', nom: 'Sagesse', icone: '📘', texte: r => 'Expérience +' + 10 * r + ' %', effet: { xpPct: .1 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x6fa8ff },
+  { id: 'source', nom: 'Source pure', icone: '⛲', texte: r => 'Fontaine +' + 15 * r + ' % de soin', effet: { soinPct: .15 }, couts: [100, 350, 1200], couleur: 0x7ad8ff },
+  { id: 'precision', nom: 'Précision', icone: '🎯', texte: r => r ? 'Coup critique 1 bonne réponse plus tôt' : 'Coup critique 1 bonne réponse plus tôt', effet: { critMoins: 1 }, couts: [5000], couleur: 0xfff2a0 },
 ];
 const rangTalent = id => (etat.talents && etat.talents[id]) || 0;
 const talent = k => TALENTS.reduce((s, t) => s + (t.effet[k] || 0) * rangTalent(t.id), 0);
@@ -730,12 +754,12 @@ function stats() {
 }
 function effets(o) {
   const l = [];
-  if (o.arme) l.push((o.magie ? 'Sort ' : o.tir ? 'Tir ' : 'Dégâts ') + o.arme);
+  if (o.arme) l.push((o.magie ? 'Sort ' : o.tir ? 'Tir ' : 'Dégâts ') + o.arme + (o.multDeg ? ' (+' + Math.round((o.multDeg - 1) * 100) + ' %)' : ''));
   if (o.deuxMains) l.push('deux mains');
   if (o.degats) l.push('Dégâts +' + o.degats);
   if (o.bonusSort) l.push('Sorts +' + o.bonusSort);
   if (o.armure) l.push('Armure −' + Math.round(o.armure * 100) + ' %');
-  if (o.temps) l.push('Temps ' + (o.temps > 0 ? '+' : '−') + Math.abs(o.temps) + ' s');
+  if (o.temps) l.push('Temps ' + (o.temps > 0 ? '+' : '−') + String(Math.abs(o.temps)).replace('.', ',') + ' s');
   if (o.bloc) l.push('Blocage ' + Math.round(o.bloc * 100) + ' %');
   if (o.riposte) l.push('Riposte ' + o.riposte);
   if (o.esquive) l.push('Esquive ' + Math.round(o.esquive * 100) + ' %');
@@ -1794,7 +1818,7 @@ async function victoire() {
   fini = true; vaincus++;
   if (vaincus > etat.record) etat.record = vaincus;
   { // expérience
-    const s = stats(), gainXp = Math.round((5 + 2 * combat) * (mCourant.boss ? 4 : 1) * (1 + .5 * (niveauAv - 1)) * (1 + s.xpPct));
+    const s = stats(), gainXp = Math.round((2 + combat) * (mCourant.boss ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct));
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
     const ph = torse(heros).add(new THREE.Vector3(0, .9, 0));
     pause(.5).then(() => { texte(ph, '+' + gainXp + ' XP', '#c9a8ff', mCourant.boss); afficherXp(); });
@@ -1810,8 +1834,8 @@ async function victoire() {
   $('titreVictoire').classList.add('visible');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
-  const s = stats(), base = mCourant.boss ? 450 + 100 * combat : 80 + 30 * combat;
-  if (attenteSuite) coffre(Math.round(base * (1 + .6 * (niveauAv - 1)) * (1 + s.orPct)));
+  const s = stats(), base = mCourant.boss ? 40 + 5 * combat : 10 + 1.5 * combat;
+  if (attenteSuite) coffre(Math.round(base * MULT_OR[niveauAv - 1] * (1 + s.orPct)));
 }
 
 // ---------- Coffre au trésor et pièces d'or ----------
@@ -2171,7 +2195,8 @@ function victoireFinale() {
   const p = torse(heros);
   for (let k = 0; k < 4; k++) setTimeout(() => { etincelles(p.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1 + Math.random(), 0)), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 30, 4); }, k * 350);
   jouer(heros, 'Cheer', { fondu: .2 });
-  const L = niveauAv, suivant = L < 10 && etat.niveauDebloque > L, aDebloquer = L < 10 && !suivant;
+  const L = niveauAv, nouveau = L < 10 && niveauMax() <= L, suivant = L < 10, aDebloquer = false;
+  if (nouveau) { etat.niveauDebloque = L + 1; sauver(); setTimeout(() => texte(torse(heros).add(new THREE.Vector3(0, 1.1, 0)), 'Niveau ' + (L + 1) + ' débloqué!', '#ffd84a', true), 600); }
   const boutons = [];
   if (suivant) boutons.push(['Niveau ' + (L + 1) + ' →', () => { etat.niveauAventure = L + 1; sauver(); nouvelleAventure(); }, true]);
   if (aDebloquer) boutons.push(['Voir les talents', () => afficherVue('talents'), true]);
@@ -2179,7 +2204,7 @@ function victoireFinale() {
   montrerMessage('<b>🏆 Aventure réussie!</b><br>Tu as vaincu tous les boss ' + (n => n.startsWith('Les ') ? 'des ' + n.slice(4) : n.startsWith('Le ') ? 'du ' + n.slice(3) : 'de ' + n)(MONDES[mondeDe(L)].nom) + ' (niveau ' + L + ').' +
     '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' +
     '<br>Dans ta bourse : ' + texteArgent(etat.cuivre) +
-    (suivant ? '<br><br>Prêt pour le niveau ' + (L + 1) + '?' : aDebloquer ? '<br><br>Débloque le niveau ' + (L + 1) + ' dans les talents pour aller plus loin!' : '<br><br>Tu as terminé le niveau le plus difficile. Bravo, héros!'),
+    (nouveau ? '<br><br><b>Niveau ' + (L + 1) + ' débloqué!</b>' + (L + 1 === 5 || L + 1 === 10 ? ' Un nouveau monde t’attend : ' + MONDES[mondeDe(L + 1)].nom + '!' : '') : '') + (suivant ? '<br>Prêt pour le niveau ' + (L + 1) + '?' : aDebloquer ? '<br><br>Débloque le niveau ' + (L + 1) + ' dans les talents pour aller plus loin!' : '<br><br>Tu as terminé le niveau le plus difficile. Bravo, héros!'),
     boutons);
 }
 function montrerMessage(html, boutons) {
@@ -2405,15 +2430,15 @@ function afficherVestiaire() {
   const rangee = document.createElement('div'); rangee.className = 'choix';
   for (let n = 1; n <= NIVEAUX_AV; n++) {
     const bt = document.createElement('button'); bt.textContent = n; if (n === etat.niveauAventure) bt.className = 'actif';
-    if (n > niveauMax()) { bt.disabled = true; bt.title = 'Débloque ce niveau dans Talents avec ton expérience'; bt.textContent = '🔒'; }
+    if (n > niveauMax()) { bt.disabled = true; bt.title = 'Bats le dernier boss du niveau ' + (n - 1) + ' pour débloquer ce niveau'; bt.textContent = '🔒'; }
     bt.onclick = () => { etat.niveauAventure = n; sauver(); afficherVestiaire(); };
     rangee.appendChild(bt);
   }
   nv.appendChild(rangee);
   const L = etat.niveauAventure, fx = x => String(+x.toFixed(1)).replace('.', ','), conseil = ARME_CONSEIL[L - 1];
   const exp = document.createElement('small');
-  exp.textContent = (L > 1 ? 'Monstres : points de vie ×' + fx(MULT_PV[L - 1]) + ', coups ×' + fx(MULT_DEG[L - 1]) + ' · trésors ×' + fx(1 + .6 * (L - 1)) + ' · expérience ×' + fx(1 + .5 * (L - 1)) + '. '
-    : 'Gagne de l’expérience pour débloquer les niveaux suivants (page Talents). ') + 'Monde : ' + MONDES[mondeDe(L)].nom + '. Arme conseillée : niveau ' + conseil + ' ou plus' + (niveauCalcul() < conseil ? ' — ton arme est un peu faible pour ce niveau!' : '.');
+  exp.textContent = (L > 1 ? 'Monstres : points de vie ×' + fx(MULT_PV[L - 1]) + ', coups ×' + fx(MULT_DEG[L - 1]) + ' · trésors ×' + fx(MULT_OR[L - 1]) + ' · expérience ×' + fx(MULT_XP[L - 1]) + '. '
+    : 'Bats le dernier boss de l’aventure pour débloquer le niveau suivant. ') + 'Monde : ' + MONDES[mondeDe(L)].nom + '. Arme conseillée : niveau ' + conseil + ' ou plus' + (niveauCalcul() < conseil ? ' — ton arme est un peu faible pour ce niveau!' : '.');
   nv.appendChild(exp);
   const cls = $('classes'); cls.innerHTML = '';
   for (const [id, c] of Object.entries(CLASSES)) {
@@ -2637,6 +2662,8 @@ const DIRE = {
     'Grognak sait compter jusqu’à 7! Un, deux, trois… beaucoup. Toi, tu fais les maths, Grognak fait le marteau.',
     'Bonjour! Grognak a fait des biscuits. Ils sont en fer. Grognak ne cuisine pas très bien.'],
   '1H_Sword': ['Belle épée! Un peu rouillée… Grognak peut la faire briller comme ses dents.', 'Une épée! Grognak aime les épées. Elles font « cling » quand on tape dessus.'],
+  '1H_Axe': ['Une hache! Grognak aime les haches. Grognak a coupé un arbre avec ses dents, une fois.', 'Hache bien lourde. Elle tape fort, comme Grognak!'],
+  '1H_Crossbow': ['Une arbalète! Grognak ne sait pas viser. Grognak lance l’arbalète au complet.', 'Petite arbalète, grosse flèche. Grognak va la rendre brillante.'],
   '2H_Staff': ['Un bâton magique?! Grognak ne comprend rien à la magie. Grognak tape fort, et la magie vient toute seule.', 'Ce bâton chatouille quand Grognak le touche. Ha! Ha! Arrête, bâton!'],
   pauvre: ['Pas assez de pièces! Grognak travaille pour des pièces, pas pour des câlins.', 'Reviens avec plus de pièces. Les monstres en ont plein les poches!'],
   confirmer: n => 'Ça coûte ' + n + '. On y va? Grognak ne rembourse pas si tu pleures.',
@@ -2711,15 +2738,18 @@ function animerForge(dt) {
 function afficherForge() {
   $('tresorForge').innerHTML = htmlArgent(etat.cuivre);
   const box = $('armesForge'); box.innerHTML = '';
-  for (const id of ['1H_Sword', '2H_Staff']) {
-    const o = obj(id), r = rang(id), carte = document.createElement('div');
-    carte.className = 'arme-forge' + (id === armeForge ? ' actif' : '');
+  if (!etat.possede.includes(armeForge)) armeForge = '1H_Sword';
+  for (const id of ARMES) {
+    const o = obj(id), r = rang(id), carte = document.createElement('div'), a = etat.possede.includes(id);
+    carte.className = 'arme-forge' + (id === armeForge ? ' actif' : '') + (a ? '' : ' absente');
     carte.style.setProperty('--c', new THREE.Color(o.teinte || 0xcfd6e6).getStyle());
     carte.innerHTML = '<button class="choisir-arme"><b></b><small></small><span class="rangs"></span></button>';
     carte.querySelector('b').textContent = o.nom;
     carte.querySelector('small').textContent = (o.magie ? 'Sort ' + o.arme + ' · ' + NOM_EL[elementSort(o.niveau)] : 'Dégâts ' + o.arme) + ' · calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : '');
     carte.querySelector('.rangs').innerHTML = Array.from({ length: RANG_MAX }, (_, i) => '<i' + (i < r ? ' class="ok"' : '') + '></i>').join('');
+    if (!a) carte.querySelector('small').textContent = 'En vente chez Crapaudin (' + texteArgent(OBJETS[id].prix) + ')';
     carte.querySelector('.choisir-arme').onclick = () => {
+      if (!a) { dire('Grognak ne peut pas forger une arme que tu n’as pas! Va voir la grenouille au magasin.'); return; }
       if (forgeOccupee || armeForge === id) return;
       armeForge = id; forgeAConfirmer = false; poserArmeForge(); dire(choisirIn(DIRE[id])); afficherForge();
     };
@@ -2728,7 +2758,7 @@ function afficherForge() {
   const o = obj(armeForge), r = rang(armeForge), bt = $('ameliorer'), det = $('detailsForge');
   bt.classList.remove('confirmer', 'cher'); bt.disabled = forgeOccupee;
   if (r >= RANG_MAX) { bt.disabled = true; bt.textContent = 'Puissance maximale!'; det.textContent = ''; return; }
-  const cout = ENCHANT.couts[r], suiv = ENCHANT[armeForge].degats[r + 1], nouvEl = o.magie && elementSort(r + 2) !== elementSort(r + 1) ? elementSort(r + 2) : null;
+  const cout = ENCHANT.couts[r], suiv = degatsArme(armeForge, r + 1), nouvEl = o.magie && elementSort(r + 2) !== elementSort(r + 1) ? elementSort(r + 2) : null;
   det.innerHTML = '<b>' + OBJETS[armeForge].nom + ' +' + (r + 1) + '</b> : ' + (o.magie ? 'sort ' : 'dégâts ') + o.arme + ' → ' + suiv +
     (nouvEl ? ' · <b>nouveau sort : ' + NOM_EL[nouvEl] + '!</b>' : '') + '<br>' + (EXTREME[r + 2] ? '' : 'Calculs : ') + CALCULS[r + 2] + ' · temps de réflexion : ' + (TEMPS_CALC[r + 2] ? texteTemps(r + 2) : 'aucun') + (TEMPS_CALC[r + 2] < TEMPS_CALC[r + 1] ? ' (les tables se mémorisent : le monstre redevient rapide!)' : '');
   bt.innerHTML = (forgeAConfirmer ? 'Oui, améliorer pour ' : 'Améliorer pour ') + htmlPrix(cout);
@@ -2822,17 +2852,11 @@ function afficherTalents() {
   for (let n = 1; n <= NIVEAUX_AV; n++) {
     const d = document.createElement('div'), ok = n <= niveauMax(), suivant = n === niveauMax() + 1;
     d.className = 'etape' + (ok ? ' ok' : '') + (suivant ? ' suivant' : '');
-    d.innerHTML = '<span class="num">' + n + '</span><small>' + (ok ? '✓' : COUT_NIVEAU[n] + ' XP') + '</small>'; d.title = 'Arme conseillée : niveau ' + ARME_CONSEIL[n - 1] + (n === 5 || n === 10 ? ' — nouveau monde : ' + MONDES[mondeDe(n)].nom : ''); if (n === 5 || n === 10) d.classList.add('monde');
+    d.innerHTML = '<span class="num">' + n + '</span><small>' + (ok ? '✓' : '🔒') + '</small>'; d.title = 'Arme conseillée : niveau ' + ARME_CONSEIL[n - 1] + (n === 5 || n === 10 ? ' — nouveau monde : ' + MONDES[mondeDe(n)].nom : ''); if (n === 5 || n === 10) d.classList.add('monde');
     piste.appendChild(d);
   }
-  const btN = $('debloquerNiveau'), prochain = niveauMax() + 1;
-  btN.classList.remove('confirmer', 'cher');
-  if (prochain > NIVEAUX_AV) { btN.disabled = true; btN.textContent = 'Tous les niveaux sont débloqués!'; }
-  else {
-    const c = COUT_NIVEAU[prochain]; btN.disabled = false;
-    btN.textContent = (niveauAConfirmer ? 'Oui, débloquer le niveau ' + prochain + ' pour ' : 'Débloquer le niveau ' + prochain + ' : ') + c + ' XP' + (niveauAConfirmer ? ' ?' : '');
-    if ((etat.xp || 0) < c) btN.classList.add('cher'); if (niveauAConfirmer) btN.classList.add('confirmer');
-  }
+  const prochain = niveauMax() + 1;
+  $('infoNiveau').textContent = prochain > NIVEAUX_AV ? 'Tous les niveaux sont débloqués!' : 'Pour débloquer le niveau ' + prochain + ', bats le dernier boss du niveau ' + (prochain - 1) + '.';
   // les talents
   const box = $('listeTalents'); box.innerHTML = '';
   for (const t of TALENTS) {
@@ -2858,13 +2882,6 @@ function afficherTalents() {
     box.appendChild(carte);
   }
 }
-$('debloquerNiveau').onclick = () => {
-  const n = niveauMax() + 1; if (n > NIVEAUX_AV) return;
-  const c = COUT_NIVEAU[n]; if ((etat.xp || 0) < c) { son('erreur'); return; }
-  if (!niveauAConfirmer) { niveauAConfirmer = true; talentAConfirmer = null; afficherTalents(); return; }
-  niveauAConfirmer = false; etat.xp -= c; etat.niveauDebloque = n; etat.niveauAventure = n; sauver();
-  effetTalent(0xffd34a); texte(torse(heros).add(new THREE.Vector3(0, 1, 0)), n === 5 || n === 10 ? 'Nouveau monde : ' + MONDES[mondeDe(n)].nom + '!' : 'Niveau ' + n + ' débloqué!', '#ffd84a', true); afficherTalents();
-};
 
 // ================= Le bazar de Crapaudin (magasin) =================
 VUES.magasin = { pos: new THREE.Vector3(.2, 2.35, 7.2), cible: new THREE.Vector3(.1, 1.35, 0) };
@@ -2897,7 +2914,7 @@ const PARLE = {
     Rogue_Cape: 'Le capuchon du voleur. Avec ça, personne ne te voit. Hé! Où es-tu passé?', Barbarian_Cape: 'Une cape de fourrure. Bien chaude pour l’hiver.',
   },
 };
-const enVente = k => EMPLACEMENTS[k].ids.filter(id => id && OBJETS[id] && !OBJETS[id].ench && OBJETS[id].prix > 0);
+const enVente = k => EMPLACEMENTS[k].ids.filter(id => id && OBJETS[id] && OBJETS[id].prix > 0);
 function construireBazar() {
   if (bazar) return bazar;
   const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x8a5a32, roughness: .85 }), boisF = new THREE.MeshStandardMaterial({ color: 0x5e3a1e, roughness: .9 });
@@ -2927,7 +2944,7 @@ function construireBazar() {
 }
 function montrerArticle(id) {
   if (bazar.objet) { bazar.g.remove(bazar.objet); bazar.objet = null; }
-  if (!id || !garderobe[OBJETS[id].base || id]) return;
+  if (!id || !garderobe[obj(id).base || id]) return;
   const o = pieceSeule(id), t = o.userData.taille, long = Math.max(t.x, t.y, t.z);
   o.scale.setScalar(Math.min(2.6, 1.15 / long)); o.position.set(COMPTOIR.x - .2, HAUT_COMPTOIR + .55, COMPTOIR.z); bazar.objet = o; bazar.g.add(o);
 }

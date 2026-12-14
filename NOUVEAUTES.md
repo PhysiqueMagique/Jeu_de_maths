@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.29.0
+
+Combat de maths : nouvelle économie! On débloque le niveau suivant en battant le dernier boss d'une aventure (plus besoin d'XP; l'XP déjà dépensée est remboursée). Il y a maintenant 4 armes de base — épée, hache, arbalète et bâton magique — et toutes s'améliorent chez Grognak; plus d'armes fortes à acheter (celles qu'on avait deviennent des améliorations de l'arme de la même famille). Les premières améliorations coûtent moins cher, mais le niveau 1 rapporte moins : pour se payer les plus grosses améliorations et les meilleurs talents, il faut monter le niveau de l'aventure!
+
 ## 0.28.0
 
 Combat de maths : l'aventure a maintenant une fin! Quand on bat le boss de la dernière région, c'est la victoire, avec un bilan et un bouton pour passer au niveau suivant. Chaque pouvoir ne peut être choisi qu'une fois par aventure, et la Pluie de pièces donne maintenant 20 % de plus (au lieu de 50 %).

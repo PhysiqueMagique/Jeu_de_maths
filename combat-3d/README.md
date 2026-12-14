@@ -22,15 +22,20 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Vestiaire** : choisir le guerrier ou le mage (grandes cartes) et équiper les objets qu'on possède.
 - **Magasin** (0.23.0) : Crapaudin, grenouille marchande (`q_Big_Frog`) derrière son comptoir; rayons (armes, boucliers et livres, chapeaux et casques, capes),
   l'objet choisi tourne sur le comptoir, une réplique amusante par objet (`PARLE`), achat en 2 clics (l'objet est aussitôt équipé). Pièces : cuivre, argent, or (100 pour 1).
-- **Expérience** : chaque monstre vaincu donne `(5 + 2 × combat) × 4 si boss × (1 + 0,5 par niveau d'aventure au-dessus de 1) × (1 + Sagesse)` XP.
-- **Page Talents** : débloquer les niveaux d'aventure 2 à 10 (150, 400, 800, 1 400, 2 200, 3 200, 4 500, 6 200, 8 500 XP) et acheter des talents permanents à plusieurs rangs (`TALENTS`) :
+- **Économie** (0.29.0) : petite au niveau 1, puis forte montée par niveau d'aventure pour qu'il faille vraiment monter.
+  Coffre `10 + 1,5 × combat` cuivre (boss `40 + 5 × combat`) × `MULT_OR` (1,75 ^ (niveau − 1)) × (1 + Pluie de pièces + Fortune) : environ 8 argent par aventure complète au niveau 1, 7 or au niveau 9.
+  XP : `(2 + combat)` (× 3 si boss) × `MULT_XP` (1,6 ^ (niveau − 1)) × (1 + Sagesse) : environ 370 XP au niveau 1.
+- **Déblocage des niveaux** (0.29.0) : battre le dernier boss du niveau N débloque le niveau N + 1 (plus de coût en XP; l'XP déjà dépensée a été remboursée).
+- **Page Talents** : piste des niveaux débloqués et talents permanents à plusieurs rangs (`TALENTS`, coûts ×3 environ à chaque rang, ex. Vitalité 60, 180, 540, 1 600, 4 800 XP) :
   Vitalité (+10 PV), Force (+5 % dégâts), Peau de pierre (−3 % dégâts reçus), Réflexes (+3 % esquive), Patience (+0,5 s), Récupération (+4 PV après chaque victoire),
   Fortune (+10 % pièces), Sagesse (+10 % XP), Source pure (+15 % soin de la fontaine), Précision (critique 1 réponse plus tôt). Le héros est dans un cercle magique.
 - **La Forge de Grognak** (orc forgeron, `q_Big_Orc`) : enclume, brasero, dialogues amusants qui s'écrivent dans une bulle (`DIRE`), et animation d'amélioration
   (trois coups de marteau, l'arme s'élève dans un tourbillon de lumière, grand éclat).
-- **L'Enchanteur** (la forge) : l'épée et le bâton magique de départ s'améliorent 9 fois (+1 à +9 = niveau 2 à 10), de 12 argent à 9 or (`ENCHANT.couts`);
-  dégâts 15, 24, 34, 50, 75, 100, 130, 165, 200, 250. Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
-  Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
+- **Quatre armes de base** (0.29.0, `ARMES`), toutes améliorables, aucune arme forte en vente : Épée (blocage 10 %, offerte), Bâton magique (sorts, offert),
+  Hache (dégâts +15 %, monstre 0,5 s plus tôt) et Arbalète (tir, esquive +8 %), 4 argent chacune chez Crapaudin.
+- **L'Enchanteur** (la forge) : chaque arme s'améliore 9 fois (+1 à +9 = niveau 2 à 10) : 5 argent, 11 argent, 25 argent, 50 argent, 1 or, 2 or, 4 or, 8 or, 15 or (`ENCHANT.couts`);
+  dégâts 15, 24, 34, 50, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`, × `multDeg` pour la hache). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+  Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '1H_Axe': r, '1H_Crossbow': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
 - **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7–8 rayon de lumière, 9–10 grande boule de feu.
   Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
 - **Le calcul dépend de l'arme** (0.27.0, demandé après l'essai des enfants : la difficulté montait plus vite que les dégâts) :
@@ -41,8 +46,8 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   niveau 9 additions/soustractions à 2 chiffres, critique ×3, monstre +3 s pendant cette question; niveau 10 calculs avec parenthèses (30 % 2 chiffres ± 2 chiffres), critique ×4, +5 s.
   Question rose avec ⚡, « EXTRÊME! » en rose, explosion, éclair d'écran, ralenti. Raté = la série retombe à 0.
 - **Temps de réflexion** (`TEMPS_CALC`, ajouté au délai du monstre) : 0, 1, 1,5, 1, 1, 1,5, 2,5, 3, 3, 3 s.
-- **Niveau de l'aventure** (1 à 10, débloqué avec l'XP) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
-  délai −0,2 s par niveau, trésors ×(1 + 0,6 × (niveau − 1)). Arme conseillée (`ARME_CONSEIL`) : niveau d'arme = niveau d'aventure — un monstre moyen demande alors ~5 coups, un boss ~15.
+- **Niveau de l'aventure** (1 à 10, débloqué en battant le niveau d'avant) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
+  délai −0,2 s par niveau, trésors × 1,75 et XP × 1,6 par niveau. Arme conseillée (`ARME_CONSEIL`) : niveau d'arme = niveau d'aventure — un monstre moyen demande alors ~5 coups, un boss ~15.
 - **Trois mondes** (0.26.0, `MONDES`, `mondeDe(L)`) : niveaux 1–4 le royaume des pins (départ `foret`), 5–9 les Terres d'ombre
   (ruines → automne ou caverne de cristal → royaume des nuages ou marécage toxique → citadelle de l'ombre), 10 le royaume du chaos
   (faille ardente → mer d'étoiles ou terres d'obsidienne → trône du chaos). Les monstres des mondes 2 et 3 réutilisent les modèles avec une teinte (`teinte`, `lueur`).
@@ -56,11 +61,11 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Après chaque boss : un bonus à choisir (pour cette partie seulement; chaque bonus une seule fois par aventure; Pluie de pièces +20 %),
   une fontaine de guérison (petit problème écrit, 3 essais), puis le choix du chemin (forêt → marais ou montagnes → … → cimetière hanté).
   **Le boss de la dernière région termine l'aventure** (0.28.0, `victoireFinale`) : écran « Aventure réussie! » avec bilan, boutons
-  « Niveau suivant » (s'il est débloqué) ou « Voir les talents », « Rejouer ce niveau », « Retour au vestiaire ». Avant, la dernière région recommençait sans fin (on pouvait y accumuler pièces et XP).
+  « Niveau suivant » (débloqué à ce moment-là), « Rejouer ce niveau », « Retour au vestiaire». Avant, la dernière région recommençait sans fin (on pouvait y accumuler pièces et XP).
 - **Écran titre** : « Jouer » (ou Entrée) mène au choix du profil; « Ancienne version du jeu » mène à `../index.html`.
   Dans l'application : boutons plein écran et quitter, et bandeau « Nouvelle version disponible » (même mise à jour que l'ancien accueil).
 - **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
-  `{ version (4 en 0.21.0 : expérience et talents; 5 en 0.27.0 : 10 niveaux de calcul, rangs de forge convertis (ancien niveau → 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 8, 8) et différence de prix remboursée; 2 en 0.18.1 : 100 cuivre = 1 argent; 3 en 0.19.0 : bâton magique offert, remboursé s'il avait été acheté), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure, enchant, xp, xpTotal, niveauDebloque, talents } } } }`.
+  `{ version (4 en 0.21.0 : expérience et talents; 6 en 0.29.0 : les anciennes armes achetées deviennent des rangs de forge de l'arme de base de leur famille (niveau − 1), XP des niveaux remboursée; 5 en 0.27.0 : 10 niveaux de calcul, rangs de forge convertis (ancien niveau → 1, 2, 2, 3, 3, 4, 5, 6, 6, 7, 8, 8) et différence de prix remboursée; 2 en 0.18.1 : 100 cuivre = 1 argent; 3 en 0.19.0 : bâton magique offert, remboursé s'il avait été acheté), courant, joueurs: { id: { nom, couleur, creeLe, jeu: { cuivre, possede, heros, equip, record, niveauAventure, enchant, xp, xpTotal, niveauDebloque, talents } } } }`.
   Le reste du fichier (l'ancien jeu) est relu et réécrit tel quel. Dans un fureteur : `localStorage`, clé `combatMaths.profils`.
 
 ## Sons et musique
