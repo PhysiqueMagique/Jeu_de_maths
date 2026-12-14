@@ -701,13 +701,13 @@ const BONUS = [
   { id: 'pierre', nom: 'Peau de pierre', desc: 'Armure −15 %', armure: .15 },
   { id: 'sablier', nom: 'Sablier', desc: 'Le monstre attaque 1,5 s plus tard', temps: 1.5 },
   { id: 'coeur', nom: 'Cœur vaillant', desc: 'PV max +25 et soin de 25', pv: 25 },
-  { id: 'eclair', nom: 'Éclair', desc: 'Coup critique une bonne réponse plus tôt', critMoins: 1, unique: true },
+  { id: 'eclair', nom: 'Éclair', desc: 'Coup critique une bonne réponse plus tôt', critMoins: 1 },
   { id: 'sangsue', nom: 'Sangsue', desc: 'Chaque coup réussi soigne 4 PV', vampire: 4 },
   { id: 'bouclier', nom: 'Bouclier magique', desc: 'Blocage +15 %', bloc: .15 },
   { id: 'plume', nom: 'Pieds légers', desc: 'Esquive +10 %', esquive: .1 },
-  { id: 'tresor', nom: 'Pluie de pièces', desc: 'Les coffres donnent 50 % de plus', orPct: .5 },
+  { id: 'tresor', nom: 'Pluie de pièces', desc: 'Les coffres donnent 20 % de plus', orPct: .2 },
   { id: 'epines', nom: 'Épines', desc: 'Le monstre se blesse de 6 quand il te frappe', epines: 6 },
-  { id: 'ange', nom: 'Ange gardien', desc: 'Une fois : tu te relèves avec la moitié de tes PV', ange: true, unique: true },
+  { id: 'ange', nom: 'Ange gardien', desc: 'Une fois : tu te relèves avec la moitié de tes PV', ange: true },
 ];
 let bonusActifs = [];
 const sommeBonus = k => bonusActifs.reduce((s, b) => s + (b[k] || 0), 0);
@@ -846,7 +846,7 @@ let niveauAv = 1;
 function monstreDuCombat(n) {
   const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L];
   if (kRegion === COMBATS_PAR_REGION) {
-    const b = R.boss[tourFinal % R.boss.length];
+    const b = R.boss.length > 1 && R.enfants.length === 0 ? R.boss[Math.floor(Math.random() * R.boss.length)] : R.boss[0];
     return { ...b, nom: b.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), boss: true, echelle: 1.7 * (1 + .035 * L), pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .2 * L) };
   }
   const m = R.monstres[(kRegion - 1) % R.monstres.length];
@@ -2010,12 +2010,12 @@ async function continuer() {
   const apresBoss = mCourant && mCourant.boss;
   combat++;
   if (!apresBoss) { kRegion++; lancerCombat(); return; }
+  const R = REGIONS[regionId];
+  if (R.enfants.length === 0) { victoireFinale(); return; } // le dernier boss est vaincu : l'aventure est terminée
   // après un boss : un bonus pour la tentative, puis la fontaine, puis le chemin
   retirerMonstre();
   await choisirBonus(); if (!enCours) return;
   await fontaine(); if (!enCours) return;
-  const R = REGIONS[regionId];
-  if (R.enfants.length === 0) { kRegion = 1; tourFinal++; lancerCombat(); return; }
   if (R.enfants.length === 1) { allerVers(R.enfants[0]); return; }
   montrerChemins(R.enfants);
 }
@@ -2025,7 +2025,7 @@ zone.addEventListener('click', e => { if (attenteSuite && !e.target.closest('.ch
 let bonusProposes = null, finBonus = null;
 function choisirBonus() {
   fini = true; phase = 'pause';
-  const pris = new Set(bonusActifs.filter(b => b.unique).map(b => b.id));
+  const pris = new Set(bonusActifs.map(b => b.id)); // chaque pouvoir une seule fois par aventure
   const dispo = BONUS.filter(b => !pris.has(b.id)), deux = [];
   while (deux.length < 2 && dispo.length) deux.push(dispo.splice(Math.floor(Math.random() * dispo.length), 1)[0]);
   bonusProposes = deux;
@@ -2163,6 +2163,24 @@ async function defaite() {
   montrerMessage('<b>Défaite…</b><br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
     '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
     [['Recommencer', nouvelleAventure, true], ['Retour au vestiaire', () => afficherVue('vestiaire')]]);
+}
+function victoireFinale() {
+  journal.push('victoireFinale ' + combat);
+  fini = true; enCours = false; phase = 'pause';
+  musique(null, .6); fanfare('victoire'); son('enchante');
+  const p = torse(heros);
+  for (let k = 0; k < 4; k++) setTimeout(() => { etincelles(p.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1 + Math.random(), 0)), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 30, 4); }, k * 350);
+  jouer(heros, 'Cheer', { fondu: .2 });
+  const L = niveauAv, suivant = L < 10 && etat.niveauDebloque > L, aDebloquer = L < 10 && !suivant;
+  const boutons = [];
+  if (suivant) boutons.push(['Niveau ' + (L + 1) + ' →', () => { etat.niveauAventure = L + 1; sauver(); nouvelleAventure(); }, true]);
+  if (aDebloquer) boutons.push(['Voir les talents', () => afficherVue('talents'), true]);
+  boutons.push(['Rejouer ce niveau', nouvelleAventure, !suivant && !aDebloquer], ['Retour au vestiaire', () => afficherVue('vestiaire')]);
+  montrerMessage('<b>🏆 Aventure réussie!</b><br>Tu as vaincu tous les boss ' + (n => n.startsWith('Les ') ? 'des ' + n.slice(4) : n.startsWith('Le ') ? 'du ' + n.slice(3) : 'de ' + n)(MONDES[mondeDe(L)].nom) + ' (niveau ' + L + ').' +
+    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' +
+    '<br>Dans ta bourse : ' + texteArgent(etat.cuivre) +
+    (suivant ? '<br><br>Prêt pour le niveau ' + (L + 1) + '?' : aDebloquer ? '<br><br>Débloque le niveau ' + (L + 1) + ' dans les talents pour aller plus loin!' : '<br><br>Tu as terminé le niveau le plus difficile. Bravo, héros!'),
+    boutons);
 }
 function montrerMessage(html, boutons) {
   const m = $('message');

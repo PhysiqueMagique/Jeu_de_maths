@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.28.0
+
+Combat de maths : l'aventure a maintenant une fin! Quand on bat le boss de la dernière région, c'est la victoire, avec un bilan et un bouton pour passer au niveau suivant. Chaque pouvoir ne peut être choisi qu'une fois par aventure, et la Pluie de pièces donne maintenant 20 % de plus (au lieu de 50 %).
+
 ## 0.27.0
 
 Combat de maths : les calculs montent plus doucement! Les armes ont maintenant 8 niveaux : additions, puis 2 chiffres + 1 chiffre, soustractions, tables 1 à 6, tables 7 à 9, divisions, calculs en 2 opérations et carrés. Les calculs plus récents reviennent plus souvent, mais on garde aussi les anciens. Les armes font plus de dégâts. Et voici les armes extrêmes (niveaux 9 et 10) : les calculs restent les mêmes, sauf celui du coup critique, beaucoup plus difficile… mais le coup critique fait 3 ou 4 fois plus de dégâts! Les améliorations déjà faites à la forge sont converties, et la différence de prix est remboursée.

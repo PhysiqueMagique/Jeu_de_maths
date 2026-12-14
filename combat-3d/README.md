@@ -53,8 +53,10 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   le héros et le monstre attaquent **sur place** (plus de course), animations accélérées (`VIT_HEROS` 1,6, `VIT_MONSTRE` 1,4); au corps à corps, une lame d'énergie (`vague`) file vers la cible.
   Le chrono du monstre ne s'arrête que pendant sa propre attaque. La victoire est vérifiée à chaque coup (`verifierVictoire`).
 - **Aventure** : 5 combats par région, le 5ᵉ est un boss. Coup critique après 4 bonnes réponses de suite.
-  Après chaque boss : un bonus à choisir (pour cette partie seulement), une fontaine de guérison (petit problème écrit, 3 essais),
-  puis le choix du chemin (forêt → marais ou montagnes → … → cimetière hanté).
+  Après chaque boss : un bonus à choisir (pour cette partie seulement; chaque bonus une seule fois par aventure; Pluie de pièces +20 %),
+  une fontaine de guérison (petit problème écrit, 3 essais), puis le choix du chemin (forêt → marais ou montagnes → … → cimetière hanté).
+  **Le boss de la dernière région termine l'aventure** (0.28.0, `victoireFinale`) : écran « Aventure réussie! » avec bilan, boutons
+  « Niveau suivant » (s'il est débloqué) ou « Voir les talents », « Rejouer ce niveau », « Retour au vestiaire ». Avant, la dernière région recommençait sans fin (on pouvait y accumuler pièces et XP).
 - **Écran titre** : « Jouer » (ou Entrée) mène au choix du profil; « Ancienne version du jeu » mène à `../index.html`.
   Dans l'application : boutons plein écran et quitter, et bandeau « Nouvelle version disponible » (même mise à jour que l'ancien accueil).
 - **Profils** : chacun a sa partie (pièces, équipement, record, niveau). Dans l'application, ils sont gardés dans `progres.json`, section `combat3d` :
