@@ -2774,7 +2774,7 @@ $('ameliorer').onclick = async () => {
   if (CLASSES[choix.heros].base.droite === id) choix.droite = id;
   sauver(); son('piece'); forgeOccupee = true; afficherForge(); volumeMusique(.3);
   dire('Hmmf! Grognak se concentre…');
-  await animationForge(id);
+  try { await animationForge(id); } catch (e) { console.warn(e); }
   forgeOccupee = false; afficherForge(); volumeMusique(1, 1.5);
   dire(rang(id) >= RANG_MAX ? DIRE.max : choisirIn(DIRE.fini));
 };
@@ -2949,6 +2949,7 @@ function montrerArticle(id) {
   o.scale.setScalar(Math.min(2.6, 1.15 / long)); o.position.set(COMPTOIR.x - .2, HAUT_COMPTOIR + .55, COMPTOIR.z); bazar.objet = o; bazar.g.add(o);
 }
 function entrerMagasin() {
+  achatEnCours = false; // au cas où une fête d'achat aurait été interrompue
   construireBazar(); scene.add(bazar.g);
   $('nomPnj').textContent = 'Crapaudin'; dire(choisirIn(PARLE.salut));
   if (!article || !enVente(rayon).includes(article)) article = enVente(rayon)[0];
@@ -3002,13 +3003,17 @@ $('acheter').onclick = async () => {
   const k = Object.keys(EMPLACEMENTS).find(e => EMPLACEMENTS[e].ids.includes(id)); choix[k] = id;
   if (k === 'droite' && obj(id).deuxMains) choix.gauche = '';
   sauver(); son('piece'); son('coffre'); achatEnCours = true; afficherMagasin();
-  // petite fête : pièces qui sautent et éclat sur l'objet
-  const p = bazar.objet ? bazar.objet.position.clone() : new THREE.Vector3(COMPTOIR.x, 1.5, COMPTOIR.z);
-  etincelles(p, [0xffffff, 0xffd84a, 0xffa020], 30, 3.5); eclairLumineux(p, 0xffd84a, 25, 5, .5); etoile(p, 3, 0xfff2c0);
-  texte(p.clone().add(new THREE.Vector3(0, .5, 0)), 'Vendu!', '#ffd84a', true);
-  dire(choisirIn(PARLE.achete));
-  await jouer(bazar.vendeur, 'Jump', { une: true, fondu: .1 }); jouer(bazar.vendeur, 'Idle', { fondu: .3 });
-  achatEnCours = false; afficherMagasin();
+  try {
+    // petite fête : pièces qui sautent et éclat sur l'objet
+    const p = bazar.objet ? bazar.objet.position.clone() : new THREE.Vector3(COMPTOIR.x, 1.5, COMPTOIR.z);
+    etincelles(p, [0xffffff, 0xffd84a, 0xffa020], 30, 3.5); eclairLumineux(p, 0xffd84a, 25, 5, .5); etoile(p, 3, 0xfff2c0);
+    texte(p.clone().add(new THREE.Vector3(0, .5, 0)), 'Vendu!', '#ffd84a', true);
+    dire(choisirIn(PARLE.achete));
+    // le saut peut être interrompu (autre animation, changement de page) : on n'attend jamais plus que sa durée, sinon le magasin restait bloqué
+    await Promise.race([jouer(bazar.vendeur, 'Jump', { une: true, fondu: .1 }), new Promise(r => setTimeout(r, 1000 * duree(bazar.vendeur, 'Jump') + 400))]);
+    if (mode === 'magasin') jouer(bazar.vendeur, 'Idle', { fondu: .3 });
+  } catch (e) { console.warn(e); }
+  finally { achatEnCours = false; if (mode === 'magasin') afficherMagasin(); }
 };
 
 // ================= Pages =================

@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.29.1
+
+Combat de maths : correction d'un blocage au magasin de Crapaudin. Après un achat, il arrivait qu'on ne puisse plus changer de rayon ni choisir un autre objet.
+
 ## 0.29.0
 
 Combat de maths : nouvelle économie! On débloque le niveau suivant en battant le dernier boss d'une aventure (plus besoin d'XP; l'XP déjà dépensée est remboursée). Il y a maintenant 4 armes de base — épée, hache, arbalète et bâton magique — et toutes s'améliorent chez Grognak; plus d'armes fortes à acheter (celles qu'on avait deviennent des améliorations de l'arme de la même famille). Les premières améliorations coûtent moins cher, mais le niveau 1 rapporte moins : pour se payer les plus grosses améliorations et les meilleurs talents, il faut monter le niveau de l'aventure!
