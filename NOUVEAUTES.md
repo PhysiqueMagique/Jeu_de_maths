@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.31.0
+
+Combat de maths : la sorcière améliore maintenant l'équipement en 10 étapes plus petites (★1 à ★10) au lieu de 5; les améliorations déjà faites sont converties. Rééquilibrage : le chapeau et la cape de mage, le talent Patience, le bonus Sablier et la hache ralentissent (ou accélèrent) le monstre d'un pourcentage plutôt que de secondes. Les secondes ajoutées étaient bien plus fortes que l'armure, le blocage et l'esquive; maintenant, tout protège à peu près autant. Le bonus Pieds légers passe à +15 % d'esquive.
+
 ## 0.30.0
 
 Combat de maths : voici Mélusine, la sorcière! Chaque monstre vaincu laisse un ingrédient de sa région (feuille enchantée dans la forêt, bave de crapaud dans le marais, flocon éternel dans les montagnes…). Mélusine les fait bouillir dans son chaudron pour améliorer ton casque, ta cape et ton bouclier, jusqu'à 5 étoiles. Chaque amélioration demande plusieurs ingrédients différents : il faut explorer toutes les régions! Attention : l'équipement est moins fort au départ, c'est en l'améliorant qu'il devient puissant.
