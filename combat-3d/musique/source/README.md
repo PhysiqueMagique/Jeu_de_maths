@@ -16,3 +16,4 @@ Ensuite : `ffmpeg -i combat_boucle.wav -af volume=1.6 -c:a libvorbis -q:a 4 comb
 Boucles des pages (0.22.0) : `accueil` (do majeur, 96 bpm, 24 mesures, volume 1.8), `vestiaire` (sol majeur, 100 bpm, 24 mesures, 1.7),
 `forge` (la mineur, 116 bpm, 16 mesures, enclume = triangle + agogo, 2.2), `talents` (mi mineur, 76 bpm, 16 mesures, nappes et célesta, 1.3).
 `magasin` (fa majeur, 120 bpm, 24 mesures, marimba, clarinette, basson, volume 2.0) en 0.23.0.
+`sorciere` (ré mineur harmonique, 88 bpm, 16 mesures, basson, pizzicati, célesta, chœur, volume 2.1) en 0.30.0.

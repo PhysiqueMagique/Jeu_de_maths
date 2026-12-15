@@ -22,6 +22,12 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Vestiaire** : choisir le guerrier ou le mage (grandes cartes) et équiper les objets qu'on possède.
 - **Magasin** (0.23.0) : Crapaudin, grenouille marchande (`q_Big_Frog`) derrière son comptoir; rayons (armes, boucliers et livres, chapeaux et casques, capes),
   l'objet choisi tourne sur le comptoir, une réplique amusante par objet (`PARLE`), achat en 2 clics (l'objet est aussitôt équipé). Pièces : cuivre, argent, or (100 pour 1).
+- **La sorcière Mélusine** (0.30.0, onglet « Sorcière ») : chaque monstre laisse l'ingrédient de sa région (`MATERIAUX`, `MATERIAU_REGION`; 1 ou 2, boss 3 à 5),
+  affiché après la victoire et dans le bilan de l'aventure; les cartes du choix de chemin montrent l'ingrédient de chaque région.
+  Équipement (casques, capes, boucliers, livre) affaibli à 40 % de ses anciennes valeurs, puis +24 % par amélioration (★ à ★★★★★, 164 % au maximum).
+  Chaque objet a une piste de 5 ingrédients (`PISTES_EQUIP`) du plus commun au plus rare; recettes (`RECETTES`) : ★ 4 + 2, ★★ 8 + 5 + 2, ★★★ 12 + 10 + 6 (monde 1),
+  ★★★★ 10 + 6 (monde 2), ★★★★★ 12 + 5 (monde 3). Hutte : chaudrons qui bouillonnent, étagères de potions, louche qui tourne; animation : les ingrédients volent
+  dans le chaudron, l'objet plonge, bouillonne, puis ressort en brillant. Sauvegarde : `jeu.materiaux`, `jeu.amelio`. Musique `sorciere`.
 - **Économie** (0.29.0) : petite au niveau 1, puis forte montée par niveau d'aventure pour qu'il faille vraiment monter.
   Coffre `10 + 1,5 × combat` cuivre (boss `40 + 5 × combat`) × `MULT_OR` (1,75 ^ (niveau − 1)) × (1 + Pluie de pièces + Fortune) : environ 8 argent par aventure complète au niveau 1, 7 or au niveau 9.
   XP : `(2 + combat)` (× 3 si boss) × `MULT_XP` (1,6 ^ (niveau − 1)) × (1 + Sagesse) : environ 370 XP au niveau 1.

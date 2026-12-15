@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.30.0
+
+Combat de maths : voici Mélusine, la sorcière! Chaque monstre vaincu laisse un ingrédient de sa région (feuille enchantée dans la forêt, bave de crapaud dans le marais, flocon éternel dans les montagnes…). Mélusine les fait bouillir dans son chaudron pour améliorer ton casque, ta cape et ton bouclier, jusqu'à 5 étoiles. Chaque amélioration demande plusieurs ingrédients différents : il faut explorer toutes les régions! Attention : l'équipement est moins fort au départ, c'est en l'améliorant qu'il devient puissant.
+
 ## 0.29.1
 
 Combat de maths : correction d'un blocage au magasin de Crapaudin. Après un achat, il arrivait qu'on ne puisse plus changer de rayon ni choisir un autre objet.

@@ -339,9 +339,42 @@ def magasin():
         else: melodie(marimba, t, melA[b - 16], 96); melodie(clar, t, melA[b - 16], 60, -12)
     return [marimba, clar, basson, pizz, glock, bat], 120, 24
 
+# ======================= SORCIÈRE : ré mineur harmonique, 88 bpm, 16 mesures (mystérieux et espiègle) =======================
+def sorciere():
+    prog = ['Dm','Dm','Gm','A7','Dm','Bb','Gm','A7', 'Bb','F','Gm','A7','Dm','Gm',('Gm','A7'),'Dm']
+    melA = [[('D4',2),('F4',1),('A4',1),('G#4',1),('A4',1),('F4',2)], [('D4',1),('E4',1),('F4',1),('G4',1),('A4',4)],
+            [('Bb4',2),('A4',1),('G4',1),('D4',2),('G4',2)], [('A4',2),('C#5',2),('E5',2),('A4',2)],
+            [('D4',2),('F4',1),('A4',1),('G#4',1),('A4',1),('F4',2)], [('F4',1),('G4',1),('A4',1),('Bb4',1),('D5',4)],
+            [('C5',1),('Bb4',1),('A4',1),('G4',1),('Bb4',2),('G4',2)], [('A4',3),('G#4',1),('A4',4)]]
+    melB = [[('F5',2),('A5',2),('D6',4)], [('C6',2),('A5',2),('F5',4)], [('G5',2),('Bb5',2),('D6',2),('Bb5',2)], [('C#6',4),('E6',2),('A5',2)],
+            [('D6',2),('A5',1),('F5',1),('D5',4)], [('Bb5',2),('G5',2),('D5',4)], [('E5',2),('G5',2),('A5',2),('C#5',2)], [('D5',6),('R',2)]]
+    basson, pizz, celesta, choeur, nappe, cloche, bat = Piste(0, 70), Piste(1, 45), Piste(2, 8), Piste(3, 53), Piste(4, 94), Piste(5, 14), Piste(9)
+    for pp in (basson, pizz, celesta, choeur, nappe, cloche): pp.cc(0, 91, 90); pp.cc(0, 7, 100)
+    nappe.cc(0, 7, 58); choeur.cc(0, 7, 66); cloche.cc(0, 7, 52); celesta.cc(0, 7, 80); pizz.cc(0, 10, 42); celesta.cc(0, 10, 86)
+    for b, chs in enumerate(bar_chords(prog)):
+        t = b * BAR; n = len(chs)
+        for i, ch in enumerate(chs):
+            t0, L = t + i * BAR // n, BAR // n
+            r, iv = accord(ch)
+            rac = 36 + r if 36 + r >= 38 else 48 + r
+            for k in range(0, L // E, 2): pizz.note(t0 + k * E, rac + (0 if k % 4 == 0 else 7), E - 30, 84 if k == 0 else 66)
+            for h in voix(ch, 50, 64)[:3]: nappe.note(t0, h, L - 10, 52)
+            if b >= 8:
+                for h in voix(ch, 60, 72)[:3]: choeur.note(t0, h, L - 10, 50)
+            arp = voix(ch, 74, 93)
+            for k in range(L // E): celesta.note(t0 + k * E, arp[[0, 2, 1, 3, 2, 1, 3, 0][k % 8] % len(arp)], E, 48 + (10 if k == 0 else 0))
+        for k in (1, 3): bat.note(t + k * 2 * E, 75, E // 2, 38)
+        if b % 4 == 3: bat.note(t + 7 * E, 81, E, 50)
+        if b % 8 == 0: cloche.note(t, 62, BAR * 2, 60)
+    for b in range(16):
+        t = b * BAR
+        if b < 8: melodie(basson, t, melA[b], 86, 0, .8)
+        else: melodie(celesta, t, melB[b - 8], 84); melodie(basson, t, melB[b - 8], 54, -24, .8)
+    return [basson, pizz, celesta, choeur, nappe, cloche, bat], 88, 16
+
 import sys as _s
 CHOIX = _s.argv[1:] or ['combat', 'boss', 'victoire', 'defaite']
-TOUS = {'combat': combat, 'boss': boss, 'victoire': victoire, 'defaite': defaite, 'accueil': accueil, 'vestiaire': vestiaire, 'forge': forgeM, 'talents': talents, 'magasin': magasin}
+TOUS = {'combat': combat, 'boss': boss, 'victoire': victoire, 'defaite': defaite, 'accueil': accueil, 'vestiaire': vestiaire, 'forge': forgeM, 'talents': talents, 'magasin': magasin, 'sorciere': sorciere}
 for nom, f in [(n, TOUS[n]) for n in CHOIX]:
     pistes, tempo, mesures = f()
     if mesures:  # boucle jouée deux fois : on garde la 2e moitié (queue de réverb incluse) pour une boucle sans couture

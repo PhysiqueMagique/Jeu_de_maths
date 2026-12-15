@@ -230,7 +230,22 @@
   .classe-grande .ic { font-size: 2.4rem; line-height: 1.1; } .classe-grande b { font-size: 1.35rem; } .classe-grande small { color: var(--doux); font-size: .8rem; text-align: center; }
   .classe-grande.actif { border-color: var(--or); background: linear-gradient(#3a3a5a, #2d3250); box-shadow: 0 0 18px #f5c54255; }
   .objet.vers-magasin { border: 2px dashed #ffffff40; background: #ffffff08; }
-  #cadreMagasin, #cadreForge { margin-bottom: 10px; }
+  #cadreMagasin, #cadreForge, #cadreSorciere { margin-bottom: 10px; }
+  /* ---------- Hutte de la sorcière ---------- */
+  .ingredients { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+  .ligne-ingr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .ligne-ingr small { width: 100%; color: var(--doux); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
+  .ingr-inv { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: #2d3250; border: 1px solid #ffffff22; font-size: .95rem; }
+  .ingr-inv b { font-size: .85rem; } .ingr-inv.vide { opacity: .4; }
+  .objets-sorciere { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; align-content: start; }
+  .objet-sorciere { --c: #cfd6e6; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 12px; background: #2d3250; border: 2px solid transparent; }
+  .objet-sorciere.actif { border-color: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
+  .objet-sorciere b { color: var(--c); } .objet-sorciere small { color: var(--doux); font-size: .75rem; font-weight: 600; }
+  .etoiles { color: #ffd84a; letter-spacing: 2px; } .etoiles i { color: #ffffff40; font-style: normal; }
+  .recette { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
+  .ingr { display: inline-flex; gap: 4px; align-items: center; padding: 2px 9px; border-radius: 99px; background: #6ee07a22; border: 1px solid #6ee07a66; font-size: .85rem; }
+  .ingr.manque { background: #ff6a6a1a; border-color: #ff6a6a66; } .ingr.manque b { color: #ff8a8a; }
+  #vueSorciere .principal.ameliorer { background: linear-gradient(#9a5ad0, #6a2aa0); }
   .panneau-bas .tete-panneau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
   .panneau-bas .tete-panneau h2 { margin: 0; } .panneau-bas .tete-panneau .tresor { margin: 0; }
   .forge-bas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: end; }
@@ -352,7 +367,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletTalents">Talents</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -464,6 +479,19 @@
     </div>
   </section>
 
+  <section class="vue" id="vueSorciere" hidden>
+    <div id="cadreSorciere"></div>
+    <div class="carte panneau-bas panneau-sorciere">
+      <div class="tete-panneau"><h2>🧪 La hutte de Mélusine</h2></div>
+      <p class="expl">Chaque monstre laisse un ingrédient de sa région. Mélusine les fait bouillir pour rendre ton casque, ta cape et ton bouclier plus forts (jusqu’à ★★★★★). Explore toutes les régions!</p>
+      <div class="ingredients" id="ingredients"></div>
+      <div class="forge-bas">
+        <div class="objets-sorciere" id="objetsSorciere"></div>
+        <div class="forge-action"><div class="details-forge" id="detailsSorciere"></div><button class="principal ameliorer" id="preparer">🧪 Préparer la potion</button></div>
+      </div>
+    </div>
+  </section>
+
   <section class="vue" id="vueTalents" hidden>
     <div class="haut-vest">
       <div id="cadreTalents"></div>
@@ -567,11 +595,60 @@ const ENCHANT = {
   },
 };
 const ARMES = ['1H_Sword', '1H_Axe', '1H_Crossbow', '2H_Staff'];
+// Ingrédients de la sorcière : un par région, laissés par les monstres de cette région
+const MATERIAUX = {
+  feuille: { nom: 'Feuille enchantée', icone: '🍃', couleur: 0x6ee07a, region: 'foret' },
+  os: { nom: 'Vieil os', icone: '🦴', couleur: 0xf0ead8, region: 'cimetiere' },
+  bave: { nom: 'Bave de crapaud', icone: '🫧', couleur: 0x9ad86a, region: 'marais' },
+  flocon: { nom: 'Flocon éternel', icone: '❄️', couleur: 0xbfe8ff, region: 'neige' },
+  spore: { nom: 'Spore lumineuse', icone: '🍄', couleur: 0xff7ad8, region: 'champignons' },
+  plume: { nom: 'Plume de perroquet', icone: '🪶', couleur: 0x4ad0ff, region: 'jungle' },
+  dard: { nom: 'Dard de scorpion', icone: '🦂', couleur: 0xe8c060, region: 'desert' },
+  braise: { nom: 'Braise vive', icone: '🔥', couleur: 0xff6a1a, region: 'volcan' },
+  rune: { nom: 'Pierre runique', icone: '🪨', couleur: 0xc8a060, region: 'ruines' },
+  ombre: { nom: 'Essence d’ombre', icone: '🌑', couleur: 0x8a5aff, region: 'citadelle' },
+  erable: { nom: 'Feuille d’érable', icone: '🍁', couleur: 0xe06020, region: 'automne' },
+  cristal: { nom: 'Cristal bleu', icone: '💎', couleur: 0x7ad8ff, region: 'cristaux' },
+  coton: { nom: 'Coton de nuage', icone: '☁️', couleur: 0xffffff, region: 'nuages' },
+  fiole: { nom: 'Goutte toxique', icone: '🧪', couleur: 0xa0ff40, region: 'toxique' },
+  chaos: { nom: 'Cœur de lave', icone: '🌋', couleur: 0xff3030, region: 'faille' },
+  couronne: { nom: 'Fragment de couronne', icone: '👑', couleur: 0xffd040, region: 'trone' },
+  etoile: { nom: 'Poussière d’étoile', icone: '⭐', couleur: 0xfff0a0, region: 'etoiles' },
+  obsid: { nom: 'Éclat d’obsidienne', icone: '🖤', couleur: 0x5a4a6a, region: 'obsidienne' },
+};
+const MATERIAU_REGION = Object.fromEntries(Object.entries(MATERIAUX).map(([id, m]) => [m.region, id]));
+// Chaque objet a sa « piste » de 5 ingrédients, du plus commun (régions toujours visitées) au plus rare (mondes 2 et 3)
+const PISTES_EQUIP = {
+  Knight_Helmet: ['os', 'flocon', 'braise', 'rune', 'obsid'],       Mage_Hat: ['feuille', 'bave', 'spore', 'cristal', 'etoile'],
+  Barbarian_Hat: ['os', 'flocon', 'dard', 'erable', 'chaos'],        Knight_Cape: ['feuille', 'flocon', 'plume', 'coton', 'etoile'],
+  Mage_Cape: ['feuille', 'bave', 'spore', 'fiole', 'etoile'],        Rogue_Cape: ['feuille', 'bave', 'plume', 'ombre', 'obsid'],
+  Barbarian_Cape: ['os', 'flocon', 'braise', 'erable', 'couronne'],  Round_Shield: ['os', 'bave', 'dard', 'rune', 'obsid'],
+  Barbarian_Round_Shield: ['feuille', 'flocon', 'plume', 'erable', 'chaos'], Badge_Shield: ['os', 'flocon', 'braise', 'cristal', 'couronne'],
+  Spike_Shield: ['os', 'bave', 'dard', 'fiole', 'chaos'],            Spellbook_open: ['feuille', 'bave', 'spore', 'ombre', 'etoile'],
+};
+const AMELIO_MAX = 5;
+// quantités par rang : [indice dans la piste, nombre]; rangs 1 à 3 avec le monde 1, rang 4 avec le monde 2, rang 5 avec le monde 3
+const RECETTES = [[[0, 4], [1, 2]], [[0, 8], [1, 5], [2, 2]], [[0, 12], [1, 10], [2, 6]], [[2, 10], [3, 6]], [[3, 12], [4, 5]]];
+const recette = (id, r) => RECETTES[r].map(([i, n]) => [PISTES_EQUIP[id][i], n]); // pour passer du rang r au rang r + 1
+const amelio = id => (etat.amelio && etat.amelio[id]) || 0;
+const STATS_EQUIP = ['armure', 'bloc', 'esquive', 'temps', 'bonusSort', 'degats', 'pv', 'riposte'];
+function statEquip(k, v) { // équipement affaibli au départ (40 %), puis +24 % de la valeur d'origine par rang (164 % au rang 5)
+  if (k === 'armure' || k === 'bloc' || k === 'esquive') return Math.round(v * 100) / 100;
+  if (k === 'temps') return Math.round(v * 10) / 10;
+  return Math.max(1, Math.round(v));
+}
 const degatsArme = (id, r) => Math.round(ENCHANT.degats[r] * (OBJETS[id].multDeg || 1));
 const RANG_MAX = ENCHANT.couts.length;
 const rang = id => (etat.enchant && etat.enchant[id]) || 0;
-function obj(id) { // l'objet avec son enchantement
-  const o = OBJETS[id]; if (!o) return {}; if (!o.ench) return o;
+function obj(id) { // l'objet avec son enchantement (armes) ou ses améliorations de la sorcière (équipement)
+  const o = OBJETS[id]; if (!o) return {};
+  if (PISTES_EQUIP[id]) {
+    const r = amelio(id), f = .4 + .24 * r, x = Object.assign({}, o, { nom: o.nom + (r ? ' ' + '★'.repeat(r) : ''), amelio: r });
+    for (const k of STATS_EQUIP) if (o[k]) x[k] = statEquip(k, o[k] * f);
+    if (r) { x.brille = MATERIAUX[PISTES_EQUIP[id][r - 1]].couleur; x.brilleI = .15 * r; }
+    return x;
+  }
+  if (!o.ench) return o;
   const r = rang(id), v = ENCHANT.visuels[id][r];
   return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: degatsArme(id, r), niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .03 * Math.min(r, 10), etincelles: r >= 4 && !o.magie });
 }
@@ -666,7 +743,7 @@ if (banque.version < 6) { // version 6 : 4 armes de base améliorables; les arme
   }
   banque.version = 6; enregistrerBanque();
 }
-const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {} });
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {} });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
   for (const k of Object.keys(etat)) delete etat[k];
@@ -674,6 +751,8 @@ function chargerEtat(d) {
   for (const id of PARTIE_NEUVE().possede) if (!etat.possede.includes(id)) etat.possede.push(id);
   if (!etat.enchant || typeof etat.enchant !== 'object') etat.enchant = {};
   if (!etat.talents || typeof etat.talents !== 'object') etat.talents = {};
+  if (!etat.materiaux || typeof etat.materiaux !== 'object') etat.materiaux = {};
+  if (!etat.amelio || typeof etat.amelio !== 'object') etat.amelio = {};
   for (const [id, c] of Object.entries(CLASSES)) if (!c.verrou) {
     etat.equip[id] = Object.assign({}, c.base, etat.equip[id] || {});
     for (const k of Object.keys(EMPLACEMENTS)) if (!etat.possede.includes(etat.equip[id][k]) || !EMPLACEMENTS[k].ids.includes(etat.equip[id][k])) etat.equip[id][k] = c.base[k];
@@ -1207,6 +1286,7 @@ function porter(ac, emplacement, os, id) {
   const o = obj(id), p = garderobe[o.base || id].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
+  if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
   ac.racine.getObjectByName(os).add(p); ac.pieces[emplacement] = p;
 }
 function jouer(ac, nom, { une = false, fondu = .18, vitesse = 1 } = {}) {
@@ -1822,6 +1902,13 @@ async function victoire() {
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
     const ph = torse(heros).add(new THREE.Vector3(0, .9, 0));
     pause(.5).then(() => { texte(ph, '+' + gainXp + ' XP', '#c9a8ff', mCourant.boss); afficherXp(); });
+    const mid = MATERIAU_REGION[regionId];
+    if (mid) { // ingrédient de la région pour la sorcière
+      const M = MATERIAUX[mid], nb = mCourant.boss ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .35 ? 1 : 0);
+      etat.materiaux[mid] = (etat.materiaux[mid] || 0) + nb; matAventure[mid] = (matAventure[mid] || 0) + nb; sauver();
+      const pm = monstre.racine.position.clone();
+      pause(1.1).then(() => { texte(pm.add(new THREE.Vector3(-.4, .55, .8)), '+' + nb + ' ' + M.icone + ' ' + M.nom, '#' + new THREE.Color(M.couleur).getHexString(), mCourant.boss); son('bulle'); });
+    }
     if (s.regen && pvH > 0 && pvH < s.pvMax) { const g = Math.min(s.regen, s.pvMax - pvH); pvH += g; pause(1).then(() => texte(ph.clone().add(new THREE.Vector3(0, -.4, 0)), '+' + g + ' PV', '#8affb8')); }
   }
   majBarres();
@@ -1839,7 +1926,7 @@ async function victoire() {
 }
 
 // ---------- Coffre au trésor et pièces d'or ----------
-let xpAventure = 0, orAventure = 0, orCible = 0, attenteSuite = false, jetonCoffre = 0, coffreObj = null;
+let matAventure = {}, xpAventure = 0, orAventure = 0, orCible = 0, attenteSuite = false, jetonCoffre = 0, coffreObj = null;
 const piecesVol = [];
 function afficherXp() { $('xpAv').textContent = xpAventure; }
 function afficherOr(saut) { $('monnaie').innerHTML = htmlArgent(orAventure); if (saut) { const b = $('bourse'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); } }
@@ -1891,6 +1978,9 @@ const metal = (t, base, gain, duree = 1, rev = .5) => [1, 2.76, 5.4, 8.93].forEa
 const boum = (t, gain, duree = .5, f = 110) => { ton(t, duree, { f, f2: 32, gain }); bruit(t, duree * 1.2, { type: 'lowpass', f: 1400, f2: 120, gain: gain * .6, rev: .3 }); };
 const souffle = (t, duree, f1, f2, gain) => bruit(t, duree, { f: f1, f2, q: 1.2, gain, attaque: duree * .35 });
 const SONS = {
+  bulle: t => { for (let i = 0; i < 3; i++) ton(t + i * .07, .09, { type: 'sine', f: 380 + Math.random() * 300, f2: 900 + Math.random() * 400, gain: .07 }); },
+  potion: t => { for (let i = 0; i < 9; i++) ton(t + i * .05, .3, { type: 'triangle', f: 600 * 2 ** (i / 6), gain: .045 }); bruit(t, .6, { f: 3000, f2: 8000, gain: .06 }); },
+  chaudron: (t, d = 1.4) => { bruit(t, d, { f: 220, f2: 520, gain: .3 }); for (let i = 0; i < 10; i++) ton(t + Math.random() * d, .08, { type: 'sine', f: 200 + Math.random() * 200, f2: 500 + Math.random() * 300, gain: .06 }); },
   piece: t => { for (const [f, d] of [[1900 + Math.random() * 300, 0], [2800 + Math.random() * 300, .04]]) ton(t + d, .25, { type: 'triangle', f, gain: .08 }); },
   coffre: t => { ton(t, .3, { type: 'sawtooth', f: 140, f2: 320, gain: .1, filtre: 1800 }); bruit(t, .25, { f: 600, f2: 300, gain: .35 }); },
   erreur: t => { ton(t, .16, { type: 'square', f: 330, gain: .04, filtre: 1200 }); ton(t + .14, .22, { type: 'square', f: 247, gain: .04, filtre: 1200 }); },
@@ -1928,8 +2018,8 @@ function son(type, ...args) {
   try { SONS[type](audio.currentTime + .01, ...args); } catch {}
 }
 // --- Musique ---
-const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents'].map(n => [n, 'musique/' + n + '.ogg']));
-const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents' };
+const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere'].map(n => [n, 'musique/' + n + '.ogg']));
+const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', sorciere: 'sorciere' };
 const tampons = {};
 function tampon(nom) {
   if (!tampons[nom] && initAudio()) tampons[nom] = fetch(MUSIQUES[nom]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -2150,7 +2240,7 @@ function montrerChemins(ids) {
     bt.innerHTML = '<div class="ciel"><span></span></div><b></b><small></small>';
     bt.querySelector('.ciel').style.background = 'linear-gradient(' + T.ciel[0] + ',' + T.ciel[1] + ' 60%,' + '#' + T.sol.toString(16).padStart(6, '0') + ' 60%)';
     bt.querySelector('span').textContent = (i + 1);
-    bt.querySelector('b').textContent = R.nom; bt.querySelector('small').textContent = R.desc;
+    bt.querySelector('b').textContent = R.nom; bt.querySelector('small').textContent = R.desc + (MATERIAU_REGION[id] ? ' · Ingrédient : ' + MATERIAUX[MATERIAU_REGION[id]].icone + ' ' + MATERIAUX[MATERIAU_REGION[id]].nom : '');
     bt.onclick = () => choisirChemin(id);
     box.appendChild(bt);
   });
@@ -2185,9 +2275,10 @@ async function defaite() {
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
   montrerMessage('<b>Défaite…</b><br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
-    '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
+    '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' + texteIngredients() + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
     [['Recommencer', nouvelleAventure, true], ['Retour au vestiaire', () => afficherVue('vestiaire')]]);
 }
+const texteIngredients = () => { const l = Object.entries(matAventure).map(([id, n]) => n + ' ' + MATERIAUX[id].icone); return l.length ? '<br>Ingrédients pour la sorcière : ' + l.join(' · ') : ''; };
 function victoireFinale() {
   journal.push('victoireFinale ' + combat);
   fini = true; enCours = false; phase = 'pause';
@@ -2202,7 +2293,7 @@ function victoireFinale() {
   if (aDebloquer) boutons.push(['Voir les talents', () => afficherVue('talents'), true]);
   boutons.push(['Rejouer ce niveau', nouvelleAventure, !suivant && !aDebloquer], ['Retour au vestiaire', () => afficherVue('vestiaire')]);
   montrerMessage('<b>🏆 Aventure réussie!</b><br>Tu as vaincu tous les boss ' + (n => n.startsWith('Les ') ? 'des ' + n.slice(4) : n.startsWith('Le ') ? 'du ' + n.slice(3) : 'de ' + n)(MONDES[mondeDe(L)].nom) + ' (niveau ' + L + ').' +
-    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' +
+    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' + texteIngredients() +
     '<br>Dans ta bourse : ' + texteArgent(etat.cuivre) +
     (nouveau ? '<br><br><b>Niveau ' + (L + 1) + ' débloqué!</b>' + (L + 1 === 5 || L + 1 === 10 ? ' Un nouveau monde t’attend : ' + MONDES[mondeDe(L + 1)].nom + '!' : '') : '') + (suivant ? '<br>Prêt pour le niveau ' + (L + 1) + '?' : aDebloquer ? '<br><br>Débloque le niveau ' + (L + 1) + ' dans les talents pour aller plus loin!' : '<br><br>Tu as terminé le niveau le plus difficile. Bravo, héros!'),
     boutons);
@@ -2240,7 +2331,7 @@ async function arriveeBoss() { // le boss tombe du ciel
 async function nouvelleAventure() {
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs();
-  enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; afficherOr(false); afficherXp();
+  enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
   if (M_ > 1) { fini = true; try { await assurer(modelesRegion(dep)); } catch {} if (!enCours || mode !== 'aventure') return; }
@@ -2707,6 +2798,7 @@ function pieceSeule(id) { // une arme posée, avec son enchantement
   const o = obj(id), p = garderobe[o.base || id].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
+  if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
   const g = new THREE.Group(); g.add(p);
   const b = new THREE.Box3().setFromObject(p), c = b.getCenter(new THREE.Vector3()); p.position.sub(c); // centrée
   g.userData.taille = b.getSize(new THREE.Vector3()); return g;
@@ -3025,6 +3117,233 @@ function quitterAventure() {
   $('choixBonus').classList.remove('visible'); bonusProposes = null; if (finBonus) { const r = finBonus; finBonus = null; r(); }
   if (phase === 'fontaine' || fontaineObj) terminerFontaine(); phase = 'combat';
 }
+// ================= La hutte de Mélusine (sorcière : améliore l'équipement avec les ingrédients des régions) =================
+VUES.sorciere = { pos: new THREE.Vector3(-.2, 2.55, 7.4), cible: new THREE.Vector3(.1, 1.45, 0) };
+const CHAUDRON = new THREE.Vector3(-.2, 0, .55), HAUT_CHAUDRON = .78;
+let hutte = null, objetSorciere = null, sorciereOccupee = false, sorciereAConfirmer = false;
+const MELUSINE = {
+  salut: ['Hé hé hé! Bienvenue dans ma hutte, petit héros. Ne touche pas au chaudron… sauf si tu veux devenir une grenouille. Demande à Crapaudin!',
+    'Ah, te voilà! Mes chaudrons bouillonnent d’impatience. Surtout celui de gauche. Il a toujours faim.',
+    'Mélusine, sorcière diplômée! Enfin… presque. J’ai raté l’examen de balai trois fois.',
+    'Chut! Ma soupe aux limaces est presque prête. Tu en veux? Non? Tant pis, plus pour moi.',
+    'Apporte-moi des ingrédients des quatre coins du royaume, et je rendrai ton équipement magique! Hé hé hé!'],
+  tete: ['Un chapeau! Je vais y ajouter une pincée de magie. Et peut-être une plume. Ou une araignée.', 'Ta tête sera bien protégée. Ton cerveau aussi, pour les calculs!'],
+  cape: ['Une cape! Après un bain de potion, elle sera plus douce qu’une chauve-souris.', 'Ooh, une cape! J’en avais une comme ça… avant que mon chat la mange.'],
+  gauche: ['Un bouclier! Les monstres vont rebondir dessus comme des balles.', 'Hmm, du solide. Un peu de potion, et même un dragon s’y cassera les dents.'],
+  Spellbook_open: ['Un livre de sorts! Attention, il mord quand il a faim. Le mien a mangé mes lunettes.'],
+  manque: ['Il me manque des ingrédients! Va combattre les monstres des bons endroits du royaume.', 'Mon chaudron a encore faim! Reviens avec les ingrédients… et essuie tes bottes.'],
+  confirmer: 'Tout ça dans le chaudron? Bloup bloup! On y va?',
+  fini: ['Bloup! Ça a marché! Regarde comme ça brille!', 'Abracadabra… et un peu de bave de crapaud. Et voilà!', 'Hé hé hé! Encore plus magique! Je suis vraiment douée.',
+    'Parfait! Bon, il sent un peu le champignon, mais il est plus fort!'],
+  max: 'Il est au maximum de sa magie! Même mon chat noir est jaloux.',
+  aucun: 'Tu n’as rien à améliorer! Achète un casque, une cape ou un bouclier chez Crapaudin, puis reviens me voir.',
+};
+const equipAmeliorable = () => Object.keys(PISTES_EQUIP).filter(id => etat.possede.includes(id));
+function chaudron(g, x, z, r, couleur) { // marmite noire sur trois pattes, avec son liquide qui brille
+  const fonte = new THREE.MeshStandardMaterial({ color: 0x1c1a22, roughness: .5, metalness: .6 });
+  const profilPot = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI * .62; profilPot.push(new THREE.Vector2(r * (.55 + .45 * Math.sin(a + .5)), r * (.1 + 1.0 * i / 10))); }
+  const pot = new THREE.Mesh(new THREE.LatheGeometry(profilPot, 20), fonte); pot.position.set(x, r * .25, z); pot.castShadow = true; g.add(pot);
+  const fond = new THREE.Mesh(new THREE.CircleGeometry(r * .6, 20), fonte); fond.rotation.x = -Math.PI / 2; fond.position.set(x, r * .36, z); g.add(fond);
+  const bord = new THREE.Mesh(new THREE.TorusGeometry(r * .93, r * .07, 8, 24), fonte); bord.rotation.x = Math.PI / 2; bord.position.set(x, r * 1.35, z); g.add(bord);
+  for (let i = 0; i < 3; i++) { const a = i * 2.1, p = new THREE.Mesh(new THREE.CylinderGeometry(r * .06, r * .04, r * .35, 6), fonte); p.position.set(x + Math.cos(a) * r * .55, r * .17, z + Math.sin(a) * r * .55); g.add(p); }
+  const liquide = new THREE.Mesh(new THREE.CircleGeometry(r * .88, 24), new THREE.MeshStandardMaterial({ color: couleur, emissive: couleur, emissiveIntensity: 1.1, roughness: .2 }));
+  liquide.rotation.x = -Math.PI / 2; liquide.position.set(x, r * 1.25, z); g.add(liquide);
+  const braises = new THREE.Mesh(new THREE.CylinderGeometry(r * .6, r * .7, .06, 12), new THREE.MeshStandardMaterial({ color: 0x401000, emissive: 0xff5a10, emissiveIntensity: 1.4 }));
+  braises.position.set(x, .03, z); g.add(braises);
+  return { liquide, x, z, r, y: r * 1.25, couleur: new THREE.Color(couleur), base: new THREE.Color(couleur) };
+}
+function construireHutte() {
+  if (hutte) return hutte;
+  const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x3e2c3a, roughness: .9 }), boisC = new THREE.MeshStandardMaterial({ color: 0x5a3e4a, roughness: .85 });
+  // murs en arc de cercle et plancher
+  const mur = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 7, 40, 1, true, Math.PI * .5, Math.PI), new THREE.MeshStandardMaterial({ color: 0x2e2236, roughness: .95, side: THREE.DoubleSide }));
+  mur.position.set(0, 3.4, 2.2); mur.receiveShadow = true; g.add(mur);
+  for (let i = 0; i < 18; i++) { const a = Math.PI * .5 + (i + .5) / 18 * Math.PI, p = new THREE.Mesh(new THREE.BoxGeometry(.08, 7, .08), boisC); p.position.set(Math.sin(a) * 6.92, 3.4, 2.2 + Math.cos(a) * 6.92); g.add(p); }
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(7.4, 40), new THREE.MeshStandardMaterial({ color: 0x3a2a30, roughness: .95 })); sol.rotation.x = -Math.PI / 2; sol.position.set(0, .015, 2.2); sol.receiveShadow = true; g.add(sol);
+  const tapis = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshStandardMaterial({ color: 0x5a2a6a, roughness: 1 })); tapis.rotation.x = -Math.PI / 2; tapis.position.set(CHAUDRON.x, .025, CHAUDRON.z); tapis.receiveShadow = true; g.add(tapis);
+  // étagères de potions
+  const bouteilles = [];
+  for (const [x, z, ry] of [[-2.9, -3.2, .35], [2.6, -3.4, -.3]]) for (const y of [1.3, 2.1]) {
+    const et = new THREE.Mesh(new THREE.BoxGeometry(1.8, .07, .4), bois); et.position.set(x, y, z); et.rotation.y = ry; g.add(et);
+    for (let k = 0; k < 5; k++) {
+      const c = [0xff5ad0, 0x7ad8ff, 0xa0ff40, 0xffd040, 0xb070ff, 0xff6a3a][(k + Math.round(y * 3)) % 6], h = .14 + Math.random() * .12, dx = -.7 + k * .35;
+      const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .7, transparent: true, opacity: .85, roughness: .15 });
+      const b = new THREE.Mesh(k % 2 ? new THREE.SphereGeometry(h * .6, 10, 8) : new THREE.CylinderGeometry(h * .35, h * .4, h, 10), m);
+      b.position.set(x + dx * Math.cos(ry), y + .04 + h * .5, z - dx * Math.sin(ry)); g.add(b); bouteilles.push(b);
+    }
+  }
+  // herbes et ail suspendus
+  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.08, .35, 6), new THREE.MeshStandardMaterial({ color: i % 3 ? 0x4a8a3a : 0xd8d0b8, roughness: .9 })); c.rotation.x = Math.PI; c.position.set(-3.2 + i * .8, 3.5 + Math.sin(i) * .15, -2.4 - Math.cos(i) * .3); g.add(c); }
+  // bougies
+  const bougies = [];
+  for (const [x, z] of [[-1.6, -.3], [1.9, -.1], [-3.2, .8], [3.3, .9]]) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .3 + Math.random() * .2, 8), new THREE.MeshStandardMaterial({ color: 0xf0e8d0, roughness: .7 }));
+    b.position.set(x, b.geometry.parameters.height / 2, z); g.add(b);
+    const f = sprite(TEX_LUEUR, 0xffc070, .16); f.position.set(x, b.geometry.parameters.height + .05, z); g.add(f); bougies.push(f);
+  }
+  // les chaudrons
+  const grand = chaudron(g, CHAUDRON.x, CHAUDRON.z, .62, 0x6aff7a);
+  const petits = [chaudron(g, -2.35, -1.2, .36, 0xff5ad0), chaudron(g, 2.25, -1.5, .32, 0x5ab8ff)];
+  const louche = new THREE.Group(), manche = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .8 }));
+  manche.position.y = .55; louche.add(manche); louche.rotation.z = .35; louche.position.set(CHAUDRON.x, grand.y - .05, CHAUDRON.z); g.add(louche);
+  // la sorcière : la mage, verdâtre, avec chapeau et cape violets
+  const s = creerActeur('Mage'); s.P = P_HEROS;
+  s.racine.traverse(o => { if (o.isMesh && o.material.color) o.material.color.lerp(new THREE.Color(0x6ac85a), .5); });
+  for (const [k, os, id, c] of [['tete', 'head', 'Mage_Hat', 0x3a1a5a], ['cape', 'chest', 'Mage_Cape', 0x2a1a3a]]) if (garderobe[id]) {
+    const p = garderobe[id].clone(true); materiauxPropres(p); p.traverse(x => { if (x.isMesh) x.material.color.lerp(new THREE.Color(c), .7); });
+    s.racine.getObjectByName(os).add(p);
+  }
+  s.racine.position.set(1.35, 0, -.25); s.racine.rotation.y = -.55; g.add(s.racine); jouer(s, 'Idle');
+  const lum = new THREE.PointLight(0x6aff7a, 10, 6, 1.6); lum.position.set(CHAUDRON.x, 1.4, CHAUDRON.z); g.add(lum);
+  const lumAmb = new THREE.PointLight(0xb070ff, 5, 9, 1.4); lumAmb.position.set(0, 3.2, -1); g.add(lumAmb);
+  hutte = { g, s, grand, petits, louche, lum, bouteilles, bougies, objet: null };
+  return hutte;
+}
+function poserObjetSorciere() {
+  if (hutte.objet) { hutte.g.remove(hutte.objet); hutte.objet = null; }
+  if (!objetSorciere || !garderobe[objetSorciere]) return;
+  const o = pieceSeule(objetSorciere), t = o.userData.taille; o.scale.setScalar(.75 / Math.max(t.x, t.y, t.z));
+  o.position.set(CHAUDRON.x, 2.0, CHAUDRON.z); o.userData.flotte = true; hutte.objet = o; hutte.g.add(o);
+}
+function entrerHutte() {
+  construireHutte(); scene.add(hutte.g); sorciereAConfirmer = false; sorciereOccupee = false;
+  const l = equipAmeliorable(); if (!l.includes(objetSorciere)) objetSorciere = l[0] || null;
+  poserObjetSorciere(); $('nomPnj').textContent = 'Mélusine';
+  dire(l.length ? choisirIn(MELUSINE.salut) : MELUSINE.aucun); afficherSorciere();
+}
+function quitterHutte() { if (hutte) scene.remove(hutte.g); }
+function animerHutte(dt) {
+  if (!hutte || !hutte.g.parent) return;
+  hutte.s.mixer.update(dt);
+  const G = hutte.grand, ag = sorciereOccupee ? 3 : 1;
+  hutte.lum.color.copy(G.couleur); hutte.lum.intensity = 9 + Math.sin(maintenant * 5) * 1.5 + Math.random() * 1.5 * ag;
+  G.liquide.material.color.copy(G.couleur); G.liquide.material.emissive.copy(G.couleur);
+  hutte.louche.rotation.y = maintenant * 1.2; hutte.louche.position.set(CHAUDRON.x + Math.cos(maintenant * 1.2) * .25, G.y - .05, CHAUDRON.z + Math.sin(maintenant * 1.2) * .25);
+  for (const C of [G, ...hutte.petits]) { // bulles et vapeur
+    if (Math.random() < dt * (C === G ? 14 * ag : 5)) {
+      const a = Math.random() * 6.3, rr = Math.random() * C.r * .75;
+      flamme(new THREE.Vector3(C.x + Math.cos(a) * rr, C.y + .02, C.z + Math.sin(a) * rr), { v: new THREE.Vector3(0, .25 + Math.random() * .3, 0), taille: .06 + Math.random() * .08 * C.r, vie: .6, couleurs: [0xffffff, C.couleur.getHex(), C.couleur.getHex()], monte: .2 });
+    }
+    if (Math.random() < dt * (C === G ? 2.5 * ag : 1)) flamme(new THREE.Vector3(C.x, C.y + .2, C.z).add(aleaDir(.15)), { v: new THREE.Vector3(0, .5, 0), taille: .35 * C.r * 2, vie: 1.6, couleurs: [0x8a7a9a, 0x5a4a6a, 0x3a2a4a], monte: .2, fumee: true });
+  }
+  for (const f of hutte.bougies) f.scale.setScalar(.14 + Math.sin(maintenant * 11 + f.position.x * 5) * .02 + Math.random() * .015);
+  const o = hutte.objet;
+  if (o && o.userData.flotte) {
+    o.position.y = 2.0 + Math.sin(maintenant * 1.7) * .07; o.rotation.y += dt * .8;
+    const r = amelio(objetSorciere);
+    if (r && Math.random() < dt * (3 + 2 * r)) { const c = obj(objetSorciere).brille; flamme(o.position.clone().add(aleaDir(.3)), { v: aleaDir(.2).setY(.3), taille: .06, vie: .7, couleurs: [0xffffff, c, c], monte: .3 }); }
+  }
+}
+const nb = id => (etat.materiaux && etat.materiaux[id]) || 0;
+function htmlIngredient(id, besoin) {
+  const M = MATERIAUX[id], n = nb(id), manque = besoin && n < besoin;
+  return '<span class="ingr' + (manque ? ' manque' : '') + '" title="' + M.nom + ' — ' + REGIONS[M.region].nom + '">' + M.icone + ' ' + M.nom + ' <b>' + (besoin ? n + '/' + besoin : n) + '</b></span>';
+}
+function afficherSorciere() {
+  // inventaire des ingrédients, par monde
+  const inv = $('ingredients'); inv.innerHTML = '';
+  for (const m of [1, 2, 3]) {
+    const ligne = document.createElement('div'); ligne.className = 'ligne-ingr';
+    ligne.innerHTML = '<small>' + MONDES[m].nom + '</small>';
+    for (const [id, M] of Object.entries(MATERIAUX)) if ((REGIONS[M.region].monde || 1) === m) {
+      const b = document.createElement('button'); b.className = 'ingr-inv' + (nb(id) ? '' : ' vide');
+      b.innerHTML = '<span>' + M.icone + '</span><b>' + nb(id) + '</b>'; b.title = M.nom;
+      b.onclick = () => dire(M.icone + ' ' + M.nom + ' : on en trouve en battant les monstres de « ' + REGIONS[M.region].nom + ' »' + (m > 1 ? ' (aventure niveau ' + (m === 2 ? 5 : 10) + ' et plus)' : '') + '. Tu en as ' + nb(id) + '.');
+      ligne.appendChild(b);
+    }
+    inv.appendChild(ligne);
+  }
+  // les objets à améliorer
+  const box = $('objetsSorciere'); box.innerHTML = '';
+  const l = equipAmeliorable();
+  if (!l.length) box.innerHTML = '<p class="expl">Tu n’as encore ni casque, ni cape, ni bouclier. Va voir Crapaudin au magasin!</p>';
+  for (const id of l) {
+    const o = obj(id), r = amelio(id), carte = document.createElement('button');
+    carte.className = 'objet-sorciere' + (id === objetSorciere ? ' actif' : '');
+    carte.style.setProperty('--c', new THREE.Color(o.brille || 0xcfd6e6).getStyle());
+    carte.innerHTML = '<b></b><small></small><span class="etoiles">' + '★'.repeat(r) + '<i>' + '☆'.repeat(AMELIO_MAX - r) + '</i></span>';
+    carte.querySelector('b').textContent = OBJETS[id].nom; carte.querySelector('small').textContent = effets(o);
+    carte.onclick = () => {
+      if (sorciereOccupee || objetSorciere === id) return;
+      objetSorciere = id; sorciereAConfirmer = false; poserObjetSorciere();
+      const k = Object.keys(EMPLACEMENTS).find(k => EMPLACEMENTS[k].ids.includes(id));
+      dire(choisirIn(MELUSINE[id] || MELUSINE[k] || MELUSINE.salut)); afficherSorciere();
+    };
+    box.appendChild(carte);
+  }
+  const bt = $('preparer'), det = $('detailsSorciere');
+  bt.classList.remove('confirmer', 'cher'); bt.disabled = sorciereOccupee || !objetSorciere;
+  if (!objetSorciere) { det.textContent = ''; bt.textContent = 'Préparer la potion'; return; }
+  const r = amelio(objetSorciere);
+  if (r >= AMELIO_MAX) { bt.disabled = true; bt.textContent = 'Magie maximale!'; det.innerHTML = '<b>' + obj(objetSorciere).nom + '</b> : ' + effets(obj(objetSorciere)); return; }
+  const avant = effets(obj(objetSorciere)); etat.amelio[objetSorciere] = r + 1; const apres = effets(obj(objetSorciere)); etat.amelio[objetSorciere] = r;
+  const rec = recette(objetSorciere, r), ok = rec.every(([m, n]) => nb(m) >= n);
+  det.innerHTML = '<b>' + OBJETS[objetSorciere].nom + ' ' + '★'.repeat(r + 1) + '</b> : ' + avant + ' → <b>' + apres + '</b><div class="recette">' + rec.map(([m, n]) => htmlIngredient(m, n)).join('') + '</div>' +
+    (r + 1 === 4 ? '<small>Ingrédients des Terres d’ombre (aventure niveau 5 et plus)</small>' : r + 1 === 5 ? '<small>Ingrédients du royaume du chaos (aventure niveau 10)</small>' : '');
+  bt.textContent = sorciereAConfirmer ? 'Oui, tout dans le chaudron!' : '🧪 Préparer la potion';
+  if (!ok) bt.classList.add('cher'); if (sorciereAConfirmer) bt.classList.add('confirmer');
+}
+$('preparer').onclick = async () => {
+  if (sorciereOccupee || !objetSorciere) return;
+  const id = objetSorciere, r = amelio(id); if (r >= AMELIO_MAX) return;
+  const rec = recette(id, r);
+  if (!rec.every(([m, n]) => nb(m) >= n)) { dire(choisirIn(MELUSINE.manque)); son('erreur'); return; }
+  if (!sorciereAConfirmer) { sorciereAConfirmer = true; dire(MELUSINE.confirmer); afficherSorciere(); return; }
+  sorciereAConfirmer = false;
+  for (const [m, n] of rec) etat.materiaux[m] -= n;
+  etat.amelio[id] = r + 1; sauver(); sorciereOccupee = true; afficherSorciere(); volumeMusique(.35);
+  dire('Ingrédient par ingrédient… Bloup! Bloup! Hé hé hé!');
+  try { await animationChaudron(id, rec); } catch (e) { console.warn(e); }
+  sorciereOccupee = false; afficherSorciere(); volumeMusique(1, 1.5);
+  dire(amelio(id) >= AMELIO_MAX ? MELUSINE.max : choisirIn(MELUSINE.fini));
+};
+async function animationChaudron(id, rec) {
+  const H = hutte, G = H.grand, s = H.s, centre = new THREE.Vector3(G.x, G.y + .05, G.z);
+  jouer(s, 'Spellcast_Shoot', { une: true, fondu: .1 }).then(() => { if (sorciereOccupee) jouer(s, 'Idle', { fondu: .3 }); });
+  // les ingrédients volent dans le chaudron, un type à la fois
+  for (const [m, n] of rec) {
+    const c = MATERIAUX[m].couleur, k = Math.min(n, 6);
+    for (let i = 0; i < k; i++) {
+      const orbe = sprite(TEX_LUEUR, c, .32); scene.add(orbe);
+      const dep = new THREE.Vector3(-3.4 + Math.random() * .6, 2.6 + Math.random() * .5, 1.4), lum = i === 0 ? prendreLumiere(c, 3) : null;
+      tween(.55, q => {
+        const p = dep.clone().lerp(centre, q); p.y += Math.sin(q * Math.PI) * 1.1; orbe.position.copy(p); orbe.material.rotation = q * 6;
+        if (lum) { lum.position.copy(p); lum.intensity = 6; }
+        if (Math.random() < .5) flamme(p.clone(), { v: new THREE.Vector3(), taille: .12, vie: .3, couleurs: [0xffffff, c, c], monte: 0 });
+      }).then(() => {
+        scene.remove(orbe); orbe.material.dispose(); if (lum) rendre(lum);
+        son('bulle'); G.couleur.lerp(new THREE.Color(c), .5);
+        for (let j = 0; j < 8; j++) flamme(centre.clone(), { v: aleaDir(1).setY(1.2 + Math.random()), taille: .1, vie: .5, couleurs: [0xffffff, c, c], monte: -1.5 });
+      });
+      await pause(.12);
+    }
+    await pause(.35);
+  }
+  await pause(.4);
+  // l'objet plonge dans le chaudron qui bouillonne
+  const o = H.objet; o.userData.flotte = false; const y0 = o.position.y, e0 = o.scale.x;
+  await tween(.5, q => { o.position.y = y0 + (G.y - .1 - y0) * lisse(q); o.rotation.y += dtCourant * 6; o.scale.setScalar(e0 * (1 - .7 * q)); });
+  o.visible = false; son('chaudron', 1.4); secousse = Math.max(secousse, .1);
+  const couleurs = rec.map(([m]) => new THREE.Color(MATERIAUX[m].couleur));
+  await tween(1.4, q => {
+    G.couleur.copy(couleurs[Math.floor(maintenant * 6) % couleurs.length]).lerp(new THREE.Color(0xffffff), q * .4);
+    if (Math.random() < .9) flamme(centre.clone().add(aleaDir(.3).setY(0)), { v: new THREE.Vector3(0, 1 + q * 2.5, 0).add(aleaDir(.3)), taille: .12 + q * .15, vie: .6, couleurs: [0xffffff, G.couleur.getHex(), G.couleur.getHex()], monte: .4 });
+    if (Math.random() < .25) flamme(centre.clone(), { v: new THREE.Vector3(0, .8, 0), taille: .5, vie: 1.2, couleurs: [0x9a8aaa, 0x6a5a7a, 0x3a2a4a], monte: .3, fumee: true });
+    H.lum.intensity = 10 + q * 25;
+  });
+  // POUF! l'objet ressort, tout brillant
+  const nouv = obj(id), c = nouv.brille || 0xffffff, pal = [0xffffff, c, new THREE.Color(c).multiplyScalar(.55).getHex()];
+  flashEcran(.35); son('potion'); son('enchante'); ralentiJusqua = performance.now() + 450; secousse = Math.max(secousse, .25);
+  etoile(centre.clone().add(new THREE.Vector3(0, .6, 0)), 7, c); etincelles(centre.clone().add(new THREE.Vector3(0, .4, 0)), pal, 60, 6); eclairLumineux(centre.clone(), c, 40, 9, .8);
+  onde(new THREE.Vector3(G.x, .02, G.z), c, 6); pause(.12).then(() => onde(new THREE.Vector3(G.x, .02, G.z), 0xffffff, 8));
+  for (let i = 0; i < 30; i++) flamme(centre.clone(), { v: aleaDir(1.5).setY(1 + Math.random() * 2), taille: .5, vie: 1.4, couleurs: [0xc8b8e0, 0x8a7aa0, 0x5a4a6a], monte: .4, fumee: true });
+  hutte.g.remove(o); poserObjetSorciere(); const o2 = H.objet; o2.userData.flotte = false; const e2 = o2.scale.x;
+  jouer(s, 'Cheer', { fondu: .15 }); G.couleur.copy(G.base);
+  await tween(.8, q => { o2.position.y = G.y + (2.0 - G.y) * lisse(q); o2.scale.setScalar(e2 * (q < .7 ? q / .7 * 1.25 : 1.25 - (q - .7) / .3 * .25)); o2.rotation.y += dtCourant * 8; });
+  o2.userData.flotte = true;
+  texte(o2.position.clone().add(new THREE.Vector3(0, .6, 0)), nouv.nom + '!', '#' + new THREE.Color(c).getHexString(), true);
+  pause(1.8).then(() => { if (!sorciereOccupee) jouer(s, 'Idle', { fondu: .3 }); });
+}
 function afficherVue(v) {
   if (v !== 'aventure' && mode === 'aventure' && enCours) {
     const avant = fini; fini = true;
@@ -3035,16 +3354,17 @@ function afficherVue(v) {
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein);
-  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
+  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin';
+  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere';
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
+  if (v !== 'sorciere') quitterHutte();
   if (v !== 'talents' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
-  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', talents: 'cadreTalents', aventure: 'cadreAv' }[v]).appendChild(zone);
-  zone.classList.toggle('vestiaire', ['vestiaire', 'forge', 'talents', 'magasin'].includes(v)); zone.classList.toggle('plein', plein);
-  zone.classList.toggle('pnj', v === 'forge' || v === 'magasin'); zone.classList.toggle('large', v === 'forge' || v === 'magasin');
+  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', aventure: 'cadreAv' }[v]).appendChild(zone);
+  zone.classList.toggle('vestiaire', ['vestiaire', 'forge', 'talents', 'magasin', 'sorciere'].includes(v)); zone.classList.toggle('plein', plein);
+  zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere'].includes(v));
   if (plein) {
     quitterAventure(); decor('foret'); installerTableau();
     if (heros) heros.racine.visible = false;
@@ -3065,6 +3385,9 @@ function afficherVue(v) {
     } else if (v === 'forge') {
       quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false;
       vueCam = VUES.forge; entrerForge();
+    } else if (v === 'sorciere') {
+      quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false;
+      vueCam = VUES.sorciere; entrerHutte();
     } else if (v === 'talents') {
       quitterAventure(); decor('foret');
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
@@ -3082,6 +3405,7 @@ $('ongletAv').onclick = () => afficherVue('aventure');
 $('ongletForge').onclick = () => afficherVue('forge');
 $('ongletMagasin').onclick = () => afficherVue('magasin');
 $('ongletTalents').onclick = () => afficherVue('talents');
+$('ongletSorciere').onclick = () => afficherVue('sorciere');
 $('partir').onclick = () => afficherVue('aventure');
 
 // ================= Boucle =================
@@ -3101,7 +3425,7 @@ function boucle() {
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
-  animerForge(dt); animerCercle(dt); animerMagasin(dt);
+  animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt);
   if (mode === 'aventure' && monstre && !fini && niveauAv >= 3 && Math.random() < dt * niveauAv * 1.6) {
     const c = NIV_COUL[niveauAv], p = monstre.racine.position, r = .5 * monstre.rayon;
     flamme(new THREE.Vector3(p.x + (Math.random() - .5) * 2 * r, .1 + Math.random() * .3, (Math.random() - .5) * r), { v: new THREE.Vector3(0, .8 + Math.random(), 0), taille: .12 + .01 * niveauAv, vie: .9, couleurs: [0xffffff, c, c], monte: .4 });
