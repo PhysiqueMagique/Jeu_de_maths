@@ -541,7 +541,7 @@ import { OutputPass } from './lib/jsm/postprocessing/OutputPass.js';
 {
 // ================= Classes et équipement =================
 const CLASSES = {
-  Knight:    { nom: 'Guerrier', pv: 120, effet: 'Armure −10 %', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
+  Knight:    { nom: 'Guerrier', pv: 120, effet: 'Armure +10 %', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
   Mage:      { nom: 'Mage',     pv: 95,  effet: 'Dégâts des sorts +25 %', sorts: .25, base: { tete: '', cape: '', droite: '2H_Staff', gauche: '' } },
   Barbarian: { nom: 'Barbare',  verrou: true, effet: 'Bientôt' },
   Rogue:     { nom: 'Voleuse',  verrou: true, effet: 'Bientôt' },
@@ -550,16 +550,16 @@ const CLASSES = {
 const OBJETS = {
   '': { nom: 'Rien', prix: 0 },
   Knight_Helmet: { nom: 'Casque', armure: .2, prix: 900 },
-  Mage_Hat: { nom: 'Chapeau de mage', lenteur: .12, bonusSort: 3, prix: 900 },
+  Mage_Hat: { nom: 'Chapeau de mage', temps: 1, bonusSort: 3, prix: 900 },
   Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 4000 },
   Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 600 },
-  Mage_Cape: { nom: 'Cape de mage', lenteur: .12, prix: 600 },
+  Mage_Cape: { nom: 'Cape de mage', temps: .6, prix: 600 },
   Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 2500 },
   Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 3000 },
   // Les 4 armes de base : toutes s'améliorent à la forge (niveau 1 à 8, puis armes extrêmes 9 et 10); plus l'arme est forte, plus le calcul est difficile
   '1H_Sword': { nom: 'Épée', arme: 15, bloc: .1, niveau: 1, prix: 0, ench: true, perk: 'Parade : bloque 10 % des coups' },
   '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, deuxMains: true, niveau: 1, prix: 0, ench: true, perk: 'Lance des sorts (le mage les rend 25 % plus forts)' },
-  '1H_Axe': { nom: 'Hache', arme: 15, multDeg: 1.15, lenteur: -.08, niveau: 1, prix: 400, ench: true, perk: 'Frappe 15 % plus fort, mais le monstre est 8 % plus rapide' },
+  '1H_Axe': { nom: 'Hache', arme: 15, multDeg: 1.15, temps: -.3, niveau: 1, prix: 400, ench: true, perk: 'Frappe 15 % plus fort, mais le monstre attaque 0,3 s plus tôt' },
   '1H_Crossbow': { nom: 'Arbalète', arme: 15, tir: true, esquive: .08, niveau: 1, prix: 400, ench: true, perk: 'Tire de loin : esquive +8 %' },
   // anciennes armes (avant 0.29.0) : plus vendues, gardées pour le décor et la conversion des sauvegardes
   '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
@@ -633,9 +633,10 @@ const RECETTES = [[[0, 3], [1, 1]], [[0, 5], [1, 2]], [[0, 6], [1, 4], [2, 1]], 
 const mondeRang = r => r >= 9 ? 3 : r >= 7 ? 2 : 1; // monde où l'on trouve les ingrédients du rang r
 const recette = (id, r) => RECETTES[r].map(([i, n]) => [PISTES_EQUIP[id][i], n]); // pour passer du rang r au rang r + 1
 const amelio = id => (etat.amelio && etat.amelio[id]) || 0;
-const STATS_EQUIP = ['armure', 'bloc', 'esquive', 'lenteur', 'bonusSort', 'degats', 'pv', 'riposte'];
+const STATS_EQUIP = ['armure', 'bloc', 'esquive', 'temps', 'bonusSort', 'degats', 'pv', 'riposte'];
 function statEquip(k, v) { // équipement affaibli au départ (40 %), puis +12 % de la valeur d'origine par rang (160 % au rang 10)
-  if (k === 'armure' || k === 'bloc' || k === 'esquive' || k === 'lenteur') return Math.round(v * 100) / 100;
+  if (k === 'armure' || k === 'bloc' || k === 'esquive') return Math.round(v * 100) / 100;
+  if (k === 'temps') return Math.round(v * 10) / 10;
   return Math.max(1, Math.round(v));
 }
 const degatsArme = (id, r) => Math.round(ENCHANT.degats[r] * (OBJETS[id].multDeg || 1));
@@ -788,7 +789,7 @@ const TALENTS = [
   { id: 'force', nom: 'Force', icone: '💪', texte: r => 'Dégâts +' + 5 * r + ' %', effet: { degatsPct: .05 }, couts: [100, 300, 900, 2700, 8000], couleur: 0xffa040 },
   { id: 'peau', nom: 'Peau de pierre', icone: '🪨', texte: r => 'Dégâts reçus −' + 3 * r + ' %', effet: { armure: .03 }, couts: [80, 240, 720, 2200, 6500], couleur: 0xb9c2d0 },
   { id: 'reflexes', nom: 'Réflexes', icone: '💨', texte: r => 'Esquive +' + 3 * r + ' %', effet: { esquive: .03 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x9fe0ff },
-  { id: 'patience', nom: 'Patience', icone: '⏳', texte: r => 'Monstre ralenti de ' + 4 * r + ' %', effet: { lenteur: .04 }, couts: [120, 400, 1300, 4000], couleur: 0xc8b0ff },
+  { id: 'patience', nom: 'Patience', icone: '⏳', texte: r => 'Le monstre attaque ' + (r * .2).toFixed(1).replace('.', ',') + ' s plus tard', effet: { temps: .2 }, couts: [120, 400, 1300, 4000], couleur: 0xc8b0ff },
   { id: 'recup', nom: 'Récupération', icone: '🌿', texte: r => '+' + 4 * r + ' PV après chaque monstre vaincu', effet: { regen: 4 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x6ee07a },
   { id: 'fortune', nom: 'Fortune', icone: '💰', texte: r => 'Pièces +' + 10 * r + ' %', effet: { orPct: .1 }, couts: [60, 180, 540, 1600, 4800], couleur: 0xffd34a },
   { id: 'sagesse', nom: 'Sagesse', icone: '📘', texte: r => 'Expérience +' + 10 * r + ' %', effet: { xpPct: .1 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x6fa8ff },
@@ -806,8 +807,8 @@ function htmlPrix(c) { const d = decomposer(c); return ['or', 'argent', 'cuivre'
 // ---------- Bonus de la tentative (roguelite)
 const BONUS = [
   { id: 'force', nom: 'Force du lion', desc: 'Dégâts +20 %', degatsPct: .2 },
-  { id: 'pierre', nom: 'Peau de pierre', desc: 'Armure −15 %', armure: .15 },
-  { id: 'sablier', nom: 'Sablier', desc: 'Le monstre est 20 % plus lent', lenteur: .2 },
+  { id: 'pierre', nom: 'Peau de pierre', desc: 'Armure +15 %', armure: .15 },
+  { id: 'sablier', nom: 'Sablier', desc: 'Le monstre attaque 1 s plus tard', temps: 1 },
   { id: 'coeur', nom: 'Cœur vaillant', desc: 'PV max +25 et soin de 25', pv: 25 },
   { id: 'eclair', nom: 'Éclair', desc: 'Coup critique une bonne réponse plus tôt', critMoins: 1 },
   { id: 'sangsue', nom: 'Sangsue', desc: 'Chaque coup réussi soigne 4 PV', vampire: 4 },
@@ -831,7 +832,6 @@ function stats() {
     magie, tir: !!arme.tir,
     armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure') + talent('armure')),
     temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
-    lenteur: Math.max(-.3, Math.min(.5, somme('lenteur') + sommeBonus('lenteur') + talent('lenteur'))),
     riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct'),
     regen: talent('regen'), xpPct: talent('xpPct'), soinPct: talent('soinPct'),
     critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins') - talent('critMoins')),
@@ -843,9 +843,8 @@ function effets(o) {
   if (o.deuxMains) l.push('deux mains');
   if (o.degats) l.push('Dégâts +' + o.degats);
   if (o.bonusSort) l.push('Sorts +' + o.bonusSort);
-  if (o.armure) l.push('Armure −' + Math.round(o.armure * 100) + ' %');
+  if (o.armure) l.push('Armure +' + Math.round(o.armure * 100) + ' %');
   if (o.temps) l.push('Temps ' + (o.temps > 0 ? '+' : '−') + String(Math.abs(o.temps)).replace('.', ',') + ' s');
-  if (o.lenteur) l.push('Monstre ' + (o.lenteur > 0 ? 'ralenti ' : 'accéléré ') + Math.round(Math.abs(o.lenteur) * 100) + ' %');
   if (o.bloc) l.push('Blocage ' + Math.round(o.bloc * 100) + ' %');
   if (o.riposte) l.push('Riposte ' + o.riposte);
   if (o.esquive) l.push('Esquive ' + Math.round(o.esquive * 100) + ' %');
@@ -2550,8 +2549,8 @@ function afficherVestiaire() {
   }
   const s = stats();
   $('totaux').innerHTML = '';
-  for (const [lib, val] of [['Points de vie', s.pvMax], ['Attaque', s.degats + (s.magie ? ' (sort)' : '')], ['Armure', s.armure ? '−' + Math.round(s.armure * 100) + ' %' : 'aucune'],
-    ['Temps de réflexion', '+' + String(s.temps).replace('.', ',') + ' s'], ['Monstre ralenti', (s.lenteur < 0 ? '−' : '') + Math.round(Math.abs(s.lenteur) * 100) + ' %'], ['Blocage', Math.round(s.bloc * 100) + ' %' + (s.riposte ? ' (riposte ' + s.riposte + ')' : '')],
+  for (const [lib, val] of [['Points de vie', s.pvMax], ['Attaque', s.degats + (s.magie ? ' (sort)' : '')], ['Armure', s.armure ? '+' + Math.round(s.armure * 100) + ' %' : 'aucune'],
+    ['Temps avant l’attaque', (s.temps >= 0 ? '+' : '−') + String(Math.round(Math.abs(s.temps) * 10) / 10).replace('.', ',') + ' s'], ['Blocage', Math.round(s.bloc * 100) + ' %' + (s.riposte ? ' (riposte ' + s.riposte + ')' : '')],
     ['Esquive', Math.round(s.esquive * 100) + ' %'], ['Coup critique', 'après ' + s.critA + ' bonnes réponses'], ['Calculs', CALCULS[niveauCalcul()]],
     ...(s.magie ? [['Sort', NOM_EL[elementHeros()]]] : [])]) {
     const d = document.createElement('div'); d.textContent = lib + ' : '; const v = document.createElement('b'); v.textContent = val; d.appendChild(v); $('totaux').appendChild(d);
@@ -3425,7 +3424,7 @@ function boucle() {
   if (qVisible !== zone.classList.contains('q-visible')) zone.classList.toggle('q-visible', qVisible);
   if (mode === 'aventure' && !fini && monstre) {
     if (enAttente) valider();
-    const st = stats(), d = Math.max(3, mCourant.delai + st.temps + (q.extreme ? EXTREME[niveauCalcul()].temps : 0)) * (1 + st.lenteur);
+    const d = Math.max(3, mCourant.delai + stats().temps + (q.extreme ? EXTREME[niveauCalcul()].temps : 0));
     if (!monstre.occupe) { tempsMonstre += dt; if (tempsMonstre >= d) { tempsMonstre = 0; attaqueMonstre(); } }
     $('chrono').style.width = (Math.min(tempsMonstre, d) / d * 100) + '%';
     $('sec').textContent = Math.max(0, Math.ceil(d - tempsMonstre));

@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.31.1
+
+Combat de maths : le ralentissement du monstre redevient affiché en secondes, avec des bonds plus petits (Patience : 0,2 s par niveau; chapeau de mage : jusqu'à 1,6 s; cape de mage : jusqu'à 1 s; Sablier : 1 s; hache : −0,3 s). L'armure s'affiche maintenant avec un « + » (Armure +10 %) pour qu'on voie bien que c'est une protection.
+
 ## 0.31.0
 
 Combat de maths : la sorcière améliore maintenant l'équipement en 10 étapes plus petites (★1 à ★10) au lieu de 5; les améliorations déjà faites sont converties. Rééquilibrage : le chapeau et la cape de mage, le talent Patience, le bonus Sablier et la hache ralentissent (ou accélèrent) le monstre d'un pourcentage plutôt que de secondes. Les secondes ajoutées étaient bien plus fortes que l'armure, le blocage et l'esquive; maintenant, tout protège à peu près autant. Le bonus Pieds légers passe à +15 % d'esquive.

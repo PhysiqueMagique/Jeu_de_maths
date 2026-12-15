@@ -27,10 +27,9 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Équipement (casques, capes, boucliers, livre) affaibli à 40 % de ses anciennes valeurs, puis +12 % par amélioration (★1 à ★10, 160 % au maximum; 0.31.0).
   Chaque objet a une piste de 5 ingrédients (`PISTES_EQUIP`) du plus commun au plus rare; recettes (`RECETTES`, 10 paliers) : ★1 à ★6 avec le monde 1,
   ★7 et ★8 avec les Terres d'ombre (niveau 5+), ★9 et ★10 avec le royaume du chaos (niveau 10).
-- **Ralentissement** (0.31.0, stat `lenteur`) : chapeau et cape de mage, talent Patience (4 %/rang), bonus Sablier (20 %) et hache (−8 %) ralentissent le monstre
-  en pourcentage (délai × (1 + lenteur), max 50 %) au lieu de secondes : une seconde ajoutée valait beaucoup plus que l'armure ou l'esquive, surtout aux hauts niveaux.
-  Seul le temps de réflexion des calculs (`TEMPS_CALC`, armes extrêmes) reste en secondes. Hutte : chaudrons qui bouillonnent, étagères de potions, louche qui tourne; animation : les ingrédients volent
-  dans le chaudron, l'objet plonge, bouillonne, puis ressort en brillant. Sauvegarde : `jeu.materiaux`, `jeu.amelio`. Musique `sorciere`.
+- **Temps avant l'attaque** (0.31.1) : de nouveau en secondes, mais en plus petits bonds (une seconde ajoutée valait beaucoup plus que l'armure ou l'esquive) :
+  chapeau de mage 1 s (0,4 s de base, 1,6 s à ★10), cape de mage 0,6 s (0,2 → 1 s), talent Patience 0,2 s par rang (max 0,8 s), bonus Sablier 1 s, hache −0,3 s.
+  Armure affichée avec un « + » (Armure +10 %).
 - **Économie** (0.29.0) : petite au niveau 1, puis forte montée par niveau d'aventure pour qu'il faille vraiment monter.
   Coffre `10 + 1,5 × combat` cuivre (boss `40 + 5 × combat`) × `MULT_OR` (1,75 ^ (niveau − 1)) × (1 + Pluie de pièces + Fortune) : environ 8 argent par aventure complète au niveau 1, 7 or au niveau 9.
   XP : `(2 + combat)` (× 3 si boss) × `MULT_XP` (1,6 ^ (niveau − 1)) × (1 + Sagesse) : environ 370 XP au niveau 1.
