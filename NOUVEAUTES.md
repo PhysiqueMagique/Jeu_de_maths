@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.33.0
+
+Combat de maths : la caméra est plus proche des personnages pendant les combats. L'écran titre et le vestiaire ont maintenant eux aussi la forêt peinte, et le choix du chemin après un boss montre le paysage de chaque région. La première amélioration d'arme chez Grognak est beaucoup plus forte (35 de dégâts au lieu de 24) : elle compense largement les calculs plus longs. Les deux suivantes sont aussi un peu renforcées (45 et 55).
+
 ## 0.32.0
 
 Combat de maths : de nouveaux décors peints à la main! Dans la forêt, le marais, les montagnes enneigées, la forêt des champignons, la jungle, le désert, le volcan, le cimetière et les ruines, le paysage est maintenant une grande illustration en trois plans. Après chaque victoire, ton héros court sur le chemin jusqu'au prochain monstre et le paysage défile, avec un effet de profondeur.

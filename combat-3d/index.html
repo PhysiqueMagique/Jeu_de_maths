@@ -586,7 +586,7 @@ const OBJETS = {
 // Forge : les 4 armes montent de niveau (rang 0 à 9 = niveau 1 à 10; 9 et 10 = armes extrêmes). Coûts très bas au début, puis doublés à chaque rang
 const ENCHANT = {
   couts: [500, 1100, 2500, 5000, 10000, 20000, 40000, 80000, 150000], // en cuivre, pour passer au rang suivant
-  degats: [15, 24, 34, 50, 75, 100, 130, 165, 200, 250],
+  degats: [15, 35, 45, 55, 75, 100, 130, 165, 200, 250],
   visuels: {
     '1H_Sword': [null, [0xa8d8ff, .35], [0x5ab8ff, .6], [0x4ae0e0, .75], [0x5aff9a, .9], [0xb070ff, 1.1], [0xffc83a, 1.4], [0xffe680, 1.8], [0xff6a8a, 2.2], [0xfff0a0, 2.8]],
     '2H_Staff': [[0xff8a3a, .3], [0xffa040, .6], [0x7ad8ff, .8], [0x9ff0ff, 1], [0xc8b0ff, 1.2], [0xd8c0ff, 1.4], [0xfff0a0, 1.6], [0xfff6c8, 1.8], [0xff9a30, 2.2], [0xffd060, 2.8]],
@@ -974,7 +974,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xcfe9e6, 22, 48);
 const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 120);
 const VUES = {
-  combat:    { pos: new THREE.Vector3(0.8, 4.4, 15.2), cible: new THREE.Vector3(0, 1.0, 0) },
+  combat:    { pos: new THREE.Vector3(0.6, 3.5, 10.6), cible: new THREE.Vector3(0, 1.05, 0) },
   vestiaire: { pos: new THREE.Vector3(0.3, 1.8, 7.8),  cible: new THREE.Vector3(0, 0.95, 0) },
 };
 let vueCam = VUES.vestiaire;
@@ -1256,7 +1256,7 @@ function chargerPeint(theme) {
     }, undefined, () => ok());
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.anisotropy = 4;
     T[nom] = t;
-  })));
+  }))).then(() => { T.charge = true; });
   return T.pret;
 }
 // Couleur moyenne du sol tout en bas du plan proche : l'herbe du chemin s'y raccorde
@@ -1342,7 +1342,7 @@ function construirePeint(theme, ajout) {
   for (const [nom, P] of Object.entries(PLANS_PEINTS)) {
     // couleur .92 : le ciel peint reste sous le seuil du flou lumineux (bloom)
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T[nom], color: 0xebebeb, transparent: true, depthWrite: false, fog: false }));
-    m.renderOrder = P.ordre; m.frustumCulled = false;
+    m.renderOrder = P.ordre; m.frustumCulled = false; m.visible = !!T.charge;
     peint.plans[nom] = m; peint.groupe.add(m);
   }
   camera.add(peint.groupe);
@@ -1353,6 +1353,12 @@ function construirePeint(theme, ajout) {
   ombre.rotation.x = -Math.PI / 2; ombre.position.copy(sol.position); ombre.position.y = .005; ombre.receiveShadow = true; ombre.renderOrder = -9;
   peint.sol = sol;
   placerPeint(); majDefilPeint();
+  if (!T.charge) T.pret.then(() => { // images pas encore arrivées (écran titre au démarrage) : on refait le chemin à leurs couleurs
+    if (!peint || peint.sol !== sol) return;
+    sol.material.map.dispose(); sol.material.map = texChemin(theme); sol.material.needsUpdate = true;
+    for (const m of Object.values(peint.plans)) m.visible = true;
+    placerPeint(); majDefilPeint();
+  });
 }
 function retirerPeint() {
   if (!peint) return;
@@ -1363,8 +1369,8 @@ function retirerPeint() {
 const camRef = new THREE.PerspectiveCamera();
 function placerPeint() {
   if (!peint) return;
-  // on place les plans pour la vue de combat (même si la caméra glisse encore vers elle)
-  camRef.copy(camera); camRef.position.copy(VUES.combat.pos); camRef.lookAt(VUES.combat.cible); camRef.updateProjectionMatrix(); camRef.updateMatrixWorld();
+  // on place les plans pour la vue visée (même si la caméra glisse encore vers elle)
+  camRef.copy(camera); camRef.position.copy(vueCam.pos); camRef.lookAt(vueCam.cible); camRef.updateProjectionMatrix(); camRef.updateMatrixWorld();
   const proj = v => v.project(camRef);
   peint.yArriere = (proj(new THREE.Vector3(0, 0, SOL_P.arriere)).y + 1) / 2;
   peint.unite = (proj(new THREE.Vector3(1, 0, 0)).x - proj(new THREE.Vector3(0, 0, 0)).x) / 2 * camera.aspect;
@@ -2437,7 +2443,9 @@ function montrerChemins(ids) {
   ids.forEach((id, i) => {
     const R = REGIONS[id], T = THEMES[R.theme], bt = document.createElement('button'); bt.className = 'option';
     bt.innerHTML = '<div class="ciel"><span></span></div><b></b><small></small>';
-    bt.querySelector('.ciel').style.background = 'linear-gradient(' + T.ciel[0] + ',' + T.ciel[1] + ' 60%,' + '#' + T.sol.toString(16).padStart(6, '0') + ' 60%)';
+    bt.querySelector('.ciel').style.background = DECORS_PEINTS.has(R.theme)
+      ? 'url(decors/' + R.theme + '-moyen.webp) center 92% / 120% auto no-repeat, url(decors/' + R.theme + '-loin.webp) center 62% / 120% auto no-repeat'
+      : 'linear-gradient(' + T.ciel[0] + ',' + T.ciel[1] + ' 60%,' + '#' + T.sol.toString(16).padStart(6, '0') + ' 60%)';
     bt.querySelector('span').textContent = (i + 1);
     bt.querySelector('b').textContent = R.nom; bt.querySelector('small').textContent = R.desc + (MATERIAU_REGION[id] ? ' · Ingrédient : ' + MATERIAUX[MATERIAU_REGION[id]].icone + ' ' + MATERIAUX[MATERIAU_REGION[id]].nom : '');
     bt.onclick = () => choisirChemin(id);
@@ -3574,7 +3582,7 @@ function afficherVue(v) {
   zone.classList.toggle('vestiaire', ['vestiaire', 'forge', 'talents', 'magasin', 'sorciere'].includes(v)); zone.classList.toggle('plein', plein);
   zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere'].includes(v));
   if (plein) {
-    quitterAventure(); decor('foret'); installerTableau();
+    quitterAventure(); decor('foret', true); installerTableau();
     if (heros) heros.racine.visible = false;
     vueCam = VUES.accueil;
     if (v === 'profils') { profilASupprimer = null; formulaireOuvert = false; afficherProfils(); }
@@ -3582,7 +3590,7 @@ function afficherVue(v) {
   } else {
     retirerTableau();
     if (v === 'vestiaire') {
-      quitterAventure(); decor('foret');
+      quitterAventure(); decor('foret', true);
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true;
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
@@ -3706,6 +3714,7 @@ function boucle() {
   requestAnimationFrame(boucle);
 }
 
+chargerPeint('foret');
 decor('foret');
 installerHeros();
 majPuceProfil();

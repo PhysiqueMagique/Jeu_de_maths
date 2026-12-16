@@ -42,7 +42,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Quatre armes de base** (0.29.0, `ARMES`), toutes améliorables, aucune arme forte en vente : Épée (blocage 10 %, offerte), Bâton magique (sorts, offert),
   Hache (dégâts +15 %, monstre 0,5 s plus tôt) et Arbalète (tir, esquive +8 %), 4 argent chacune chez Crapaudin.
 - **L'Enchanteur** (la forge) : chaque arme s'améliore 9 fois (+1 à +9 = niveau 2 à 10) : 5 argent, 11 argent, 25 argent, 50 argent, 1 or, 2 or, 4 or, 8 or, 15 or (`ENCHANT.couts`);
-  dégâts 15, 24, 34, 50, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`, × `multDeg` pour la hache). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+  dégâts 15, 35, 45, 55, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`; 0.33.0 : la 1ʳᵉ amélioration fait plus que doubler les dégâts, car les additions à 2 chiffres prennent bien plus de temps; × `multDeg` pour la hache). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
   Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '1H_Axe': r, '1H_Crossbow': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
 - **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7–8 rayon de lumière, 9–10 grande boule de feu.
   Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
@@ -65,7 +65,8 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   et un chemin 3D peint par programme (`texChemin` : herbe prise au pied des plans moyen et proche, terre `arene`, cailloux, fleurs du thème).
   Après chaque victoire, le héros court jusqu'au prochain monstre (`marcheVersCombat`, `marcher`, `MARCHE` 13 unités en 3,8 s) : les plans défilent à des vitesses
   différentes (parallaxe, `facteur` 0,07 / 0,45 / 1,35), le monstre vaincu s'éloigne et le suivant arrive avec le chemin. Avant un boss, on marche puis il tombe du ciel.
-  Aussi en arrivant dans une région. Les régions sans images gardent le décor 3D et les menus gardent la forêt 3D. Régions peintes : forêt, marais, neige, champignons,
+  Aussi en arrivant dans une région. Les régions sans images gardent le décor 3D. L'écran titre, les profils et le vestiaire ont la forêt peinte (0.33.0, `placerPeint` suit `vueCam`);
+  magasin, forge, sorcière et talents gardent la forêt 3D. Choix du chemin : vignette faite des plans loin + moyen. Caméra de combat plus proche (0.33.0 : (0,6; 3,5; 10,6) → (0; 1,05; 0)). Régions peintes : forêt, marais, neige, champignons,
   jungle, désert, volcan, cimetière, ruines. Ajouter une région : déposer ses 3 images dans `decors/` et ajouter son thème à `DECORS_PEINTS`.
 - **Force visible des monstres** (0.26.0) : adjectif selon le niveau (`NIV_NOM` : robuste, féroce, … mythique), pastille « Niv. N » colorée (`NIV_COUL`),
   cercle de menace tournant sous le monstre, taille +3,5 % par niveau, lueur du corps (niv. 3+), yeux brillants (niv. 4+) et volutes qui montent (niv. 3+, de plus en plus nombreuses).
