@@ -171,7 +171,9 @@
   .bonus-actifs { display:flex; flex-wrap: wrap; gap: 6px; color: var(--doux); font-size: .88rem; }
   .puce { background: #3a3a2e; border: 1px solid #f5c54277; color: #ffe27a; border-radius: 99px; padding: .2em .7em; font-weight: 700; }
   .puce.utilise { opacity: .4; text-decoration: line-through; }
-  .option.bonus .ciel { background: radial-gradient(circle at 50% 120%, #ffe27a, #b5761a 55%, #3a2410); }
+  .option.bonus .ciel { height: clamp(64px, 13vw, 130px); background: radial-gradient(circle at 50% 120%, #ffe27a, #b5761a 55%, #3a2410); }
+  .option.bonus .ciel img { position:absolute; left: 50%; top: 4px; height: calc(clamp(64px, 13vw, 130px) - 8px); aspect-ratio: 1; transform: translateX(-50%); filter: drop-shadow(0 3px 6px #0008); pointer-events: none; }
+  .puce img { height: 1.5em; width: 1.5em; vertical-align: middle; margin: -.3em .3em -.25em -.4em; }
   .info-fontaine { display:none; color: #7ad8ff; font-weight: 900; font-size: clamp(10px, 1.6vw, 15px); margin: 0 0 .3em; text-transform: uppercase; letter-spacing: .03em; }
   .scene.fontaine .info-fontaine { display:block; }
   .scene.fontaine .bloc.d { display:none; }
@@ -2352,7 +2354,8 @@ function choisirBonus() {
   const box = $('optionsBonus'); box.innerHTML = '';
   deux.forEach((b, i) => {
     const bt = document.createElement('button'); bt.className = 'option bonus';
-    bt.innerHTML = '<div class="ciel"><span></span></div><b></b><small></small>';
+    bt.innerHTML = '<div class="ciel"><img alt=""><span></span></div><b></b><small></small>';
+    bt.querySelector('img').src = 'bonus/bonus-' + b.id + '.webp';
     bt.querySelector('span').textContent = i + 1; bt.querySelector('b').textContent = b.nom; bt.querySelector('small').textContent = b.desc;
     bt.onclick = () => prendreBonus(b);
     box.appendChild(bt);
@@ -2374,7 +2377,10 @@ function prendreBonus(b) {
 function afficherBonusActifs() {
   const el = $('bonusActifs'); el.innerHTML = '';
   if (!bonusActifs.length) { el.textContent = 'Aucun bonus pour l’instant : bats un boss pour en choisir un.'; return; }
-  for (const b of bonusActifs) { const c = document.createElement('span'); c.className = 'puce' + (b.utilise ? ' utilise' : ''); c.textContent = b.nom; c.title = b.desc; el.appendChild(c); }
+  for (const b of bonusActifs) {
+    const c = document.createElement('span'), im = document.createElement('img'); c.className = 'puce' + (b.utilise ? ' utilise' : '');
+    im.src = 'bonus/bonus-' + b.id + '.webp'; im.alt = ''; c.append(im, b.nom); c.title = b.desc; el.appendChild(c);
+  }
 }
 
 // ---------- Fontaine de guérison ----------

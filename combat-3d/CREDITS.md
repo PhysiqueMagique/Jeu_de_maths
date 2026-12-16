@@ -13,7 +13,7 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 
 ## Décors peints
 
-- Images des décors (`decors/`) : créées par Jean-François Désilets avec un générateur d'images, pour ce jeu. Fond uni retiré et converties en WebP.
+- Images des décors (`decors/`) et icônes des bonus (`bonus/`) : créées par Jean-François Désilets avec un générateur d'images, pour ce jeu. Fond uni retiré et converties en WebP.
 
 ## Bibliothèque
 

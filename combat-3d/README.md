@@ -68,6 +68,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Aussi en arrivant dans une région. Les régions sans images gardent le décor 3D. L'écran titre, les profils et le vestiaire ont la forêt peinte (0.33.0, `placerPeint` suit `vueCam`);
   magasin, forge, sorcière et talents gardent la forêt 3D. Choix du chemin : vignette faite des plans loin + moyen. Caméra de combat plus proche (0.33.0 : (0,6; 3,5; 10,6) → (0; 1,05; 0)). Régions peintes : les 18 (0.33.0 : les 9 dernières du monde 2 et du monde 3 ajoutées).
   Ajouter une région : déposer ses 3 images dans `decors/` et ajouter son thème à `DECORS_PEINTS`.
+- **Icônes des bonus** (0.33.0) : `bonus/bonus-<id>.webp` (id de `BONUS`, 384 × 384, fond retiré), dans les cartes du choix du bonus et dans les puces « Bonus de l'aventure ».
 - **Force visible des monstres** (0.26.0) : adjectif selon le niveau (`NIV_NOM` : robuste, féroce, … mythique), pastille « Niv. N » colorée (`NIV_COUL`),
   cercle de menace tournant sous le monstre, taille +3,5 % par niveau, lueur du corps (niv. 3+), yeux brillants (niv. 4+) et volutes qui montent (niv. 3+, de plus en plus nombreuses).
 - **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);
