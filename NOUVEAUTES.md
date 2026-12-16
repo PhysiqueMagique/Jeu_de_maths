@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.34.0
+
+Combat de maths : en partant à l'aventure, tu choisis maintenant le niveau parmi ceux que tu as débloqués. Chaque niveau indique son monde, la région de départ et les ingrédients qu'on peut y trouver : pratique pour retourner chercher les ingrédients du début!
+
 ## 0.33.0
 
 Combat de maths : les 18 régions ont maintenant leur décor peint, jusqu'au trône du chaos! La caméra est plus proche des personnages pendant les combats. L'écran titre et le vestiaire ont maintenant eux aussi la forêt peinte, et le choix du chemin après un boss montre le paysage de chaque région. Chaque bonus a maintenant sa propre image (médaillon du lion, sablier, ailes d'ange…). La première amélioration d'arme chez Grognak est beaucoup plus forte (35 de dégâts au lieu de 24) : elle compense largement les calculs plus longs. Les deux suivantes sont aussi un peu renforcées (45 et 55).

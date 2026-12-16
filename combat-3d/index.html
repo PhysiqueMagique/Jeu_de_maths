@@ -43,6 +43,23 @@
              padding: .8em 1.1em; text-align:center; font-size: clamp(13px, 2.3vw, 19px); display:none; pointer-events:auto; }
   .message b { color: var(--or); }
   .message .boutons { display:flex; flex-wrap: wrap; justify-content:center; gap: 8px; margin-top: .7em; }
+  /* Choix du niveau au départ de l'aventure */
+  .choix-aventure { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: #05060bcc; padding: 14px; }
+  .choix-aventure.visible { display: grid; }
+  .choix-aventure .panneau-av { width: min(100%, 860px); max-height: 100%; overflow: auto; background: #141623f7; border: 2px solid var(--or); border-radius: 14px; padding: 16px 18px; color: #f3f1ea; }
+  .choix-aventure h2 { margin: 0 0 .2em; color: var(--or); font-size: clamp(20px, 3vw, 28px); text-align: center; }
+  .choix-aventure .aide-av { text-align: center; color: var(--doux); font-size: .9rem; margin: 0 0 .8em; }
+  .choix-aventure .niv-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+  .choix-aventure .niv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: center; text-align: left; min-height: 44px;
+    background: #22253a; border: 2px solid #3a3e5c; border-radius: 10px; padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; }
+  .choix-aventure .niv:hover, .choix-aventure .niv:focus-visible { border-color: var(--or); outline: none; }
+  .choix-aventure .niv.actif { border-color: var(--or); background: #2e2a1c; }
+  .choix-aventure .niv .num { grid-row: span 3; font-size: 1.9rem; font-weight: 900; color: var(--or); min-width: 1.4em; text-align: center; }
+  .choix-aventure .niv b { color: #fff; font-size: .98rem; }
+  .choix-aventure .niv small { color: var(--doux); font-size: .82rem; }
+  .choix-aventure .niv .ing { font-size: 1.05rem; letter-spacing: .08em; }
+  .choix-aventure .niv .faible { color: #ffb070; }
+  .choix-aventure .bas-av { display: flex; justify-content: center; margin-top: 12px; }
   .chargement { position:absolute; inset:0; display:grid; place-items:center; color:#1b2a3a; font-weight:700; font-size: clamp(14px,2.4vw,20px); background:#9fd0f2; }
   .carte { background: var(--carte); border-radius: 12px; padding: 12px; }
   h2 { font-size: 1.05rem; margin: 0 0 8px; }
@@ -3624,12 +3641,40 @@ function afficherVue(v) {
   ajuster();
 }
 $('ongletVest').onclick = () => afficherVue('vestiaire');
-$('ongletAv').onclick = () => afficherVue('aventure');
+$('ongletAv').onclick = choisirAventure;
 $('ongletForge').onclick = () => afficherVue('forge');
 $('ongletMagasin').onclick = () => afficherVue('magasin');
 $('ongletTalents').onclick = () => afficherVue('talents');
 $('ongletSorciere').onclick = () => afficherVue('sorciere');
-$('partir').onclick = () => afficherVue('aventure');
+// Au départ : choisir le niveau parmi ceux qui sont débloqués (monde, région de départ, ingrédients)
+function ingredientsDuMonde(M) {
+  return Object.entries(REGIONS).filter(([, r]) => (r.monde || 1) === M).map(([id]) => MATERIAU_REGION[id]).filter(Boolean).map(i => MATERIAUX[i].icone).join('');
+}
+function choisirAventure() {
+  if (enCours) { afficherVue('aventure'); return; }
+  const max = niveauMax();
+  if (max <= 1) { etat.niveauAventure = 1; afficherVue('aventure'); return; }
+  const g = $('grilleNiveaux'); g.innerHTML = '';
+  const fx = x => String(+x.toFixed(1)).replace('.', ',');
+  for (let n = 1; n <= max; n++) {
+    const M = mondeDe(n), dep = MONDES[M].depart, conseil = ARME_CONSEIL[n - 1];
+    const bt = document.createElement('button'); bt.className = 'niv' + (n === etat.niveauAventure ? ' actif' : '');
+    bt.innerHTML = '<span class="num"></span><b></b><small class="lieu"></small><span class="ing"></span>';
+    bt.querySelector('.num').textContent = n;
+    bt.querySelector('b').textContent = MONDES[M].nom + (n > 1 ? ' · monstres ×' + fx(MULT_PV[n - 1]) : '');
+    bt.querySelector('.lieu').textContent = 'Départ : ' + REGIONS[dep].nom + ' · arme conseillée : niveau ' + conseil;
+    if (niveauCalcul() < conseil) bt.querySelector('.lieu').classList.add('faible');
+    const ing = bt.querySelector('.ing'); ing.textContent = ingredientsDuMonde(M); ing.title = 'Ingrédients de ce monde';
+    bt.onclick = () => { $('choixAventure').classList.remove('visible'); etat.niveauAventure = n; sauver(); afficherVue('aventure'); };
+    g.appendChild(bt);
+  }
+  $('choixAventure').classList.add('visible');
+  (g.querySelector('.actif') || g.lastChild).focus();
+}
+$('annulerAv').onclick = () => $('choixAventure').classList.remove('visible');
+$('choixAventure').onclick = e => { if (e.target.id === 'choixAventure') $('choixAventure').classList.remove('visible'); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('choixAventure').classList.contains('visible')) { $('choixAventure').classList.remove('visible'); e.stopPropagation(); } }, true);
+$('partir').onclick = choisirAventure;
 
 // ================= Boucle =================
 const horloge = new THREE.Clock();
@@ -3739,5 +3784,13 @@ window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get
   }, initAudio, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
 }
 </script>
+<div class="choix-aventure" id="choixAventure" role="dialog" aria-modal="true" aria-labelledby="titreChoixAv">
+  <div class="panneau-av">
+    <h2 id="titreChoixAv">Choisis ton aventure</h2>
+    <p class="aide-av">Tu peux rejouer un niveau plus facile pour aller chercher les ingrédients de ses régions.</p>
+    <div class="niv-grille" id="grilleNiveaux"></div>
+    <div class="bas-av"><button id="annulerAv">Annuler</button></div>
+  </div>
+</div>
 </body>
 </html>
