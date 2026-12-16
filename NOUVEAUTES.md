@@ -5,7 +5,7 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 ## 0.33.0
 
-Combat de maths : la caméra est plus proche des personnages pendant les combats. L'écran titre et le vestiaire ont maintenant eux aussi la forêt peinte, et le choix du chemin après un boss montre le paysage de chaque région. La première amélioration d'arme chez Grognak est beaucoup plus forte (35 de dégâts au lieu de 24) : elle compense largement les calculs plus longs. Les deux suivantes sont aussi un peu renforcées (45 et 55).
+Combat de maths : les 18 régions ont maintenant leur décor peint, jusqu'au trône du chaos! La caméra est plus proche des personnages pendant les combats. L'écran titre et le vestiaire ont maintenant eux aussi la forêt peinte, et le choix du chemin après un boss montre le paysage de chaque région. La première amélioration d'arme chez Grognak est beaucoup plus forte (35 de dégâts au lieu de 24) : elle compense largement les calculs plus longs. Les deux suivantes sont aussi un peu renforcées (45 et 55).
 
 ## 0.32.0
 

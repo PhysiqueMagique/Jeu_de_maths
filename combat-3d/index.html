@@ -1236,7 +1236,8 @@ function animerAmbiance(dt) {
 
 // ================= Décors peints : 3 plans qui défilent (loin, moyen, proche) + chemin =================
 // Images de JF dans decors/<theme>-loin|moyen|proche.webp (fond déjà retiré). Seulement pendant l'aventure.
-const DECORS_PEINTS = new Set(['foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines']);
+const DECORS_PEINTS = new Set(['foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines',
+  'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone']);
 // dist : distance devant la caméra; facteur : vitesse du plan par rapport au chemin; h, bas : en fraction de la hauteur de l'écran
 const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 4, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
 const SOL_P = { arriere: -1.9, avant: 9, tuile: 14, largeur: 90 };
