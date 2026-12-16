@@ -60,6 +60,13 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   (ruines → automne ou caverne de cristal → royaume des nuages ou marécage toxique → citadelle de l'ombre), 10 le royaume du chaos
   (faille ardente → mer d'étoiles ou terres d'obsidienne → trône du chaos). Les monstres des mondes 2 et 3 réutilisent les modèles avec une teinte (`teinte`, `lueur`).
   Nouveaux décors : colonnes, cristaux lumineux, nuages, ciel étoilé, étangs toxiques, feuilles qui tombent.
+- **Décors peints** (0.32.0, `DECORS_PEINTS`, `decor(theme, true)`) : pendant l'aventure, les régions qui ont des images dans `decors/` (`<theme>-loin|moyen|proche.webp`,
+  fond magenta, vert ou bleu déjà retiré) remplacent le décor 3D par trois plans peints attachés à la caméra (`PLANS_PEINTS` : loin 100, moyen 90, proche 4 unités devant elle)
+  et un chemin 3D peint par programme (`texChemin` : herbe prise au pied des plans moyen et proche, terre `arene`, cailloux, fleurs du thème).
+  Après chaque victoire, le héros court jusqu'au prochain monstre (`marcheVersCombat`, `marcher`, `MARCHE` 13 unités en 3,8 s) : les plans défilent à des vitesses
+  différentes (parallaxe, `facteur` 0,07 / 0,45 / 1,35), le monstre vaincu s'éloigne et le suivant arrive avec le chemin. Avant un boss, on marche puis il tombe du ciel.
+  Aussi en arrivant dans une région. Les régions sans images gardent le décor 3D et les menus gardent la forêt 3D. Régions peintes : forêt, marais, neige, champignons,
+  jungle, désert, volcan, cimetière, ruines. Ajouter une région : déposer ses 3 images dans `decors/` et ajouter son thème à `DECORS_PEINTS`.
 - **Force visible des monstres** (0.26.0) : adjectif selon le niveau (`NIV_NOM` : robuste, féroce, … mythique), pastille « Niv. N » colorée (`NIV_COUL`),
   cercle de menace tournant sous le monstre, taille +3,5 % par niveau, lueur du corps (niv. 3+), yeux brillants (niv. 4+) et volutes qui montent (niv. 3+, de plus en plus nombreuses).
 - **Rythme des combats** (0.22.0) : le temps ne s'arrête jamais. Chaque bonne réponse lance aussitôt une attaque (`attaqueHeros`, qui recommence l'animation si une autre est en cours);

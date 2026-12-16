@@ -988,6 +988,7 @@ function ajuster() {
   const w = zone.clientWidth, h = zone.clientHeight; if (!w || !h) return;
   rendu.setSize(w, h, false); compo.setPixelRatio(rendu.getPixelRatio()); compo.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
+  placerPeint();
 }
 const ro = new ResizeObserver(ajuster); ro.observe(zone);
 const lumCiel = new THREE.HemisphereLight(0xdff2ff, 0x5c7a3a, 1.6); scene.add(lumCiel);
@@ -1070,10 +1071,13 @@ function texCiel(c3) {
   const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, c3[0]); g.addColorStop(.6, c3[1]); g.addColorStop(1, c3[2]);
   x.fillStyle = g; x.fillRect(0, 0, 2, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-function decor(nomTheme) {
-  if (themeCourant === nomTheme) return; themeCourant = nomTheme;
+function decor(nomTheme, peindre = false) {
+  peindre = peindre && DECORS_PEINTS.has(nomTheme);
+  const cle = nomTheme + (peindre ? ':peint' : '');
+  if (themeCourant === cle) return; themeCourant = cle;
   const R = THEMES[nomTheme];
-  if (decorGroupe) { scene.remove(decorGroupe); decorGroupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== matLave) o.material.dispose(); }); }
+  retirerPeint();
+  if (decorGroupe) { scene.remove(decorGroupe); decorGroupe.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== matLave) { if (o.userData.texPropre) o.material.map.dispose(); o.material.dispose(); } }); }
   decorGroupe = new THREE.Group(); scene.add(decorGroupe);
   if (scene.background) scene.background.dispose();
   scene.background = texCiel(R.ciel); scene.fog.color.set(R.brume);
@@ -1083,6 +1087,17 @@ function decor(nomTheme) {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const mat = c => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .9 });
   const ombres = g => { g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+  const particules = () => {
+    ambiance = null;
+    if (!R.particules) return;
+    const t = R.particules.type, n = t === 'lucioles' ? 60 : t === 'flocons' ? 700 : t === 'braises' ? 160 : t === 'feuilles' ? 150 : 120, pos = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) { pos[k * 3] = -16 + Math.random() * 32; pos[k * 3 + 1] = Math.random() * (t === 'lucioles' ? 3 : 12); pos[k * 3 + 2] = -10 + Math.random() * 16; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const additif = t !== 'flocons' && t !== 'feuilles';
+    const m = new THREE.PointsMaterial({ color: R.particules.couleur, size: t === 'flocons' ? .09 : t === 'braises' ? .12 : t === 'feuilles' ? .2 : .16, map: TEX_LUEUR, transparent: true, depthWrite: false, blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending });
+    ambiance = ajout(new THREE.Points(g, m)); ambiance.userData = { type: t, n };
+  };
+  if (peindre) { construirePeint(nomTheme, ajout); particules(); return; }
   const sol = ajout(new THREE.Mesh(new THREE.CircleGeometry(60, 48), mat(R.sol))); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true;
   const arene = ajout(new THREE.Mesh(new THREE.CircleGeometry(5, 40), mat(R.arene))); arene.rotation.x = -Math.PI / 2; arene.position.y = .01; arene.scale.set(1.45, .66, 1); arene.receiveShadow = true;
   for (let k = 0; k < 30; k++) {
@@ -1201,15 +1216,7 @@ function decor(nomTheme) {
     const f = ajout(new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: R.particules && R.particules.type === 'lucioles' ? .8 : .15 })));
     f.position.set(x, .06, z);
   }
-  ambiance = null;
-  if (R.particules) {
-    const t = R.particules.type, n = t === 'lucioles' ? 60 : t === 'flocons' ? 700 : t === 'braises' ? 160 : t === 'feuilles' ? 150 : 120, pos = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) { pos[k * 3] = -16 + Math.random() * 32; pos[k * 3 + 1] = Math.random() * (t === 'lucioles' ? 3 : 12); pos[k * 3 + 2] = -10 + Math.random() * 16; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const additif = t !== 'flocons' && t !== 'feuilles';
-    const m = new THREE.PointsMaterial({ color: R.particules.couleur, size: t === 'flocons' ? .09 : t === 'braises' ? .12 : t === 'feuilles' ? .2 : .16, map: TEX_LUEUR, transparent: true, depthWrite: false, blending: additif ? THREE.AdditiveBlending : THREE.NormalBlending });
-    ambiance = ajout(new THREE.Points(g, m)); ambiance.userData = { type: t, n };
-  }
+  particules();
 }
 const matLave = new THREE.MeshStandardMaterial({ color: 0xff6a1a, emissive: 0xff5a10, emissiveIntensity: 2.2, roughness: .6 });
 function animerAmbiance(dt) {
@@ -1226,6 +1233,192 @@ function animerAmbiance(dt) {
   pos.needsUpdate = true;
   if (u.type === 'lucioles') ambiance.material.opacity = .6 + Math.sin(maintenant * 3) * .3;
 }
+
+// ================= Décors peints : 3 plans qui défilent (loin, moyen, proche) + chemin =================
+// Images de JF dans decors/<theme>-loin|moyen|proche.webp (fond déjà retiré). Seulement pendant l'aventure.
+const DECORS_PEINTS = new Set(['foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines']);
+// dist : distance devant la caméra; facteur : vitesse du plan par rapport au chemin; h, bas : en fraction de la hauteur de l'écran
+const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 4, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
+const SOL_P = { arriere: -1.9, avant: 9, tuile: 14, largeur: 90 };
+const MARCHE = { distance: 13, duree: 3.8 };
+const texPeintes = {}, chargeurTex = new THREE.TextureLoader();
+let peint = null, defil = 0;
+function chargerPeint(theme) {
+  if (!DECORS_PEINTS.has(theme)) return Promise.resolve();
+  if (texPeintes[theme]) return texPeintes[theme].pret;
+  const T = texPeintes[theme] = { ratio: 16 / 9 };
+  T.pret = Promise.all(Object.keys(PLANS_PEINTS).map(nom => new Promise(ok => {
+    const t = chargeurTex.load('./decors/' + theme + '-' + nom + '.webp', tex => {
+      T.ratio = tex.image.width / tex.image.height;
+      if (nom === 'proche') T.herbe = couleurDuBas(tex.image, .93, 1);
+      if (nom === 'moyen') T.herbeLoin = couleurDuBas(tex.image, .86, .95);
+      ok();
+    }, undefined, () => ok());
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; t.anisotropy = 4;
+    T[nom] = t;
+  })));
+  return T.pret;
+}
+// Couleur moyenne du sol tout en bas du plan proche : l'herbe du chemin s'y raccorde
+function couleurDuBas(img, de, a) {
+  const c = document.createElement('canvas'), w = c.width = 200, h = c.height = Math.round(200 * img.height / img.width), x = c.getContext('2d');
+  x.drawImage(img, 0, 0, w, h);
+  const y0 = Math.floor(h * de), d = x.getImageData(0, y0, w, Math.max(1, Math.floor(h * a) - y0)).data; let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  return n ? new THREE.Color().setRGB(r / n / 255, g / n / 255, b / n / 255, THREE.SRGBColorSpace) : null;
+}
+// Le chemin : herbe, terre, cailloux et fleurs aux couleurs du biome, peints par programme (la tuile se raccorde)
+function texChemin(theme) {
+  const R = THEMES[theme], T = texPeintes[theme] || {};
+  const W = 2048, H = 640, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const zVersY = z => (z - SOL_P.arriere) / (SOL_P.avant - SOL_P.arriere) * H;
+  let graine = 7; const rnd = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+  const tache = (cx, cy, rx, ry, coul, a = 1) => {
+    x.globalAlpha = a; x.fillStyle = coul;
+    for (const d of [-W, 0, W]) { x.beginPath(); x.ellipse(cx + d, cy, rx, ry, 0, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+  };
+  const hsl = { h: 0, s: 0, l: 0 };
+  const varie = (col, dl, ds = .06, dh = .03) => {   // une teinte proche de col, en texte CSS
+    col.getHSL(hsl, THREE.SRGBColorSpace);
+    const h = (hsl.h + (rnd() - .5) * dh + 1) % 1, s = Math.min(1, Math.max(0, hsl.s + (rnd() - .5) * ds)), l = Math.min(.95, Math.max(.04, hsl.l + (rnd() - .5) * dl));
+    return 'hsl(' + (h * 360).toFixed(0) + ',' + (s * 100).toFixed(0) + '%,' + (l * 100).toFixed(0) + '%)';
+  };
+  // herbe : couleur du pied du plan moyen à l'arrière, couleur du bas du plan proche à l'avant
+  const herbeLoin = T.herbeLoin || T.herbe || new THREE.Color(R.sol), herbePres = T.herbe || herbeLoin;
+  const herbeA = y => herbeLoin.clone().lerp(herbePres, Math.min(1, Math.max(0, (y / H - .2) / .8)));
+  const terre = new THREE.Color(R.arene).multiplyScalar(.9), cail = new THREE.Color(R.cailloux[0]);
+  const fond = x.createLinearGradient(0, 0, 0, H); for (const k of [0, .25, .5, .75, 1]) fond.addColorStop(k, varie(herbeA(k * H), 0, 0, 0));
+  x.fillStyle = fond; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 6000; i++) { const cy = rnd() * H; tache(rnd() * W, cy, 6 + rnd() * 30, 3 + rnd() * 10, varie(herbeA(cy), .2, .14, .05), .45); }
+  x.lineCap = 'round';
+  for (let i = 0; i < 3500; i++) { // brins d'herbe partout
+    const cx = rnd() * W, cy = rnd() * H, dy = 5 + rnd() * 12 * (.4 + cy / H), dx = (rnd() - .5) * 8;
+    x.strokeStyle = varie(herbeA(cy), .3, .15, .06); x.lineWidth = 1 + rnd() * 1.6; x.globalAlpha = .7;
+    for (const d of [-W, 0, W]) { x.beginPath(); x.moveTo(cx + d, cy); x.lineTo(cx + d + dx, cy - dy); x.stroke(); }
+  }
+  x.globalAlpha = 1;
+  const herbe = herbeLoin;
+  const bord = (u, base, amp) => base + amp * (Math.sin(u * 2 * Math.PI * 3 + 1) * .6 + Math.sin(u * 2 * Math.PI * 7 + 2) * .3 + Math.sin(u * 2 * Math.PI * 13) * .1);
+  const yHaut = u => zVersY(bord(u, -1.0, .18)), yBas = u => zVersY(bord(u, 1.8, .25));
+  x.fillStyle = varie(terre, 0);
+  x.beginPath(); x.moveTo(0, yHaut(0));
+  for (let i = 1; i <= 200; i++) x.lineTo(i / 200 * W, yHaut(i / 200));
+  for (let i = 200; i >= 0; i--) x.lineTo(i / 200 * W, yBas(i / 200));
+  x.closePath(); x.fill();
+  x.save(); x.clip();
+  for (let i = 0; i < 2800; i++) tache(rnd() * W, zVersY(-1.3 + rnd() * 3.6), 5 + rnd() * 30, 2 + rnd() * 7, varie(terre, .2, .1, .04), .5);
+  for (let i = 0; i < 90; i++) {
+    const cx = rnd() * W, cy = zVersY(-.8 + rnd() * 2.2), r = 4 + rnd() * 9;
+    tache(cx, cy + r * .35, r * 1.1, r * .45, 'rgba(20,14,10,1)', .3);
+    tache(cx, cy, r, r * .6, varie(cail, .15));
+    tache(cx - r * .3, cy - r * .2, r * .4, r * .2, 'rgba(255,255,240,1)', .4);
+  }
+  x.restore();
+  for (let i = 0; i < 1400; i++) {
+    const u = rnd(), cx = u * W, haut = rnd() < .5, cy = (haut ? yHaut(u) : yBas(u)) + (rnd() - .5) * 26;
+    x.strokeStyle = varie(herbeA(cy), .25, .15, .06); x.lineWidth = 1.5 + rnd() * 2;
+    const dx = (rnd() - .5) * 10, dy = 6 + rnd() * 14;
+    for (const d of [-W, 0, W]) { x.beginPath(); x.moveTo(cx + d, cy); x.lineTo(cx + d + dx, cy - dy); x.stroke(); }
+  }
+  const fl = R.fleurs || [];
+  for (let i = 0; fl.length && i < 70; i++) {
+    const cy = rnd() < .5 ? zVersY(-1.85 + rnd() * .7) : zVersY(2 + rnd() * 6.5);
+    tache(rnd() * W, cy, 2.2, 1.6, '#' + new THREE.Color(fl[i % fl.length]).getHexString());
+  }
+  x.globalCompositeOperation = 'destination-in';   // fondu vers le plan moyen à l'arrière
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(zVersY(-1.25) / H, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.repeat.x = SOL_P.largeur / SOL_P.tuile;
+  return t;
+}
+function construirePeint(theme, ajout) {
+  chargerPeint(theme);
+  const T = texPeintes[theme];
+  if (!camera.parent) scene.add(camera);   // les plans peints suivent la caméra
+  peint = { theme, plans: {}, groupe: new THREE.Group() };
+  for (const [nom, P] of Object.entries(PLANS_PEINTS)) {
+    // couleur .92 : le ciel peint reste sous le seuil du flou lumineux (bloom)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: T[nom], color: 0xebebeb, transparent: true, depthWrite: false, fog: false }));
+    m.renderOrder = P.ordre; m.frustumCulled = false;
+    peint.plans[nom] = m; peint.groupe.add(m);
+  }
+  camera.add(peint.groupe);
+  const sol = ajout(new THREE.Mesh(new THREE.PlaneGeometry(SOL_P.largeur, SOL_P.avant - SOL_P.arriere),
+    new THREE.MeshBasicMaterial({ map: texChemin(theme), color: 0xe6e6e6, transparent: true, depthWrite: false, fog: false })));
+  sol.userData.texPropre = true; sol.rotation.x = -Math.PI / 2; sol.position.set(0, 0, (SOL_P.arriere + SOL_P.avant) / 2); sol.renderOrder = -10;
+  const ombre = ajout(new THREE.Mesh(sol.geometry.clone(), new THREE.ShadowMaterial({ opacity: .28 })));
+  ombre.rotation.x = -Math.PI / 2; ombre.position.copy(sol.position); ombre.position.y = .005; ombre.receiveShadow = true; ombre.renderOrder = -9;
+  peint.sol = sol;
+  placerPeint(); majDefilPeint();
+}
+function retirerPeint() {
+  if (!peint) return;
+  camera.remove(peint.groupe);
+  for (const m of Object.values(peint.plans)) { m.geometry.dispose(); m.material.dispose(); }
+  peint = null;
+}
+const camRef = new THREE.PerspectiveCamera();
+function placerPeint() {
+  if (!peint) return;
+  // on place les plans pour la vue de combat (même si la caméra glisse encore vers elle)
+  camRef.copy(camera); camRef.position.copy(VUES.combat.pos); camRef.lookAt(VUES.combat.cible); camRef.updateProjectionMatrix(); camRef.updateMatrixWorld();
+  const proj = v => v.project(camRef);
+  peint.yArriere = (proj(new THREE.Vector3(0, 0, SOL_P.arriere)).y + 1) / 2;
+  peint.unite = (proj(new THREE.Vector3(1, 0, 0)).x - proj(new THREE.Vector3(0, 0, 0)).x) / 2 * camera.aspect;
+  const tanv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ratio = texPeintes[peint.theme].ratio;
+  for (const [nom, P] of Object.entries(PLANS_PEINTS)) {
+    const m = peint.plans[nom], bas = nom === 'moyen' ? peint.yArriere - .1 * P.h : P.bas, H = 2 * P.dist * tanv;
+    m.scale.set(H * camera.aspect, H * P.h, 1);
+    m.position.set(0, (bas + P.h / 2 - .5) * H, -P.dist);
+    m.material.map.repeat.x = camera.aspect / (P.h * ratio);
+  }
+}
+function majDefilPeint() {
+  if (!peint) return;
+  const ratio = texPeintes[peint.theme].ratio;
+  peint.sol.material.map.offset.x = defil / SOL_P.tuile;
+  for (const [nom, P] of Object.entries(PLANS_PEINTS)) peint.plans[nom].material.map.offset.x = defil * (peint.unite || .1) * P.facteur / (P.h * ratio);
+}
+// Le héros court sur le chemin : le décor défile et les acteurs posés dans le monde (monstre vaincu, prochain monstre) aussi
+const corpsMarche = [];
+async function marcher(distance, acteurs) {
+  const x0 = acteurs.map(a => a.racine.position.x), xa = acteurs.map(a => a.aura ? a.aura.position.x : 0);
+  const r0 = heros.racine.rotation.y, d0 = defil, course = heros.actions[P_HEROS.course];
+  let prec = d0, court = false;
+  tween(.3, p => { if (enCours) heros.racine.rotation.y = r0 + (Math.PI / 2 - r0) * p; });
+  await tween(MARCHE.duree, p => {
+    if (!enCours) return;
+    defil = d0 + distance * lisse(p);
+    acteurs.forEach((a, i) => { a.racine.position.x = x0[i] - (defil - d0); if (a.aura) a.aura.position.x = xa[i] - (defil - d0); });
+    const v = (defil - prec) / Math.max(1e-4, dtCourant); prec = defil;
+    if (v > .6) {
+      if (!court) { jouer(heros, P_HEROS.course, { fondu: .25 }); court = true; }
+      if (course) course.setEffectiveTimeScale(Math.min(1.1, .35 + v / 5.2));
+    } else if (court && p > .5) { jouer(heros, poseRepos(heros), { fondu: .3 }); court = false; }
+  });
+  if (!enCours) return;
+  defil = d0 + distance;
+  if (court) jouer(heros, poseRepos(heros), { fondu: .3 });
+  await tween(.3, p => { if (enCours) heros.racine.rotation.y = Math.PI / 2 + (Math.PI / 2 - ANGLE - Math.PI / 2) * p; });
+}
+function retirerCorps() { for (const c of corpsMarche.splice(0)) scene.remove(c.racine); }
+// Après une victoire (ou en arrivant dans une région) : on marche jusqu'au prochain monstre
+async function marcheVersCombat() {
+  const corps = monstre;
+  if (corps) { if (corps.aura) { scene.remove(corps.aura); corps.aura.geometry.dispose(); corps.aura.material.dispose(); corps.aura = null; } corpsMarche.push(corps); monstre = null; }
+  const boss = kRegion === COMBATS_PAR_REGION, acteurs = corps ? [corps] : [];
+  fini = true; phase = 'marche'; aide('');
+  if (!boss) { lancerCombat({ arrivee: MARCHE.distance }); acteurs.push(monstre); }
+  await marcher(MARCHE.distance, acteurs);
+  retirerCorps();
+  if (!enCours || mode !== 'aventure') return;
+  if (boss) lancerCombat();
+  else { phase = 'combat'; tempsMonstre = 0; fini = false; nouvelleQuestion(); }
+}
+const peintActif = () => !!peint;
 
 // ================= Chargement des modèles =================
 const chargeur = new GLTFLoader();
@@ -2129,7 +2322,7 @@ async function continuer() {
   attenteSuite = false; nettoyerCoffre();
   const apresBoss = mCourant && mCourant.boss;
   combat++;
-  if (!apresBoss) { kRegion++; lancerCombat(); return; }
+  if (!apresBoss) { kRegion++; if (peintActif()) marcheVersCombat(); else lancerCombat(); return; }
   const R = REGIONS[regionId];
   if (R.enfants.length === 0) { victoireFinale(); return; } // le dernier boss est vaincu : l'aventure est terminée
   // après un boss : un bonus pour la tentative, puis la fontaine, puis le chemin
@@ -2237,7 +2430,7 @@ function terminerFontaine() {
 let cheminsProposes = null, choixEnCours = false;
 function montrerChemins(ids) {
   fini = true; cheminsProposes = ids; choixEnCours = false;
-  ids.forEach(id => assurer(modelesRegion(id)).catch(() => {})); // on prépare les deux pendant que l'enfant choisit
+  ids.forEach(id => { assurer(modelesRegion(id)).catch(() => {}); chargerPeint(REGIONS[id].theme); }); // on prépare les deux pendant que l'enfant choisit
   const fil = $('fil'); fil.textContent = 'Ton chemin : ';
   chemin.forEach((id, i) => { const b = document.createElement('b'); b.textContent = REGIONS[id].nom; fil.append(i ? ' → ' : '', b); });
   const box = $('options'); box.innerHTML = '';
@@ -2269,9 +2462,12 @@ async function allerVers(id) {
 async function changerRegion() { // fondu au noir, nouveau décor, nom de la région
   fini = true; retirerMonstre();
   const f = $('fondu'); f.style.opacity = 1; await pause(.6);
-  decor(REGIONS[regionId].theme); heros.racine.position.set(X_HEROS, 0, 0);
+  await chargerPeint(REGIONS[regionId].theme);
+  decor(REGIONS[regionId].theme, true); heros.racine.position.set(X_HEROS, 0, 0);
   const t = $('titreRegion'); t.textContent = REGIONS[regionId].nom; t.classList.add('visible');
-  f.style.opacity = 0; await pause(1.8);
+  f.style.opacity = 0;
+  if (peintActif()) { if (enCours) marcheVersCombat(); await pause(1.8); t.classList.remove('visible'); return; }
+  await pause(1.8);
   t.classList.remove('visible');
   if (enCours) lancerCombat();
 }
@@ -2314,11 +2510,15 @@ function montrerMessage(html, boutons) {
   m.style.display = 'block';
 }
 function cacherMessage() { $('message').style.display = 'none'; }
-function lancerCombat() {
+function lancerCombat({ arrivee = 0 } = {}) {
   cacherMessage();
   mCourant = monstreDuCombat(combat); pvM = mCourant.pv; serie = 0; fini = false; tempsMonstre = 0; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
   installerMonstre(mCourant);
-  heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros));
+  if (arrivee) { // il attend plus loin : la marche l'amène à sa place
+    fini = true; phase = 'marche';
+    monstre.racine.position.x += arrivee; if (monstre.aura) monstre.aura.position.x += arrivee;
+    heros.racine.position.set(X_HEROS, 0, 0);
+  } else { heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros)); }
   majBarres(); nouvelleQuestion(); aide('');
   musique(mCourant.boss ? 'boss' : 'combat'); volumeMusique(1);
   if (mCourant.boss) arriveeBoss();
@@ -2341,7 +2541,9 @@ async function nouvelleAventure() {
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
   if (M_ > 1) { fini = true; try { await assurer(modelesRegion(dep)); } catch {} if (!enCours || mode !== 'aventure') return; }
-  decor(REGIONS[dep].theme);
+  try { await chargerPeint(REGIONS[dep].theme); } catch {}
+  if (!enCours || mode !== 'aventure') return;
+  decor(REGIONS[dep].theme, true);
   if (M_ > 1) { const t = $('titreRegion'); t.textContent = MONDES[M_].nom + '\n' + REGIONS[dep].nom; t.classList.add('visible', 'monde'); pause(2.4).then(() => t.classList.remove('visible', 'monde')); }
   lancerCombat();
 }
@@ -3116,7 +3318,7 @@ $('acheter').onclick = async () => {
 
 // ================= Pages =================
 function quitterAventure() {
-  fini = true; enCours = false; retirerMonstre(); mCourant = null; achatAConfirmer = null;
+  fini = true; enCours = false; retirerMonstre(); retirerCorps(); mCourant = null; achatAConfirmer = null;
   if (attenteSuite) { attenteSuite = false; nettoyerCoffre(); }
   if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
   $('choixChemin').classList.remove('visible'); cheminsProposes = null;
@@ -3439,6 +3641,7 @@ function boucle() {
   if (monstre && monstre.menace && monstre.aura) monstre.aura.rotation.z += dt * .6;
   auraArme(dt);
   animerAmbiance(dt);
+  majDefilPeint();
   if (monstre && monstre.aura) { monstre.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; monstre.aura.rotation.z += dt * .6; }
   for (const ac of [heros, monstre]) {
     if (!ac) continue;

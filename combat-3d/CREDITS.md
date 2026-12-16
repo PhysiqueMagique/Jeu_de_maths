@@ -11,6 +11,10 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
   - Dungeon Remastered 1.0 — coffre et pièce
 - **Ultimate Monsters**, par Quaternius (https://quaternius.com) — monstres des régions (fichiers `q_*.json`)
 
+## Décors peints
+
+- Images des décors (`decors/`) : créées par Jean-François Désilets avec un générateur d'images, pour ce jeu. Fond uni retiré et converties en WebP.
+
 ## Bibliothèque
 
 - **Three.js** 0.170 (https://threejs.org), licence MIT : voir [lib/LICENSE-three.txt](lib/LICENSE-three.txt).

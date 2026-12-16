@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.32.0
+
+Combat de maths : de nouveaux décors peints à la main! Dans la forêt, le marais, les montagnes enneigées, la forêt des champignons, la jungle, le désert, le volcan, le cimetière et les ruines, le paysage est maintenant une grande illustration en trois plans. Après chaque victoire, ton héros court sur le chemin jusqu'au prochain monstre et le paysage défile, avec un effet de profondeur.
+
 ## 0.31.1
 
 Combat de maths : le ralentissement du monstre redevient affiché en secondes, avec des bonds plus petits (Patience : 0,2 s par niveau; chapeau de mage : jusqu'à 1,6 s; cape de mage : jusqu'à 1 s; Sablier : 1 s; hache : −0,3 s). L'armure s'affiche maintenant avec un « + » (Armure +10 %) pour qu'on voie bien que c'est une protection.
