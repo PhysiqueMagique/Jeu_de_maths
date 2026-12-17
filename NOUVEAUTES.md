@@ -5,7 +5,7 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 ## 0.35.0
 
-Combat de maths : le jeu est plus facile, surtout aux premiers niveaux! Les monstres attaquent moins souvent et frappent moins fort. Après une défaite, un message t'encourage à retourner à la base pour améliorer tes talents et ton équipement. Chez la sorcière, les objets à améliorer sont maintenant tout en haut.
+Combat de maths : le jeu est plus facile, surtout aux premiers niveaux! Les monstres attaquent moins souvent et frappent moins fort. Après une défaite, un message t'encourage à retourner à la base pour améliorer tes talents et ton équipement. Chez la sorcière, les objets à améliorer sont maintenant tout en haut. Nouveau : des combats contre 2 ou 3 monstres à la fois! Ils sont plus petits et attaquent chacun leur tour. Et certains boss arrivent avec deux larbins : le choix du chemin t'avertit.
 
 ## 0.34.0
 

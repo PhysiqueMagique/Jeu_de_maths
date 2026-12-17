@@ -58,6 +58,16 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   (niveaux 1 à 10; minimum 3,5 s, boss 4,5 s) et `DOUCEUR_DEG` multiplie leurs coups par 0,7, 0,72, 0,75, 0,78, 0,8, 0,82, 0,84, 0,86, 0,88, 0,9.
   Au niveau 1, environ deux fois moins de dégâts reçus par combat. Défaite : message d'encouragement, « Retour à la base » en premier.
   Sorcière : les objets à améliorer sont au-dessus de la liste des ingrédients.
+- **Plusieurs monstres à la fois** (0.35.0, `groupeDuCombat`, `installerGroupe`, `groupe`, `vivants()`) : dans chaque région, le 2ᵉ combat oppose 2 monstres et le 4ᵉ en oppose 3
+  (`GROUPES`). Ils sont plus petits (×0,75), ont moins de PV (×0,45 à deux, ×0,3 à trois) et frappent moins fort (×0,6 / ×0,45); chacun a son propre chrono (`ac.t`),
+  avec un délai × le nombre de monstres et des départs décalés : ils attaquent à tour de rôle, jamais ensemble. Au total, c'est un peu plus facile qu'un seul monstre.
+  Le héros vise toujours le plus proche encore debout (`monstre`, ▼ doré sur sa mini-barre de vie); les autres gardent leurs PV (`ac.pv`).
+  Chaque monstre tombé compte dans « monstres vaincus » et laisse souvent un ingrédient (`mortMembre`); trésor et XP comme pour un combat normal, à la fin.
+  Épines et riposte blessent le monstre qui a frappé (`blesserMonstre`).
+- **Boss avec larbins** (champ `larbins` = indice d'un monstre de la région) : toujours les mêmes boss (Roi squelette de la forêt et du cimetière, Roi champignon,
+  Grand chef masqué, Colosse des ruines, Roi de cristal, Ogre des marécages, Seigneur de l'ombre, Roi d'obsidienne, Empereur du chaos) arrivent avec 2 larbins
+  (×0,7 de taille, PV ×0,3, coups ×0,4, délai ×3) devant eux; le boss a alors PV ×0,8, coups ×0,85, délai ×1,3. Le choix du chemin l'indique (« 👑 Boss avec 2 larbins »).
+  Les boss sont un peu plus petits (×1,45 au lieu de ×1,7) depuis que la caméra est plus proche.
 - **Niveau de l'aventure** (1 à 10, débloqué en battant le niveau d'avant) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
   délai −0,2 s par niveau, trésors × 1,75 et XP × 1,6 par niveau. Arme conseillée (`ARME_CONSEIL`) : niveau d'arme = niveau d'aventure — un monstre moyen demande alors ~5 coups, un boss ~15.
 - **Trois mondes** (0.26.0, `MONDES`, `mondeDe(L)`) : niveaux 1–4 le royaume des pins (départ `foret`), 5–9 les Terres d'ombre

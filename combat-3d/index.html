@@ -281,6 +281,10 @@
   #acheter.cher { opacity: .55; } #acheter.confirmer { background: linear-gradient(#ffe27a, #e0a51e); color: #3a2204; }
   .niv-monstre { --c: #fff; display: inline-block; font-size: .78em; font-weight: 900; padding: 0 .45em; border-radius: 99px; color: #141623; background: var(--c); box-shadow: 0 0 8px var(--c); vertical-align: 1px; }
   .niv-monstre[hidden] { display: none; }
+  .mini-pv { position: absolute; width: 54px; height: 7px; transform: translate(-50%, -100%); background: #000a; border: 1px solid #fff5; border-radius: 4px; pointer-events: none; }
+  .mini-pv i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(#ff8a7a, #d83a3a); }
+  .mini-pv.cible { border-color: var(--or); box-shadow: 0 0 6px #ffd84a; }
+  .mini-pv.cible::after { content: '▼'; position: absolute; left: 50%; top: -15px; transform: translateX(-50%); color: var(--or); font-size: 11px; text-shadow: 0 1px 2px #000; }
   .etape.monde { position: relative; } .etape.monde::after { content: '🌍'; position: absolute; top: -9px; right: -4px; font-size: .75rem; }
   /* ---------- Enchanteur ---------- */
   .carte.enchanteur { grid-column: 1 / -1; background: linear-gradient(135deg, #2a2148, #1d2036 60%); border: 1px solid #b58cff55; }
@@ -889,7 +893,7 @@ const REGIONS = {
   foret: { nom: 'La forêt des pins', theme: 'foret', desc: 'Des squelettes', enfants: ['marais', 'neige'],
     monstres: [M('Skeleton_Minion', 'Squelette', 62, 9, 6.5, { droite: 'Skeleton_Blade' }), M('Skeleton_Rogue', 'Squelette voleur', 72, 10, 6, { droite: 'Skeleton_Blade' }),
       M('Skeleton_Warrior', 'Squelette guerrier', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A' }), M('Skeleton_Mage', 'Squelette mage', 82, 12, 6.5, { droite: 'Skeleton_Staff', magie: true })],
-    boss: [M('Skeleton_Warrior', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a })] },
+    boss: [M('Skeleton_Warrior', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 0 })] },
   marais: { nom: 'Le marais gluant', theme: 'marais', desc: 'Gelées, grenouilles et orcs', enfants: ['champignons', 'jungle'],
     monstres: [M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Big_Frog', 'Grenouille géante', 80, 11, 6), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
     boss: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 110, 13, 7, { aura: 0x7aff5a })] },
@@ -900,10 +904,10 @@ const REGIONS = {
   champignons: { nom: 'La forêt des champignons', theme: 'champignons', desc: 'Champignons, abeilles et sorciers', enfants: ['cimetiere'],
     monstres: [M('q_Blob_Mushnub', 'Champignon', 85, 12, 6), M('q_Flying_Armabee', 'Abeille', 75, 12, 5.5), M('q_Blob_Wizard', 'Sorcier', 90, 13, 6, { magie: true, couleurs: PAL.ombre }),
       M('q_Blob_Mushnub_Evolved', 'Champignon épineux', 110, 14, 6.5)],
-    boss: [M('q_Big_MushroomKing', 'Roi champignon', 120, 15, 7, { arme: true, aura: 0xff9ae0 })] },
+    boss: [M('q_Big_MushroomKing', 'Roi champignon', 120, 15, 7, { arme: true, aura: 0xff9ae0, larbins: 0 })] },
   jungle: { nom: 'La jungle tribale', theme: 'jungle', desc: 'Singes, dinos et ninjas', enfants: ['cimetiere'],
     monstres: [M('q_Big_Monkroose', 'Singe farceur', 85, 12, 5.5), M('q_Big_Dino', 'Petit dino', 100, 13, 6.5), M('q_Blob_Ninja', 'Ninja', 85, 13, 5.5), M('q_Flying_Hywirl', 'Esprit du vent', 90, 13, 6, { magie: true, couleurs: PAL.vert })],
-    boss: [M('q_Big_Tribal', 'Grand chef masqué', 120, 15, 7, { aura: 0xffb020 })] },
+    boss: [M('q_Big_Tribal', 'Grand chef masqué', 120, 15, 7, { aura: 0xffb020, larbins: 2 })] },
   desert: { nom: 'Le désert brûlant', theme: 'desert', desc: 'Cactus et extraterrestres', enfants: ['cimetiere'],
     monstres: [M('q_Blob_Cactoro', 'Petit cactus', 85, 12, 6), M('q_Flying_Alpaking', 'Alpaga volant', 85, 13, 5.5), M('q_Big_Alien', 'Extraterrestre', 95, 13, 6, { magie: true, couleurs: PAL.vert }),
       M('q_Big_Cactoro', 'Cactus bandit', 105, 14, 6.5)],
@@ -915,12 +919,12 @@ const REGIONS = {
     monstres: [M('q_Flying_Ghost', 'Fantôme', 95, 14, 6, { magie: true, couleurs: PAL.ombre }), M('q_Big_Orc_Skull', 'Orc squelette', 120, 15, 6.5, { arme: true }),
       M('q_Flying_Ghost_Skull', 'Fantôme crâne', 105, 15, 6), M('Skeleton_Mage', 'Squelette mage', 100, 15, 6, { droite: 'Skeleton_Staff', magie: true })],
     boss: [M('q_Big_Orc_Skull', 'Seigneur crâne', 130, 16, 7, { arme: true, aura: 0xb35cff }), M('q_Flying_Ghost_Skull', 'Grand spectre', 130, 16, 7, { aura: 0x7ad0ff }),
-      M('Skeleton_Warrior', 'Roi squelette', 130, 16, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a })] },
+      M('Skeleton_Warrior', 'Roi squelette', 130, 16, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 3 })] },
   // ======== Monde 2 : les Terres d'ombre (aventure 5 à 9) — mêmes modèles, nouvelles couleurs ========
   ruines: { monde: 2, nom: 'Les ruines oubliées', theme: 'ruines', desc: 'Gardiens de pierre et pillards', enfants: ['automne', 'cristaux'],
     monstres: [M('Skeleton_Rogue', 'Pillard des ruines', 100, 13, 6, { droite: 'Skeleton_Blade', teinte: 0xc8a060 }), M('q_Flying_Goleling', 'Gargouille de pierre', 110, 13, 6, { teinte: 0xa8a8a8 }),
       M('q_Blob_Wizard', 'Mage des ruines', 105, 14, 6, { magie: true, couleurs: PAL.glace, teinte: 0x6aa0ff }), M('q_Big_Dino', 'Dino fossile', 125, 15, 6.5, { teinte: 0x9a8a6a })],
-    boss: [M('q_Big_Demon', 'Colosse des ruines', 140, 17, 7, { arme: true, teinte: 0xd0b070, aura: 0xffd060 })] },
+    boss: [M('q_Big_Demon', 'Colosse des ruines', 140, 17, 7, { arme: true, teinte: 0xd0b070, aura: 0xffd060, larbins: 0 })] },
   automne: { monde: 2, nom: 'La forêt d’automne', theme: 'automne', desc: 'Frelons, ours et singes roux', enfants: ['nuages', 'toxique'],
     monstres: [M('q_Big_Monkroose', 'Singe roux', 110, 14, 5.5, { teinte: 0xd0602a }), M('q_Flying_Armabee', 'Frelon d’automne', 100, 14, 5.5, { teinte: 0xff8a20 }),
       M('q_Blob_Mushnub', 'Champignon rouge', 115, 14, 6, { teinte: 0xc04020 }), M('q_Big_Birb', 'Hibou d’automne', 120, 15, 6, { teinte: 0xb06030 })],
@@ -929,7 +933,7 @@ const REGIONS = {
     monstres: [M('Skeleton_Minion', 'Squelette de cristal', 105, 14, 6, { droite: 'Skeleton_Blade', teinte: 0x9fe0ff, lueur: .5 }),
       M('q_Blob_GreenSpikyBlob', 'Hérisson de cristal', 115, 14, 6, { teinte: 0x60d0ff, lueur: .4 }), M('q_Flying_Hywirl', 'Esprit de cristal', 110, 15, 6, { magie: true, couleurs: PAL.glace, teinte: 0xa0f0ff, lueur: .6 }),
       M('q_Big_BlueDemon', 'Diablotin de cristal', 125, 15, 6.5, { arme: true, magie: true, couleurs: PAL.glace, teinte: 0x80e0ff, lueur: .4 })],
-    boss: [M('q_Big_MushroomKing', 'Roi de cristal', 150, 18, 7, { arme: true, teinte: 0x7ad8ff, lueur: .5, aura: 0x7ad8ff })] },
+    boss: [M('q_Big_MushroomKing', 'Roi de cristal', 150, 18, 7, { arme: true, teinte: 0x7ad8ff, lueur: .5, aura: 0x7ad8ff, larbins: 0 })] },
   nuages: { monde: 2, nom: 'Le royaume des nuages', theme: 'nuages', desc: 'Créatures du ciel', enfants: ['citadelle'],
     monstres: [M('q_Flying_Pigeon', 'Pigeon céleste', 105, 14, 5.5, { teinte: 0xfff0ff }), M('q_Flying_Alpaking', 'Alpaga des nuages', 115, 15, 5.5, { teinte: 0xffffff }),
       M('q_Blob_PinkBlob', 'Gelée de nuage', 120, 15, 6, { teinte: 0xffc8ff }), M('q_Flying_Ghost', 'Esprit du ciel', 115, 16, 6, { magie: true, couleurs: PAL.glace, teinte: 0xfff8e0, lueur: .4 })],
@@ -937,12 +941,12 @@ const REGIONS = {
   toxique: { monde: 2, nom: 'Le marécage toxique', theme: 'toxique', desc: 'Gelées, crapauds et mutants', enfants: ['citadelle'],
     monstres: [M('q_Blob_GreenBlob', 'Gelée toxique', 110, 15, 6, { teinte: 0xa0ff40, lueur: .4 }), M('q_Big_Frog', 'Crapaud empoisonné', 120, 15, 6, { teinte: 0x9a40d0 }),
       M('q_Big_Alien', 'Mutant', 115, 16, 6, { magie: true, couleurs: PAL.vert, teinte: 0x80ff60 }), M('q_Blob_Cactoro', 'Ronce venimeuse', 125, 16, 6, { teinte: 0x6a3aa0 })],
-    boss: [M('q_Big_Orc', 'Ogre des marécages', 155, 18, 7, { arme: true, teinte: 0x7acc30, aura: 0x9aff4a })] },
+    boss: [M('q_Big_Orc', 'Ogre des marécages', 155, 18, 7, { arme: true, teinte: 0x7acc30, aura: 0x9aff4a, larbins: 0 })] },
   citadelle: { monde: 2, nom: 'La citadelle de l’ombre', theme: 'citadelle', desc: 'Chevaliers noirs et nécromanciens', enfants: [],
     monstres: [M('Skeleton_Warrior', 'Chevalier noir', 130, 16, 6.5, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x4a2a6a, yeux: 0xb070ff }),
       M('q_Big_Orc_Skull', 'Crâne d’ombre', 135, 17, 6.5, { arme: true, teinte: 0x6a3aa0 }), M('q_Flying_Ghost_Skull', 'Spectre d’ombre', 125, 17, 6, { teinte: 0x8a5aff, lueur: .5 }),
       M('Skeleton_Mage', 'Nécromancien', 120, 17, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, yeux: 0x9aff4a })],
-    boss: [M('q_Big_Demon', 'Seigneur de l’ombre', 165, 19, 7, { arme: true, teinte: 0x5a2a8a, aura: 0xb35cff }),
+    boss: [M('q_Big_Demon', 'Seigneur de l’ombre', 165, 19, 7, { arme: true, teinte: 0x5a2a8a, aura: 0xb35cff, larbins: 0 }),
       M('q_Flying_Dragon_Evolved', 'Dragon d’ombre', 165, 19, 7, { magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, aura: 0x8a5aff })] },
   // ======== Monde 3 : le Royaume du chaos (aventure 10) ========
   faille: { monde: 3, nom: 'La faille ardente', theme: 'faille', desc: 'Les gardiens de la faille', enfants: ['etoiles', 'obsidienne'],
@@ -957,12 +961,12 @@ const REGIONS = {
     monstres: [M('Skeleton_Warrior', 'Squelette d’obsidienne', 140, 18, 6, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x202028, yeux: 0xff6a1a }),
       M('q_Big_Cactoro', 'Golem d’obsidienne', 145, 19, 6.5, { teinte: 0x302030 }), M('q_Big_Demon', 'Démon d’obsidienne', 145, 19, 6, { arme: true, teinte: 0x401010 }),
       M('q_Flying_Dragon', 'Drake de lave', 135, 19, 6, { magie: true, couleurs: PAL.feu, teinte: 0x602010, lueur: .4 })],
-    boss: [M('q_Big_MushroomKing', 'Roi d’obsidienne', 180, 21, 7, { arme: true, teinte: 0x301020, aura: 0xff8a2e })] },
+    boss: [M('q_Big_MushroomKing', 'Roi d’obsidienne', 180, 21, 7, { arme: true, teinte: 0x301020, aura: 0xff8a2e, larbins: 0 })] },
   trone: { monde: 3, nom: 'Le trône du chaos', theme: 'trone', desc: 'L’empereur du chaos vous attend', enfants: [],
     monstres: [M('q_Big_Orc_Skull', 'Garde du trône', 150, 20, 6, { arme: true, teinte: 0x8a0a0a }), M('q_Flying_Ghost_Skull', 'Spectre rouge', 140, 20, 5.5, { teinte: 0xff2a2a, lueur: .5 }),
       M('Skeleton_Mage', 'Archimage du chaos', 140, 21, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.feu, teinte: 0x8a0a2a, yeux: 0xffd040 }), M('q_Big_Demon', 'Démon suprême', 155, 21, 6, { arme: true, teinte: 0xff4a00 })],
     boss: [M('q_Flying_Dragon_Evolved', 'Dragon du chaos', 190, 22, 7, { magie: true, couleurs: PAL.feu, teinte: 0x300000, lueur: .3, aura: 0xff2a2a }),
-      M('q_Big_Demon', 'Empereur du chaos', 190, 22, 7, { arme: true, teinte: 0xffd040, lueur: .3, aura: 0xffd040 })] },
+      M('q_Big_Demon', 'Empereur du chaos', 190, 22, 7, { arme: true, teinte: 0xffd040, lueur: .3, aura: 0xffd040, larbins: 0 })] },
 };
 const COMBATS_PAR_REGION = 5;
 // Trois mondes : l'aventure change de monstres et de décors aux niveaux 5 et 10
@@ -976,15 +980,45 @@ let niveauAv = 1;
 // 0.35.0 (jeu trop difficile pour les enfants) : délai d'attaque allongé et coups adoucis, surtout aux premiers niveaux
 const BONUS_DELAI = [2, 1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, 1];          // secondes ajoutées au délai des monstres, par niveau d'aventure
 const DOUCEUR_DEG = [.7, .72, .75, .78, .8, .82, .84, .86, .88, .9];       // multiplicateur des coups des monstres, par niveau d'aventure
+function statsMonstre(m, n, boss = false) {
+  const L = niveauAv - 1, f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L] * DOUCEUR_DEG[L], bd = BONUS_DELAI[L];
+  const nom = m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : '');
+  if (boss) return { ...m, nom, boss: true, echelle: 1.45 * (1 + .035 * L), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
+  return { ...m, nom, echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
+}
 function monstreDuCombat(n) {
-  const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L] * DOUCEUR_DEG[L], bd = BONUS_DELAI[L];
+  const R = REGIONS[regionId];
   if (kRegion === COMBATS_PAR_REGION) {
     const b = R.boss.length > 1 && R.enfants.length === 0 ? R.boss[Math.floor(Math.random() * R.boss.length)] : R.boss[0];
-    return { ...b, nom: b.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), boss: true, echelle: 1.7 * (1 + .035 * L), pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4.5, b.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
+    return statsMonstre(b, n, true);
   }
-  const m = R.monstres[(kRegion - 1) % R.monstres.length];
-  return { ...m, nom: m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
+  return statsMonstre(R.monstres[(kRegion - 1) % R.monstres.length], n);
 }
+// ---------- Combats contre plusieurs monstres (0.35.0) ----------
+// Dans chaque région : le 2e combat est contre 2 monstres, le 4e contre 3. Ils sont plus petits, ont moins de PV
+// et frappent moins fort; chacun attaque moins souvent, à tour de rôle : au total, pas plus difficile qu'un seul monstre.
+const GROUPES = { 2: 2, 4: 3 };                       // n° du combat dans la région → nombre de monstres
+const PV_GROUPE = { 2: .45, 3: .3 }, DEG_GROUPE = { 2: .6, 3: .45 };
+const POS_GROUPE = { 2: [[2.5, .45], [3.95, -.5]], 3: [[2.2, .55], [3.45, -.6], [4.6, .35]] };
+// Certains boss (toujours les mêmes) viennent avec 2 larbins (champ larbins : indice dans la liste des monstres de la région)
+const POS_LARBINS = [[.75, .85], [1.55, -.75]];
+function groupeDuCombat(n) {
+  const R = REGIONS[regionId], chef = monstreDuCombat(n);
+  if (chef.boss) {
+    if (chef.larbins === undefined) return [chef];
+    const boss = { ...chef, pv: Math.round(chef.pv * .8), degats: Math.round(chef.degats * .85), delai: chef.delai * 1.3 };
+    const l = statsMonstre(R.monstres[chef.larbins], n);
+    const larbin = { ...l, nom: l.nom, larbin: true, echelle: l.echelle * .7, pv: Math.round(l.pv * .3), degats: Math.max(1, Math.round(l.degats * .4)), delai: l.delai * 3 };
+    return [{ ...larbin, pos: POS_LARBINS[0] }, { ...larbin, pos: POS_LARBINS[1] }, boss];
+  }
+  const nb = GROUPES[kRegion] || 1;
+  if (nb === 1) return [chef];
+  return Array.from({ length: nb }, (_, i) => {
+    const m = statsMonstre(R.monstres[(kRegion - 1 + i) % R.monstres.length], n);
+    return { ...m, groupe: true, echelle: m.echelle * .75, pv: Math.round(m.pv * PV_GROUPE[nb]), degats: Math.max(1, Math.round(m.degats * DEG_GROUPE[nb])), delai: m.delai * nb, pos: POS_GROUPE[nb][i] };
+  });
+}
+const bossAvecLarbins = id => REGIONS[id].boss.some(b => b.larbins !== undefined);
 const modelesRegion = id => [...new Set([...REGIONS[id].monstres, ...REGIONS[id].boss].map(m => m.m))];
 
 // ================= Rendu =================
@@ -1438,16 +1472,15 @@ async function marcher(distance, acteurs) {
 function retirerCorps() { for (const c of corpsMarche.splice(0)) scene.remove(c.racine); }
 // Après une victoire (ou en arrivant dans une région) : on marche jusqu'au prochain monstre
 async function marcheVersCombat() {
-  const corps = monstre;
-  if (corps) { if (corps.aura) { scene.remove(corps.aura); corps.aura.geometry.dispose(); corps.aura.material.dispose(); corps.aura = null; } corpsMarche.push(corps); monstre = null; }
-  const boss = kRegion === COMBATS_PAR_REGION, acteurs = corps ? [corps] : [];
+  retirerMonstre(); // le groupe vaincu a déjà disparu
+  const boss = kRegion === COMBATS_PAR_REGION, acteurs = [];
   fini = true; phase = 'marche'; aide('');
-  if (!boss) { lancerCombat({ arrivee: MARCHE.distance }); acteurs.push(monstre); }
+  if (!boss) { lancerCombat({ arrivee: MARCHE.distance }); acteurs.push(...groupe); }
   await marcher(MARCHE.distance, acteurs);
   retirerCorps();
   if (!enCours || mode !== 'aventure') return;
   if (boss) lancerCombat();
-  else { phase = 'combat'; tempsMonstre = 0; fini = false; nouvelleQuestion(); }
+  else { phase = 'combat'; groupe.forEach((a, i) => a.t = -i * Math.min(...groupe.map(x => x.m.delai)) / groupe.length); fini = false; nouvelleQuestion(); }
 }
 const peintActif = () => !!peint;
 
@@ -1557,17 +1590,30 @@ function habiller() {
   const ids = objetsPortes();
   Object.entries(EMPLACEMENTS).forEach(([k, e], i) => porter(heros, k, e.os, ids[i]));
 }
-function installerMonstre(m) {
+let groupe = [];   // tous les monstres du combat; « monstre » est celui que le héros vise (le plus proche encore debout)
+function installerGroupe(liste) {
   retirerMonstre();
+  groupe = liste.map((m, i) => {
+    const ac = creerMonstre(m);
+    ac.m = m; ac.pv = m.pv; ac.vivant = true; ac.t = -i * Math.min(...liste.map(x => x.delai)) / liste.length; // à tour de rôle
+    if (liste.length > 1) { const b = document.createElement('div'); b.className = 'mini-pv'; b.innerHTML = '<i></i>'; hud.appendChild(b); ac.barre = b; }
+    return ac;
+  });
+  monstre = groupe[0]; mCourant = monstre.m; pvM = monstre.pv;
+}
+const vivants = () => groupe.filter(a => a.vivant);
+const combatDeBoss = () => groupe.some(a => a.m.boss);
+function creerMonstre(m) {
   const P = profil(m.m);
-  monstre = creerActeur(m.m); monstre.P = P;
+  const monstre = creerActeur(m.m); monstre.P = P;
   let ech = m.echelle || 1, h = H_HEROS * (m.taille || 1) * ech;
   if (P.q) { const g = modeles[m.m]; h = H_HEROS * (m.taille || P.taille) * ech; ech = h / g.hauteur; }
   monstre.racine.scale.setScalar(ech);
   monstre.rayon = (m.echelle || 1) * (P.q ? (m.taille || P.taille) : 1);
   monstre.base = (P.vol || 0) * (m.echelle || 1);
   monstre.hTorse = P.q ? h * .5 : 1.25 * ech;
-  monstre.racine.position.set(X_MONSTRE + (monstre.rayon - 1) * .8, monstre.base, 0); monstre.racine.rotation.y = -Math.PI / 2 + ANGLE;
+  const [px, pz] = m.pos || [X_MONSTRE + (monstre.rayon - 1) * .8, 0];
+  monstre.racine.position.set(px, monstre.base, pz); monstre.racine.rotation.y = -Math.PI / 2 + ANGLE;
   monstre.xMaison = monstre.racine.position.x;
   if (m.droite) porter(monstre, 'droite', 'handslotr', m.droite);
   if (m.gauche) porter(monstre, 'gauche', 'handslotl', m.gauche);
@@ -1581,7 +1627,7 @@ function installerMonstre(m) {
   });
   if (niveauAv >= 2 && !m.aura) { // cercle de menace sous le monstre, de la couleur du niveau
     const a = new THREE.Mesh(new THREE.RingGeometry(.7, 1, 6), new THREE.MeshBasicMaterial({ color: nc, transparent: true, opacity: Math.min(.7, .2 + .05 * niveauAv), blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    a.rotation.x = -Math.PI / 2; a.position.set(monstre.xMaison, .04, 0); a.scale.setScalar(1.3 * monstre.rayon); scene.add(a); monstre.aura = a; monstre.menace = true;
+    a.rotation.x = -Math.PI / 2; a.position.set(monstre.xMaison, .04, pz); a.scale.setScalar(1.3 * monstre.rayon); scene.add(a); monstre.aura = a; monstre.menace = true;
   }
   monstre.racine.traverse(o => {
     if (yeux && o.isMesh && /Eyes/.test(o.name)) { o.material.emissive = new THREE.Color(yeux); o.material.emissiveIntensity = 4; memoriserLueur(o); }
@@ -1589,15 +1635,43 @@ function installerMonstre(m) {
   });
   if (m.aura) { // cercle lumineux sous le boss
     const a = new THREE.Mesh(new THREE.RingGeometry(.6, 1, 48), new THREE.MeshBasicMaterial({ color: m.aura, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    a.rotation.x = -Math.PI / 2; a.position.set(monstre.xMaison, .05, 0); a.scale.setScalar(1.6 * monstre.rayon); scene.add(a); monstre.aura = a;
+    a.rotation.x = -Math.PI / 2; a.position.set(monstre.xMaison, .05, pz); a.scale.setScalar(1.6 * monstre.rayon); scene.add(a); monstre.aura = a;
   }
   jouer(monstre, poseRepos(monstre), { fondu: 0 });
+  return monstre;
 }
 function retirerMonstre() {
-  if (!monstre) return;
-  scene.remove(monstre.racine);
-  if (monstre.aura) { scene.remove(monstre.aura); monstre.aura.geometry.dispose(); monstre.aura.material.dispose(); }
-  monstre = null;
+  for (const ac of groupe) {
+    scene.remove(ac.racine);
+    if (ac.aura) { scene.remove(ac.aura); ac.aura.geometry.dispose(); ac.aura.material.dispose(); ac.aura = null; }
+    if (ac.barre) ac.barre.remove();
+  }
+  groupe = []; monstre = null;
+}
+// Un monstre du groupe tombe (pas le dernier) : il disparaît, laisse son ingrédient, et le héros vise le suivant
+function mortMembre(ac) {
+  ac.vivant = false; ac.pv = 0; vaincus++; if (vaincus > etat.record) etat.record = vaincus;
+  if (ac.barre) ac.barre.style.display = 'none';
+  if (ac.aura) ac.aura.visible = false;
+  const mid = MATERIAU_REGION[regionId];
+  if (mid && Math.random() < .7) {
+    etat.materiaux[mid] = (etat.materiaux[mid] || 0) + 1; matAventure[mid] = (matAventure[mid] || 0) + 1; sauver();
+    const M = MATERIAUX[mid], pm = ac.racine.position.clone();
+    pause(.9).then(() => { texte(pm.add(new THREE.Vector3(-.3, .5, .8)), '+1 ' + M.icone, '#' + new THREE.Color(M.couleur).getHexString()); son('bulle'); });
+  }
+  Promise.race([jouer(ac, ac.P.mort, { une: true, fondu: .1 }), pause(2.2)]).then(async () => {
+    etincelles(torse(ac).add(new THREE.Vector3(0, -.4, 0)), [0xffd84a, 0xfff4a0, 0xffffff], 18, 3);
+    const mats = []; ac.racine.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.needsUpdate = true; mats.push(o.material); } });
+    await tween(.5, p => mats.forEach(x => x.opacity = 1 - p)); ac.racine.visible = false;
+  });
+}
+function viserSuivant() {
+  const v = vivants(); if (!v.length) return false;
+  monstre = v[0]; mCourant = monstre.m; pvM = monstre.pv; majBarres(); return true;
+}
+function blesserMonstre(ac, n) { // dégâts des épines et des ripostes, sur le monstre qui a frappé
+  if (ac === monstre) { pvM -= n; return; }
+  ac.pv -= n; if (ac.pv <= 0 && ac.vivant) mortMembre(ac);
 }
 
 // ================= Effets =================
@@ -1934,7 +2008,7 @@ function auraArme(dt) { // petites étincelles autour des armes enchantées
 }
 
 // ================= Aventure =================
-let pvH = 100, pvM = 50, serie = 0, occupe = false, fini = true, tempsMonstre = 0, combat = 1, vaincus = 0, enCours = false, mCourant = null;
+let pvH = 100, pvM = 50, serie = 0, occupe = false, fini = true, combat = 1, vaincus = 0, enCours = false, mCourant = null;
 const $ = id => document.getElementById(id);
 const journal = [];
 function majBarres() {
@@ -1944,7 +2018,8 @@ function majBarres() {
   if (mCourant) {
     $('pvM').style.width = Math.max(0, pvM / mCourant.pv * 100) + '%';
     $('txtPvM').textContent = Math.max(0, Math.round(pvM)) + ' PV';
-    $('nomMonstre').textContent = mCourant.nom + (mCourant.boss ? ' — BOSS' : '');
+    const autres = vivants().length - 1;
+    $('nomMonstre').textContent = mCourant.nom + (mCourant.boss ? ' — BOSS' : '') + (autres > 0 ? ' (+' + autres + (autres > 1 ? ' autres)' : ' autre)') : '');
     const bn = $('nivMonstre'); bn.textContent = 'Niv. ' + niveauAv; bn.hidden = niveauAv < 2; bn.style.setProperty('--c', '#' + new THREE.Color(NIV_COUL[niveauAv] || 0xffffff).getHexString());
   }
   $('nomHeros').textContent = CLASSES[choix.heros].nom;
@@ -1980,7 +2055,11 @@ function vague(a, b, { couleur = 0xdff3ff, taille = 1, duree = .14, gauche = fal
     if (Math.random() < .8) flamme(p.clone().add(aleaDir(.15 * taille)), { taille: .18 * taille, vie: .2, couleurs: [0xffffff, couleur, couleur], monte: 0 });
   }).then(() => { scene.remove(s, s2); s.material.dispose(); s2.material.dispose(); });
 }
-function verifierVictoire() { if (!fini && enCours && pvM <= 0) victoire(); }
+function verifierVictoire() {
+  if (fini || !enCours || pvM > 0) return;
+  if (vivants().length > 1) { mortMembre(monstre); viserSuivant(); return; }
+  victoire();
+}
 async function attaqueHeros(multCrit = 2) {
   const id = ++jetonHeros; herosAttaque = true;
   const mo = monstre, parti = () => monstre !== mo || !enCours || fini;
@@ -2002,7 +2081,7 @@ async function attaqueHeros(multCrit = 2) {
       etincelles(p, [0xffffff, 0xff7ad8, 0xb070ff, 0xffd84a], 60, 6);
       for (let i = 0; i < 40; i++) flamme(p.clone(), { v: aleaDir(3 + Math.random() * 4), taille: .3, vie: .5, couleurs: [0xffffff, 0xff7ad8, 0x8a3aff], monte: .2 });
     }
-    if (pvM > 0 && !mo.occupe) jouer(mo, mo.P.touche, { une: true, fondu: .05, vitesse: 1.4 }).then(() => { if (monstre === mo && !mo.occupe && pvM > 0 && !fini) jouer(mo, poseRepos(mo)); });
+    if (pvM > 0 && !mo.occupe) jouer(mo, mo.P.touche, { une: true, fondu: .05, vitesse: 1.4 }).then(() => { if (mo.vivant && !mo.occupe && !fini) jouer(mo, poseRepos(mo)); });
     verifierVictoire();
   };
   const auRepos = anim => Promise.resolve(anim).then(() => { if (dernier() && !parti()) { herosAttaque = false; jouer(heros, poseRepos(heros), { fondu: .15 }); } });
@@ -2058,11 +2137,11 @@ async function attaqueHeros(multCrit = 2) {
     impact();
   }
 }
-async function attaqueMonstre() {
-  const mo = monstre; if (!mo || mo.occupe) return;
+async function attaqueMonstre(mo) {
+  if (!mo || mo.occupe || !mo.vivant) return;
   journal.push('monstre attaque');
   mo.occupe = true;
-  const m = mCourant, s = stats(), P = mo.P, parti = () => monstre !== mo || !enCours || fini;
+  const m = mo.m, s = stats(), P = mo.P, parti = () => !mo.vivant || !enCours || fini;
   const esquive = Math.random() < s.esquive, bloque = !esquive && Math.random() < s.bloc;
   const deg = Math.round(m.degats * (1 - s.armure) * (.9 + Math.random() * .2));
   const reagir = nom => { if (!herosAttaque) jouer(heros, nom, { une: true, fondu: .05, vitesse: 1.3 }).then(() => { if (pvH > 0 && !herosAttaque && !fini) jouer(heros, poseRepos(heros)); }); };
@@ -2077,11 +2156,11 @@ async function attaqueMonstre() {
     if (bloque) {
       son('bloque'); reagir('Block');
       texte(haut, 'BLOQUÉ!', '#9fd3ff'); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0x9fd3ff], 14);
-      if (s.riposte) { pvM -= s.riposte; majBarres(); toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
+      if (s.riposte) { blesserMonstre(mo, s.riposte); majBarres(); toucher(mo, 0xffffff); texte(torse(mo).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
       return;
     }
     pvH -= deg; toucher(heros, 0xff3030); secousse = Math.max(secousse, .12); son('frappeMonstre');
-    if (s.epines) { pvM -= s.epines; toucher(monstre, 0xffffff); texte(torse(monstre).add(new THREE.Vector3(0, .6, 0)), 'Épines ' + s.epines, '#ffd0a0'); }
+    if (s.epines) { blesserMonstre(mo, s.epines); toucher(mo, 0xffffff); texte(torse(mo).add(new THREE.Vector3(0, .6, 0)), 'Épines ' + s.epines, '#ffd0a0'); }
     majBarres();
     texte(haut, '-' + deg, '#ff7070');
     reagir('Hit_A');
@@ -2110,9 +2189,9 @@ async function attaqueMonstre() {
     }
     await Promise.race([anim, pause(d / v)]);
   }
-  if (monstre !== mo) return;
   mo.occupe = false;
-  if (!fini && pvM > 0) jouer(mo, poseRepos(mo), { fondu: .15 });
+  if (!mo.vivant || !groupe.includes(mo)) return;
+  if (!fini) jouer(mo, poseRepos(mo), { fondu: .15 });
   if (pvH <= 0 && !fini && enCours) {
     const ange = bonusActifs.find(b => b.ange && !b.utilise);
     if (!ange) { herosAttaque = false; await defaite(); return; }
@@ -2125,13 +2204,14 @@ async function attaqueMonstre() {
 }
 async function victoire() {
   journal.push('victoire ' + combat);
-  fini = true; vaincus++;
+  fini = true; vaincus++; monstre.vivant = false; if (monstre.barre) monstre.barre.style.display = 'none';
+  const bossC = combatDeBoss();
   if (vaincus > etat.record) etat.record = vaincus;
   { // expérience
-    const s = stats(), gainXp = Math.round((2 + combat) * (mCourant.boss ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct));
+    const s = stats(), gainXp = Math.round((2 + combat) * (bossC ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct));
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
     const ph = torse(heros).add(new THREE.Vector3(0, .9, 0));
-    pause(.5).then(() => { texte(ph, '+' + gainXp + ' XP', '#c9a8ff', mCourant.boss); afficherXp(); });
+    pause(.5).then(() => { texte(ph, '+' + gainXp + ' XP', '#c9a8ff', bossC); afficherXp(); });
     const mid = MATERIAU_REGION[regionId];
     if (mid) { // ingrédient de la région pour la sorcière
       const M = MATERIAUX[mid], nb = mCourant.boss ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .35 ? 1 : 0);
@@ -2146,12 +2226,12 @@ async function victoire() {
   await Promise.race([jouer(monstre, monstre.P.mort, { une: true, fondu: .1 }), pause(2.2)]);
   etincelles(torse(monstre).add(new THREE.Vector3(0, -.4, 0)), [0xffd84a, 0xfff4a0, 0xffffff], 28, 3.5);
   jouer(heros, 'Cheer', { fondu: .2 });
-  if (mCourant.boss) { musique(null, .6); fanfare('victoire'); } else volumeMusique(.45);
+  if (bossC) { musique(null, .6); fanfare('victoire'); } else volumeMusique(.45);
   const mats = []; monstre.racine.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.needsUpdate = true; mats.push(o.material); } });
   $('titreVictoire').classList.add('visible');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
-  const s = stats(), base = mCourant.boss ? 40 + 5 * combat : 10 + 1.5 * combat;
+  const s = stats(), base = bossC ? 40 + 5 * combat : 10 + 1.5 * combat;
   if (attenteSuite) coffre(Math.round(base * MULT_OR[niveauAv - 1] * (1 + s.orPct)));
 }
 
@@ -2298,7 +2378,7 @@ async function coffre(gain) {
   const c = modeles.Coffre.scene.clone(true); materiauxPropres(c);
   const couvercle = c.getObjectByName('chest_gold_lid');
   const x = monstre ? monstre.xMaison : X_MONSTRE;
-  c.position.set(x - .3, 3.5, .4); c.rotation.y = -.45; c.scale.setScalar(mCourant && mCourant.boss ? 1.15 : .8); scene.add(c); coffreObj = c;
+  c.position.set(x - .3, 3.5, .4); c.rotation.y = -.45; c.scale.setScalar(combatDeBoss() ? 1.15 : .8); scene.add(c); coffreObj = c;
   await tween(.45, p => { const r = p < .75 ? 1 - (p / .75) ** 2 : Math.sin((p - .75) / .25 * Math.PI) * .12; c.position.y = r * 3.5; });
   if (jeton !== jetonCoffre) return;
   for (let i = 0; i < 10; i++) flamme(c.position.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, .1, (Math.random() - .5) * .6)), { v: aleaDir(.8).setY(.5), taille: .5, vie: .6, monte: .3, fumee: true });
@@ -2351,7 +2431,7 @@ function nettoyerCoffre() {
 async function continuer() {
   if (!attenteSuite) return;
   attenteSuite = false; nettoyerCoffre();
-  const apresBoss = mCourant && mCourant.boss;
+  const apresBoss = combatDeBoss();
   combat++;
   if (!apresBoss) { kRegion++; if (peintActif()) marcheVersCombat(); else lancerCombat(); return; }
   const R = REGIONS[regionId];
@@ -2476,7 +2556,9 @@ function montrerChemins(ids) {
       ? 'url(decors/' + R.theme + '-moyen.webp) center 92% / 120% auto no-repeat, url(decors/' + R.theme + '-loin.webp) center 62% / 120% auto no-repeat'
       : 'linear-gradient(' + T.ciel[0] + ',' + T.ciel[1] + ' 60%,' + '#' + T.sol.toString(16).padStart(6, '0') + ' 60%)';
     bt.querySelector('span').textContent = (i + 1);
-    bt.querySelector('b').textContent = R.nom; bt.querySelector('small').textContent = R.desc + (MATERIAU_REGION[id] ? ' · Ingrédient : ' + MATERIAUX[MATERIAU_REGION[id]].icone + ' ' + MATERIAUX[MATERIAU_REGION[id]].nom : '');
+    const avecL = R.boss.filter(x => x.larbins !== undefined).length, tousL = R.enfants.length ? R.boss[0].larbins !== undefined : avecL === R.boss.length;
+    bt.querySelector('b').textContent = R.nom; bt.querySelector('small').textContent = R.desc + (MATERIAU_REGION[id] ? ' · Ingrédient : ' + MATERIAUX[MATERIAU_REGION[id]].icone + ' ' + MATERIAUX[MATERIAU_REGION[id]].nom : '')
+      + (tousL ? ' · 👑 Boss avec 2 larbins' : avecL ? ' · 👑 Boss parfois avec larbins' : '');
     bt.onclick = () => choisirChemin(id);
     box.appendChild(bt);
   });
@@ -2551,27 +2633,26 @@ function montrerMessage(html, boutons) {
 function cacherMessage() { $('message').style.display = 'none'; }
 function lancerCombat({ arrivee = 0 } = {}) {
   cacherMessage();
-  mCourant = monstreDuCombat(combat); pvM = mCourant.pv; serie = 0; fini = false; tempsMonstre = 0; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
-  installerMonstre(mCourant);
-  if (arrivee) { // il attend plus loin : la marche l'amène à sa place
+  installerGroupe(groupeDuCombat(combat)); serie = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
+  if (arrivee) { // ils attendent plus loin : la marche les amène à leur place
     fini = true; phase = 'marche';
-    monstre.racine.position.x += arrivee; if (monstre.aura) monstre.aura.position.x += arrivee;
+    for (const ac of groupe) { ac.racine.position.x += arrivee; if (ac.aura) ac.aura.position.x += arrivee; }
     heros.racine.position.set(X_HEROS, 0, 0);
   } else { heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros)); }
   majBarres(); nouvelleQuestion(); aide('');
-  musique(mCourant.boss ? 'boss' : 'combat'); volumeMusique(1);
-  if (mCourant.boss) arriveeBoss();
+  musique(combatDeBoss() ? 'boss' : 'combat'); volumeMusique(1);
+  if (combatDeBoss()) arriveeBoss();
 }
 async function arriveeBoss() { // le boss tombe du ciel
   fini = true;
-  const r = monstre.racine, base = monstre.base; r.position.y = 9;
+  const b = groupe.find(a => a.m.boss), r = b.racine, base = b.base; r.position.y = 9;
   await pause(.4);
   await tween(.45, p => { r.position.y = base + (9 - base) * (1 - p * p); });
-  r.position.y = base; onde(r.position, mCourant.aura || 0xffc070); secousse = .45; son('chute');
+  r.position.y = base; onde(r.position, b.m.aura || 0xffc070); secousse = .45; son('chute');
   for (let i = 0; i < 18; i++) flamme(new THREE.Vector3(r.position.x + (Math.random() - .5) * 2.4, .2, (Math.random() - .5) * 1.2), { v: aleaDir(1.2).setY(.6), taille: .9, vie: .9, monte: .4, fumee: true });
   const t = $('titreBoss'); t.classList.add('visible');
   await pause(1.5); t.classList.remove('visible');
-  if (enCours && monstre && monstre.racine === r) fini = false;
+  if (enCours && groupe.includes(b)) fini = false;
 }
 async function nouvelleAventure() {
   if (pvH <= 0 || !enCours) installerHeros();
@@ -3693,24 +3774,38 @@ function boucle() {
   if (qVisible !== zone.classList.contains('q-visible')) zone.classList.toggle('q-visible', qVisible);
   if (mode === 'aventure' && !fini && monstre) {
     if (enAttente) valider();
-    const d = Math.max(3, mCourant.delai + stats().temps + (q.extreme ? EXTREME[niveauCalcul()].temps : 0));
-    if (!monstre.occupe) { tempsMonstre += dt; if (tempsMonstre >= d) { tempsMonstre = 0; attaqueMonstre(); } }
-    $('chrono').style.width = (Math.min(tempsMonstre, d) / d * 100) + '%';
-    $('sec').textContent = Math.max(0, Math.ceil(d - tempsMonstre));
+    const extra = stats().temps + (q.extreme ? EXTREME[niveauCalcul()].temps : 0);
+    let reste = Infinity, part = 0;   // le chrono montre la prochaine attaque, peu importe le monstre
+    for (const ac of vivants()) {
+      const d = Math.max(3, ac.m.delai + extra);
+      if (!ac.occupe) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
+      if (d - ac.t < reste) { reste = d - ac.t; part = Math.max(0, ac.t) / d; }
+    }
+    $('chrono').style.width = (Math.min(1, part) * 100) + '%';
+    $('sec').textContent = Math.max(0, Math.ceil(reste));
+  }
+  if (groupe.length > 1) for (const ac of groupe) { // petites barres de vie au-dessus des monstres d'un groupe
+    if (!ac.barre) continue;
+    const vis = mode === 'aventure' && ac.vivant && ac.racine.visible;
+    ac.barre.style.display = vis ? '' : 'none'; if (!vis) continue;
+    const [x, y] = versEcran(torse(ac).add(new THREE.Vector3(0, ac.hTorse * .75 + .25, 0)));
+    ac.barre.style.left = x + '%'; ac.barre.style.top = Math.max(22, y) + '%'; // jamais sous le panneau du monstre
+    ac.barre.firstChild.style.width = Math.max(0, (ac === monstre ? pvM : ac.pv) / ac.m.pv * 100) + '%';
+    ac.barre.classList.toggle('cible', ac === monstre);
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
   animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt);
-  if (mode === 'aventure' && monstre && !fini && niveauAv >= 3 && Math.random() < dt * niveauAv * 1.6) {
-    const c = NIV_COUL[niveauAv], p = monstre.racine.position, r = .5 * monstre.rayon;
-    flamme(new THREE.Vector3(p.x + (Math.random() - .5) * 2 * r, .1 + Math.random() * .3, (Math.random() - .5) * r), { v: new THREE.Vector3(0, .8 + Math.random(), 0), taille: .12 + .01 * niveauAv, vie: .9, couleurs: [0xffffff, c, c], monte: .4 });
+  if (mode === 'aventure' && monstre && !fini && niveauAv >= 3) for (const ac of vivants()) if (Math.random() < dt * niveauAv * 1.6 / groupe.length) {
+    const c = NIV_COUL[niveauAv], p = ac.racine.position, r = .5 * ac.rayon;
+    flamme(new THREE.Vector3(p.x + (Math.random() - .5) * 2 * r, .1 + Math.random() * .3, p.z + (Math.random() - .5) * r), { v: new THREE.Vector3(0, .8 + Math.random(), 0), taille: .12 + .01 * niveauAv, vie: .9, couleurs: [0xffffff, c, c], monte: .4 });
   }
-  if (monstre && monstre.menace && monstre.aura) monstre.aura.rotation.z += dt * .6;
+  for (const ac of groupe) if (ac.menace && ac.aura) ac.aura.rotation.z += dt * .6;
   auraArme(dt);
   animerAmbiance(dt);
   majDefilPeint();
-  if (monstre && monstre.aura) { monstre.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; monstre.aura.rotation.z += dt * .6; }
-  for (const ac of [heros, monstre]) {
+  for (const ac of groupe) if (ac.aura) { ac.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; ac.aura.rotation.z += dt * .6; }
+  for (const ac of [heros, ...groupe]) {
     if (!ac) continue;
     ac.mixer.update(dt);
     if (ac.flash > 0 || ac.flashAvant) {
@@ -3779,8 +3874,8 @@ installerHeros();
 majPuceProfil();
 afficherVue('accueil');
 requestAnimationFrame(boucle);
-window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => tempsMonstre = v, setPvM: v => pvM = v, setPvH: v => pvH = v,
-  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, setCombat: v => combat = v, setK: v => kRegion = v,
+window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
     construireAudio(ctx); busSons.gain.value = VOL_SONS; SONS[n](.01, ...a);
