@@ -80,7 +80,24 @@
   .totaux { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 12px; margin: 10px 0; font-size: .92rem; color: var(--doux); }
   .totaux b { color: var(--texte); }
   .emplacements { display:grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 10px; }
+  /* Vestiaire : cases d'équipement autour du héros, grandes images des objets */
+  #cadreVest { position: relative; align-self: start; }
+  .poupee { position: absolute; inset: 0; z-index: 5; display: flex; justify-content: space-between; padding: 10px; pointer-events: none; }
+  .poupee .col { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+  .case { pointer-events: auto; width: clamp(66px, 10vw, 104px); display: grid; justify-items: center; gap: 2px; padding: 5px 4px 6px; border-radius: 12px;
+    background: #141623d9; border: 2px solid #ffffff2e; color: #f3f1ea; cursor: pointer; font: inherit; backdrop-filter: blur(3px); }
+  .case:hover, .case:focus-visible { border-color: var(--or); outline: none; }
+  .case.pleine { border-color: #ffd84a99; box-shadow: 0 0 10px #ffd84a40; }
+  .case .ico { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px; background: radial-gradient(circle at 50% 40%, #3a3f62, #1c1f33); }
+  .case .ico img { width: 92%; height: 92%; object-fit: contain; }
+  .case .ico span { font-size: 1.9rem; opacity: .35; }
+  .case small { font-size: .68rem; color: var(--doux); text-transform: none; }
+  .case b { font-size: .74rem; text-align: center; line-height: 1.15; }
+  .objet.avec-ico { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 9px; align-items: center; }
+  .objet.avec-ico img, .objet.avec-ico .vide { grid-row: span 3; width: 64px; height: 64px; object-fit: contain; border-radius: 9px; background: radial-gradient(circle at 50% 40%, #3a3f62, #1c1f33); display: grid; place-items: center; font-size: 1.6rem; }
+  .emplacements .carte.eclaire { box-shadow: 0 0 0 2px var(--or), 0 0 18px #ffd84a66; transition: box-shadow .3s; }
   @media (min-width: 820px) { .emplacements { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .emplacements .grille-objets { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .grille-objets { display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
   /* Aventure */
   .jeu { display:grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 10px; }
@@ -476,7 +493,7 @@
 
   <section class="vue" id="vueVest">
     <div class="haut-vest">
-      <div id="cadreVest"></div>
+      <div id="cadreVest"><div class="poupee" id="poupee"><div class="col" id="colG"></div><div class="col" id="colD"></div></div></div>
       <div class="carte">
         <div class="tresor" id="tresor"></div>
         <h2>Choisis ton héros</h2>
@@ -3028,16 +3045,31 @@ function afficherVestiaire() {
     ...(s.magie ? [['Sort', NOM_EL[elementHeros()]]] : [])]) {
     const d = document.createElement('div'); d.textContent = lib + ' : '; const v = document.createElement('b'); v.textContent = val; d.appendChild(v); $('totaux').appendChild(d);
   }
+  // cases d'équipement autour du héros
+  const colonnes = { tete: 'colG', droite: 'colG', cape: 'colD', gauche: 'colD' };
+  $('colG').innerHTML = ''; $('colD').innerHTML = '';
+  for (const [k, e] of Object.entries(EMPLACEMENTS)) {
+    const id = choix[k], b = document.createElement('button'); b.className = 'case' + (id ? ' pleine' : '');
+    b.innerHTML = '<small></small><span class="ico"></span><b></b>';
+    b.querySelector('small').textContent = e.titre;
+    const ico = b.querySelector('.ico'), src = iconeObjet(id);
+    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = ICONE_VIDE[k]; ico.appendChild(sp); }
+    b.querySelector('b').textContent = id ? obj(id).nom : 'Vide';
+    b.title = id ? effets(obj(id)) : 'Rien de porté';
+    b.onclick = () => { const c = $('emp-' + k); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('eclaire'); setTimeout(() => c.classList.remove('eclaire'), 1200); };
+    $(colonnes[k]).appendChild(b);
+  }
   const em = $('emplacements'); em.innerHTML = '';
   for (const [k, e] of Object.entries(EMPLACEMENTS)) {
-    const c = document.createElement('div'); c.className = 'carte';
+    const c = document.createElement('div'); c.className = 'carte'; c.id = 'emp-' + k;
     const h = document.createElement('h2'); h.textContent = e.titre; c.appendChild(h);
     const g = document.createElement('div'); g.className = 'grille-objets';
     const ids = e.ids.filter(id => etat.possede.includes(id));
     for (const id of ids) {
       const o = obj(id), bt = document.createElement('button');
-      bt.className = 'objet' + (choix[k] === id ? ' actif' : '');
+      bt.className = 'objet avec-ico' + (choix[k] === id ? ' actif' : '');
       bt.innerHTML = '<b></b><small></small><em class="calc"></em>'; bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
+      { const src = iconeObjet(id); let im; if (src) { im = document.createElement('img'); im.src = src; im.alt = ''; } else { im = document.createElement('span'); im.className = 'vide'; im.textContent = ICONE_VIDE[k]; } bt.prepend(im); }
       if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : ''); else bt.querySelector('.calc').remove();
       if (k === 'gauche' && DEUX_MAINS() && id) { bt.disabled = true; bt.title = 'Ton arme se tient à deux mains'; }
       bt.onclick = () => {
@@ -3272,6 +3304,29 @@ function construireForge() {
   const lum = new THREE.PointLight(0xff7a2a, 14, 7, 1.6); lum.position.set(BRASERO.x, .9, BRASERO.z); g.add(lum);
   forge = { g, orc, lum, arme: null };
   return forge;
+}
+let rendIcone = null; const icones = {};
+const ROT_ICONE = { Knight_Helmet: [0, .3, 0], Barbarian_Hat: [0, .3, 0], Mage_Hat: [.3, .7, 0], Rogue_Cape: [0, .35, 0], Mage_Cape: [0, .35, 0], Knight_Cape: [0, .35, 0] };
+const ICONE_VIDE = { tete: '🪖', cape: '🧥', droite: '⚔️', gauche: '🛡️' };
+function iconeObjet(id) {
+  if (!id || !OBJETS[id]) return '';
+  const o = obj(id), cle = id + '|' + o.nom;
+  if (icones[cle]) return icones[cle];
+  if (!garderobe[o.base || id]) return '';
+  if (!rendIcone) {
+    rendIcone = { r: new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(30, 1, .1, 50) };
+    rendIcone.r.setSize(192, 192); rendIcone.r.outputColorSpace = THREE.SRGBColorSpace; rendIcone.r.setClearColor(0x000000, 0);
+    rendIcone.s.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2.2));
+    const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(2, 3, 4); rendIcone.s.add(d);
+    rendIcone.c.position.set(0, 0, 6); rendIcone.c.lookAt(0, 0, 0);
+  }
+  const g = pieceSeule(id), t = g.userData.taille, arme = !!OBJETS[id].arme;
+  const pivot = new THREE.Group(); pivot.add(g);
+  g.scale.setScalar(2.55 / Math.max(t.x, t.y, t.z));
+  const rot = ROT_ICONE[id] || (arme ? [0, .5, -.78] : [.3, .7, 0]); pivot.rotation.set(...rot);
+  rendIcone.s.add(pivot); rendIcone.r.render(rendIcone.s, rendIcone.c); rendIcone.s.remove(pivot);
+  pivot.traverse(x => { if (x.isMesh) x.material.dispose(); });
+  return icones[cle] = rendIcone.r.domElement.toDataURL('image/png');
 }
 function pieceSeule(id) { // une arme posée, avec son enchantement
   const o = obj(id), p = garderobe[o.base || id].clone(true); materiauxPropres(p);
@@ -3859,16 +3914,16 @@ function afficherVue(v) {
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
       vueCam = VUES.vestiaire; afficherVestiaire();
     } else if (v === 'magasin') {
-      quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false; achatAConfirmer = null;
+      quitterAventure(); decor('marais', true); if (heros) heros.racine.visible = false; achatAConfirmer = null;
       vueCam = VUES.magasin; entrerMagasin();
     } else if (v === 'forge') {
-      quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false;
+      quitterAventure(); decor('volcan', true); if (heros) heros.racine.visible = false;
       vueCam = VUES.forge; entrerForge();
     } else if (v === 'sorciere') {
-      quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false;
+      quitterAventure(); decor('champignons', true); if (heros) heros.racine.visible = false;
       vueCam = VUES.sorciere; entrerHutte();
     } else if (v === 'talents') {
-      quitterAventure(); decor('foret');
+      quitterAventure(); decor('etoiles', true);
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true; heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .3; jouer(heros, poseRepos(heros));
       scene.add(construireCercle()); vueCam = VUES.talents; talentAConfirmer = null; niveauAConfirmer = false; afficherTalents();
@@ -4027,7 +4082,7 @@ majPuceProfil();
 afficherVue('accueil');
 requestAnimationFrame(boucle);
 window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
-  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
+  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
     construireAudio(ctx); busSons.gain.value = VOL_SONS; SONS[n](.01, ...a);

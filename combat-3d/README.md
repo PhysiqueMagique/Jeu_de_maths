@@ -49,6 +49,10 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Dos : Cape à poches (`Rogue_Cape`, pièces +30 % et dégâts +4), Cape de la sagesse (`Mage_Cape`, XP +30 % et PV +20), Cape du chercheur (`Knight_Cape`,
   50 % de chance d'un ingrédient de plus et +10 PV après chaque combat). Main gauche : Bouclier rond (armure 15 %), Livre de sorts (chance +10 % et effets +30 %).
   Retirés et remboursés (prix + ingrédients des améliorations, sauvegarde version 8) : Cape de fourrure, Bouclier de bois, Écusson, Bouclier à pics.
+- **Vestiaire** (0.35.0) : 4 cases d'équipement autour du héros (`#poupee`, Tête et Main droite à gauche, Dos et Main gauche à droite) avec l'image de l'objet porté;
+  un clic éclaire sa liste plus bas. Les cartes d'objets ont aussi une grande image. Images rendues une fois par un petit moteur à part (`iconeObjet`, angle `ROT_ICONE`),
+  gardées en mémoire par nom (elles changent avec l'enchantement et les étoiles).
+- **Fonds peints des pages** (0.35.0) : magasin = marais, forge = volcan, sorcière = forêt des champignons, talents = mer d'étoiles (`decor(theme, true)` dans `afficherVue`).
 - **L'Enchanteur** (la forge) : chaque arme s'améliore 9 fois (+1 à +9 = niveau 2 à 10) : 5 argent, 11 argent, 25 argent, 50 argent, 1 or, 2 or, 4 or, 8 or, 15 or (`ENCHANT.couts`);
   dégâts 15, 35, 45, 55, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`; 0.33.0 : la 1ʳᵉ amélioration fait plus que doubler les dégâts, car les additions à 2 chiffres prennent bien plus de temps). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
   Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '1H_Axe': r, '1H_Crossbow': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
