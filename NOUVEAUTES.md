@@ -7,6 +7,8 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 Combat de maths : le jeu est plus facile, surtout aux premiers niveaux! Les monstres attaquent moins souvent et frappent moins fort. Après une défaite, un message t'encourage à retourner à la base pour améliorer tes talents et ton équipement. Chez la sorcière, les objets à améliorer sont maintenant tout en haut. Nouveau : des combats contre 2 ou 3 monstres à la fois! Ils sont plus petits et attaquent chacun leur tour. Et certains boss arrivent avec deux larbins : le choix du chemin t'avertit.
 
+Nouvel équipement! Toutes les armes se tiennent à une main et ont chacune un pouvoir : l'épée frappe plus fort en coup critique, l'arbalète peut tirer deux fois, la hache fait un tourbillon qui touche tous les monstres, et le bâton magique peut geler, enflammer ou foudroyer les monstres. Nouveaux casques, capes et livre de sorts, et tout coûte à peu près le même prix. Les objets retirés du magasin (cape de fourrure, bouclier de bois, écusson, bouclier à pics) te sont remboursés, avec les ingrédients de leurs améliorations.
+
 ## 0.34.0
 
 Combat de maths : en partant à l'aventure, tu choisis maintenant le niveau parmi ceux que tu as débloqués. Chaque niveau indique son monde, la région de départ et les ingrédients qu'on peut y trouver : pratique pour retourner chercher les ingrédients du début!

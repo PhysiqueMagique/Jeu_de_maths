@@ -35,6 +35,11 @@
   .bloc.d .pv > i { background: linear-gradient(#ff8b8b, #d64545); }
   .chrono { height: .4em; background:#00000088; border-radius: 99px; margin-top:.35em; overflow:hidden; }
   .chrono > i { display:block; height:100%; width:0%; background: var(--or); }
+  .chrono.gele { box-shadow: 0 0 0 1px #bfefff, 0 0 8px #7ad8ff; }
+  .chrono.gele > i { background: repeating-linear-gradient(135deg, #e8fbff 0 6px, #7ad8ff 6px 12px); }
+  .pv.feu { box-shadow: 0 0 0 1px #ffb060, 0 0 10px #ff6a1a; }
+  .pv.feu > i { background: linear-gradient(90deg, #ff3a1a, #ffb040, #ff3a1a); background-size: 200% 100%; animation: feuPv .6s linear infinite; }
+  @keyframes feuPv { to { background-position: -200% 0; } }
   .petit { color: var(--doux); font-size: .8em; margin-top:.2em; }
   .degat { position:absolute; transform: translate(-50%,-50%); font-weight: 900; font-size: clamp(16px, 3.4vw, 30px); color:#fff;
            -webkit-text-stroke: 2px #1a1020; paint-order: stroke fill; white-space: nowrap; }
@@ -284,6 +289,8 @@
   .mini-pv { position: absolute; width: 54px; height: 7px; transform: translate(-50%, -100%); background: #000a; border: 1px solid #fff5; border-radius: 4px; pointer-events: none; }
   .mini-pv i { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(#ff8a7a, #d83a3a); }
   .mini-pv.cible { border-color: var(--or); box-shadow: 0 0 6px #ffd84a; }
+  .mini-pv.gele { border-color: #bfefff; box-shadow: 0 0 6px #7ad8ff; }
+  .mini-pv.feu i { background: linear-gradient(90deg, #ff3a1a, #ffb040); }
   .mini-pv.cible::after { content: '▼'; position: absolute; left: 50%; top: -15px; transform: translateX(-50%); color: var(--or); font-size: 11px; text-shadow: 0 1px 2px #000; }
   .etape.monde { position: relative; } .etape.monde::after { content: '🌍'; position: absolute; top: -9px; right: -4px; font-size: .75rem; }
   /* ---------- Enchanteur ---------- */
@@ -574,18 +581,19 @@ const CLASSES = {
 // Prix en pièces de cuivre (100 cuivre = 1 argent, 100 argent = 1 or)
 const OBJETS = {
   '': { nom: 'Rien', prix: 0 },
-  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 900 },
-  Mage_Hat: { nom: 'Chapeau de mage', temps: 1, bonusSort: 3, prix: 900 },
-  Barbarian_Hat: { nom: 'Casque à cornes', degats: 4, prix: 4000 },
-  Knight_Cape: { nom: 'Cape bleue', armure: .1, prix: 600 },
-  Mage_Cape: { nom: 'Cape de mage', temps: .6, prix: 600 },
-  Rogue_Cape: { nom: 'Capuchon', esquive: .1, prix: 2500 },
-  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 3000 },
-  // Les 4 armes de base : toutes s'améliorent à la forge (niveau 1 à 8, puis armes extrêmes 9 et 10); plus l'arme est forte, plus le calcul est difficile
-  '1H_Sword': { nom: 'Épée', arme: 15, bloc: .1, niveau: 1, prix: 0, ench: true, perk: 'Parade : bloque 10 % des coups' },
-  '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, deuxMains: true, niveau: 1, prix: 0, ench: true, perk: 'Lance des sorts (le mage les rend 25 % plus forts)' },
-  '1H_Axe': { nom: 'Hache', arme: 15, multDeg: 1.15, temps: -.3, niveau: 1, prix: 400, ench: true, perk: 'Frappe 15 % plus fort, mais le monstre attaque 0,3 s plus tôt' },
-  '1H_Crossbow': { nom: 'Arbalète', arme: 15, tir: true, esquive: .08, niveau: 1, prix: 400, ench: true, perk: 'Tire de loin : esquive +8 %' },
+  // Refonte 0.35.0 : 3 objets par emplacement, prix proches; valeurs à ★5 (la sorcière fait passer de 40 % à ★0 jusqu'à 160 % à ★10)
+  Knight_Helmet: { nom: 'Casque', armure: .2, prix: 800 },
+  Mage_Hat: { nom: 'Chapeau de mage', elemPct: .5, prix: 800 },
+  Barbarian_Hat: { nom: 'Casque à cornes', critPct: .5, pardon: true, prix: 1000 },
+  Rogue_Cape: { nom: 'Cape à poches', orPct: .3, degats: 4, prix: 900 },
+  Mage_Cape: { nom: 'Cape de la sagesse', xpPct: .3, pv: 20, prix: 900 },
+  Knight_Cape: { nom: 'Cape du chercheur', matPct: .5, regen: 10, prix: 900 },
+  Barbarian_Cape: { nom: 'Cape de fourrure', pv: 20, prix: 3000, retire: true },
+  // Les 4 armes de base, toutes à une main, mêmes dégâts à chaque niveau (forge 1 à 10); chacune a son pouvoir, qui grandit avec le niveau (POUVOIRS)
+  '1H_Sword': { nom: 'Épée', arme: 15, niveau: 1, prix: 0, ench: true, pouvoir: 'crit' },
+  '2H_Staff': { nom: 'Bâton magique', arme: 15, magie: true, niveau: 1, prix: 0, ench: true, pouvoir: 'element' },
+  '1H_Axe': { nom: 'Hache', arme: 15, niveau: 1, prix: 500, ench: true, pouvoir: 'tourbillon' },
+  '1H_Crossbow': { nom: 'Arbalète', arme: 15, tir: true, niveau: 1, prix: 500, ench: true, pouvoir: 'double' },
   // anciennes armes (avant 0.29.0) : plus vendues, gardées pour le décor et la conversion des sauvegardes
   '1H_Wand': { nom: 'Baguette', arme: 14, magie: true, niveau: 1, prix: 0 },
   Knife: { nom: 'Couteau', arme: 34, esquive: .05, niveau: 3, prix: 3000 },
@@ -602,11 +610,12 @@ const OBJETS = {
   Sword_Abyss: { base: '2H_Sword', teinte: 0x8a5aff, lueur: 1.9, nom: 'Épée des abysses', arme: 205, deuxMains: true, niveau: 9, prix: 95000 },
   Axe_Dragon: { base: '2H_Axe', teinte: 0xff5a2a, lueur: 2, nom: 'Hache du dragon', arme: 252, deuxMains: true, niveau: 10, prix: 140000 },
   Staff_Sun: { base: '2H_Staff', teinte: 0xffb040, lueur: 2.2, nom: 'Bâton du soleil', arme: 250, magie: true, deuxMains: true, niveau: 10, prix: 140000 },
-  Round_Shield: { nom: 'Bouclier rond', bloc: .2, prix: 800 },
-  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 1500 },
-  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 8000 },
-  Spike_Shield: { nom: 'Bouclier à pics', bloc: .25, riposte: 8, prix: 15000 },
-  Spellbook_open: { nom: 'Livre de sorts', bonusSort: 5, prix: 5000 },
+  Round_Shield: { nom: 'Bouclier rond', armure: .15, prix: 800 },
+  Spellbook_open: { nom: 'Livre de sorts', elemChance: .1, elemPct: .3, prix: 1000 },
+  // retirés en 0.35.0 (remboursés : prix + ingrédients des améliorations)
+  Barbarian_Round_Shield: { nom: 'Bouclier de bois', bloc: .2, pv: 10, prix: 1500, retire: true },
+  Badge_Shield: { nom: 'Écusson', bloc: .3, prix: 8000, retire: true },
+  Spike_Shield: { nom: 'Bouclier à pics', bloc: .25, riposte: 8, prix: 15000, retire: true },
 };
 // Forge : les 4 armes montent de niveau (rang 0 à 9 = niveau 1 à 10; 9 et 10 = armes extrêmes). Coûts très bas au début, puis doublés à chaque rang
 const ENCHANT = {
@@ -658,13 +667,30 @@ const RECETTES = [[[0, 3], [1, 1]], [[0, 5], [1, 2]], [[0, 6], [1, 4], [2, 1]], 
 const mondeRang = r => r >= 9 ? 3 : r >= 7 ? 2 : 1; // monde où l'on trouve les ingrédients du rang r
 const recette = (id, r) => RECETTES[r].map(([i, n]) => [PISTES_EQUIP[id][i], n]); // pour passer du rang r au rang r + 1
 const amelio = id => (etat.amelio && etat.amelio[id]) || 0;
-const STATS_EQUIP = ['armure', 'bloc', 'esquive', 'temps', 'bonusSort', 'degats', 'pv', 'riposte'];
+const STATS_EQUIP = ['armure', 'bloc', 'esquive', 'temps', 'bonusSort', 'degats', 'pv', 'riposte', 'critPct', 'elemPct', 'elemChance', 'orPct', 'xpPct', 'matPct', 'regen'];
+const STATS_PCT = ['armure', 'bloc', 'esquive', 'critPct', 'elemPct', 'elemChance', 'orPct', 'xpPct', 'matPct'];
+// Pouvoir de chaque arme selon son niveau n (1 à 10)
+const POUVOIRS = {
+  crit: n => ({ critPlus: .5 + .05 * (n - 1) }),          // épée : coups critiques plus forts (+50 % → +95 %)
+  double: n => ({ double: .2 + .02 * (n - 1) }),          // arbalète : chance de tirer deux fois (20 % → 38 %)
+  tourbillon: n => ({ tourbillon: .5 + .03 * (n - 1) }),  // hache : frappe aussi les autres monstres (50 % → 77 % des dégâts)
+  element: n => ({ elemForce: 1 + .1 * (n - 1) }),        // bâton : 20 % de chance d'un effet élémentaire, de plus en plus fort (×1 → ×1,9)
+};
+const CHANCE_ELEMENT = .2;
+const pc = x => Math.round(x * 100) + ' %';
+function textePouvoir(o) {
+  if (o.pouvoir === 'crit') return 'Coups critiques +' + pc(o.critPlus) + ' de dégâts';
+  if (o.pouvoir === 'double') return pc(o.double) + ' de chance de tirer deux fois';
+  if (o.pouvoir === 'tourbillon') return 'Tourbillon : frappe aussi les autres monstres (' + pc(o.tourbillon) + ' des dégâts)';
+  if (o.pouvoir === 'element') return pc(CHANCE_ELEMENT) + ' de chance : glace, feu ou foudre (force ×' + String(+o.elemForce.toFixed(1)).replace('.', ',') + ')';
+  return '';
+}
 function statEquip(k, v) { // équipement affaibli au départ (40 %), puis +12 % de la valeur d'origine par rang (160 % au rang 10)
-  if (k === 'armure' || k === 'bloc' || k === 'esquive') return Math.round(v * 100) / 100;
+  if (STATS_PCT.includes(k)) return Math.round(v * 100) / 100;
   if (k === 'temps') return Math.round(v * 10) / 10;
   return Math.max(1, Math.round(v));
 }
-const degatsArme = (id, r) => Math.round(ENCHANT.degats[r] * (OBJETS[id].multDeg || 1));
+const degatsArme = (id, r) => ENCHANT.degats[r];
 const RANG_MAX = ENCHANT.couts.length;
 const rang = id => (etat.enchant && etat.enchant[id]) || 0;
 function obj(id) { // l'objet avec son enchantement (armes) ou ses améliorations de la sorcière (équipement)
@@ -677,7 +703,7 @@ function obj(id) { // l'objet avec son enchantement (armes) ou ses amélioration
   }
   if (!o.ench) return o;
   const r = rang(id), v = ENCHANT.visuels[id][r];
-  return Object.assign({}, o, { nom: o.nom + (r ? ' +' + r : ''), arme: degatsArme(id, r), niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .03 * Math.min(r, 10), etincelles: r >= 4 && !o.magie });
+  return Object.assign({}, o, POUVOIRS[o.pouvoir] ? POUVOIRS[o.pouvoir](r + 1) : {}, { nom: o.nom + (r ? ' +' + r : ''), arme: degatsArme(id, r), niveau: r + 1, teinte: v ? v[0] : 0, lueur: v ? v[1] : 0, echelle: 1 + .03 * Math.min(r, 10), etincelles: r >= 4 && !o.magie });
 }
 const CALCULS = { 1: 'additions (1 chiffre + 1 chiffre)', 2: 'additions (2 chiffres + 1 chiffre)', 3: 'soustractions (2 chiffres − 1 chiffre)',
   4: 'multiplications (tables 1 à 6)', 5: 'multiplications (tables 7 à 9)', 6: 'divisions (tables 2 à 9)', 7: 'calculs en 2 opérations', 8: 'carrés dans un calcul (comme 5² + 3)',
@@ -688,9 +714,9 @@ const TEMPS_CALC = { 1: 0, 2: 1, 3: 1.5, 4: 1, 5: 1, 6: 1.5, 7: 2.5, 8: 3, 9: 3,
 const texteTemps = n => TEMPS_CALC[n] ? 'monstre +' + String(TEMPS_CALC[n]).replace('.', ',') + ' s' : '';
 const EMPLACEMENTS = {
   tete:   { titre: 'Tête',        os: 'head',      ids: ['', 'Knight_Helmet', 'Mage_Hat', 'Barbarian_Hat'] },
-  cape:   { titre: 'Dos',         os: 'chest',     ids: ['', 'Knight_Cape', 'Mage_Cape', 'Rogue_Cape', 'Barbarian_Cape'] },
+  cape:   { titre: 'Dos',         os: 'chest',     ids: ['', 'Rogue_Cape', 'Mage_Cape', 'Knight_Cape'] },
   droite: { titre: 'Main droite', os: 'handslotr', ids: ['1H_Sword', '1H_Axe', '1H_Crossbow', '2H_Staff'] },
-  gauche: { titre: 'Main gauche', os: 'handslotl', ids: ['', 'Round_Shield', 'Barbarian_Round_Shield', 'Badge_Shield', 'Spike_Shield', 'Spellbook_open'] },
+  gauche: { titre: 'Main gauche', os: 'handslotl', ids: ['', 'Round_Shield', 'Spellbook_open'] },
 };
 
 // ================= Sauvegarde (dans ce navigateur) =================
@@ -724,7 +750,7 @@ function enregistrerBanque() {
     fileEcriture = fileEcriture.then(() => TAURI.core.invoke('ecrire_progres', { contenu: texte })).catch(e => console.warn('Sauvegarde impossible', e));
   } else ecrire(CLE, banque);
 }
-const banque = (await chargerBanque()) || { version: 7, courant: null, joueurs: {} };
+const banque = (await chargerBanque()) || { version: 8, courant: null, joueurs: {} };
 if (!banque.joueurs || typeof banque.joueurs !== 'object') banque.joueurs = {};
 { // on reprend une ancienne partie de la maquette (sans profil), s'il y en a une
   const vieux = lire('combatMaths.v3', null);
@@ -774,6 +800,19 @@ if (banque.version < 6) { // version 6 : 4 armes de base améliorables; les arme
   banque.version = 6; enregistrerBanque();
 }
 if (banque.version < 7) { banque.version = 7; enregistrerBanque(); }
+if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les objets retirés sont remboursés (prix + ingrédients de leurs améliorations)
+  for (const j of Object.values(banque.joueurs)) {
+    const g = j && j.jeu; if (!g || !Array.isArray(g.possede)) continue;
+    g.materiaux = g.materiaux || {}; g.amelio = g.amelio || {};
+    for (const id of ['Barbarian_Cape', 'Barbarian_Round_Shield', 'Badge_Shield', 'Spike_Shield']) {
+      if (!g.possede.includes(id)) continue;
+      g.cuivre = (g.cuivre || 0) + OBJETS[id].prix;
+      for (let r = 0; r < (g.amelio[id] || 0) && r < RECETTES.length; r++) for (const [i, n] of RECETTES[r]) { const m = PISTES_EQUIP[id][i]; g.materiaux[m] = (g.materiaux[m] || 0) + n; }
+      delete g.amelio[id]; g.possede = g.possede.filter(x => x !== id);
+    }
+  }
+  banque.version = 8; enregistrerBanque();
+}
 const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {} });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
@@ -857,13 +896,24 @@ function stats() {
     magie, tir: !!arme.tir,
     armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure') + talent('armure')),
     temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
-    riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct'),
-    regen: talent('regen'), xpPct: talent('xpPct'), soinPct: talent('soinPct'),
+    riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct') + somme('orPct'),
+    regen: talent('regen') + somme('regen'), xpPct: talent('xpPct') + somme('xpPct'), soinPct: talent('soinPct'), matPct: somme('matPct'),
+    critPlus: (arme.critPlus || 0) + somme('critPct'), pardon: objs.some(o => o.pardon), double: arme.double || 0, tourbillon: arme.tourbillon || 0,
+    elemChance: magie ? CHANCE_ELEMENT + somme('elemChance') : 0, elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')),
     critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins') - talent('critMoins')),
   };
 }
 function effets(o) {
   const l = [];
+  if (o.pouvoir) { l.push((o.magie ? 'Sort ' : o.tir ? 'Tir ' : 'Dégâts ') + o.arme); l.push(textePouvoir(o)); return l.join(' · '); }
+  if (o.critPct) l.push('Coups critiques +' + pc(o.critPct));
+  if (o.pardon) l.push('pardonne une erreur dans ta série');
+  if (o.elemChance) l.push('Effets élémentaires : chance +' + pc(o.elemChance));
+  if (o.elemPct) l.push('Effets élémentaires plus forts +' + pc(o.elemPct));
+  if (o.orPct) l.push('Pièces +' + pc(o.orPct));
+  if (o.xpPct) l.push('Expérience +' + pc(o.xpPct));
+  if (o.matPct) l.push(pc(o.matPct) + ' de chance d’un ingrédient de plus');
+  if (o.regen) l.push('+' + o.regen + ' PV après chaque combat');
   if (o.arme) l.push((o.magie ? 'Sort ' : o.tir ? 'Tir ' : 'Dégâts ') + o.arme + (o.multDeg ? ' (+' + Math.round((o.multDeg - 1) * 100) + ' %)' : ''));
   if (o.deuxMains) l.push('deux mains');
   if (o.degats) l.push('Dégâts +' + o.degats);
@@ -1642,6 +1692,7 @@ function creerMonstre(m) {
 }
 function retirerMonstre() {
   for (const ac of groupe) {
+    fondreGlace(ac); ac.brule = null;
     scene.remove(ac.racine);
     if (ac.aura) { scene.remove(ac.aura); ac.aura.geometry.dispose(); ac.aura.material.dispose(); ac.aura = null; }
     if (ac.barre) ac.barre.remove();
@@ -1654,10 +1705,11 @@ function mortMembre(ac) {
   if (ac.barre) ac.barre.style.display = 'none';
   if (ac.aura) ac.aura.visible = false;
   const mid = MATERIAU_REGION[regionId];
-  if (mid && Math.random() < .7) {
-    etat.materiaux[mid] = (etat.materiaux[mid] || 0) + 1; matAventure[mid] = (matAventure[mid] || 0) + 1; sauver();
+  const nbM = mid ? (Math.random() < .7 ? 1 : 0) + (Math.random() < stats().matPct ? 1 : 0) : 0;
+  if (nbM) {
+    etat.materiaux[mid] = (etat.materiaux[mid] || 0) + nbM; matAventure[mid] = (matAventure[mid] || 0) + nbM; sauver();
     const M = MATERIAUX[mid], pm = ac.racine.position.clone();
-    pause(.9).then(() => { texte(pm.add(new THREE.Vector3(-.3, .5, .8)), '+1 ' + M.icone, '#' + new THREE.Color(M.couleur).getHexString()); son('bulle'); });
+    pause(.9).then(() => { texte(pm.add(new THREE.Vector3(-.3, .5, .8)), '+' + nbM + ' ' + M.icone, '#' + new THREE.Color(M.couleur).getHexString()); son('bulle'); });
   }
   Promise.race([jouer(ac, ac.P.mort, { une: true, fondu: .1 }), pause(2.2)]).then(async () => {
     etincelles(torse(ac).add(new THREE.Vector3(0, -.4, 0)), [0xffd84a, 0xfff4a0, 0xffffff], 18, 3);
@@ -1983,6 +2035,78 @@ const SORTS = {
   brasier: { lancer: (a, b, crit) => lancer(a, b, { couleurs: crit ? PALETTES.grand : PAL_EL.brasier, grand: true, echelle: crit ? 1.6 : .8, sansEclat: !crit }),
              impact: (p, crit) => { if (crit) return brasierCrit(p); explosion(p, false, PAL_EL.brasier); for (let i = 0; i < 14; i++) flamme(p, { v: aleaDir(2.5 + Math.random() * 3), taille: .5 + Math.random() * .3, vie: .5, couleurs: PAL_EL.brasier, monte: 1.5 }); onde(new THREE.Vector3(p.x, 0, p.z), 0xff8a2e, 3.5); } },
 };
+// ================= Effets élémentaires du bâton (0.35.0) =================
+// Glace : le monstre est figé dans la glace (son chrono s'arrête); Feu : il brûle (ses PV baissent peu à peu); Foudre : tous les monstres sont frappés.
+const EFFETS_EL = { glace: { duree: 2.5 }, feu: { part: .6, duree: 4 }, foudre: { part: .4 } };
+function effetElementaire(el, deg, force) {
+  const cible = monstre; if (!cible) return;
+  if (el === 'glace') {
+    const d = EFFETS_EL.glace.duree * force;
+    cible.geleFin = Math.max(cible.geleFin || 0, maintenant + d);
+    if (!cible.glace) cible.glace = blocGlace(cible);
+    texte(torse(cible).add(new THREE.Vector3(0, 1, 0)), 'Gelé! ' + String(+d.toFixed(1)).replace('.', ',') + ' s', '#bfefff', true);
+    son('glaceImpact', true); eclatGlace(torse(cible), true);
+  } else if (el === 'feu') {
+    const total = Math.max(2, Math.round(deg * EFFETS_EL.feu.part * force));
+    cible.brule = { fin: maintenant + EFFETS_EL.feu.duree, taux: total / EFFETS_EL.feu.duree, acc: 0, affiche: 0 };
+    texte(torse(cible).add(new THREE.Vector3(0, 1, 0)), 'En feu!', '#ffb060', true);
+    explosion(torse(cible), false, PALETTES.feu); son('feuImpact');
+  } else {
+    const d = Math.max(1, Math.round(deg * EFFETS_EL.foudre.part * force));
+    texte(new THREE.Vector3(0, 3, 0), 'Pluie de foudre!', '#e0d0ff', true);
+    pluieFoudre(vivants(), d);
+  }
+}
+function blocGlace(ac) { // bloc de glace autour du monstre
+  const g = new THREE.Group(), h = ac.hTorse * 2.1, r = .75 * (ac.rayon || 1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xc8f2ff, emissive: 0x4fb8ff, emissiveIntensity: .5, roughness: .05, transparent: true, opacity: .42, depthWrite: false });
+  const bloc = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), mat); bloc.scale.set(r * 1.05, h * .58, r * .8); bloc.position.y = h * .5; g.add(bloc);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(.14, .7 + Math.random() * .5, 5), mat);
+    c.position.set(Math.cos(a) * r * .9, .25, Math.sin(a) * r * .6); c.rotation.z = -Math.cos(a) * .5; c.rotation.x = Math.sin(a) * .5; g.add(c);
+  }
+  g.position.copy(ac.racine.position); g.position.y = ac.base || 0; g.scale.setScalar(.01); scene.add(g);
+  tween(.15, p => g.scale.setScalar(Math.max(.01, lisse(p))));
+  return g;
+}
+function fondreGlace(ac) {
+  const g = ac.glace; if (!g) return; ac.glace = null; ac.geleFin = 0;
+  etincelles(g.position.clone().setY(ac.hTorse || 1), [0xffffff, 0xbfefff], 14, 3);
+  g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); enleverGroupe(g);
+}
+async function pluieFoudre(cibles, d) {
+  for (const a of cibles) {
+    if (!a.vivant || fini) continue;
+    const b = torse(a), haut = new THREE.Vector3(b.x + (Math.random() - .5) * 1.5, 13, b.z);
+    son('tonnerre');
+    const g = eclairVisuel(haut, b, { amp: 1.2, r: .06, couleur: 0xa88aff, n: 14 });
+    eclairLumineux(b, 0xe8dcff, 30, 8, .2); flashEcran(.15); secousse = Math.max(secousse, .2);
+    await pause(.07); enleverGroupe(g);
+    if (!a.vivant || fini || !enCours) continue;
+    blesserMonstre(a, d); toucher(a, 0xc8a8ff); etincelles(b, [0xffffff, 0xfff27a, 0x9a6aff], 10, 3);
+    texte(b.clone().add(new THREE.Vector3(0, .7, 0)), 'Foudre ' + d, '#e0d0ff');
+    majBarres(); verifierVictoire();
+    await pause(.12);
+  }
+}
+function animerEffets(dt) { // glace qui fond, brûlure qui fait perdre des PV
+  for (const ac of groupe) {
+    if (ac.glace && (!ac.vivant || maintenant >= ac.geleFin || fini)) fondreGlace(ac);
+    if (ac.glace) ac.glace.position.x = ac.racine.position.x;
+    const b = ac.brule; if (!b) continue;
+    if (!ac.vivant || fini || maintenant >= b.fin) { ac.brule = null; continue; }
+    b.acc += b.taux * dt; b.affiche += dt;
+    if (Math.random() < dt * 14) flamme(torse(ac).add(aleaDir(.35 * (ac.rayon || 1))), { v: new THREE.Vector3(0, 1.2, 0), taille: .22, vie: .5, couleurs: PALETTES.feu, monte: .6 });
+    if (b.acc >= 1 && b.affiche >= .5) {
+      const n = Math.floor(b.acc); b.acc -= n; b.affiche = 0;
+      blesserMonstre(ac, n); texte(torse(ac).add(new THREE.Vector3(.3, .5, 0)), '-' + n, '#ffa040'); majBarres(); verifierVictoire();
+    }
+  }
+  const z = $('pvM').parentElement, ch = $('chrono').parentElement;
+  z.classList.toggle('feu', !!(monstre && monstre.brule && !fini));
+  ch.classList.toggle('gele', !!(monstre && monstre.glace && !fini));
+}
+
 // ================= Enchanteur =================
 function couleurArme() { const o = obj(choix.droite); return o.teinte || 0xffe8a0; }
 function paletteArme() { const c = new THREE.Color(couleurArme()); return [0xffffff, c.getHex(), c.clone().multiplyScalar(.55).getHex()]; }
@@ -2039,7 +2163,7 @@ const ecart = () => 1.35 + (monstre.rayon - 1) * .9;
 // Les attaques ne mettent jamais le temps en pause : chaque bonne réponse relance l'attaque du héros (sans marcher),
 // et le monstre attaque dès que son temps est écoulé, sur place lui aussi.
 const VIT_HEROS = 1.6, VIT_MONSTRE = 1.4;
-let jetonHeros = 0, herosAttaque = false;
+let jetonHeros = 0, herosAttaque = false, pardonUtilise = false;
 const TEX_CROISSANT = (() => {
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
   g.shadowColor = '#fff'; g.shadowBlur = 10; g.fillStyle = '#fff';
@@ -2065,9 +2189,9 @@ async function attaqueHeros(multCrit = 2) {
   const mo = monstre, parti = () => monstre !== mo || !enCours || fini;
   const dernier = () => id === jetonHeros;
   const s = stats(), crit = serie >= s.critA;
-  if (crit) serie = 0;
+  if (crit) { serie = 0; pardonUtilise = false; }
   const extreme = crit && multCrit > 2;
-  const deg = Math.round(s.degats * (crit ? multCrit : 1) * (.9 + Math.random() * .2));
+  const deg = Math.round(s.degats * (crit ? multCrit + s.critPlus : 1) * (.9 + Math.random() * .2));
   const impact = () => {
     if (parti()) return;
     pvM -= deg; toucher(monstre, 0xffffff);
@@ -2104,6 +2228,7 @@ async function attaqueHeros(multCrit = 2) {
     if (parti()) return;
     S.impact(cible, crit, monstre); son(sons[1], crit);
     impact();
+    if (s.elemChance && Math.random() < s.elemChance && !fini && enCours) effetElementaire(choisir(['glace', 'feu', 'foudre']), deg, s.elemForce);
   } else if (s.tir) {
     const nomAnim = DEUX_MAINS() ? '2H_Ranged_Shoot' : '1H_Ranged_Shoot';
     if (crit) await chargerLame(heros, .45);
@@ -2117,10 +2242,22 @@ async function attaqueHeros(multCrit = 2) {
     son(crit ? 'coupCrit' : 'flecheTouche');
     if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
     impact();
+    if (s.double && Math.random() < s.double && !fini && monstre) { // arbalète : deuxième flèche
+      await pause(.1); if (fini || !monstre) return;
+      const cible2 = monstre; son('fleche');
+      await tirerFleche(boutArme(heros), torse(cible2), false);
+      if (fini || !enCours || !cible2.vivant) return;
+      const d2 = Math.round(s.degats * (.9 + Math.random() * .2));
+      son('flecheTouche'); blesserMonstre(cible2, d2); toucher(cible2, 0xffffff); majBarres();
+      texte(torse(cible2).add(new THREE.Vector3(0, .9, 0)), 'Double! ' + d2, '#b8f0ff');
+      verifierVictoire();
+    }
   } else {
     if (crit) await chargerLame(heros, .45);
     if (parti()) { trainee = null; eteindreArme(heros); return; }
-    const nomAnim = DEUX_MAINS() ? '2H_Melee_Attack_Chop' : (crit ? '1H_Melee_Attack_Slice_Diagonal' : (id % 2 ? '1H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'));
+    const tourne = s.tourbillon > 0;
+    const nomAnim = tourne ? 'Dualwield_Melee_Attack_Slice' : DEUX_MAINS() ? '2H_Melee_Attack_Chop' : (crit ? '1H_Melee_Attack_Slice_Diagonal' : (id % 2 ? '1H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'));
+    if (tourne) { const r0 = Math.PI / 2 - ANGLE; tween(.42, p => { heros.racine.rotation.y = r0 + Math.PI * 2 * lisse(p); }).then(() => { heros.racine.rotation.y = r0; }); }
     const v = crit ? 1.15 : VIT_HEROS, d = duree(heros, nomAnim);
     const anim = jouer(heros, nomAnim, { une: true, fondu: .06, vitesse: v });
     auRepos(anim).then(() => { if (crit) eteindreArme(heros); });
@@ -2134,6 +2271,16 @@ async function attaqueHeros(multCrit = 2) {
     if (parti()) return;
     son(crit ? 'coupCrit' : 'coup');
     if (crit) impactLame(torse(monstre).add(new THREE.Vector3(-.2, 0, .3)));
+    if (tourne) { // hache : le tourbillon touche aussi les autres monstres
+      const autres = vivants().filter(a => a !== monstre);
+      if (autres.length) onde(heros.racine.position.clone().add(new THREE.Vector3(.4, 0, 0)), c, 3);
+      for (const a of autres) {
+        const d2 = Math.max(1, Math.round(deg * s.tourbillon));
+        vague(torse(heros).add(new THREE.Vector3(.5, .1, 0)), torse(a), { couleur: c, taille: .9, duree: .13 });
+        blesserMonstre(a, d2); toucher(a, 0xffffff); etincelles(torse(a), [0xffffff, 0xffe9a8], 10, 2.5);
+        texte(torse(a).add(new THREE.Vector3(0, .6, 0)), 'Tourbillon ' + d2, '#ffe9a8');
+      }
+    }
     impact();
   }
 }
@@ -2214,7 +2361,7 @@ async function victoire() {
     pause(.5).then(() => { texte(ph, '+' + gainXp + ' XP', '#c9a8ff', bossC); afficherXp(); });
     const mid = MATERIAU_REGION[regionId];
     if (mid) { // ingrédient de la région pour la sorcière
-      const M = MATERIAUX[mid], nb = mCourant.boss ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .35 ? 1 : 0);
+      const M = MATERIAUX[mid], nb = (mCourant.boss ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .35 ? 1 : 0)) + (Math.random() < s.matPct ? 1 : 0);
       etat.materiaux[mid] = (etat.materiaux[mid] || 0) + nb; matAventure[mid] = (matAventure[mid] || 0) + nb; sauver();
       const pm = monstre.racine.position.clone();
       pause(1.1).then(() => { texte(pm.add(new THREE.Vector3(-.4, .55, .8)), '+' + nb + ' ' + M.icone + ' ' + M.nom, '#' + new THREE.Color(M.couleur).getHexString(), mCourant.boss); son('bulle'); });
@@ -2807,7 +2954,11 @@ function valider() {
   if (+saisie === q.reponse) {
     serie++; aide(q.extreme ? 'COUP CRITIQUE EXTRÊME!' : serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
     attaqueHeros(q.extreme ? EXTREME[niveauCalcul()].mult : 2).then(majBarres);
-  } else { aide((q.extreme ? 'Calcul extrême raté! ' : 'Presque! ') + q.texte + ' = ' + q.reponse + '. Lâche pas!', 'non'); serie = 0; majBarres(); son('erreur'); }
+  } else {
+    const garde = serie > 0 && stats().pardon && !pardonUtilise; // casque à cornes : une erreur pardonnée par série
+    if (garde) pardonUtilise = true; else { serie = 0; pardonUtilise = false; }
+    aide((q.extreme ? 'Calcul extrême raté! ' : 'Presque! ') + q.texte + ' = ' + q.reponse + (garde ? '. Ton casque à cornes garde ta série!' : '. Lâche pas!'), 'non'); majBarres(); son('erreur');
+  }
   nouvelleQuestion();
 }
 const cl = $('clavier');
@@ -3165,7 +3316,7 @@ function afficherForge() {
     carte.style.setProperty('--c', new THREE.Color(o.teinte || 0xcfd6e6).getStyle());
     carte.innerHTML = '<button class="choisir-arme"><b></b><small></small><span class="rangs"></span></button>';
     carte.querySelector('b').textContent = o.nom;
-    carte.querySelector('small').textContent = (o.magie ? 'Sort ' + o.arme + ' · ' + NOM_EL[elementSort(o.niveau)] : 'Dégâts ' + o.arme) + ' · calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : '');
+    carte.querySelector('small').textContent = (o.magie ? 'Sort ' + o.arme + ' · ' + NOM_EL[elementSort(o.niveau)] : 'Dégâts ' + o.arme) + ' · ' + textePouvoir(o) + ' · calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : '');
     carte.querySelector('.rangs').innerHTML = Array.from({ length: RANG_MAX }, (_, i) => '<i' + (i < r ? ' class="ok"' : '') + '></i>').join('');
     if (!a) carte.querySelector('small').textContent = 'En vente chez Crapaudin (' + texteArgent(OBJETS[id].prix) + ')';
     carte.querySelector('.choisir-arme').onclick = () => {
@@ -3778,7 +3929,7 @@ function boucle() {
     let reste = Infinity, part = 0;   // le chrono montre la prochaine attaque, peu importe le monstre
     for (const ac of vivants()) {
       const d = Math.max(3, ac.m.delai + extra);
-      if (!ac.occupe) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
+      if (!ac.occupe && !ac.glace) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
       if (d - ac.t < reste) { reste = d - ac.t; part = Math.max(0, ac.t) / d; }
     }
     $('chrono').style.width = (Math.min(1, part) * 100) + '%';
@@ -3791,7 +3942,7 @@ function boucle() {
     const [x, y] = versEcran(torse(ac).add(new THREE.Vector3(0, ac.hTorse * .75 + .25, 0)));
     ac.barre.style.left = x + '%'; ac.barre.style.top = Math.max(22, y) + '%'; // jamais sous le panneau du monstre
     ac.barre.firstChild.style.width = Math.max(0, (ac === monstre ? pvM : ac.pv) / ac.m.pv * 100) + '%';
-    ac.barre.classList.toggle('cible', ac === monstre);
+    ac.barre.classList.toggle('cible', ac === monstre); ac.barre.classList.toggle('gele', !!ac.glace); ac.barre.classList.toggle('feu', !!ac.brule);
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
@@ -3805,9 +3956,10 @@ function boucle() {
   animerAmbiance(dt);
   majDefilPeint();
   for (const ac of groupe) if (ac.aura) { ac.aura.material.opacity = .45 + Math.sin(maintenant * 4) * .2; ac.aura.rotation.z += dt * .6; }
+  animerEffets(dt);
   for (const ac of [heros, ...groupe]) {
     if (!ac) continue;
-    ac.mixer.update(dt);
+    ac.mixer.update(ac.glace ? 0 : dt);
     if (ac.flash > 0 || ac.flashAvant) {
       ac.flash = Math.max(0, ac.flash - dt * 5);
       ac.racine.traverse(o => { if (o.isMesh && o.material.emissive && !(trainee && ac === heros && ac.pieces.droite && o.parent === ac.pieces.droite.parent && o === ac.pieces.droite)) {
@@ -3875,7 +4027,7 @@ majPuceProfil();
 afficherVue('accueil');
 requestAnimationFrame(boucle);
 window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
-  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, setCombat: v => combat = v, setK: v => kRegion = v,
+  setSerie: v => serie = v, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
     construireAudio(ctx); busSons.gain.value = VOL_SONS; SONS[n](.01, ...a);

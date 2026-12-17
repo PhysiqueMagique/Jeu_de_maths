@@ -39,10 +39,18 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   Fortune (+10 % pièces), Sagesse (+10 % XP), Source pure (+15 % soin de la fontaine), Précision (critique 1 réponse plus tôt). Le héros est dans un cercle magique.
 - **La Forge de Grognak** (orc forgeron, `q_Big_Orc`) : enclume, brasero, dialogues amusants qui s'écrivent dans une bulle (`DIRE`), et animation d'amélioration
   (trois coups de marteau, l'arme s'élève dans un tourbillon de lumière, grand éclat).
-- **Quatre armes de base** (0.29.0, `ARMES`), toutes améliorables, aucune arme forte en vente : Épée (blocage 10 %, offerte), Bâton magique (sorts, offert),
-  Hache (dégâts +15 %, monstre 0,5 s plus tôt) et Arbalète (tir, esquive +8 %), 4 argent chacune chez Crapaudin.
+- **Quatre armes de base** (`ARMES`), toutes à une main et avec les mêmes dégâts à chaque niveau (refonte 0.35.0); chacune a son pouvoir (`POUVOIRS`, selon le niveau n) :
+  Épée (offerte) : coups critiques +50 % de dégâts (+5 %/niveau); Bâton magique (offert) : 20 % de chance d'un effet élémentaire (`effetElementaire`), force ×1 (+0,1/niveau);
+  Arbalète (5 argent) : 20 % de chance de tirer deux fois (+2 %/niveau); Hache (5 argent) : tourbillon, frappe aussi les autres monstres à 50 % des dégâts (+3 %/niveau).
+- **Effets élémentaires** (`EFFETS_EL`) : Glace (bloc de glace, chrono figé 2,5 s × force, chrono rayé de bleu), Feu (brûle 60 % du coup × force en 4 s, barre de vie en feu),
+  Foudre (pluie d'éclairs : tous les monstres perdent 40 % du coup × force). Force = niveau du bâton × (1 + chapeau de mage + livre).
+- **Équipement** (refonte 0.35.0, 8 à 10 argent; valeurs à ★5, de 40 % à ★0 jusqu'à 160 % à ★10 chez la sorcière) :
+  Tête : Casque (armure 20 %), Casque à cornes (critiques +50 % et pardonne une erreur par série, `pardonUtilise`), Chapeau de mage (effets élémentaires +50 %).
+  Dos : Cape à poches (`Rogue_Cape`, pièces +30 % et dégâts +4), Cape de la sagesse (`Mage_Cape`, XP +30 % et PV +20), Cape du chercheur (`Knight_Cape`,
+  50 % de chance d'un ingrédient de plus et +10 PV après chaque combat). Main gauche : Bouclier rond (armure 15 %), Livre de sorts (chance +10 % et effets +30 %).
+  Retirés et remboursés (prix + ingrédients des améliorations, sauvegarde version 8) : Cape de fourrure, Bouclier de bois, Écusson, Bouclier à pics.
 - **L'Enchanteur** (la forge) : chaque arme s'améliore 9 fois (+1 à +9 = niveau 2 à 10) : 5 argent, 11 argent, 25 argent, 50 argent, 1 or, 2 or, 4 or, 8 or, 15 or (`ENCHANT.couts`);
-  dégâts 15, 35, 45, 55, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`; 0.33.0 : la 1ʳᵉ amélioration fait plus que doubler les dégâts, car les additions à 2 chiffres prennent bien plus de temps; × `multDeg` pour la hache). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
+  dégâts 15, 35, 45, 55, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`; 0.33.0 : la 1ʳᵉ amélioration fait plus que doubler les dégâts, car les additions à 2 chiffres prennent bien plus de temps). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
   Rangs gardés dans `jeu.enchant` (`{ '1H_Sword': r, '1H_Axe': r, '1H_Crossbow': r, '2H_Staff': r }`); `obj(id)` donne l'objet avec son enchantement.
 - **Sorts** selon le niveau de l'arme magique : 1–2 boule de feu, 3–4 éclat de glace, 5–6 éclair, 7–8 rayon de lumière, 9–10 grande boule de feu.
   Coups critiques : grosse boule de feu, prison de glace, tempête d'éclairs, colonne de lumière, météore.
