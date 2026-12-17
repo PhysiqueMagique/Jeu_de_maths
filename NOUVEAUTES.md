@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.35.0
+
+Combat de maths : le jeu est plus facile, surtout aux premiers niveaux! Les monstres attaquent moins souvent et frappent moins fort. Après une défaite, un message t'encourage à retourner à la base pour améliorer tes talents et ton équipement. Chez la sorcière, les objets à améliorer sont maintenant tout en haut.
+
 ## 0.34.0
 
 Combat de maths : en partant à l'aventure, tu choisis maintenant le niveau parmi ceux que tu as débloqués. Chaque niveau indique son monde, la région de départ et les ingrédients qu'on peut y trouver : pratique pour retourner chercher les ingrédients du début!

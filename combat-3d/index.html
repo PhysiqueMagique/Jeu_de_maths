@@ -252,6 +252,8 @@
   #cadreMagasin, #cadreForge, #cadreSorciere { margin-bottom: 10px; }
   /* ---------- Hutte de la sorcière ---------- */
   .ingredients { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+  .panneau-sorciere .ingredients { margin-top: 14px; }
+  .panneau-sorciere .forge-bas { align-items: start; }
   .ligne-ingr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .ligne-ingr small { width: 100%; color: var(--doux); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
   .ingr-inv { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; background: #2d3250; border: 1px solid #ffffff22; font-size: .95rem; }
@@ -503,11 +505,11 @@
     <div class="carte panneau-bas panneau-sorciere">
       <div class="tete-panneau"><h2>🧪 La hutte de Mélusine</h2></div>
       <p class="expl">Chaque monstre laisse un ingrédient de sa région. Mélusine les fait bouillir pour rendre ton casque, ta cape et ton bouclier plus forts (10 étapes : ★1 à ★10). Explore toutes les régions!</p>
-      <div class="ingredients" id="ingredients"></div>
       <div class="forge-bas">
         <div class="objets-sorciere" id="objetsSorciere"></div>
         <div class="forge-action"><div class="details-forge" id="detailsSorciere"></div><button class="principal ameliorer" id="preparer">🧪 Préparer la potion</button></div>
       </div>
+      <div class="ingredients" id="ingredients"></div>
     </div>
   </section>
 
@@ -971,14 +973,17 @@ const NIV_COUL = [0, 0, 0x9fe0ff, 0x6ee07a, 0xffd34a, 0xffa040, 0xff6a4a, 0xff3a
 const NIV_NOM = ['', '', 'robuste', 'féroce', 'redoutable', 'terrible', 'sauvage', 'implacable', 'indomptable', 'légendaire', 'mythique'];
 let regionId = 'foret', kRegion = 1, chemin = ['foret'], tourFinal = 0;
 let niveauAv = 1;
+// 0.35.0 (jeu trop difficile pour les enfants) : délai d'attaque allongé et coups adoucis, surtout aux premiers niveaux
+const BONUS_DELAI = [2, 1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, 1];          // secondes ajoutées au délai des monstres, par niveau d'aventure
+const DOUCEUR_DEG = [.7, .72, .75, .78, .8, .82, .84, .86, .88, .9];       // multiplicateur des coups des monstres, par niveau d'aventure
 function monstreDuCombat(n) {
-  const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L];
+  const L = niveauAv - 1, R = REGIONS[regionId], f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L] * DOUCEUR_DEG[L], bd = BONUS_DELAI[L];
   if (kRegion === COMBATS_PAR_REGION) {
     const b = R.boss.length > 1 && R.enfants.length === 0 ? R.boss[Math.floor(Math.random() * R.boss.length)] : R.boss[0];
-    return { ...b, nom: b.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), boss: true, echelle: 1.7 * (1 + .035 * L), pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4, b.delai + 1 - .2 * (n - 1) - .2 * L) };
+    return { ...b, nom: b.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), boss: true, echelle: 1.7 * (1 + .035 * L), pv: Math.round(b.pv * f * 1.5), degats: Math.round(b.degats * fd * 1.35), delai: Math.max(4.5, b.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
   }
   const m = R.monstres[(kRegion - 1) % R.monstres.length];
-  return { ...m, nom: m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3, m.delai - .2 * (n - 1) - .2 * L) };
+  return { ...m, nom: m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : ''), echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
 }
 const modelesRegion = id => [...new Set([...REGIONS[id].monstres, ...REGIONS[id].boss].map(m => m.m))];
 
@@ -2508,9 +2513,11 @@ async function defaite() {
   fini = true; majBarres(); musique(null, 1); fanfare('defaite');
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
-  montrerMessage('<b>Défaite…</b><br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
+  montrerMessage('<b>Beau travail, héros!</b><br>Les monstres ont gagné cette fois-ci, mais tu t’es bien battu.' +
+    '<br>Retourne à la base pour améliorer tes talents et ton équipement, puis reviens plus fort! 💪<br>' +
+    '<br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
     '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' + texteIngredients() + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
-    [['Recommencer', nouvelleAventure, true], ['Retour au vestiaire', () => afficherVue('vestiaire')]]);
+    [['Retour à la base', () => afficherVue('vestiaire'), true], ['Recommencer', nouvelleAventure]]);
 }
 const texteIngredients = () => { const l = Object.entries(matAventure).map(([id, n]) => n + ' ' + MATERIAUX[id].icone); return l.length ? '<br>Ingrédients pour la sorcière : ' + l.join(' · ') : ''; };
 function victoireFinale() {

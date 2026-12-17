@@ -54,6 +54,10 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
   niveau 9 additions/soustractions à 2 chiffres, critique ×3, monstre +3 s pendant cette question; niveau 10 calculs avec parenthèses (30 % 2 chiffres ± 2 chiffres), critique ×4, +5 s.
   Question rose avec ⚡, « EXTRÊME! » en rose, explosion, éclair d'écran, ralenti. Raté = la série retombe à 0.
 - **Temps de réflexion** (`TEMPS_CALC`, ajouté au délai du monstre) : 0, 1, 1,5, 1, 1, 1,5, 2,5, 3, 3, 3 s.
+- **Jeu plus doux** (0.35.0, les enfants le trouvaient trop difficile) : `BONUS_DELAI` ajoute 2, 1,8, 1,6, 1,5, 1,4, 1,3, 1,2, 1,1, 1, 1 s au délai des monstres
+  (niveaux 1 à 10; minimum 3,5 s, boss 4,5 s) et `DOUCEUR_DEG` multiplie leurs coups par 0,7, 0,72, 0,75, 0,78, 0,8, 0,82, 0,84, 0,86, 0,88, 0,9.
+  Au niveau 1, environ deux fois moins de dégâts reçus par combat. Défaite : message d'encouragement, « Retour à la base » en premier.
+  Sorcière : les objets à améliorer sont au-dessus de la liste des ingrédients.
 - **Niveau de l'aventure** (1 à 10, débloqué en battant le niveau d'avant) : points de vie des monstres ×1; 1,5; 2,1; 2,8; 4; 5,5; 7,5; 10; 14; 20 (`MULT_PV`), coups ×1 à ×2,8 (`MULT_DEG`),
   délai −0,2 s par niveau, trésors × 1,75 et XP × 1,6 par niveau. Arme conseillée (`ARME_CONSEIL`) : niveau d'arme = niveau d'aventure — un monstre moyen demande alors ~5 coups, un boss ~15.
 - **Trois mondes** (0.26.0, `MONDES`, `mondeDe(L)`) : niveaux 1–4 le royaume des pins (départ `foret`), 5–9 les Terres d'ombre
