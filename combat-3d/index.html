@@ -944,7 +944,7 @@ function stats() {
     riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct') + somme('orPct'),
     regen: talent('regen') + somme('regen'), xpPct: talent('xpPct') + somme('xpPct'), soinPct: talent('soinPct'), matPct: somme('matPct'),
     critPlus: (arme.critPlus || 0) + somme('critPct'), pardon: objs.some(o => o.pardon), double: arme.double || 0, tourbillon: arme.tourbillon || 0,
-    elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0), // la magicienne : chance d'effet avec toutes les armes elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')),
+    elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0), elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')), // C.elem : la magicienne, avec toutes les armes
     feuChance: somme('feuChance'), glaceChance: somme('glaceChance'), fiole: somme('fiole'), forceObj: 1 + somme('elemPct'),
     critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins') - talent('critMoins')),
   };
@@ -1939,6 +1939,7 @@ function viserSuivant() {
   monstre = v[0]; mCourant = monstre.m; pvM = monstre.pv; majBarres(); return true;
 }
 function blesserMonstre(ac, n) { // dégâts des épines et des ripostes, sur le monstre qui a frappé
+  if (!Number.isFinite(n)) return;
   if (ac === monstre) { pvM -= n; return; }
   ac.pv -= n; if (ac.pv <= 0 && ac.vivant) mortMembre(ac);
 }
@@ -2270,6 +2271,7 @@ function effetsObjets(s, deg) { // torche et sablier : marchent avec toutes les 
 }
 function effetElementaire(el, deg, force) {
   const cible = monstre; if (!cible) return;
+  if (!Number.isFinite(force)) force = 1; if (!Number.isFinite(deg)) deg = 0; // jamais de « NaN » dans les PV
   if (el === 'glace') {
     const d = EFFETS_EL.glace.duree * force;
     cible.geleFin = Math.max(cible.geleFin || 0, maintenant + d);

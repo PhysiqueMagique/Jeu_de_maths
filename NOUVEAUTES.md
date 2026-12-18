@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.38.1
+
+Combat de maths : correction d'un bogue de la version 0.38.0. Les effets de glace, de feu et de foudre faisaient afficher « NaN PV » aux monstres, et la brûlure ne leur enlevait plus de points de vie. Tout fonctionne de nouveau : la foudre frappe, le feu fait perdre des PV pendant 4 secondes et la glace gèle le monstre.
+
 ## 0.38.0
 
 Combat de maths : une nouvelle héroïne! La magicienne est maintenant une petite aventurière peinte à l'aquarelle, avec de vraies animations : garde, coup d'épée, tir à l'arbalète, sort lancé avec le bâton, coup reçu, petite danse de victoire. Elle commence avec 100 PV et a 10 % de chance de plus de geler, d'enflammer ou de foudroyer les monstres, avec n'importe quelle arme. Les chapeaux, capes et objets lui vont aussi. Le guerrier reste comme avant. Au début de l'aventure, le héros marche maintenant jusqu'au premier monstre au lieu d'arriver d'un coup. Et les flèches de l'arbalète partent enfin la pointe en avant!
