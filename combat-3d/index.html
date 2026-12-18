@@ -1626,13 +1626,16 @@ const ALIAS_HEROINE = {
   Running_A: ['walk', 0, 99, 1.7], Walking_Backwards: ['walk', 0, 99, 1.2],
   '1H_Melee_Attack_Slice_Diagonal': ['coup_epee', .2, 1.5], '1H_Melee_Attack_Chop': ['coup_epee', .2, 1.5],
   '2H_Melee_Attack_Chop': ['coup_epee', .2, 1.5], Dualwield_Melee_Attack_Slice: ['coup_epee', .2, 1.5],
-  '1H_Ranged_Shoot': ['tir', 0, 1.4], '2H_Ranged_Shoot': ['tir', 0, 1.4], Spellcast_Shoot: ['tir', 0, 1.4],
+  '1H_Ranged_Shoot': ['tir', 0, 1.05], '2H_Ranged_Shoot': ['tir', 0, 1.05], Spellcast_Shoot: ['tir', 0, 1.05],
   Hit_A: ['hit_to_body_01'], HitReact: ['hit_to_body_01'], HitRecieve: ['hit_to_body_01'], Block: ['hit_to_body_01'],
   Death_A: ['defeat_03'], Cheer: ['dance_02', 3.8, 6.8], Jump: ['dance_02', 3.8, 6.8],
 };
+const POING_HEROINE = 1.4; // angle des doigts repliés (radians)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
+// orientation de l'arme dans la main selon le geste (repos = garde, tir = bras tendu) : arbalète pointée vers l'avant, bâton loin de la tête
+const ROT_ARME_HEROINE = { '1H_Crossbow': { repos: [-1.3, 0, 0], tir: [.6, 0, 0] }, '2H_Staff': { repos: [-.4, 0, 0], tir: [-.4, 0, 0] } };
 const FENTES_HEROINE = { // os, position (unités de l'os), rotation, échelle des pièces
-  handslotr: ['mixamorigRightHand', [0, .045, .01], [0, 0, 0], .8],
+  handslotr: ['mixamorigRightHand', [0, .045, .015], [-.7, 0, 0], .72], // penchée vers l'avant : la lame ne passe plus dans la grosse tête
   handslotl: ['mixamorigLeftHand', [0, .045, .01], [0, 0, 0], .8],
   head: ['mixamorigHead', [0, .06, 0], [0, 0, 0], .8],
   chest: ['mixamorigSpine2', [0, 0, 0], [0, 0, 0], .8],
@@ -1662,6 +1665,15 @@ function preparerHeroine() {
   const sous = (c, nom, de, a, vit) => new THREE.AnimationClip(nom, -1, c.tracks.map(t => {
     const u = t.clone().trim(de, Math.min(a, c.duration)); u.shift(-de); if (vit !== 1) u.scale(1 / vit); return u;
   }));
+  // mains fermées en poing (pour tenir l'arme et l'objet) : les doigts prennent une pose fixe dans toutes les animations
+  const poing = [];
+  for (const cote of ['Right', 'Left']) for (const [f, k, axe, angle] of [...['Index', 'Middle', 'Ring', 'Pinky'].flatMap(f => [1, 2, 3].map(k => [f, k, [1, 0, 0], k === 1 ? POING_HEROINE * .8 : POING_HEROINE])), ...[1, 2, 3].map(k => ['Thumb', k, [1, 0, 0], .6])]) {
+    const os = sc.getObjectByName('mixamorig' + cote + 'Hand' + f + k); if (!os) continue;
+    const q = os.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axe), angle));
+    poing.push(new THREE.QuaternionKeyframeTrack(os.name + '.quaternion', [0], q.toArray()));
+  }
+  const nomsPoing = new Set(poing.map(t => t.name));
+  for (const c of g.animations) c.tracks = c.tracks.filter(t => !nomsPoing.has(t.name)).concat(poing.map(t => t.clone()));
   g.animations = Object.entries(ALIAS_HEROINE).filter(([, [s]]) => src[s]).map(([nom, [s, de = 0, a = 99, vit = 1]]) => sous(src[s], nom, de, a, vit));
 }
 if (HEROINE) preparerHeroine();
@@ -1736,10 +1748,18 @@ function porter(ac, emplacement, os, id) {
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
   if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
+  p.userData.prise = emplacement === 'droite' && ac.nom === 'Heroine' ? ROT_ARME_HEROINE[o.base || id] : null;
+  if (p.userData.prise) p.rotation.fromArray(p.userData.prise.repos);
   ac.racine.getObjectByName(os).add(p); ac.pieces[emplacement] = p;
+}
+function majPrise(ac, nom) { // héroïne : l'arme change d'angle dans la main selon le geste
+  const p = ac.pieces.droite, r = p && p.userData.prise; if (!r) return;
+  const q0 = p.quaternion.clone(), q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(ALIAS_HEROINE[nom] && ALIAS_HEROINE[nom][0] === 'tir' ? r.tir : r.repos)));
+  tween(.12, t => p.quaternion.slerpQuaternions(q0, q1, t));
 }
 function jouer(ac, nom, { une = false, fondu = .18, vitesse = 1 } = {}) {
   const a = ac.actions[nom]; if (!a) return Promise.resolve();
+  if (ac.nom === 'Heroine') majPrise(ac, nom);
   a.reset(); a.setEffectiveTimeScale(vitesse); a.setEffectiveWeight(1);
   if (vitesse < 0) a.time = a.getClip().duration;
   a.setLoop(une ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = une;
