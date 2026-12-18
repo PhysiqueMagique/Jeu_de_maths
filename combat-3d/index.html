@@ -1630,13 +1630,13 @@ const ALIAS_HEROINE = {
   Hit_A: ['hit_to_body_01'], HitReact: ['hit_to_body_01'], HitRecieve: ['hit_to_body_01'], Block: ['hit_to_body_01'],
   Death_A: ['defeat_03'], Cheer: ['dance_02', 3.8, 6.8], Jump: ['dance_02', 3.8, 6.8],
 };
-const POING_HEROINE = 1.4; // angle des doigts repliés (radians)
+const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
 // orientation de l'arme dans la main selon le geste (repos = garde, tir = tous les autres gestes : attaque, tir, sort) : arbalète pointée vers l'avant, bâton loin de la tête
 const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .7], tir: [0, 0, .9] } }; // en plus de la prise du poing (radians) : le bâton penche vers le monstre, loin du visage
 const FENTES_HEROINE = { // os, position (unités de l'os), rotation, échelle des pièces
   handslotr: ['mixamorigRightHand', [0, 0, 0], [0, 0, 0], .72], // mains : repère calculé à partir du poing (voir preparerHeroine)
-  handslotl: ['mixamorigLeftHand', [0, 0, 0], [0, 0, 0], .72],
+  handslotl: ['mixamorigLeftHand', [0, 0, 0], [0, Math.PI, 0], .72], // main gauche : repère miroir, on le retourne pour que le bouclier montre sa face
   head: ['mixamorigHead', [0, .06, 0], [0, 0, 0], .8],
   chest: ['mixamorigSpine2', [0, 0, 0], [0, 0, 0], .8],
 };
@@ -1694,11 +1694,22 @@ function preparerHeroine() {
   const nomsPoing = new Set(poing.map(t => t.name));
   for (const c of g.animations) c.tracks = c.tracks.filter(t => !nomsPoing.has(t.name)).concat(poing.map(t => t.clone()));
   g.animations = Object.entries(ALIAS_HEROINE).filter(([, [s]]) => src[s]).map(([nom, [s, de = 0, a = 99, vit = 1]]) => sous(src[s], nom, de, a, vit));
-  // garde sans bouclier : le bras gauche reste détendu le long du corps (lanterne, livre, torche…), au lieu de se lever devant le visage
-  if (src.garde && src.idle) {
-    const bras = new Set(['Shoulder', 'Arm', 'ForeArm', 'Hand'].map(b => 'mixamorigLeft' + b + '.quaternion'));
-    const detendu = src.idle.tracks.filter(t => bras.has(t.name)).map(t => new THREE.QuaternionKeyframeTrack(t.name, [0], Array.from(t.values.slice(0, 4))));
-    g.animations.push(new THREE.AnimationClip('GardeLibre', -1, src.garde.tracks.filter(t => !bras.has(t.name)).map(t => t.clone()).concat(detendu)));
+  // garde sans bouclier (livre, lanterne, torche…) : le bras gauche est baissé (BAISSE_BRAS_HEROINE) pour tenir l'objet à la taille,
+  // au lieu de le lever devant le visage comme un bouclier; la main garde son orientation pour que l'objet reste droit
+  if (src.garde) {
+    const repos = []; sc.traverse(o => { if (o.isBone) repos.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); });
+    const mix = new THREE.AnimationMixer(sc); mix.clipAction(src.garde).play(); mix.setTime(0); sc.updateMatrixWorld(true);
+    const B = n => sc.getObjectByName('mixamorigLeft' + n), Q = () => new THREE.Quaternion();
+    const bras = B('Arm'), gBras = bras.getWorldQuaternion(Q()), gPar = bras.parent.getWorldQuaternion(Q()), gMain = B('Hand').getWorldQuaternion(Q());
+    const R = Q().setFromAxisAngle(new V(1, 0, 0), BAISSE_BRAS_HEROINE);
+    bras.quaternion.copy(gPar.clone().invert().multiply(R).multiply(gBras)); sc.updateMatrixWorld(true);
+    const fixe = { Shoulder: B('Shoulder').quaternion.clone(), Arm: bras.quaternion.clone(), ForeArm: B('ForeArm').quaternion.clone(),
+      Hand: B('ForeArm').getWorldQuaternion(Q()).invert().multiply(gMain) };
+    mix.stopAllAction(); mix.uncacheRoot(sc);
+    for (const [o, p, q, e] of repos) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(e); }
+    const noms = new Set(Object.keys(fixe).map(b => 'mixamorigLeft' + b + '.quaternion'));
+    const baisse = Object.entries(fixe).map(([b, q]) => new THREE.QuaternionKeyframeTrack('mixamorigLeft' + b + '.quaternion', [0], q.toArray()));
+    g.animations.push(new THREE.AnimationClip('GardeLibre', -1, src.garde.tracks.filter(t => !noms.has(t.name)).map(t => t.clone()).concat(baisse)));
   }
 }
 if (HEROINE) preparerHeroine();
