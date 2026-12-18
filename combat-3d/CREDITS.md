@@ -2,7 +2,7 @@
 
 ## Modèles 3D
 
-Sauf l'héroïne (voir plus bas), tous les modèles sont dans le domaine public (licence **CC0 1.0**, https://creativecommons.org/publicdomain/zero/1.0/).
+Sauf les deux héros (voir plus bas), tous les modèles sont dans le domaine public (licence **CC0 1.0**, https://creativecommons.org/publicdomain/zero/1.0/).
 Ils ont été allégés (animations inutiles retirées, compression) et convertis en glTF JSON pour ce jeu.
 
 - **KayKit**, par Kay Lousberg (https://kaylousberg.com) :
@@ -10,10 +10,10 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
   - Character Pack: Skeletons 1.0 — squelettes et leurs armes
   - Dungeon Remastered 1.0 — coffre et pièce
 - **Ultimate Monsters**, par Quaternius (https://quaternius.com) — monstres des régions (fichiers `q_*.json`)
-- **L'héroïne** (la magicienne, `Heroine.json`) : modèle créé par Jean-François Désilets avec **Tripo AI** (https://www.tripo3d.ai),
+- **Les héros** (la magicienne, `Heroine.json`, et le chevalier, `Chevalier.json`) : modèles créés par Jean-François Désilets avec **Tripo AI** (https://www.tripo3d.ai),
   forfait gratuit : modèle public sous licence **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), pour un usage non commercial.
   Modifié pour le jeu : animations ajoutées et reciblées, mains fermées, conversion en glTF JSON (voir `modeles/source/heroine/`).
-  Animations « Sword And Shield Slash », « Sword And Shield Idle » et « Gunplay » : **Mixamo** (Adobe, https://www.mixamo.com).
+  Animations « Sword And Shield Slash », « Sword And Shield Idle », « Sword And Shield Death », « Gunplay » et « Victory » : **Mixamo** (Adobe, https://www.mixamo.com).
 
 ## Décors peints
 

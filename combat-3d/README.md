@@ -140,3 +140,6 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - À la défaite, l'arme et l'objet tombent par terre (`lacherArmes`), et reviennent avec `habiller()`.
 - Marche avant le premier combat (`nouvelleAventure` → `marcheVersCombat` quand le décor est peint).
 - Flèche : la pointe du modèle KayKit est du côté −Y (`tirerFleche`, corrigé en 0.38.0 : elle partait à l'envers).
+- 0.39.0 : **le chevalier** est aussi un héros Tripo (`Chevalier.json`, un petit garçon), `MODELE_CLASSE = { Knight: 'Chevalier', Mage: 'Heroine' }`,
+  code commun `preparerTripo(nom)` / `estTripo(ac)`, différences d'animations dans `ALIAS_TRIPO`. Victoire (`Cheer`) = Mixamo *Victory* pour les deux;
+  défaite du chevalier = Mixamo *Sword And Shield Death*. Les modèles KayKit Knight et Mage restent chargés (taille de référence `H_HEROS`, garde-robe, Mélusine).

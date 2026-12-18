@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.39.0
+
+Combat de maths : le chevalier a lui aussi un nouveau visage! C'est maintenant un petit garçon peint à l'aquarelle, avec les mêmes animations que la magicienne : garde, coup d'épée, tir, coup reçu. Son casque, sa cape, son bouclier et tout son équipement lui vont. Quand il est vaincu, il tombe avec son épée et son bouclier. Et après chaque victoire, le chevalier comme la magicienne lèvent maintenant les bras pour célébrer!
+
 ## 0.38.1
 
 Combat de maths : correction d'un bogue de la version 0.38.0. Les effets de glace, de feu et de foudre faisaient afficher « NaN PV » aux monstres, et la brûlure ne leur enlevait plus de points de vie. Tout fonctionne de nouveau : la foudre frappe, le feu fait perdre des PV pendant 4 secondes et la glace gèle le monstre.
