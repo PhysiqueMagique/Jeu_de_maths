@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.37.0
+
+Combat de maths : quatre nouveaux objets pour la main gauche, au magasin de Crapaudin! La torche peut enflammer le monstre, peu importe ton arme. Le sablier de poche, avec son sable bleu, peut le geler. La fiole de soin te soigne quand tes PV tombent bas, une fois par combat (elle peut même te sauver d'un coup qui t'aurait mis K.-O.!). Et la lanterne magique fait tomber plus de pièces et d'ingrédients. Pendant le combat, le prochain calcul est maintenant affiché en petit sous le calcul en cours, pour s'y préparer. Les anciens objets retirés du magasin disparaissent pour de bon des sauvegardes, même s'ils étaient encore portés.
+
 ## 0.36.0
 
 Combat de maths : sur ordinateur, l'écran de l'aventure est beaucoup plus grand (le clavier à l'écran n'apparaît plus, on tape au clavier). Contre plusieurs monstres, chacun a sa propre barre de vie et sa propre ligne d'attaque. Le bloc de glace enveloppe tout le monstre, le feu l'entoure de flammes et la pluie de foudre fait tomber 5 gros éclairs sur le champ de bataille. Et Mélusine prépare maintenant ses potions dehors, au milieu de la forêt des champignons!
