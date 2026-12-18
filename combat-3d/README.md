@@ -128,3 +128,15 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - Boutons 🎵 (musique) et 🔊 (sons) dans l'en-tête et sur l'écran titre; réglages gardés dans `combat3d.reglages`.
 
 Crédits et licences : voir [CREDITS.md](CREDITS.md).
+
+## Héroïne (0.38.0)
+- **La magicienne** est l'héroïne Tripo (`modeles/Heroine.json`, `MODELE_CLASSE = { Mage: 'Heroine' }`); le guerrier garde son modèle KayKit,
+  et Mélusine (la sorcière) garde le modèle KayKit `Mage`. Magicienne : 100 PV, `elem: .1` (+10 % de chance d'effet élémentaire avec toutes les armes :
+  `stats().elemChance`, et `effetsObjets` pour les armes non magiques). Fabrication et crédits : `modeles/source/heroine/README.md`.
+- `preparerHeroine()` : taille (0,9 × `H_HEROS`), peinture mate éclaircie, poings fermés (`POING_HEROINE`), fentes `handslotr`/`handslotl` calculées dans le poing
+  (Y : du petit doigt vers l'index; X : vers les doigts; main gauche retournée), `head` (× 0,68) et `chest` alignées sur le chevalier KayKit,
+  animations renommées avec les noms KayKit (`ALIAS_HEROINE`), `GardeLibre` (garde avec le bras gauche baissé, `BAISSE_BRAS_HEROINE`) quand la main gauche
+  ne tient pas de bouclier. `ROT_ARME_HEROINE` : angle en plus pour le bâton (garde / gestes); `majPrise` l'applique à chaque `jouer`.
+- À la défaite, l'arme et l'objet tombent par terre (`lacherArmes`), et reviennent avec `habiller()`.
+- Marche avant le premier combat (`nouvelleAventure` → `marcheVersCombat` quand le décor est peint).
+- Flèche : la pointe du modèle KayKit est du côté −Y (`tirerFleche`, corrigé en 0.38.0 : elle partait à l'envers).

@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.38.0
+
+Combat de maths : une nouvelle héroïne! La magicienne est maintenant une petite aventurière peinte à l'aquarelle, avec de vraies animations : garde, coup d'épée, tir à l'arbalète, sort lancé avec le bâton, coup reçu, petite danse de victoire. Elle commence avec 100 PV et a 10 % de chance de plus de geler, d'enflammer ou de foudroyer les monstres, avec n'importe quelle arme. Les chapeaux, capes et objets lui vont aussi. Le guerrier reste comme avant. Au début de l'aventure, le héros marche maintenant jusqu'au premier monstre au lieu d'arriver d'un coup. Et les flèches de l'arbalète partent enfin la pointe en avant!
+
 ## 0.37.0
 
 Combat de maths : quatre nouveaux objets pour la main gauche, au magasin de Crapaudin! La torche peut enflammer le monstre, peu importe ton arme. Le sablier de poche, avec son sable bleu, peut le geler. La fiole de soin te soigne quand tes PV tombent bas, une fois par combat (elle peut même te sauver d'un coup qui t'aurait mis K.-O.!). Et la lanterne magique fait tomber plus de pièces et d'ingrédients. Pendant le combat, le prochain calcul est maintenant affiché en petit sous le calcul en cours, pour s'y préparer. Les anciens objets retirés du magasin disparaissent pour de bon des sauvegardes, même s'ils étaient encore portés.
