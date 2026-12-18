@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.36.0
+
+Combat de maths : sur ordinateur, l'écran de l'aventure est beaucoup plus grand (le clavier à l'écran n'apparaît plus, on tape au clavier). Contre plusieurs monstres, chacun a sa propre barre de vie et sa propre ligne d'attaque. Le bloc de glace enveloppe tout le monstre, le feu l'entoure de flammes et la pluie de foudre fait tomber 5 gros éclairs sur le champ de bataille. Et Mélusine prépare maintenant ses potions dehors, au milieu de la forêt des champignons!
+
 ## 0.35.0
 
 Combat de maths : le jeu est plus facile, surtout aux premiers niveaux! Les monstres attaquent moins souvent et frappent moins fort. Après une défaite, un message t'encourage à retourner à la base pour améliorer tes talents et ton équipement. Chez la sorcière, les objets à améliorer sont maintenant tout en haut. Nouveau : des combats contre 2 ou 3 monstres à la fois! Ils sont plus petits et attaquent chacun leur tour. Et certains boss arrivent avec deux larbins : le choix du chemin t'avertit.

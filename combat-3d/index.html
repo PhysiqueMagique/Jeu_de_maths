@@ -33,6 +33,16 @@
   .pv { height: .75em; background:#00000088; border-radius: 99px; margin-top:.3em; overflow:hidden; }
   .pv > i { display:block; height:100%; width:100%; background: linear-gradient(#7ef08a, #3fb34f); transition: width .35s; }
   .bloc.d .pv > i { background: linear-gradient(#ff8b8b, #d64545); }
+  /* Plusieurs monstres : une ligne compacte par monstre (vie + chrono d'attaque) */
+  .groupe-l { display: none; }
+  .bloc.d.multi > .nom, .bloc.d.multi > .pv, .bloc.d.multi > .chrono, .bloc.d.multi > .petit { display: none; }
+  .bloc.d.multi .groupe-l { display: grid; gap: .3em; font-size: .82em; }
+  .ligne-m .n { display: flex; justify-content: space-between; gap: .4em; font-weight: 700; }
+  .ligne-m .n span:last-child { color: var(--doux); font-weight: 400; }
+  .ligne-m .pv { height: .55em; margin-top: .12em; }
+  .ligne-m .chrono { height: .3em; margin-top: .15em; }
+  .ligne-m.cible .n b::before { content: '▶ '; color: var(--or); }
+  .ligne-m.mort { opacity: .3; }
   .chrono { height: .4em; background:#00000088; border-radius: 99px; margin-top:.35em; overflow:hidden; }
   .chrono > i { display:block; height:100%; width:0%; background: var(--or); }
   .chrono.gele { box-shadow: 0 0 0 1px #bfefff, 0 0 8px #7ad8ff; }
@@ -101,6 +111,11 @@
   .grille-objets { display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
   /* Aventure */
   .jeu { display:grid; grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 10px; }
+  /* Sur ordinateur (souris + clavier) : pas de clavier à l'écran, et la scène d'aventure prend toute la hauteur de la fenêtre */
+  @media (hover: hover) and (pointer: fine) {
+    body.mode-av .carte-clavier { display: none; }
+    body.mode-av .page { max-width: max(1060px, min(1900px, calc((100vh - 84px) * 16 / 9 + 24px))); }
+  }
   @media (min-width: 820px) { .jeu { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); } }
   /* Calcul affiché dans la scène, sous la ligne héros-monstre */
   .zone-q { position:absolute; left: 50%; top: 66%; transform: translateX(-50%); display:none; flex-direction: column; align-items: center; width: max-content; max-width: 92%; }
@@ -433,6 +448,7 @@
         <div class="pv"><i id="pvM"></i></div>
         <div class="chrono"><i id="chrono"></i></div>
         <div class="petit">attaque dans <span id="sec">8</span> s</div>
+        <div class="groupe-l" id="listeGroupe"></div>
       </div>
       <div class="eclair" id="eclair"></div>
       <div class="titre-victoire" id="titreVictoire">Victoire!</div>
@@ -559,7 +575,7 @@
   <section class="vue" id="vueAv" hidden>
     <div id="cadreAv"></div>
     <div class="jeu">
-      <div class="carte">
+      <div class="carte carte-clavier">
         <div class="clavier" id="clavier"></div>
       </div>
       <div class="carte">
@@ -1659,13 +1675,19 @@ function habiller() {
 }
 let groupe = [];   // tous les monstres du combat; « monstre » est celui que le héros vise (le plus proche encore debout)
 function installerGroupe(liste) {
-  retirerMonstre();
+  retirerMonstre(); $('listeGroupe').innerHTML = '';
   groupe = liste.map((m, i) => {
     const ac = creerMonstre(m);
     ac.m = m; ac.pv = m.pv; ac.vivant = true; ac.t = -i * Math.min(...liste.map(x => x.delai)) / liste.length; // à tour de rôle
-    if (liste.length > 1) { const b = document.createElement('div'); b.className = 'mini-pv'; b.innerHTML = '<i></i>'; hud.appendChild(b); ac.barre = b; }
+    if (liste.length > 1) {
+      const b = document.createElement('div'); b.className = 'mini-pv'; b.innerHTML = '<i></i>'; hud.appendChild(b); ac.barre = b;
+      const l = document.createElement('div'); l.className = 'ligne-m';
+      l.innerHTML = '<div class="n"><b></b><span></span></div><div class="pv"><i></i></div><div class="chrono"><i></i></div>';
+      l.querySelector('b').textContent = m.nom + (m.boss ? ' — BOSS' : ''); $('listeGroupe').appendChild(l); ac.ligne = l;
+    }
     return ac;
   });
+  document.querySelector('.bloc.d').classList.toggle('multi', liste.length > 1);
   monstre = groupe[0]; mCourant = monstre.m; pvM = monstre.pv;
 }
 const vivants = () => groupe.filter(a => a.vivant);
@@ -1709,10 +1731,11 @@ function creerMonstre(m) {
 }
 function retirerMonstre() {
   for (const ac of groupe) {
-    fondreGlace(ac); ac.brule = null;
+    fondreGlace(ac); if (ac.brule && ac.brule.lueur) enleverGroupe(ac.brule.lueur); ac.brule = null;
     scene.remove(ac.racine);
     if (ac.aura) { scene.remove(ac.aura); ac.aura.geometry.dispose(); ac.aura.material.dispose(); ac.aura = null; }
     if (ac.barre) ac.barre.remove();
+    if (ac.ligne) ac.ligne.remove();
   }
   groupe = []; monstre = null;
 }
@@ -2065,7 +2088,10 @@ function effetElementaire(el, deg, force) {
     son('glaceImpact', true); eclatGlace(torse(cible), true);
   } else if (el === 'feu') {
     const total = Math.max(2, Math.round(deg * EFFETS_EL.feu.part * force));
-    cible.brule = { fin: maintenant + EFFETS_EL.feu.duree, taux: total / EFFETS_EL.feu.duree, acc: 0, affiche: 0 };
+    if (cible.brule && cible.brule.lueur) enleverGroupe(cible.brule.lueur);
+    const B = boiteActeur(cible), lueur = new THREE.Group(), sp = sprite(TEX_LUEUR, 0xff6a1a, Math.max(B.taille.y, B.taille.x) * 2.1, .55); lueur.add(sp);
+    lueur.position.copy(B.centre); scene.add(lueur);
+    cible.brule = { fin: maintenant + EFFETS_EL.feu.duree, taux: total / EFFETS_EL.feu.duree, acc: 0, affiche: 0, boite: B, dx: B.centre.x - cible.racine.position.x, lueur, sp };
     texte(torse(cible).add(new THREE.Vector3(0, 1, 0)), 'En feu!', '#ffb060', true);
     explosion(torse(cible), false, PALETTES.feu); son('feuImpact');
   } else {
@@ -2074,46 +2100,67 @@ function effetElementaire(el, deg, force) {
     pluieFoudre(vivants(), d);
   }
 }
-function blocGlace(ac) { // bloc de glace autour du monstre
-  const g = new THREE.Group(), h = ac.hTorse * 2.1, r = .75 * (ac.rayon || 1);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xc8f2ff, emissive: 0x4fb8ff, emissiveIntensity: .5, roughness: .05, transparent: true, opacity: .42, depthWrite: false });
+function boiteActeur(ac) { // boîte qui englobe le monstre (taille et centre, dans le monde)
+  ac.racine.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(ac.racine);
+  return { taille: b.getSize(new THREE.Vector3()), centre: b.getCenter(new THREE.Vector3()), bas: b.min.y };
+}
+function blocGlace(ac) { // bloc de glace qui englobe tout le monstre
+  const g = new THREE.Group(), B = boiteActeur(ac), h = Math.max(B.taille.y, .8) * 1.12, r = Math.max(B.taille.x, B.taille.z, .7) * .62;
+  const mat = new THREE.MeshStandardMaterial({ color: 0xd8f6ff, emissive: 0x5ac4ff, emissiveIntensity: .65, roughness: .05, transparent: true, opacity: .52, depthWrite: false });
   const bloc = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), mat); bloc.scale.set(r * 1.05, h * .58, r * .8); bloc.position.y = h * .5; g.add(bloc);
+  const aretes = new THREE.LineSegments(new THREE.EdgesGeometry(bloc.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85 }));
+  aretes.scale.copy(bloc.scale); aretes.position.copy(bloc.position); g.add(aretes);
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(.14, .7 + Math.random() * .5, 5), mat);
     c.position.set(Math.cos(a) * r * .9, .25, Math.sin(a) * r * .6); c.rotation.z = -Math.cos(a) * .5; c.rotation.x = Math.sin(a) * .5; g.add(c);
   }
-  g.position.copy(ac.racine.position); g.position.y = ac.base || 0; g.scale.setScalar(.01); scene.add(g);
+  g.position.set(B.centre.x, Math.max(0, B.bas - .05), B.centre.z); ac.glaceDx = B.centre.x - ac.racine.position.x; g.scale.setScalar(.01); scene.add(g);
   tween(.15, p => g.scale.setScalar(Math.max(.01, lisse(p))));
   return g;
 }
 function fondreGlace(ac) {
   const g = ac.glace; if (!g) return; ac.glace = null; ac.geleFin = 0;
   etincelles(g.position.clone().setY(ac.hTorse || 1), [0xffffff, 0xbfefff], 14, 3);
-  g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); enleverGroupe(g);
+  g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.isLineSegments) o.material.dispose(); }); enleverGroupe(g);
 }
+const ECLAIRS_PLUIE = 5;
 async function pluieFoudre(cibles, d) {
-  for (const a of cibles) {
-    if (!a.vivant || fini) continue;
-    const b = torse(a), haut = new THREE.Vector3(b.x + (Math.random() - .5) * 1.5, 13, b.z);
+  // 5 éclairs : un sur chaque monstre (dégâts une seule fois chacun), les autres ailleurs sur le champ de bataille
+  const coups = cibles.slice(0, ECLAIRS_PLUIE).map(a => ({ a }));
+  while (coups.length < ECLAIRS_PLUIE) coups.push({ a: null, p: new THREE.Vector3(-1.2 + Math.random() * 6.6, 0, -1.4 + Math.random() * 2.4) });
+  coups.sort(() => Math.random() - .5);
+  for (const c of coups) {
+    if (fini || !enCours) return;
+    if (c.a && !c.a.vivant) continue;
+    const b = c.a ? torse(c.a) : c.p, sol = new THREE.Vector3(b.x, 0, b.z), haut = new THREE.Vector3(b.x + (Math.random() - .5) * 2, 15, b.z - 1);
     son('tonnerre');
-    const g = eclairVisuel(haut, b, { amp: 1.2, r: .06, couleur: 0xa88aff, n: 14 });
-    eclairLumineux(b, 0xe8dcff, 30, 8, .2); flashEcran(.15); secousse = Math.max(secousse, .2);
-    await pause(.07); enleverGroupe(g);
-    if (!a.vivant || fini || !enCours) continue;
-    blesserMonstre(a, d); toucher(a, 0xc8a8ff); etincelles(b, [0xffffff, 0xfff27a, 0x9a6aff], 10, 3);
-    texte(b.clone().add(new THREE.Vector3(0, .7, 0)), 'Foudre ' + d, '#e0d0ff');
-    majBarres(); verifierVictoire();
-    await pause(.12);
+    const g = eclairVisuel(haut, c.a ? b : sol, { amp: 1.8, r: .12, couleur: 0xa88aff, n: 16 });
+    eclairLumineux(b, 0xe8dcff, 45, 10, .35); flashEcran(.2); secousse = Math.max(secousse, .3);
+    onde(sol, 0xc8a8ff, 2.6); etincelles(sol.clone().setY(.2), [0xffffff, 0xfff27a, 0x9a6aff], 14, 4);
+    tween(.45, p => g.traverse(o => { if (o.material) o.material.opacity = (o.material.userData.op0 ??= o.material.opacity) * (1 - p * p); })).then(() => enleverGroupe(g));
+    if (c.a) {
+      blesserMonstre(c.a, d); toucher(c.a, 0xc8a8ff); etincelles(b, [0xffffff, 0xfff27a, 0x9a6aff], 12, 3);
+      texte(b.clone().add(new THREE.Vector3(0, .7, 0)), 'Foudre ' + d, '#e0d0ff');
+      majBarres(); verifierVictoire();
+    }
+    await pause(.16 + Math.random() * .12);
   }
 }
 function animerEffets(dt) { // glace qui fond, brûlure qui fait perdre des PV
   for (const ac of groupe) {
     if (ac.glace && (!ac.vivant || maintenant >= ac.geleFin || fini)) fondreGlace(ac);
-    if (ac.glace) ac.glace.position.x = ac.racine.position.x;
+    if (ac.glace) ac.glace.position.x = ac.racine.position.x + (ac.glaceDx || 0);
     const b = ac.brule; if (!b) continue;
-    if (!ac.vivant || fini || maintenant >= b.fin) { ac.brule = null; continue; }
+    if (!ac.vivant || fini || maintenant >= b.fin) { if (b.lueur) enleverGroupe(b.lueur); ac.brule = null; continue; }
     b.acc += b.taux * dt; b.affiche += dt;
-    if (Math.random() < dt * 14) flamme(torse(ac).add(aleaDir(.35 * (ac.rayon || 1))), { v: new THREE.Vector3(0, 1.2, 0), taille: .22, vie: .5, couleurs: PALETTES.feu, monte: .6 });
+    // le monstre est enveloppé de flammes : beaucoup de flammes réparties sur tout son corps, et une lueur qui pulse
+    const T = b.boite.taille, c = torse(ac), bas = ac.racine.position.y, larg = Math.min(T.x, T.z * 1.4, 2.2 * (ac.rayon || 1)) * .8;
+    b.lueur.position.copy(c); b.sp.material.opacity = .5 + Math.sin(maintenant * 13) * .15;
+    for (let k = 0, n = Math.min(10, Math.floor(dt * 150 + Math.random())); k < n; k++) {
+      const p = new THREE.Vector3(c.x + (Math.random() - .5) * larg, bas + Math.random() * T.y * .9, c.z + .25 + (Math.random() - .5) * larg * .6);
+      flamme(p, { v: new THREE.Vector3((Math.random() - .5) * .3, 1.5 + Math.random(), 0), taille: .35 + Math.random() * .35 * Math.max(1, T.y * .7), vie: .4 + Math.random() * .3, couleurs: PALETTES.feu, monte: 1 });
+    }
     if (b.acc >= 1 && b.affiche >= .5) {
       const n = Math.floor(b.acc); b.acc -= n; b.affiche = 0;
       blesserMonstre(ac, n); texte(torse(ac).add(new THREE.Vector3(.3, .5, 0)), '-' + n, '#ffa040'); majBarres(); verifierVictoire();
@@ -3688,26 +3735,10 @@ function chaudron(g, x, z, r, couleur) { // marmite noire sur trois pattes, avec
 }
 function construireHutte() {
   if (hutte) return hutte;
-  const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x3e2c3a, roughness: .9 }), boisC = new THREE.MeshStandardMaterial({ color: 0x5a3e4a, roughness: .85 });
-  // murs en arc de cercle et plancher
-  const mur = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 7, 40, 1, true, Math.PI * .5, Math.PI), new THREE.MeshStandardMaterial({ color: 0x2e2236, roughness: .95, side: THREE.DoubleSide }));
-  mur.position.set(0, 3.4, 2.2); mur.receiveShadow = true; g.add(mur);
-  for (let i = 0; i < 18; i++) { const a = Math.PI * .5 + (i + .5) / 18 * Math.PI, p = new THREE.Mesh(new THREE.BoxGeometry(.08, 7, .08), boisC); p.position.set(Math.sin(a) * 6.92, 3.4, 2.2 + Math.cos(a) * 6.92); g.add(p); }
-  const sol = new THREE.Mesh(new THREE.CircleGeometry(7.4, 40), new THREE.MeshStandardMaterial({ color: 0x3a2a30, roughness: .95 })); sol.rotation.x = -Math.PI / 2; sol.position.set(0, .015, 2.2); sol.receiveShadow = true; g.add(sol);
+  // 0.36.0 : plus de murs ni d'étagères, la sorcière travaille dehors devant le paysage peint (forêt des champignons)
+  const g = new THREE.Group();
   const tapis = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshStandardMaterial({ color: 0x5a2a6a, roughness: 1 })); tapis.rotation.x = -Math.PI / 2; tapis.position.set(CHAUDRON.x, .025, CHAUDRON.z); tapis.receiveShadow = true; g.add(tapis);
-  // étagères de potions
   const bouteilles = [];
-  for (const [x, z, ry] of [[-2.9, -3.2, .35], [2.6, -3.4, -.3]]) for (const y of [1.3, 2.1]) {
-    const et = new THREE.Mesh(new THREE.BoxGeometry(1.8, .07, .4), bois); et.position.set(x, y, z); et.rotation.y = ry; g.add(et);
-    for (let k = 0; k < 5; k++) {
-      const c = [0xff5ad0, 0x7ad8ff, 0xa0ff40, 0xffd040, 0xb070ff, 0xff6a3a][(k + Math.round(y * 3)) % 6], h = .14 + Math.random() * .12, dx = -.7 + k * .35;
-      const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .7, transparent: true, opacity: .85, roughness: .15 });
-      const b = new THREE.Mesh(k % 2 ? new THREE.SphereGeometry(h * .6, 10, 8) : new THREE.CylinderGeometry(h * .35, h * .4, h, 10), m);
-      b.position.set(x + dx * Math.cos(ry), y + .04 + h * .5, z - dx * Math.sin(ry)); g.add(b); bouteilles.push(b);
-    }
-  }
-  // herbes et ail suspendus
-  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.08, .35, 6), new THREE.MeshStandardMaterial({ color: i % 3 ? 0x4a8a3a : 0xd8d0b8, roughness: .9 })); c.rotation.x = Math.PI; c.position.set(-3.2 + i * .8, 3.5 + Math.sin(i) * .15, -2.4 - Math.cos(i) * .3); g.add(c); }
   // bougies
   const bougies = [];
   for (const [x, z] of [[-1.6, -.3], [1.9, -.1], [-3.2, .8], [3.3, .9]]) {
@@ -3887,7 +3918,7 @@ function afficherVue(v) {
   mode = v; cacherMessage();
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
-  document.body.classList.toggle('plein-ecran', plein);
+  document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure');
   for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
   $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere';
@@ -3989,6 +4020,15 @@ function boucle() {
     }
     $('chrono').style.width = (Math.min(1, part) * 100) + '%';
     $('sec').textContent = Math.max(0, Math.ceil(reste));
+    if (groupe.length > 1) for (const ac of groupe) {
+      if (!ac.ligne) continue;
+      const d = Math.max(3, ac.m.delai + extra), pv = Math.max(0, ac === monstre ? pvM : ac.pv), l = ac.ligne;
+      l.querySelector('.pv > i').style.width = (pv / ac.m.pv * 100) + '%';
+      l.querySelector('.n span').textContent = ac.vivant ? Math.round(pv) + ' PV · ' + Math.max(0, Math.ceil(d - ac.t)) + ' s' : 'vaincu';
+      l.querySelector('.chrono > i').style.width = (ac.vivant ? Math.min(1, Math.max(0, ac.t) / d) * 100 : 0) + '%';
+      l.classList.toggle('cible', ac === monstre && ac.vivant); l.classList.toggle('mort', !ac.vivant);
+      l.querySelector('.chrono').classList.toggle('gele', !!ac.glace); l.querySelector('.pv').classList.toggle('feu', !!ac.brule);
+    }
   }
   if (groupe.length > 1) for (const ac of groupe) { // petites barres de vie au-dessus des monstres d'un groupe
     if (!ac.barre) continue;

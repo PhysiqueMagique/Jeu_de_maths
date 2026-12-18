@@ -52,6 +52,11 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 - **Vestiaire** (0.35.0) : 4 cases d'équipement autour du héros (`#poupee`, Tête et Main droite à gauche, Dos et Main gauche à droite) avec l'image de l'objet porté;
   un clic éclaire sa liste plus bas. Les cartes d'objets ont aussi une grande image. Images rendues une fois par un petit moteur à part (`iconeObjet`, angle `ROT_ICONE`),
   gardées en mémoire par nom (elles changent avec l'enchantement et les étoiles).
+- **0.36.0** : la sorcière travaille dehors (plus de murs, d'étagères ni de plancher dans `construireHutte`). Combats à plusieurs : le panneau du haut à droite montre
+  une ligne par monstre (`#listeGroupe`, `.ligne-m` : vie, chrono d'attaque, ▶ sur la cible, glace et feu). Sur ordinateur (`hover: hover` et `pointer: fine`), le clavier
+  à l'écran est caché pendant l'aventure et la scène prend toute la hauteur de la fenêtre (`body.mode-av`). Bloc de glace à la taille du monstre (`boiteActeur`) avec
+  arêtes blanches; feu : flammes sur tout le corps et lueur qui pulse; foudre : 5 éclairs plus gros qui restent 0,45 s (`ECLAIRS_PLUIE`), un sur chaque monstre
+  (dégâts une seule fois) et les autres ailleurs sur le champ de bataille.
 - **Fonds peints des pages** (0.35.0) : magasin = marais, forge = volcan, sorcière = forêt des champignons, talents = mer d'étoiles (`decor(theme, true)` dans `afficherVue`).
 - **L'Enchanteur** (la forge) : chaque arme s'améliore 9 fois (+1 à +9 = niveau 2 à 10) : 5 argent, 11 argent, 25 argent, 50 argent, 1 or, 2 or, 4 or, 8 or, 15 or (`ENCHANT.couts`);
   dégâts 15, 35, 45, 55, 75, 100, 130, 165, 200, 250 (`ENCHANT.degats`; 0.33.0 : la 1ʳᵉ amélioration fait plus que doubler les dégâts, car les additions à 2 chiffres prennent bien plus de temps). Scène en 21:9 sur toute la largeur, options en dessous. Chaque rang : plus de dégâts, calculs du niveau suivant, nouvelle couleur et lueur (étincelles au rang 4+).
