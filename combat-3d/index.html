@@ -1622,7 +1622,7 @@ const H_HEROS = (() => { const b = new THREE.Box3(); modeles.Knight.scene.traver
 // Les pièces d'équipement s'accrochent à des « fentes » nommées comme celles des héros KayKit (handslotr, handslotl, head, chest);
 // les animations reçoivent les noms KayKit que le jeu utilise déjà (ALIAS_HEROINE : clip source, début, fin, vitesse).
 const ALIAS_HEROINE = {
-  Idle: ['idle'], '2H_Melee_Idle': ['idle'], Idle_Combat: ['wait'],
+  Idle: ['garde'], '2H_Melee_Idle': ['garde'], Idle_Combat: ['garde'],
   Running_A: ['walk', 0, 99, 1.7], Walking_Backwards: ['walk', 0, 99, 1.2],
   '1H_Melee_Attack_Slice_Diagonal': ['coup_epee', .2, 1.5], '1H_Melee_Attack_Chop': ['coup_epee', .2, 1.5],
   '2H_Melee_Attack_Chop': ['coup_epee', .2, 1.5], Dualwield_Melee_Attack_Slice: ['coup_epee', .2, 1.5],
@@ -1772,7 +1772,23 @@ function installerHeros() {
   heros.racine.position.copy(pos); heros.racine.rotation.y = rot;
   habiller(); jouer(heros, poseRepos(heros), { fondu: 0 });
 }
+function lacherArmes(ac) {
+  ac.armesTombees = true;
+  const Q = THREE.Quaternion, V = THREE.Vector3;
+  ['droite', 'gauche'].forEach((k, i) => {
+    const p = ac.pieces[k]; if (!p || !p.parent) return;
+    scene.attach(p); // garde sa position et son orientation dans le monde
+    const p0 = p.position.clone(), q0 = p.quaternion.clone();
+    const haut = new V(0, 1, 0).applyQuaternion(q0), plat = new V(haut.x, 0, haut.z);
+    if (plat.lengthSq() < .01) plat.set(i ? 1 : -1, 0, .3);
+    const q1 = new Q().setFromUnitVectors(haut, plat.normalize()).multiply(q0);
+    const p1 = new V(p0.x + (i ? .25 : -.3), .06, p0.z + (Math.random() - .5) * .4);
+    tween(.5, t => { p.position.lerpVectors(p0, p1, t); p.position.y = p0.y + (p1.y - p0.y) * t * t; p.quaternion.slerpQuaternions(q0, q1, Math.min(1, t * 1.4)); })
+      .then(() => { if (ac.armesTombees) son('epee'); });
+  });
+}
 function habiller() {
+  if (heros.armesTombees) heros.armesTombees = false;
   const ids = objetsPortes();
   Object.entries(EMPLACEMENTS).forEach(([k, e], i) => porter(heros, k, e.os, ids[i]));
 }
@@ -2920,6 +2936,7 @@ async function changerRegion() { // fondu au noir, nouveau décor, nom de la ré
 async function defaite() {
   journal.push('defaite ' + combat);
   fini = true; majBarres(); musique(null, 1); fanfare('defaite');
+  pause(1.1).then(() => lacherArmes(heros)); // la main s'ouvre : l'arme et l'objet tombent par terre
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
   montrerMessage('<b>Beau travail, héros!</b><br>Les monstres ont gagné cette fois-ci, mais tu t’es bien battu.' +
@@ -4038,6 +4055,7 @@ function afficherVue(v) {
     return;
   }
   mode = v; cacherMessage();
+  if (heros && heros.armesTombees) habiller(); // l'arme tombée pendant la défaite revient dans la main
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure');
