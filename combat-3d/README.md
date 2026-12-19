@@ -146,3 +146,5 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - 0.40.0 : **premier monstre Tripo**, le Crapaud chevalier du marais (`Crapaud.json`). `MONSTRES_TRIPO` (taille × `H_HEROS`) : chargé avec sa région par `assurer`,
   puis préparé par `preparerTripo`. Animations : repos et marche copiés du chevalier (`recibler.py` lit aussi un clip d'un GLB : `fichier.glb#clip`, via `glblire.py`),
   Mixamo *Header Soccerball* (coup reçu) et *Dying* (chute), coup de patte = *Sword And Shield Slash*. `boue: true` : boule de boue (`lancerBoue`, `gouttesBoue`).
+- Yéti des cimes (`Yeti.json`, montagnes enneigées, remplace q_Blob_Yeti) : mêmes animations que le crapaud (`ALIAS_TRIPO.Yeti`), lance des boules de neige
+  (`boue: 'neige'`; `MATIERES` donne la couleur des boules lancées).

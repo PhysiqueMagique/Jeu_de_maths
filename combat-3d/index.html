@@ -997,7 +997,7 @@ const REGIONS = {
     monstres: [M('Crapaud', 'Crapaud chevalier', 80, 11, 6, { magie: true, boue: true, sonSort: 'bulle' }), M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
     boss: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 110, 13, 7, { aura: 0x7aff5a })] },
   neige: { nom: 'Les montagnes enneigées', theme: 'neige', desc: 'Yétis et créatures des glaces', enfants: ['desert', 'volcan'],
-    monstres: [M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Blob_Yeti', 'Petit yéti', 85, 11, 6.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
+    monstres: [M('Yeti', 'Yéti des cimes', 85, 11, 6.5, { magie: true, boue: 'neige', sonSort: 'esquive' }), M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
       M('q_Big_BlueDemon', 'Diablotin des glaces', 95, 12, 6.5, { arme: true, magie: true, couleurs: PAL.glace })],
     boss: [M('q_Big_Yeti', 'Yéti géant', 115, 14, 7, { aura: 0x9fe0ff })] },
   champignons: { nom: 'La forêt des champignons', theme: 'champignons', desc: 'Champignons, abeilles et sorciers', enfants: ['cimetiere'],
@@ -1589,7 +1589,7 @@ const peintActif = () => !!peint;
 const MODELE_CLASSE = { Knight: 'Chevalier', Mage: 'Heroine' };
 const MODELES_TRIPO = ['Heroine', 'Chevalier'];
 // Monstres Tripo (squelette Mixamo, profil « kaykit ») : chargés avec leur région, puis préparés comme les héros. hauteur : × H_HEROS.
-const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 } };
+const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 }, Yeti: { hauteur: 1.15 } };
 const chargeur = new GLTFLoader();
 const modeles = {}, enCharge = {};
 const txtCharge = document.getElementById('chargement');
@@ -1642,6 +1642,7 @@ const ALIAS_TRIPO = {
   Crapaud: { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Hit_A: ['touche', 0, 1.2], HitReact: ['touche', 0, 1.2], HitRecieve: ['touche', 0, 1.2],
     Death_A: ['mourir'], Spellcast_Shoot: ['coup_epee', .2, 1.5] },
 };
+ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud; // mêmes animations pour les monstres sur deux jambes
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
 const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
@@ -2130,27 +2131,29 @@ function lancer(depart, arrivee, { couleurs = PALETTES.feu, grand = false, echel
     duree: grand ? .34 : droit ? .32 : .36, droit, grand, couleurs, lum, echelle, noyau, monte, dir: arrivee.clone().sub(depart).normalize(), r }));
 }
 
-// ================= Boule de boue (crapaud) : vraie boule mate qui fait un arc, puis éclabousse =================
-const MAT_BOUE = new THREE.MeshStandardMaterial({ color: 0x86603a, roughness: 1, metalness: 0 });
-const MAT_BOUE2 = new THREE.MeshStandardMaterial({ color: 0x5e4024, roughness: 1, metalness: 0 });
-function bouleDeBoue(r) { // boule bosselée
+// ================= Boules lancées (crapaud : boue, yéti : neige) : vraie boule mate qui fait un arc, puis éclabousse =================
+const MATIERES = {
+  boue: [0x86603a, 0x5e4024].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1, metalness: 0 })),
+  neige: [0xf6f9ff, 0xdce8f6].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 1, metalness: 0, emissive: 0x2a3440 })),
+};
+function bouleDeBoue(r, matiere = 'boue') { // boule bosselée
   const geo = new THREE.IcosahedronGeometry(r, 2), p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) { const k = 1 + (Math.random() - .5) * .35; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }
-  geo.computeVertexNormals(); const m = new THREE.Mesh(geo, Math.random() < .5 ? MAT_BOUE : MAT_BOUE2); m.castShadow = true; return m;
+  geo.computeVertexNormals(); const m = new THREE.Mesh(geo, choisir(MATIERES[matiere] || MATIERES.boue)); m.castShadow = true; return m;
 }
-function lancerBoue(depart, arrivee, grand = false) {
-  const b = bouleDeBoue(grand ? .32 : .22); b.position.copy(depart); scene.add(b);
+function lancerBoue(depart, arrivee, grand = false, matiere = 'boue') {
+  const b = bouleDeBoue(grand ? .32 : .22, matiere); b.position.copy(depart); scene.add(b);
   const d = depart.clone(), a = arrivee.clone(), haut = .9 + d.distanceTo(a) * .08;
   let dern = 0;
   return tween(.6, t => {
     b.position.lerpVectors(d, a, t); b.position.y += Math.sin(Math.PI * t) * haut;
     b.rotation.x += .25; b.rotation.z += .17;
-    if (t - dern > .12) { dern = t; gouttesBoue(b.position, 1, .4); } // quelques gouttes qui tombent en route
+    if (t - dern > .12) { dern = t; gouttesBoue(b.position, 1, .4, matiere); } // quelques gouttes qui tombent en route
   }).then(() => { scene.remove(b); b.geometry.dispose(); });
 }
-function gouttesBoue(pos, n, force = 2.2) { // éclaboussures : petites boules qui partent, retombent et s'aplatissent au sol
+function gouttesBoue(pos, n, force = 2.2, matiere = 'boue') { // éclaboussures : petites boules qui partent, retombent et s'aplatissent au sol
   for (let i = 0; i < n; i++) {
-    const g = bouleDeBoue(.05 + Math.random() * .07); g.position.copy(pos); scene.add(g);
+    const g = bouleDeBoue(.05 + Math.random() * .07, matiere); g.position.copy(pos); scene.add(g);
     const v = new THREE.Vector3((Math.random() - .5) * force, Math.random() * force * .9, (Math.random() - .5) * force);
     let p0 = 0; const vie = .7 + Math.random() * .3;
     tween(vie, p => {
@@ -2624,10 +2627,11 @@ async function attaqueMonstre(mo) {
     if (!parti()) {
       const cible = torse(heros), coul = m.couleurs || PALETTES.ombre;
       son(m.sonSort || 'ombreLance');
-      if (m.boue) await lancerBoue(boutArme(mo), cible, !!m.boss); // le crapaud : une vraie boule de boue
+      const matiere = m.boue === true ? 'boue' : m.boue; // boue (crapaud), neige (yéti)
+      if (m.boue) await lancerBoue(boutArme(mo), cible, !!m.boss, matiere); // une vraie boule mate
       else await lancer(boutArme(mo), cible, { couleurs: coul, grand: !!m.boss });
       if (!parti()) {
-        if (m.boue) { gouttesBoue(cible, m.boss ? 16 : 11); son('frappeMonstre'); son('bulle'); }
+        if (m.boue) { gouttesBoue(cible, m.boss ? 16 : 11, 2.2, matiere); son('frappeMonstre'); if (matiere === 'boue') son('bulle'); }
         else { explosion(cible, !!m.boss, coul); son(m.sonSort ? 'frappeMonstre' : 'ombreImpact', !!m.boss); }
         impact();
       }
