@@ -288,7 +288,6 @@
   .classe-grande .ic { font-size: 2.4rem; line-height: 1.1; } .classe-grande b { font-size: 1.35rem; } .classe-grande small { color: var(--doux); font-size: .8rem; text-align: center; }
   .classe-grande.actif { border-color: var(--or); background: linear-gradient(#3a3a5a, #2d3250); box-shadow: 0 0 18px #f5c54255; }
   .objet.vers-magasin { border: 2px dashed #ffffff40; background: #ffffff08; }
-  #cadreMagasin, #cadreForge, #cadreSorciere { margin-bottom: 10px; }
   /* ---------- Hutte de la sorcière ---------- */
   .ingredients { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
   .panneau-sorciere .ingredients { margin-top: 14px; }
@@ -427,13 +426,124 @@
   /* puce du profil dans l'en-tête */
   .puce-profil { display: inline-flex; align-items: center; gap: .45em; background: #2d3250; --c: #f5c542; }
   .puce-profil .initiale { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #1b1d2e; font-weight: 900; font-size: .85rem; }
+
+  /* ---------- 0.42.0 : grand cadre sur toutes les pages, presque tout dans l'encadré (à droite, dans la scène) ---------- */
+  .cadre-page { position: relative; display: flex; flex-direction: column; gap: 10px; }
+  .cadre-page > .scene { order: -1; }
+  .encadre .tete-panneau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .encadre .tete-panneau h2 { margin: 0; } .encadre .tete-panneau .tresor { margin: 0; }
+  @media (min-width: 900px) {
+    body.mode-page .page { max-width: max(1060px, min(1900px, calc((100vh - 84px) * 16 / 9 + 24px))); }
+    body.mode-page .scene.large { aspect-ratio: 16 / 9; }
+    .cadre-page > .encadre { position: absolute; z-index: 8; top: 2.2%; right: 1.3%; bottom: 2.2%; width: 41%; margin: 0; overflow: auto; overscroll-behavior: contain;
+      background: #141623e6; border: 1px solid #ffffff26; box-shadow: 0 8px 30px #0009; backdrop-filter: blur(6px); scrollbar-width: thin; scrollbar-color: #ffffff40 transparent; }
+    .cadre-page > .encadre.en-defi { width: 72%; }
+    .encadre .forge-bas { grid-template-columns: 1fr; gap: 6px; }
+    .encadre .liste-talents { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    .encadre .grille-objets { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .scene.pnj .bulle-forge { max-width: min(38%, 460px); }
+    .scene.en-defi .bulle-forge { max-width: 25%; font-size: .86em; }
+  }
+  /* Vestiaire : grand héros avec ses cases, cartes des héros (image + aptitude), liste d'objets d'une case */
+  #cadreVest .poupee { bottom: auto; aspect-ratio: 16 / 9; }
+  @media (min-width: 900px) {
+    #cadreVest .poupee { right: 43%; bottom: 0; aspect-ratio: auto; padding: 2.5% 2%; }
+    #cadreVest .case { width: clamp(84px, 8.2vw, 136px); }
+    #cadreVest .case small { font-size: .74rem; } #cadreVest .case b { font-size: .8rem; }
+  }
+  .case.choisie { border-color: var(--or); box-shadow: 0 0 0 2px var(--or), 0 0 18px #ffd84a77; }
+  .case.anneau .ico span { opacity: .55; }
+  .cartes-heros { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .carte-heros { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; border-radius: 16px; background: #2d3250; border: 3px solid transparent; text-align: center; color: inherit; font: inherit; cursor: pointer; }
+  .carte-heros .portrait { width: 100%; aspect-ratio: 4 / 5; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #4a5390, #1c1f33 75%); display: grid; place-items: center; overflow: hidden; }
+  .carte-heros .portrait img { width: 100%; height: 100%; object-fit: contain; }
+  .carte-heros .portrait span { font-size: 3.4rem; }
+  .carte-heros b { font-size: 1.25rem; }
+  .carte-heros .apt { color: #ffe6a6; font-size: .86rem; font-weight: 700; line-height: 1.25; }
+  .carte-heros .bonus-defis { color: var(--doux); font-size: .76rem; line-height: 1.25; }
+  .carte-heros.actif { border-color: var(--or); background: linear-gradient(#3a3a5a, #2d3250); box-shadow: 0 0 18px #f5c54255; }
+  .astuce { margin: 4px 0 10px !important; text-align: center; }
+  .retour { background: #2d3250; color: var(--texte); border: 1px solid #ffffff33; padding: .35em .8em; }
+  .liste-objets { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .liste-objets .objet.avec-ico { grid-template-columns: 72px minmax(0, 1fr); }
+  .liste-objets .objet.avec-ico img, .liste-objets .objet.avec-ico .vide { width: 72px; height: 72px; }
+  .anneau-info { display: grid; gap: 8px; }
+  .anneau-info .gros { font-size: 3rem; text-align: center; }
+  /* ---------- Page Défis : les deux tuteurs, liste des défis, défi en cours ---------- */
+  .encadre-defis h2 { font-size: 1.2rem; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.02; font-size: .78em; margin: 0 .12em; }
+  .fr i { font-style: normal; padding: 0 .18em; } .fr i:first-child { border-bottom: .09em solid currentColor; }
+  .tuteurs { display: grid; gap: 12px; }
+  .tuteur { --c: #ff9a4a; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 16px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, #23273d), #23273d); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); color: inherit; font: inherit; cursor: pointer; }
+  .tuteur:hover, .tuteur:focus-visible { border-color: var(--c); outline: none; box-shadow: 0 0 16px color-mix(in srgb, var(--c) 40%, transparent); }
+  .tuteur.mage { --c: #b58cff; }
+  .tuteur .ic { grid-row: span 3; font-size: 2.6rem; }
+  .tuteur b { font-size: 1.15rem; color: #fff; } .tuteur small { color: var(--doux); font-size: .84rem; line-height: 1.3; }
+  .progres { display: flex; gap: 4px; flex-wrap: wrap; }
+  .progres i { width: 14px; height: 14px; border-radius: 4px; transform: rotate(45deg); border: 2px solid #ffffff38; margin: 3px; }
+  .progres i.ok { background: var(--c, var(--or)); border-color: #fff; }
+  .ressource { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; background: #2d3250; border: 1px solid #ffffff22; font-weight: 800; }
+  .liste-defis { display: grid; gap: 6px; margin: 8px 0; }
+  .defi-ligne { display: grid; grid-template-columns: 2.1em minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 12px; background: #2d3250;
+    border: 2px solid transparent; color: inherit; font: inherit; cursor: pointer; }
+  .defi-ligne .num { grid-row: span 2; font-size: 1.35rem; font-weight: 900; color: var(--c, var(--or)); text-align: center; }
+  .defi-ligne b { font-size: .98rem; } .defi-ligne small { color: var(--doux); font-size: .78rem; }
+  .defi-ligne .etat { grid-row: span 2; font-size: 1.2rem; }
+  .defi-ligne:hover:not(:disabled), .defi-ligne:focus-visible { border-color: var(--c, var(--or)); outline: none; }
+  .defi-ligne:disabled { opacity: .5; cursor: default; }
+  .defi-ligne.reussi { background: linear-gradient(90deg, color-mix(in srgb, var(--c, #f5c542) 18%, #2d3250), #2d3250); }
+  .recompenses-defi { font-size: .84rem; color: var(--doux); background: #ffffff08; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+  .recompenses-defi b { color: var(--texte); }
+  .plateau { display: flex; flex-direction: column; gap: 10px; min-height: 100%; }
+  .plateau .haut-defi { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .plateau .titre-defi { font-size: 1.05rem; font-weight: 800; color: var(--c, var(--or)); }
+  .compteurs { display: flex; gap: 14px; font-size: 1.5rem; letter-spacing: .05em; }
+  .compteurs .etoiles i, .compteurs .coeurs i { font-style: normal; opacity: .25; transition: opacity .3s, transform .3s; display: inline-block; }
+  .compteurs .etoiles i { color: #ffd84a; font-size: 1.15em; }
+  .compteurs .etoiles i.ok { opacity: 1; transform: scale(1.15); text-shadow: 0 0 10px #ffd84a99; }
+  .compteurs .coeurs i.ok { opacity: 1; }
+  .enonce { font-size: clamp(18px, 1.75vw, 28px); font-weight: 800; line-height: 1.3; text-align: center; }
+  .enonce .gros { display: block; font-size: 1.3em; }
+  .enonce small { font-size: .7em; color: var(--doux); }
+  .enonce .gros .fr { font-size: .95em; }
+  .colonne-rep { display: flex; flex-direction: column; gap: 12px; }
+  @media (min-width: 900px) {
+    .plateau.avec-visuel { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: 'haut haut' 'enonce enonce' 'visuel droite'; align-items: start; align-content: start; gap: 12px 18px; }
+    .plateau.avec-visuel > .haut-defi { grid-area: haut; } .plateau.avec-visuel > .enonce { grid-area: enonce; } .plateau.avec-visuel > .visuel { grid-area: visuel; } .plateau.avec-visuel > .colonne-rep { grid-area: droite; }
+    .plateau.avec-visuel .visuel svg { max-height: 52vh; }
+    .plateau.avec-visuel .boutons-defi { margin-top: 4px; }
+  }
+  .visuel { display: grid; place-items: center; }
+  .visuel svg { width: 100%; max-width: 760px; height: auto; max-height: 40vh; }
+  .zone-reponse { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .ligne-reponse { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: clamp(20px, 2.2vw, 32px); font-weight: 800; }
+  .champ { min-width: 4.2em; padding: .15em .5em; border-radius: 12px; background: #0e1020; border: 3px solid #ffffff40; color: #fff; text-align: center; font: inherit; font-weight: 900; }
+  .champ.actif { border-color: var(--or); box-shadow: 0 0 12px #f5c54266; }
+  .champ.vide::after { content: '?'; opacity: .3; }
+  .pave { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 340px); }
+  .pave button { font-size: 1.25rem; font-weight: 900; padding: .36em 0; background: #2d3250; border: 1px solid #ffffff2a; color: #fff; }
+  .pave button.ok { grid-column: span 4; background: var(--or); color: #222; }
+  .choix-rep { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .choix-rep button { min-width: 3.4em; font-size: clamp(24px, 2.1vw, 30px); font-weight: 900; padding: .3em .8em; background: #2d3250; border: 2px solid #ffffff38; color: #fff; }
+  .choix-rep button:hover, .choix-rep button:focus-visible { border-color: var(--or); outline: none; }
+  .correction { border-radius: 14px; padding: 12px 14px; font-size: clamp(15px, 1.5vw, 21px); line-height: 1.45; }
+  .correction.bon { background: #1f4a2c; border: 2px solid #5bd16b; }
+  .correction.faux { background: #4a2a1f; border: 2px solid #ff9a4a; }
+  .correction b { color: #fff; }
+  .etapes { display: grid; gap: 8px; counter-reset: etape; font-size: clamp(15px, 1.5vw, 21px); }
+  .etapes div { background: #ffffff0b; border-radius: 10px; padding: 8px 12px 8px 2.6em; position: relative; }
+  .etapes div::before { counter-increment: etape; content: counter(etape); position: absolute; left: .7em; top: .45em; font-weight: 900; color: var(--c, var(--or)); font-size: 1.2em; }
+  .boutons-defi { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: auto; }
+  .boutons-defi button { font-size: 1.05rem; padding: .55em 1.1em; }
+  @media (max-width: 899px) { .visuel svg { max-height: 46vh; } }
 </style>
 </head>
 <body>
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -511,68 +621,79 @@
   </section>
 
   <section class="vue" id="vueVest">
-    <div class="haut-vest">
-      <div id="cadreVest"><div class="poupee" id="poupee"><div class="col" id="colG"></div><div class="col" id="colD"></div></div></div>
-      <div class="carte">
-        <div class="tresor" id="tresor"></div>
-        <h2>Choisis ton héros</h2>
-        <div class="classes-grandes" id="classes"></div>
-        <div class="totaux" id="totaux"></div>
-        <div class="niveaux" id="niveaux"></div>
-        <button class="principal" id="partir" style="width:100%">Partir à l’aventure</button>
+    <div id="cadreVest" class="cadre-page">
+      <div class="poupee" id="poupee"><div class="col" id="colG"></div><div class="col" id="colD"></div></div>
+      <div class="carte encadre" id="encVest">
+        <div id="paneHeros">
+          <div class="tete-panneau"><h2>Choisis ton héros</h2><div class="tresor" id="tresor"></div></div>
+          <div class="cartes-heros" id="classes"></div>
+          <p class="expl astuce">👆 Clique sur une case autour de ton héros pour changer son équipement.</p>
+          <button class="principal" id="partir" style="width:100%">Partir à l’aventure</button>
+        </div>
+        <div id="paneObjets" hidden>
+          <div class="tete-panneau"><button class="retour" id="retourVest">← Retour</button><h2 id="titreObjets"></h2></div>
+          <div class="liste-objets" id="emplacements"></div>
+        </div>
       </div>
     </div>
-    <div class="emplacements" id="emplacements"></div>
   </section>
 
   <section class="vue" id="vueMagasin" hidden>
-    <div id="cadreMagasin"></div>
-    <div class="carte panneau-bas">
-      <div class="tete-panneau"><h2>🛒 Le bazar de Crapaudin</h2><div class="tresor" id="tresorMagasin"></div></div>
-      <div class="onglets-magasin" id="ongletsMagasin"></div>
-      <div class="grille-objets" id="articles"></div>
-      <div class="achat"><div id="detailsArticle"></div><button class="principal" id="acheter">Acheter</button></div>
+    <div id="cadreMagasin" class="cadre-page">
+      <div class="carte panneau-bas encadre">
+        <div class="tete-panneau"><h2>🛒 Le bazar de Crapaudin</h2><div class="tresor" id="tresorMagasin"></div></div>
+        <div class="onglets-magasin" id="ongletsMagasin"></div>
+        <div class="grille-objets" id="articles"></div>
+        <div class="achat"><div id="detailsArticle"></div><button class="principal" id="acheter">Acheter</button></div>
+      </div>
     </div>
   </section>
 
   <section class="vue" id="vueForge" hidden>
-    <div id="cadreForge"></div>
-    <div class="carte panneau-bas panneau-forge">
-      <div class="tete-panneau"><h2>🔨 La forge de Grognak</h2><div class="tresor" id="tresorForge"></div></div>
-      <p class="expl">Grognak améliore tes armes (épée, hache, arbalète et bâton magique), un niveau à la fois. Chaque niveau rend l’arme beaucoup plus forte… et les calculs plus difficiles!</p>
-      <div class="forge-bas">
-        <div class="armes-forge" id="armesForge"></div>
-        <div class="forge-action"><div class="details-forge" id="detailsForge"></div><button class="principal ameliorer" id="ameliorer">Améliorer</button></div>
+    <div id="cadreForge" class="cadre-page">
+      <div class="carte panneau-bas panneau-forge encadre">
+        <div class="tete-panneau"><h2>🔨 La forge de Grognak</h2><div class="tresor" id="tresorForge"></div></div>
+        <p class="expl">Chaque niveau rend ton arme beaucoup plus forte… et les calculs plus difficiles!</p>
+        <div class="forge-bas">
+          <div class="armes-forge" id="armesForge"></div>
+          <div class="forge-action"><div class="details-forge" id="detailsForge"></div><button class="principal ameliorer" id="ameliorer">Améliorer</button></div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="vue" id="vueSorciere" hidden>
-    <div id="cadreSorciere"></div>
-    <div class="carte panneau-bas panneau-sorciere">
-      <div class="tete-panneau"><h2>🧪 La hutte de Mélusine</h2></div>
-      <p class="expl">Chaque monstre laisse un ingrédient de sa région. Mélusine les fait bouillir pour rendre ton casque, ta cape et ton bouclier plus forts (10 étapes : ★1 à ★10). Explore toutes les régions!</p>
-      <div class="forge-bas">
-        <div class="objets-sorciere" id="objetsSorciere"></div>
-        <div class="forge-action"><div class="details-forge" id="detailsSorciere"></div><button class="principal ameliorer" id="preparer">🧪 Préparer la potion</button></div>
+    <div id="cadreSorciere" class="cadre-page">
+      <div class="carte panneau-bas panneau-sorciere encadre">
+        <div class="tete-panneau"><h2>🧪 La hutte de Mélusine</h2></div>
+        <p class="expl">Les monstres laissent des ingrédients. Mélusine les fait bouillir pour rendre ton équipement plus fort (★1 à ★10).</p>
+        <div class="forge-bas">
+          <div class="objets-sorciere" id="objetsSorciere"></div>
+          <div class="forge-action"><div class="details-forge" id="detailsSorciere"></div><button class="principal ameliorer" id="preparer">🧪 Préparer la potion</button></div>
+        </div>
+        <div class="ingredients" id="ingredients"></div>
       </div>
-      <div class="ingredients" id="ingredients"></div>
     </div>
   </section>
 
   <section class="vue" id="vueTalents" hidden>
-    <div class="haut-vest">
-      <div id="cadreTalents"></div>
-      <div class="carte panneau-xp">
+    <div id="cadreTalents" class="cadre-page">
+      <div class="carte panneau-xp encadre">
         <div class="xp-total"><span>✦</span><b id="xpDispo">0</b> XP à dépenser<small>(<span id="xpTotal">0</span> gagnés en tout)</small></div>
-        <p class="expl">Chaque monstre vaincu donne de l’expérience. Dépense-la pour apprendre des talents qui restent pour toujours. Plus le niveau d’aventure est haut, plus on gagne d’expérience et de pièces. Pour débloquer un niveau, il faut battre le dernier boss du niveau d’avant.</p>
+        <p class="expl">Chaque monstre vaincu donne de l’expérience. Dépense-la pour apprendre des talents qui restent pour toujours.</p>
+        <h2 class="titre-talents">Talents</h2>
+        <div class="liste-talents" id="listeTalents"></div>
         <h2>Niveaux d’aventure</h2>
         <div class="piste-niveaux" id="pisteNiveaux"></div>
         <p class="expl" id="infoNiveau"></p>
       </div>
     </div>
-    <h2 class="titre-talents">Talents</h2>
-    <div class="liste-talents" id="listeTalents"></div>
+  </section>
+
+  <section class="vue" id="vueDefis" hidden>
+    <div id="cadreDefis" class="cadre-page">
+      <div class="carte encadre encadre-defis" id="encDefis"></div>
+    </div>
   </section>
 
   <section class="vue" id="vueAv" hidden>
@@ -609,7 +730,7 @@ import { OutputPass } from './lib/jsm/postprocessing/OutputPass.js';
 {
 // ================= Classes et équipement =================
 const CLASSES = {
-  Knight:    { nom: 'Guerrier', pv: 120, effet: 'Armure +10 %', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
+  Knight:    { nom: 'Chevalier', pv: 120, effet: 'Armure : +10 % (les coups font moins mal)', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
   Mage:      { nom: 'Magicienne', pv: 100, effet: 'Effets élémentaires : +10 % de chance, avec toutes les armes', elem: .1, base: { tete: '', cape: '', droite: '2H_Staff', gauche: '' } },
   Barbarian: { nom: 'Barbare',  verrou: true, effet: 'Bientôt' },
   Rogue:     { nom: 'Voleuse',  verrou: true, effet: 'Bientôt' },
@@ -857,7 +978,7 @@ if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les 
   }
   banque.version = 8; enregistrerBanque();
 }
-const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {} });
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, anneaux: {} });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
   for (const k of Object.keys(etat)) delete etat[k];
@@ -868,6 +989,8 @@ function chargerEtat(d) {
   if (!etat.talents || typeof etat.talents !== 'object') etat.talents = {};
   if (!etat.materiaux || typeof etat.materiaux !== 'object') etat.materiaux = {};
   if (!etat.amelio || typeof etat.amelio !== 'object') etat.amelio = {};
+  for (const k of ['defis', 'ressources', 'anneaux']) if (!etat[k] || typeof etat[k] !== 'object') etat[k] = {};
+  for (const id of ['Knight', 'Mage']) if (!etat.defis[id] || typeof etat.defis[id] !== 'object') etat.defis[id] = {};
   for (const [id, c] of Object.entries(CLASSES)) if (!c.verrou) {
     etat.equip[id] = Object.assign({}, c.base, etat.equip[id] || {});
     for (const k of Object.keys(EMPLACEMENTS)) if (!etat.possede.includes(etat.equip[id][k]) || !EMPLACEMENTS[k].ids.includes(etat.equip[id][k])) etat.equip[id][k] = c.base[k];
@@ -936,15 +1059,15 @@ function stats() {
   const arme = obj(choix.droite), magie = !!arme.magie;
   const base = arme.arme + somme('degats') + (magie ? somme('bonusSort') : 0);
   return {
-    pvMax: C.pv + somme('pv') + sommeBonus('pv') + talent('pv'),
+    pvMax: C.pv + somme('pv') + sommeBonus('pv') + talent('pv') + bonusDefis('pv'),
     degats: Math.round(base * (1 + (magie ? (C.sorts || 0) : (C.melee || 0)) + sommeBonus('degatsPct') + talent('degatsPct'))),
     magie, tir: !!arme.tir,
     armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure') + talent('armure')),
-    temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
+    temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc') + bonusDefis('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
     riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct') + somme('orPct'),
     regen: talent('regen') + somme('regen'), xpPct: talent('xpPct') + somme('xpPct'), soinPct: talent('soinPct'), matPct: somme('matPct'),
     critPlus: (arme.critPlus || 0) + somme('critPct'), pardon: objs.some(o => o.pardon), double: arme.double || 0, tourbillon: arme.tourbillon || 0,
-    elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0), elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')), // C.elem : la magicienne, avec toutes les armes
+    elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0) + bonusDefis('elem'), elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')), // C.elem : la magicienne, avec toutes les armes
     feuChance: somme('feuChance'), glaceChance: somme('glaceChance'), fiole: somme('fiole'), forceObj: 1 + somme('elemPct'),
     critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins') - talent('critMoins')),
   };
@@ -1135,18 +1258,33 @@ const VUES = {
   vestiaire: { pos: new THREE.Vector3(0.3, 1.8, 7.8),  cible: new THREE.Vector3(0, 0.95, 0) },
 };
 let vueCam = VUES.vestiaire;
+const VUES_ENC = {
+  vestiaire: { pos: new THREE.Vector3(0.25, 1.45, 5.3), cible: new THREE.Vector3(0, 0.82, 0) },
+}; // vues des pages sur grand écran (avec l'encadré à droite), quand elles diffèrent
+function vuePage(v) { return v === 'defis' ? vueDefis() : (pageLarge() && VUES_ENC[v]) || VUES[v]; }
 const camPos = vueCam.pos.clone(), camCible = vueCam.cible.clone();
 camera.position.copy(camPos); camera.lookAt(camCible);
 const compo = new EffectComposer(rendu);
 compo.addPass(new RenderPass(scene, camera));
 compo.addPass(new UnrealBloomPass(new THREE.Vector2(960, 540), .5, .4, .95));
 compo.addPass(new OutputPass());
+// Pages (vestiaire, magasin, forge…) sur grand écran : l'encadré cache la droite de la scène. On décale l'image vers la gauche
+// (setViewOffset, sans déformer) pour que le personnage soit au milieu de la partie visible.
+const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'defis'];
+const mqLarge = matchMedia('(min-width: 900px)');
+let pageCourante = 'vestiaire'; // copie de « mode » (déclaré plus loin), utilisable dès le début
+const pageLarge = () => mqLarge.matches && PAGES_ENC.includes(pageCourante);
+let partEncadre = .43; // part de la largeur cachée à droite (.72 pendant un défi)
 function ajuster() {
   const w = zone.clientWidth, h = zone.clientHeight; if (!w || !h) return;
   rendu.setSize(w, h, false); compo.setPixelRatio(rendu.getPixelRatio()); compo.setSize(w, h);
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const d = pageLarge() ? Math.round(w * partEncadre) : 0;
+  camera.aspect = (w + d) / h;
+  if (d) camera.setViewOffset(w + d, h, d, 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
   placerPeint();
 }
+mqLarge.addEventListener('change', () => { if (PAGES_ENC.includes(pageCourante)) { vueCam = vuePage(pageCourante); ajuster(); } });
 const ro = new ResizeObserver(ajuster); ro.observe(zone);
 const lumCiel = new THREE.HemisphereLight(0xdff2ff, 0x5c7a3a, 1.6); scene.add(lumCiel);
 const soleil = new THREE.DirectionalLight(0xfff1d6, 2.4);
@@ -2796,7 +2934,7 @@ function son(type, ...args) {
 }
 // --- Musique ---
 const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere'].map(n => [n, 'musique/' + n + '.ogg']));
-const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', sorciere: 'sorciere' };
+const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', sorciere: 'sorciere', defis: 'vestiaire' };
 const tampons = {};
 function tampon(nom) {
   if (!tampons[nom] && initAudio()) tampons[nom] = fetch(MUSIQUES[nom]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -3078,7 +3216,10 @@ function victoireFinale() {
   for (let k = 0; k < 4; k++) setTimeout(() => { etincelles(p.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1 + Math.random(), 0)), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 30, 4); }, k * 350);
   jouer(heros, 'Cheer', { fondu: .2 });
   const L = niveauAv, nouveau = L < 10 && niveauMax() <= L, suivant = L < 10, aDebloquer = false;
+  const defiNouveau = (etat.niveauDebloque || 1) <= L; // l'aventure de niveau L est battue pour la 1re fois : le défi L s'ouvre
   if (nouveau) { etat.niveauDebloque = L + 1; sauver(); setTimeout(() => texte(torse(heros).add(new THREE.Vector3(0, 1.1, 0)), 'Niveau ' + (L + 1) + ' débloqué!', '#ffd84a', true), 600); }
+  else if (L === 10 && defiNouveau) { etat.niveauDebloque = 11; sauver(); }
+  if (defiNouveau) setTimeout(() => texte(torse(heros).add(new THREE.Vector3(0, 1.6, 0)), 'Défi ' + L + ' ouvert chez les tuteurs!', '#c9a8ff', true), 1500);
   const boutons = [];
   if (suivant) boutons.push(['Niveau ' + (L + 1) + ' →', () => { etat.niveauAventure = L + 1; sauver(); nouvelleAventure(); }, true]);
   if (aDebloquer) boutons.push(['Voir les talents', () => afficherVue('talents'), true]);
@@ -3322,82 +3463,103 @@ addEventListener('keydown', e => {
 // ================= Vestiaire et boutique =================
 const SAC = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 9c2-3 10-3 12 0l-3 3h-6z" fill="#8a5a2b"/><path d="M15 12h10c8 6 11 13 9 19-2 5-7 6-14 6s-12-1-14-6c-2-6 1-13 9-19z" fill="#b57a3c" stroke="#5e3a17" stroke-width="2"/><path d="M14 12h12" stroke="#5e3a17" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="5" fill="#ffd34a" stroke="#a86d08" stroke-width="1.5"/></svg>';
 let achatAConfirmer = null, enchantAConfirmer = null;
+// 0.42.0 : vestiaire simplifié. Grand héros entouré de ses cases; l'encadré montre les deux héros (image + aptitude)
+// ou, quand on clique sur une case, les objets qu'on peut y mettre.
+let paneVest = null; // null : choix du héros; sinon la case ouverte ('tete', 'cape', 'droite', 'gauche', 'anneau')
 function afficherVestiaire() {
   $('tresor').innerHTML = SAC + '<span class="monnaie">' + htmlArgent(etat.cuivre) + '</span>';
-  // niveau de l'aventure : débloqué par les armes achetées
-  const nv = $('niveaux'); nv.innerHTML = '';
-  const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = 'Niveau de l’aventure'; nv.appendChild(lab);
-  const rangee = document.createElement('div'); rangee.className = 'choix';
-  for (let n = 1; n <= NIVEAUX_AV; n++) {
-    const bt = document.createElement('button'); bt.textContent = n; if (n === etat.niveauAventure) bt.className = 'actif';
-    if (n > niveauMax()) { bt.disabled = true; bt.title = 'Bats le dernier boss du niveau ' + (n - 1) + ' pour débloquer ce niveau'; bt.textContent = '🔒'; }
-    bt.onclick = () => { etat.niveauAventure = n; sauver(); afficherVestiaire(); };
-    rangee.appendChild(bt);
-  }
-  nv.appendChild(rangee);
-  const L = etat.niveauAventure, fx = x => String(+x.toFixed(1)).replace('.', ','), conseil = ARME_CONSEIL[L - 1];
-  const exp = document.createElement('small');
-  exp.textContent = (L > 1 ? 'Monstres : points de vie ×' + fx(MULT_PV[L - 1]) + ', coups ×' + fx(MULT_DEG[L - 1]) + ' · trésors ×' + fx(MULT_OR[L - 1]) + ' · expérience ×' + fx(MULT_XP[L - 1]) + '. '
-    : 'Bats le dernier boss de l’aventure pour débloquer le niveau suivant. ') + 'Monde : ' + MONDES[mondeDe(L)].nom + '. Arme conseillée : niveau ' + conseil + ' ou plus' + (niveauCalcul() < conseil ? ' — ton arme est un peu faible pour ce niveau!' : '.');
-  nv.appendChild(exp);
   const cls = $('classes'); cls.innerHTML = '';
   for (const [id, c] of Object.entries(CLASSES)) {
     if (c.verrou) continue;
-    const bt = document.createElement('button'); bt.className = 'classe-grande' + (choix.heros === id ? ' actif' : '');
-    bt.innerHTML = '<span class="ic"></span><b></b><small></small>';
-    bt.querySelector('.ic').textContent = id === 'Mage' ? '🔮' : '⚔️'; bt.querySelector('b').textContent = c.nom;
-    bt.querySelector('small').textContent = c.pv + ' PV · ' + c.effet;
-    bt.onclick = () => { if (choix.heros === id) return; choix.heros = id; sauver(); installerHeros(); jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros))); afficherVestiaire(); };
+    const bt = document.createElement('button'); bt.className = 'carte-heros' + (choix.heros === id ? ' actif' : '');
+    bt.innerHTML = '<span class="portrait"></span><b></b><span class="apt"></span><span class="bonus-defis"></span>';
+    const src = portraitHeros(id), po = bt.querySelector('.portrait');
+    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; po.appendChild(im); }
+    else { const sp = document.createElement('span'); sp.textContent = id === 'Mage' ? '🔮' : '⚔️'; po.appendChild(sp); }
+    bt.querySelector('b').textContent = c.nom;
+    bt.querySelector('.apt').textContent = '✦ ' + c.effet;
+    bt.querySelector('.bonus-defis').textContent = texteBonusDefis(id);
+    bt.onclick = () => { if (choix.heros === id) return; choix.heros = id; paneVest = null; sauver(); installerHeros(); jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros))); afficherVestiaire(); };
     cls.appendChild(bt);
-  }
-  const s = stats();
-  $('totaux').innerHTML = '';
-  for (const [lib, val] of [['Points de vie', s.pvMax], ['Attaque', s.degats + (s.magie ? ' (sort)' : '')], ['Armure', s.armure ? '+' + Math.round(s.armure * 100) + ' %' : 'aucune'],
-    ['Temps avant l’attaque', (s.temps >= 0 ? '+' : '−') + String(Math.round(Math.abs(s.temps) * 10) / 10).replace('.', ',') + ' s'], ['Blocage', Math.round(s.bloc * 100) + ' %' + (s.riposte ? ' (riposte ' + s.riposte + ')' : '')],
-    ['Esquive', Math.round(s.esquive * 100) + ' %'], ['Coup critique', 'après ' + s.critA + ' bonnes réponses'], ['Calculs', CALCULS[niveauCalcul()]],
-    ...(s.magie ? [['Sort', NOM_EL[elementHeros()]]] : [])]) {
-    const d = document.createElement('div'); d.textContent = lib + ' : '; const v = document.createElement('b'); v.textContent = val; d.appendChild(v); $('totaux').appendChild(d);
   }
   // cases d'équipement autour du héros
   const colonnes = { tete: 'colG', droite: 'colG', cape: 'colD', gauche: 'colD' };
   $('colG').innerHTML = ''; $('colD').innerHTML = '';
-  for (const [k, e] of Object.entries(EMPLACEMENTS)) {
-    const id = choix[k], b = document.createElement('button'); b.className = 'case' + (id ? ' pleine' : '');
+  const cases = Object.entries(EMPLACEMENTS).map(([k, e]) => [k, e.titre, choix[k]]);
+  if (anneauDebloque(choix.heros)) cases.push(['anneau', 'Anneau', null]);
+  for (const [k, titre, id] of cases) {
+    const b = document.createElement('button'); b.className = 'case' + (id || k === 'anneau' ? ' pleine' : '') + (paneVest === k ? ' choisie' : '') + (k === 'anneau' ? ' anneau' : '');
     b.innerHTML = '<small></small><span class="ico"></span><b></b>';
-    b.querySelector('small').textContent = e.titre;
-    const ico = b.querySelector('.ico'), src = iconeObjet(id);
-    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = ICONE_VIDE[k]; ico.appendChild(sp); }
-    b.querySelector('b').textContent = id ? obj(id).nom : 'Vide';
-    b.title = id ? effets(obj(id)) : 'Rien de porté';
-    b.onclick = () => { const c = $('emp-' + k); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('eclaire'); setTimeout(() => c.classList.remove('eclaire'), 1200); };
-    $(colonnes[k]).appendChild(b);
+    b.querySelector('small').textContent = titre;
+    const ico = b.querySelector('.ico'), src = k === 'anneau' ? '' : iconeObjet(id);
+    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = k === 'anneau' ? '💍' : ICONE_VIDE[k]; ico.appendChild(sp); }
+    b.querySelector('b').textContent = k === 'anneau' ? nomAnneau(choix.heros) : id ? obj(id).nom : 'Vide';
+    b.title = k === 'anneau' ? texteAnneau(choix.heros) : id ? effets(obj(id)) : 'Rien de porté';
+    b.onclick = () => { paneVest = paneVest === k ? null : k; afficherVestiaire(); if (paneVest && !mqLarge.matches) $('encVest').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $(k === 'anneau' ? 'colD' : colonnes[k]).appendChild(b);
   }
+  $('paneHeros').hidden = !!paneVest; $('paneObjets').hidden = !paneVest;
+  if (paneVest) remplirCase(paneVest);
+}
+function remplirCase(k) {
   const em = $('emplacements'); em.innerHTML = '';
-  for (const [k, e] of Object.entries(EMPLACEMENTS)) {
-    const c = document.createElement('div'); c.className = 'carte'; c.id = 'emp-' + k;
-    const h = document.createElement('h2'); h.textContent = e.titre; c.appendChild(h);
-    const g = document.createElement('div'); g.className = 'grille-objets';
-    const ids = e.ids.filter(id => etat.possede.includes(id));
-    for (const id of ids) {
-      const o = obj(id), bt = document.createElement('button');
-      bt.className = 'objet avec-ico' + (choix[k] === id ? ' actif' : '');
-      bt.innerHTML = '<b></b><small></small><em class="calc"></em>'; bt.querySelector('b').textContent = o.nom; bt.querySelector('small').textContent = effets(o);
-      { const src = iconeObjet(id); let im; if (src) { im = document.createElement('img'); im.src = src; im.alt = ''; } else { im = document.createElement('span'); im.className = 'vide'; im.textContent = ICONE_VIDE[k]; } bt.prepend(im); }
-      if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : ''); else bt.querySelector('.calc').remove();
-      if (k === 'gauche' && DEUX_MAINS() && id) { bt.disabled = true; bt.title = 'Ton arme se tient à deux mains'; }
-      bt.onclick = () => {
-        choix[k] = id; sauver(); habiller(); jouer(heros, poseRepos(heros));
-        if (k === 'droite') { const anim = obj(id).magie ? 'Spellcast_Shoot' : (obj(id).deuxMains ? '2H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'); jouer(heros, anim, { une: true }).then(() => jouer(heros, poseRepos(heros))); }
-        afficherVestiaire();
-      };
-      g.appendChild(bt);
-    }
-    if (enVente(k).some(id => !etat.possede.includes(id))) {
-      const m = document.createElement('button'); m.className = 'objet vers-magasin'; m.innerHTML = '<b>🛒 Plus d’objets</b><small>au magasin de Crapaudin</small>';
-      m.onclick = () => { rayon = k; article = null; afficherVue('magasin'); }; g.appendChild(m);
-    }
-    c.appendChild(g); em.appendChild(c);
+  if (k === 'anneau') {
+    $('titreObjets').textContent = '💍 Anneau';
+    const d = document.createElement('div'); d.className = 'anneau-info';
+    d.innerHTML = '<div class="gros">💍</div><b></b><p class="expl"></p><p class="expl"></p>';
+    d.querySelector('b').textContent = nomAnneau(choix.heros);
+    const ps = d.querySelectorAll('p'); ps[0].textContent = texteAnneau(choix.heros);
+    ps[1].textContent = 'L’anneau ne se voit pas sur ton héros. ' + TUTEURS[choix.heros].nom + ' peut l’améliorer avec des ' + RESSOURCES[TUTEURS[choix.heros].ressource].pluriel + ' (page Défis).';
+    em.appendChild(d); return;
   }
+  const e = EMPLACEMENTS[k]; $('titreObjets').textContent = e.titre;
+  for (const id of e.ids.filter(x => etat.possede.includes(x))) {
+    const o = obj(id), bt = document.createElement('button');
+    bt.className = 'objet avec-ico' + (choix[k] === id ? ' actif' : '');
+    bt.innerHTML = '<b></b><small></small><em class="calc"></em>'; bt.querySelector('b').textContent = id ? o.nom : 'Rien';
+    bt.querySelector('small').textContent = id ? effets(o) : 'Garder cette case vide';
+    { const src = iconeObjet(id); let im; if (src) { im = document.createElement('img'); im.src = src; im.alt = ''; } else { im = document.createElement('span'); im.className = 'vide'; im.textContent = ICONE_VIDE[k]; } bt.prepend(im); }
+    if (o.niveau) bt.querySelector('.calc').textContent = 'Calculs : ' + CALCULS[o.niveau] + (TEMPS_CALC[o.niveau] ? ' (' + texteTemps(o.niveau) + ')' : ''); else bt.querySelector('.calc').remove();
+    if (k === 'gauche' && DEUX_MAINS() && id) { bt.disabled = true; bt.title = 'Ton arme se tient à deux mains'; }
+    bt.onclick = () => {
+      choix[k] = id; sauver(); habiller(); jouer(heros, poseRepos(heros));
+      if (k === 'droite') { const anim = obj(id).magie ? 'Spellcast_Shoot' : (obj(id).deuxMains ? '2H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'); jouer(heros, anim, { une: true }).then(() => jouer(heros, poseRepos(heros))); }
+      afficherVestiaire();
+    };
+    em.appendChild(bt);
+  }
+  if (enVente(k).some(id => !etat.possede.includes(id))) {
+    const m = document.createElement('button'); m.className = 'objet vers-magasin'; m.innerHTML = '<b>🛒 Plus d’objets</b><small>au magasin de Crapaudin</small>';
+    m.onclick = () => { rayon = k; article = null; afficherVue('magasin'); }; em.appendChild(m);
+  }
+}
+$('retourVest').onclick = () => { paneVest = null; afficherVestiaire(); };
+// Image de chaque héros pour sa carte (rendue une fois avec le modèle 3D et son équipement de départ)
+const portraits = {};
+function portraitHeros(id) {
+  if (portraits[id]) return portraits[id];
+  const nom = modeles[MODELE_CLASSE[id]] ? MODELE_CLASSE[id] : id;
+  if (!modeles[nom]) return '';
+  initRendIcone();
+  const ac = creerActeur(nom); scene.remove(ac.racine); ac.P = P_HEROS;
+  const base = CLASSES[id].base;
+  for (const [k, e] of Object.entries(EMPLACEMENTS)) if (base[k]) porter(ac, k, e.os, base[k]);
+  const pose = ['GardeLibre', obj(base.droite).deuxMains ? '2H_Melee_Idle' : 'Idle'].find(n => ac.actions[n]);
+  if (pose) { ac.actions[pose].play(); ac.mixer.update(.35); }
+  const { r, c } = rendIcone, sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2.4));
+  const d = new THREE.DirectionalLight(0xfff1d6, 2.6); d.position.set(2, 3, 5); sc.add(d);
+  ac.racine.rotation.y = .45; sc.add(ac.racine); ac.racine.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(ac.racine), t = b.getSize(new THREE.Vector3()), m = b.getCenter(new THREE.Vector3());
+  const cam = new THREE.PerspectiveCamera(24, 4 / 5, .1, 60), dist = (t.y * 1.08 / 2) / Math.tan(THREE.MathUtils.degToRad(12));
+  cam.position.set(m.x, m.y + t.y * .04, m.z + dist); cam.lookAt(m.x, m.y, m.z);
+  r.setSize(320, 400); r.render(sc, cam); const url = r.domElement.toDataURL('image/png'); r.setSize(192, 192);
+  sc.remove(ac.racine);
+  return portraits[id] = url;
+}
+function texteBonusDefis(id) {
+  const n = nbDefis(id), T = TUTEURS[id];
+  return n ? 'Défis de ' + T.nom + ' : ' + n + '/10 → +' + n * BONUS_DEFI.pv + ' PV, +' + n * BONUS_DEFI.pct * 100 + ' % ' + T.effetDefi : 'Défis de ' + T.nom + ' : 0/10';
 }
 
 // ================= Accueil et profils =================
@@ -3592,6 +3754,34 @@ function dire(t) { // texte qui s'écrit lettre par lettre
   parole = setInterval(() => { i += 2; el.textContent = t.slice(0, i); if (i >= t.length) clearInterval(parole); }, 28);
   $('bulleForge').onclick = () => { clearInterval(parole); el.textContent = t; };
 }
+function standForge(g, bois, pierre, fonte) { // l'échoppe de Grognak : poteaux, toit de planches, auvent rayé, murets de pierre, enseigne
+  const boisF = new THREE.MeshStandardMaterial({ color: 0x5e3c22, roughness: .9 });
+  const mettre = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  const X0 = -3.5, X1 = 3.7, ZA = -2.5, ZB = 1.7, HA = 4.3, HB = 3.75; // arrière / avant, hauteur du toit
+  for (const [x, z, h] of [[X0, ZB, HB], [X1, ZB, HB], [X0, ZA, HA], [X1, ZA, HA], [(X0 + X1) / 2, ZA, HA]]) mettre(new THREE.BoxGeometry(.22, h, .22), boisF, x, h / 2, z);
+  mettre(new THREE.BoxGeometry(X1 - X0 + .4, .2, .24), boisF, (X0 + X1) / 2, HB, ZB); // poutre avant
+  mettre(new THREE.BoxGeometry(X1 - X0 + .4, .2, .24), boisF, (X0 + X1) / 2, HA, ZA); // poutre arrière
+  const pente = Math.atan2(HA - HB, ZB - ZA), long = Math.hypot(HA - HB, ZB - ZA) + .8;
+  for (let i = 0, n = 13; i < n; i++) { // planches du toit
+    const x = X0 - .1 + (i + .5) * (X1 - X0 + .2) / n;
+    mettre(new THREE.BoxGeometry((X1 - X0 + .2) / n - .03, .08, long), i % 2 ? bois : boisF, x, (HA + HB) / 2 + .14, (ZA + ZB) / 2, pente, 0, 0);
+  }
+  const rayures = [new THREE.MeshStandardMaterial({ color: 0xc8382a, roughness: .8, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: 0xf2e2bf, roughness: .8, side: THREE.DoubleSide })];
+  for (let i = 0, n = 14; i < n; i++) { // auvent rayé, festonné
+    const x = X0 + (i + .5) * (X1 - X0) / n, w = (X1 - X0) / n;
+    mettre(new THREE.PlaneGeometry(w, .5), rayures[i % 2], x, HB - .3, ZB + .14, -.25);
+    mettre(new THREE.CircleGeometry(w / 2, 10, Math.PI, Math.PI), rayures[i % 2], x, HB - .55, ZB + .2, -.25);
+  }
+  for (const [x, z, l, p] of [[(X0 + X1) / 2, ZA - .05, X1 - X0, .3], [X0 - .05, (ZA + ZB) / 2 - .6, .3, ZB - ZA - 1.4], [X1 + .05, (ZA + ZB) / 2 - .6, .3, ZB - ZA - 1.4]]) // murets de pierre
+    mettre(new THREE.BoxGeometry(l, .75, p), pierre, x, .375, z);
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x2 = c.getContext('2d'); // enseigne
+  x2.fillStyle = '#6b4426'; x2.fillRect(0, 0, 512, 128); x2.strokeStyle = '#3a2412'; x2.lineWidth = 10; x2.strokeRect(5, 5, 502, 118);
+  x2.fillStyle = '#ffd27a'; x2.font = 'bold 62px Georgia, serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText('⚒ FORGE ⚒', 256, 68);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const ens = mettre(new THREE.PlaneGeometry(1.7, .42), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }), 1.9, HB + .45, ZB + .16);
+  for (const dx of [-.6, .6]) mettre(new THREE.CylinderGeometry(.015, .015, .4, 4), fonte, 1.9 + dx, HB + .2, ZB + .14);
+  ens.castShadow = false;
+}
 function construireForge() {
   if (forge) return forge;
   const g = new THREE.Group(), fonte = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: .45, metalness: .7 }),
@@ -3614,6 +3804,7 @@ function construireForge() {
   const orc = creerActeur('q_Big_Orc'); orc.P = profil('q_Big_Orc');
   orc.racine.scale.setScalar(H_HEROS * 1.15 / modeles.q_Big_Orc.hauteur); orc.racine.position.set(1.25, 0, -.1); orc.racine.rotation.y = -1.15;
   g.add(orc.racine); jouer(orc, 'Idle');
+  standForge(g, bois, pierre, fonte);
   const lum = new THREE.PointLight(0xff7a2a, 14, 7, 1.6); lum.position.set(BRASERO.x, .9, BRASERO.z); g.add(lum);
   forge = { g, orc, lum, arme: null };
   return forge;
@@ -3621,18 +3812,20 @@ function construireForge() {
 let rendIcone = null; const icones = {};
 const ROT_ICONE = { Knight_Helmet: [0, .3, 0], Barbarian_Hat: [0, .3, 0], Mage_Hat: [.3, .7, 0], Rogue_Cape: [0, .35, 0], Mage_Cape: [0, .35, 0], Knight_Cape: [0, .35, 0] };
 const ICONE_VIDE = { tete: '🪖', cape: '🧥', droite: '⚔️', gauche: '🛡️' };
+function initRendIcone() {
+  if (rendIcone) return;
+  rendIcone = { r: new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(30, 1, .1, 50) };
+  rendIcone.r.setSize(192, 192); rendIcone.r.outputColorSpace = THREE.SRGBColorSpace; rendIcone.r.setClearColor(0x000000, 0);
+  rendIcone.s.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2.2));
+  const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(2, 3, 4); rendIcone.s.add(d);
+  rendIcone.c.position.set(0, 0, 6); rendIcone.c.lookAt(0, 0, 0);
+}
 function iconeObjet(id) {
   if (!id || !OBJETS[id]) return '';
   const o = obj(id), cle = id + '|' + o.nom;
   if (icones[cle]) return icones[cle];
   if (!garderobe[o.base || id]) return '';
-  if (!rendIcone) {
-    rendIcone = { r: new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), s: new THREE.Scene(), c: new THREE.PerspectiveCamera(30, 1, .1, 50) };
-    rendIcone.r.setSize(192, 192); rendIcone.r.outputColorSpace = THREE.SRGBColorSpace; rendIcone.r.setClearColor(0x000000, 0);
-    rendIcone.s.add(new THREE.HemisphereLight(0xffffff, 0x445066, 2.2));
-    const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(2, 3, 4); rendIcone.s.add(d);
-    rendIcone.c.position.set(0, 0, 6); rendIcone.c.lookAt(0, 0, 0);
-  }
+  initRendIcone();
   const g = pieceSeule(id), t = g.userData.taille, arme = !!OBJETS[id].arme;
   const pivot = new THREE.Group(); pivot.add(g);
   g.scale.setScalar(2.55 / Math.max(t.x, t.y, t.z));
@@ -4001,10 +4194,26 @@ function chaudron(g, x, z, r, couleur) { // marmite noire sur trois pattes, avec
 }
 function construireHutte() {
   if (hutte) return hutte;
-  // 0.36.0 : plus de murs ni d'étagères, la sorcière travaille dehors devant le paysage peint (forêt des champignons)
-  const g = new THREE.Group();
+  const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x3e2c3a, roughness: .9 }), boisC = new THREE.MeshStandardMaterial({ color: 0x5a3e4a, roughness: .85 });
+  // murs en arc de cercle et plancher
+  const mur = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 7, 40, 1, true, Math.PI * .5, Math.PI), new THREE.MeshStandardMaterial({ color: 0x2e2236, roughness: .95, side: THREE.DoubleSide }));
+  mur.position.set(0, 3.4, 2.2); mur.receiveShadow = true; g.add(mur);
+  for (let i = 0; i < 18; i++) { const a = Math.PI * .5 + (i + .5) / 18 * Math.PI, p = new THREE.Mesh(new THREE.BoxGeometry(.08, 7, .08), boisC); p.position.set(Math.sin(a) * 6.92, 3.4, 2.2 + Math.cos(a) * 6.92); g.add(p); }
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(7.4, 40), new THREE.MeshStandardMaterial({ color: 0x3a2a30, roughness: .95 })); sol.rotation.x = -Math.PI / 2; sol.position.set(0, .015, 2.2); sol.receiveShadow = true; g.add(sol);
   const tapis = new THREE.Mesh(new THREE.CircleGeometry(1.7, 32), new THREE.MeshStandardMaterial({ color: 0x5a2a6a, roughness: 1 })); tapis.rotation.x = -Math.PI / 2; tapis.position.set(CHAUDRON.x, .025, CHAUDRON.z); tapis.receiveShadow = true; g.add(tapis);
+  // étagères de potions
   const bouteilles = [];
+  for (const [x, z, ry] of [[-2.9, -3.2, .35], [2.6, -3.4, -.3]]) for (const y of [1.3, 2.1]) {
+    const et = new THREE.Mesh(new THREE.BoxGeometry(1.8, .07, .4), bois); et.position.set(x, y, z); et.rotation.y = ry; g.add(et);
+    for (let k = 0; k < 5; k++) {
+      const c = [0xff5ad0, 0x7ad8ff, 0xa0ff40, 0xffd040, 0xb070ff, 0xff6a3a][(k + Math.round(y * 3)) % 6], h = .14 + Math.random() * .12, dx = -.7 + k * .35;
+      const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: .7, transparent: true, opacity: .85, roughness: .15 });
+      const b = new THREE.Mesh(k % 2 ? new THREE.SphereGeometry(h * .6, 10, 8) : new THREE.CylinderGeometry(h * .35, h * .4, h, 10), m);
+      b.position.set(x + dx * Math.cos(ry), y + .04 + h * .5, z - dx * Math.sin(ry)); g.add(b); bouteilles.push(b);
+    }
+  }
+  // herbes et ail suspendus
+  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.08, .35, 6), new THREE.MeshStandardMaterial({ color: i % 3 ? 0x4a8a3a : 0xd8d0b8, roughness: .9 })); c.rotation.x = Math.PI; c.position.set(-3.2 + i * .8, 3.5 + Math.sin(i) * .15, -2.4 - Math.cos(i) * .3); g.add(c); }
   // bougies
   const bougies = [];
   for (const [x, z] of [[-1.6, -.3], [1.9, -.1], [-3.2, .8], [3.3, .9]]) {
@@ -4018,12 +4227,7 @@ function construireHutte() {
   const louche = new THREE.Group(), manche = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .8 }));
   manche.position.y = .55; louche.add(manche); louche.rotation.z = .35; louche.position.set(CHAUDRON.x, grand.y - .05, CHAUDRON.z); g.add(louche);
   // la sorcière : la mage, verdâtre, avec chapeau et cape violets
-  const s = creerActeur('Mage'); s.P = P_HEROS;
-  s.racine.traverse(o => { if (o.isMesh && o.material.color) o.material.color.lerp(new THREE.Color(0x6ac85a), .5); });
-  for (const [k, os, id, c] of [['tete', 'head', 'Mage_Hat', 0x3a1a5a], ['cape', 'chest', 'Mage_Cape', 0x2a1a3a]]) if (garderobe[id]) {
-    const p = garderobe[id].clone(true); materiauxPropres(p); p.traverse(x => { if (x.isMesh) x.material.color.lerp(new THREE.Color(c), .7); });
-    s.racine.getObjectByName(os).add(p);
-  }
+  const s = creerSorciere();
   s.racine.position.set(1.35, 0, -.25); s.racine.rotation.y = -.55; g.add(s.racine); jouer(s, 'Idle');
   const lum = new THREE.PointLight(0x6aff7a, 10, 6, 1.6); lum.position.set(CHAUDRON.x, 1.4, CHAUDRON.z); g.add(lum);
   const lumAmb = new THREE.PointLight(0xb070ff, 5, 9, 1.4); lumAmb.position.set(0, 3.2, -1); g.add(lumAmb);
@@ -4175,28 +4379,606 @@ async function animationChaudron(id, rec) {
   texte(o2.position.clone().add(new THREE.Vector3(0, .6, 0)), nouv.nom + '!', '#' + new THREE.Color(c).getHexString(), true);
   pause(1.8).then(() => { if (!sorciereOccupee) jouer(s, 'Idle', { fondu: .3 }); });
 }
+// ================= Défis des tuteurs (0.42.0) =================
+// Grognak (chevalier : mesure, géométrie, grands calculs) et Mélusine (magicienne : fractions, décimaux, partages).
+// Le défi N se débloque en battant l'aventure de niveau N. Pas de limite de temps, calculs sur papier permis.
+// Réussite : 4 bonnes réponses avant la 3e erreur. Chaque défi réussi : +5 PV et +2 % à l'effet du héros.
+const RESSOURCES = {
+  clou: { nom: 'Clou d’or', pluriel: 'clous d’or', icone: '🔩' },
+  goutte: { nom: 'Goutte d’étoile', pluriel: 'gouttes d’étoile', icone: '💧' },
+};
+const TUTEURS = {
+  Knight: { nom: 'Grognak', heros: 'chevalier', ton: 'Ton chevalier', ressource: 'clou', effetDefi: 'de blocage', cle: 'bloc', couleur: '#ff9a4a', icone: '🔨', classe: '',
+    theme: 'Bâtir et défendre le château : mesures, formes et grands calculs.',
+    tenues: ['Écuyer', 'Chevalier aguerri', 'Paladin légendaire'], anneau: 'Anneau de Grognak' },
+  Mage: { nom: 'Mélusine', heros: 'magicienne', ton: 'Ta magicienne', ressource: 'goutte', effetDefi: 'd’effets élémentaires', cle: 'elem', couleur: '#b58cff', icone: '🧪', classe: 'mage',
+    theme: 'L’atelier des potions : fractions, nombres décimaux et partages.',
+    tenues: ['Apprentie', 'Enchanteresse', 'Archimage'], anneau: 'Anneau de Mélusine' },
+};
+const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 10], ANNEAU_MAX = 5, BUT_DEFI = 4, ERREURS_PERMISES = 2;
+const nbDefis = id => Object.values((etat.defis || {})[id] || {}).filter(x => x > 0).length;
+const defiDebloque = n => (etat.niveauDebloque || 1) > n;
+const anneauDebloque = id => nbDefis(id) >= PALIERS_TENUES[0];
+const niveauAnneau = id => anneauDebloque(id) ? Math.max(1, Math.min(ANNEAU_MAX, (etat.anneaux || {})[id] || 1)) : 0;
+const nomAnneau = id => TUTEURS[id].anneau + (niveauAnneau(id) ? ' ★' + niveauAnneau(id) : '');
+const texteAnneau = id => { const r = niveauAnneau(id); return '+' + r * 5 + ' PV, +' + r + ' % ' + TUTEURS[id].effetDefi; };
+const coutAnneau = id => niveauAnneau(id) + 1;
+function bonusDefis(k) { // ajouté dans stats()
+  const id = choix.heros, T = TUTEURS[id]; if (!T) return 0;
+  const n = nbDefis(id), r = niveauAnneau(id);
+  if (k === 'pv') return n * BONUS_DEFI.pv + r * 5;
+  return k === T.cle ? n * BONUS_DEFI.pct + r * .01 : 0;
+}
+
+// ---------- petits outils ----------
+const ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const nbFr = x => String(+(+x).toFixed(3)).replace('.', ',');                  // 0.25 → « 0,25 »
+const fra = (a, b) => '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>';
+const melanger = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+const QD = (texte, visuel, rep, etapes) => ({ texte, visuel: visuel || '', rep, etapes });
+const RN = (bonne, unite = '') => ({ type: 'nombre', bonne, unite });
+const CHX = (options, bonne) => ({ type: 'choix', options, bonne });           // options : html; bonne : indice
+const COMP = (a, b) => CHX(['&lt;', '&gt;', '='], a < b - 1e-9 ? 0 : a > b + 1e-9 ? 1 : 2);
+const svg = (w, h, c) => '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">' + c + '</svg>';
+const txt = (x, y, t, o = '') => '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" ' + o + '>' + t + '</text>';
+
+// Grille avec une forme (cases remplies). bord : on épaissit le tour (périmètre)
+function svgGrille(cols, rangs, cases, { bord = false, remplir = true } = {}) {
+  const c = 44, m = 14, W = cols * c + 2 * m, H = rangs * c + 2 * m, pris = new Set(cases.map(([x, y]) => x + ',' + y));
+  let s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="12" fill="#f4ecd8"/>';
+  if (remplir) for (const [x, y] of cases) s += '<rect x="' + (m + x * c) + '" y="' + (m + y * c) + '" width="' + c + '" height="' + c + '" fill="#c9a26a"/>';
+  for (let i = 0; i <= cols; i++) s += '<line x1="' + (m + i * c) + '" y1="' + m + '" x2="' + (m + i * c) + '" y2="' + (m + rangs * c) + '" stroke="#8a7a60" stroke-width="1.5"/>';
+  for (let j = 0; j <= rangs; j++) s += '<line x1="' + m + '" y1="' + (m + j * c) + '" x2="' + (m + cols * c) + '" y2="' + (m + j * c) + '" stroke="#8a7a60" stroke-width="1.5"/>';
+  if (bord) for (const [x, y] of cases) for (const [dx, dy, x1, y1, x2, y2] of [[0, -1, 0, 0, 1, 0], [0, 1, 0, 1, 1, 1], [-1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 1, 1]])
+    if (!pris.has((x + dx) + ',' + (y + dy))) s += '<line x1="' + (m + (x + x1) * c) + '" y1="' + (m + (y + y1) * c) + '" x2="' + (m + (x + x2) * c) + '" y2="' + (m + (y + y2) * c) + '" stroke="#6a6f7a" stroke-width="7" stroke-linecap="round"/>';
+  return svg(W, H, s);
+}
+const casesRect = (x0, y0, w, h) => { const l = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) l.push([x0 + x, y0 + y]); return l; };
+const casesL = (x0, y0, W, H, cw, ch) => casesRect(x0, y0, W, H).filter(([x, y]) => !(x >= x0 + W - cw && y < y0 + ch));
+// Rectangle avec ses côtés écrits (proportionnel)
+function svgRect(lx, ly, haut, droite, { couleur = '#a8d08d' } = {}) {
+  const k = Math.min(420 / lx, 220 / ly), w = Math.max(70, lx * k), h = Math.max(46, ly * k), W = w + 170, H = h + 90;
+  return svg(W, H, '<rect x="40" y="46" width="' + w + '" height="' + h + '" rx="4" fill="' + couleur + '" stroke="#3a4a2a" stroke-width="5"/>' +
+    txt(40 + w / 2, 24, haut, 'font-size="28" font-weight="800" fill="#fff"') + txt(52 + w + 50, 46 + h / 2, droite, 'font-size="28" font-weight="800" fill="#fff"'));
+}
+// Forme en L : W × H moins le coin en haut à droite (cw × ch); les 6 côtés sont écrits
+function svgL(Wm, Hm, cw, ch, u = 'm') {
+  const k = Math.min(380 / Wm, 240 / Hm), x0 = 70, y0 = 40, w = Wm * k, h = Hm * k, a = (Wm - cw) * k, b = ch * k;
+  const pts = [[x0, y0], [x0 + a, y0], [x0 + a, y0 + b], [x0 + w, y0 + b], [x0 + w, y0 + h], [x0, y0 + h]].map(p => p.join(',')).join(' ');
+  const t = (x, y, s) => txt(x, y, s, 'font-size="24" font-weight="800" fill="#fff"');
+  return svg(w + 190, h + 90, '<polygon points="' + pts + '" fill="#c9a26a" stroke="#5a4020" stroke-width="5" stroke-linejoin="round"/>' +
+    t(x0 + a / 2, y0 - 18, (Wm - cw) + ' ' + u) + t(x0 - 36, y0 + h / 2, Hm + ' ' + u) + t(x0 + w / 2, y0 + h + 26, Wm + ' ' + u) +
+    t(x0 + w + 44, y0 + b + (h - b) / 2, (Hm - ch) + ' ' + u) +
+    txt(x0 + w - 4, y0 + b - 16, cw + ' ' + u, 'font-size="24" font-weight="800" fill="#fff" text-anchor="end"').replace('text-anchor="middle" ', '') +
+    txt(x0 + a + 8, y0 + 14, ch + ' ' + u, 'font-size="24" font-weight="800" fill="#fff" text-anchor="start"').replace('text-anchor="middle" ', ''));
+}
+// Règle en cm (0 à 15) avec une épée posée dessus de « de » à « a »
+function svgRegle(de, a) {
+  const c = 44, x0 = 30, W = 15 * c + 60;
+  let s = '<rect x="10" y="96" width="' + (W - 20) + '" height="74" rx="8" fill="#f2d27a" stroke="#a88430" stroke-width="3"/>';
+  for (let i = 0; i <= 30; i++) { const x = x0 + i * c / 2, long = i % 2 === 0; s += '<line x1="' + x + '" y1="96" x2="' + x + '" y2="' + (96 + (long ? 30 : 16)) + '" stroke="#3a2a10" stroke-width="' + (long ? 3 : 2) + '"/>'; if (long) s += txt(x, 146, i / 2, 'font-size="20" font-weight="700" fill="#3a2a10"'); }
+  const x1 = x0 + de * c, x2 = x0 + a * c;
+  s += '<rect x="' + (x1 + 22) + '" y="58" width="' + Math.max(4, x2 - x1 - 22) + '" height="14" fill="#cfd6e6" stroke="#5a6070" stroke-width="2"/>' +
+    '<polygon points="' + (x2 - 2) + ',58 ' + x2 + ',65 ' + (x2 - 2) + ',72" fill="#cfd6e6"/>' +
+    '<rect x="' + (x1 + 14) + '" y="46" width="8" height="38" rx="3" fill="#8a5a2b"/><rect x="' + x1 + '" y="60" width="14" height="10" rx="3" fill="#6a4020"/>' +
+    '<line x1="' + x1 + '" y1="40" x2="' + x1 + '" y2="96" stroke="#d04040" stroke-width="2" stroke-dasharray="5 4"/><line x1="' + x2 + '" y1="40" x2="' + x2 + '" y2="96" stroke="#d04040" stroke-width="2" stroke-dasharray="5 4"/>';
+  return svg(W, 180, s);
+}
+// Fioles : liste de { parts, pleines, nom }
+function svgFioles(liste, { traits = true, ecrire = false } = {}) {
+  const w = 96, h = 230, gap = 70, W = liste.length * w + (liste.length - 1) * gap + 60, H = h + (ecrire ? 120 : 60);
+  let s = '';
+  liste.forEach((f, i) => {
+    const x = 30 + i * (w + gap), y = 30, ht = h - 30, part = ht / f.parts, plein = f.pleines * part;
+    s += '<rect x="' + (x + w * .32) + '" y="' + (y - 22) + '" width="' + w * .36 + '" height="30" rx="5" fill="#d8e6f2" stroke="#7a8aa0" stroke-width="3"/>';
+    s += '<rect x="' + (x + w * .3) + '" y="' + (y - 30) + '" width="' + w * .4 + '" height="12" rx="4" fill="#8a5a2b"/>';
+    s += '<rect x="' + x + '" y="' + (y + 8) + '" width="' + w + '" height="' + ht + '" rx="16" fill="#ffffff22" stroke="#d8e6f2" stroke-width="4"/>';
+    if (plein > 0) s += '<rect x="' + (x + 4) + '" y="' + (y + 8 + ht - plein) + '" width="' + (w - 8) + '" height="' + (plein - 4) + '" rx="12" fill="' + (f.couleur || '#b070ff') + '"/>';
+    if (traits) for (let k = 1; k < f.parts; k++) s += '<line x1="' + x + '" y1="' + (y + 8 + k * part) + '" x2="' + (x + w * .45) + '" y2="' + (y + 8 + k * part) + '" stroke="#fff" stroke-width="3"/>';
+    if (f.nom) s += txt(x + w / 2, y + h + 4, f.nom, 'font-size="30" font-weight="900" fill="#fff"');
+    if (ecrire) s += txt(x + w / 2, y + h + 52, f.texte || '', 'font-size="30" font-weight="900" fill="#ffe6a6"');
+  });
+  return svg(W, H, s);
+}
+// Droite numérique de 0 à « max », « n » intervalles, flèche à la position p (en intervalles)
+function svgLigne(max, n, p, etiquettes) {
+  const x0 = 50, L = 660, W = L + 100;
+  let s = '<line x1="' + x0 + '" y1="110" x2="' + (x0 + L) + '" y2="110" stroke="#fff" stroke-width="5"/>';
+  for (let i = 0; i <= n; i++) { const x = x0 + L * i / n, gros = etiquettes(i) !== null; s += '<line x1="' + x + '" y1="' + (gros ? 92 : 98) + '" x2="' + x + '" y2="' + (gros ? 128 : 122) + '" stroke="#fff" stroke-width="' + (gros ? 5 : 3) + '"/>'; if (gros) s += txt(x, 156, etiquettes(i), 'font-size="26" font-weight="800" fill="#fff"'); }
+  const xp = x0 + L * p / n;
+  s += '<polygon points="' + (xp - 16) + ',30 ' + (xp + 16) + ',30 ' + xp + ',82" fill="#ffd84a"/>' + txt(xp, 18, '?', 'font-size="26" font-weight="900" fill="#ffd84a"');
+  return svg(W, 180, s);
+}
+// Objets à partager (émojis en rangées)
+function svgObjets(n, emoji, parRang = 10) {
+  const c = 50, rangs = Math.ceil(n / parRang), W = Math.min(n, parRang) * c + 30, H = rangs * c + 20;
+  let s = ''; for (let i = 0; i < n; i++) s += txt(15 + c / 2 + (i % parRang) * c, 10 + c / 2 + Math.floor(i / parRang) * c, emoji, 'font-size="38"');
+  return svg(W, H, s);
+}
+
+// ---------- les 10 défis de Grognak ----------
+const DEFIS_GROGNAK = [
+  { titre: 'Le mur de la cour', desc: 'Périmètre sur une grille', gen: k => {
+    const L = k >= 4, W = L ? ent(4, 6) : k >= 2 ? ent(3, 6) : ent(2, 4), H = L ? ent(3, 4) : k >= 2 ? ent(2, 4) : ent(2, 3), cw = L ? ent(1, W - 2) : 0, ch = L ? ent(1, H - 1) : 0, P = 2 * (W + H);
+    return QD('Grognak construit un mur <b>tout autour</b> de la cour. Chaque côté de carré = 1 mètre de mur. <span class="gros">Combien de mètres de mur?</span>',
+      svgGrille(W + 2, H + 2, L ? casesL(1, 1, W, H, cw, ch) : casesRect(1, 1, W, H), { bord: true }), RN(P, 'm'),
+      L ? ['Compte chaque côté de carré tout autour de la forme, coins compris.', 'Astuce : les marches du L font autant de chemin que le coin du grand rectangle.', W + ' + ' + H + ' + ' + W + ' + ' + H + ' = <b>' + P + ' m</b>.']
+        : ['Compte les côtés de carrés tout autour de la cour.', 'En haut ' + W + ', à droite ' + H + ', en bas ' + W + ', à gauche ' + H + '.', W + ' + ' + H + ' + ' + W + ' + ' + H + ' = <b>' + P + ' m</b>.']); } },
+  { titre: 'Les dalles de la cour', desc: 'Aire en comptant les carrés', gen: k => {
+    const L = k >= 4, W = L ? ent(4, 6) : k >= 2 ? ent(3, 6) : ent(2, 4), H = L ? ent(3, 5) : k >= 2 ? ent(3, 5) : ent(2, 3), cw = L ? ent(1, W - 2) : 0, ch = L ? ent(1, H - 1) : 0;
+    const A = W * H - cw * ch;
+    return QD('Combien de <b>dalles carrées</b> faut-il pour couvrir toute la cour? <span class="gros">Combien de carrés?</span>',
+      svgGrille(W + 2, H + 2, L ? casesL(1, 1, W, H, cw, ch) : casesRect(1, 1, W, H)), RN(A, 'carrés'),
+      L ? ['Coupe la forme en deux rectangles.', 'Le bas : ' + (H - ch) + ' rangées de ' + W + ' = ' + W * (H - ch) + '. Le haut : ' + ch + ' rangée(s) de ' + (W - cw) + ' = ' + (W - cw) * ch + '.', W * (H - ch) + ' + ' + (W - cw) * ch + ' = <b>' + A + ' carrés</b>.']
+        : ['Il y a ' + H + ' rangées de ' + W + ' carrés.', 'Au lieu de tout compter : ' + W + ' × ' + H + '.', W + ' × ' + H + ' = <b>' + A + ' carrés</b>.']); } },
+  { titre: 'La règle du forgeron', desc: 'Mesurer en centimètres', gen: k => {
+    const de = k < 2 ? 0 : ent(1, 5), lg = ent(3, Math.min(12, 15 - de)), a = de + lg;
+    return QD('Grognak mesure une épée avec sa règle. <span class="gros">Combien de centimètres mesure-t-elle?</span>', svgRegle(de, a), RN(lg, 'cm'),
+      de === 0 ? ['Le bout de l’épée (la poignée) est au 0.', 'La pointe arrive au ' + a + '.', 'L’épée mesure <b>' + lg + ' cm</b>.']
+        : ['Attention : l’épée ne commence pas au 0, mais au ' + de + '!', 'La pointe arrive au ' + a + '.', a + ' − ' + de + ' = <b>' + lg + ' cm</b>. (Tu peux aussi compter les espaces entre les grands traits.)']); } },
+  { titre: 'La clôture du potager', desc: 'Périmètre d’un rectangle', gen: k => {
+    const L = ent(k < 3 ? 4 : 7, k < 3 ? 9 : 15), l = ent(2, L - 1), P = 2 * (L + l);
+    return QD('Grognak met une clôture <b>tout autour</b> du potager. <span class="gros">Combien de mètres de clôture?</span>', svgRect(L, l, L + ' m', l + ' m'), RN(P, 'm'),
+      ['Un rectangle a 4 côtés : 2 longs de ' + L + ' m et 2 courts de ' + l + ' m.', L + ' + ' + l + ' + ' + L + ' + ' + l, '= <b>' + P + ' m</b> de clôture.']); } },
+  { titre: 'Le plancher de la tour', desc: 'Aire d’un rectangle (longueur × largeur)', gen: k => {
+    const L = ent(3, 9), l = ent(2, Math.min(L, 8)), tour = k === 2 || k === 5;
+    return tour
+      ? QD('Attention! Grognak veut faire le <b>tour</b> de la salle avec une bordure. <span class="gros">Combien de mètres de bordure?</span>', svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a' }), RN(2 * (L + l), 'm'),
+        ['Le <b>tour</b>, c’est le périmètre (pas l’intérieur!).', L + ' + ' + l + ' + ' + L + ' + ' + l, '= <b>' + 2 * (L + l) + ' m</b>.'])
+      : QD('Grognak couvre le plancher avec des planches carrées de 1 m sur 1 m. <span class="gros">Quelle est l’aire du plancher?</span>', svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a' }), RN(L * l, 'm²'),
+        ['L’aire, c’est le nombre de carrés de 1 m × 1 m à l’intérieur.', 'Il y a ' + l + ' rangées de ' + L + ' carrés.', L + ' × ' + l + ' = <b>' + L * l + ' m²</b>.']); } },
+  { titre: 'La commande de clous', desc: 'Multiplication 2 chiffres × 1 chiffre', gen: k => {
+    const a = k < 3 ? ent(12, 49) : ent(23, 99), b = ent(k < 2 ? 2 : 3, 9), d = Math.floor(a / 10) * 10, u = a % 10;
+    const hist = choisir([['Grognak forge ' + b + ' boîtes de ' + a + ' clous.', 'clous'], ['Le château a ' + b + ' tours. Chaque tour a ' + a + ' pierres de garde.', 'pierres'], ['Il faut ' + a + ' planches par pont, et on construit ' + b + ' ponts.', 'planches']]);
+    return QD(hist[0] + ' <span class="gros">Combien de ' + hist[1] + ' en tout?</span><br><small>' + a + ' × ' + b + ' — tu peux calculer sur papier!</small>', '', RN(a * b),
+      ['Sépare ' + a + ' en dizaines et unités : ' + d + ' + ' + u + '.', d + ' × ' + b + ' = ' + d * b + ' et ' + u + ' × ' + b + ' = ' + u * b + '.', d * b + ' + ' + u * b + ' = <b>' + a * b + '</b>.']); } },
+  { titre: 'Les mesures du plan', desc: 'Conversions m, cm, mm', gen: k => {
+    const t = [0, 1, 2, 3, 4, 4][k] ?? ent(0, 4);
+    if (t === 0) { const m = ent(2, 9); return QD('<span class="gros">' + m + ' m = ? cm</span>', '', RN(m * 100, 'cm'), ['1 mètre = 100 centimètres.', m + ' m = ' + m + ' × 100 cm.', '= <b>' + m * 100 + ' cm</b>.']); }
+    if (t === 1) { const c = ent(2, 25); return QD('<span class="gros">' + c + ' cm = ? mm</span>', '', RN(c * 10, 'mm'), ['1 centimètre = 10 millimètres (regarde les petits traits de la règle!).', c + ' cm = ' + c + ' × 10 mm.', '= <b>' + c * 10 + ' mm</b>.']); }
+    if (t === 2) { const m = ent(2, 9); return QD('<span class="gros">' + m * 100 + ' cm = ? m</span>', '', RN(m, 'm'), ['100 cm = 1 m.', 'Combien de fois 100 dans ' + m * 100 + '?', '= <b>' + m + ' m</b>.']); }
+    if (t === 3) { const c = ent(2, 15); return QD('<span class="gros">' + c * 10 + ' mm = ? cm</span>', '', RN(c, 'cm'), ['10 mm = 1 cm.', 'Combien de fois 10 dans ' + c * 10 + '?', '= <b>' + c + ' cm</b>.']); }
+    const m = ent(1, 5), c = ent(5, 95); return QD('<span class="gros">' + m + ' m ' + c + ' cm = ? cm</span>', '', RN(m * 100 + c, 'cm'), [m + ' m = ' + m * 100 + ' cm.', 'On ajoute les ' + c + ' cm.', m * 100 + ' + ' + c + ' = <b>' + (m * 100 + c) + ' cm</b>.']); } },
+  { titre: 'Le grand donjon', desc: 'Multiplication 2 × 2 chiffres, formes en L', gen: k => {
+    if (k % 2 === 0) {
+      const a = ent(11, k < 3 ? 25 : 45), b = ent(11, k < 3 ? 15 : 29), d = Math.floor(b / 10) * 10, u = b % 10;
+      return QD('Le donjon a ' + b + ' étages de ' + a + ' pierres. <span class="gros">' + a + ' × ' + b + ' = ?</span><br><small>Prends ton papier!</small>', '', RN(a * b),
+        ['Sépare ' + b + ' : ' + d + ' + ' + u + '.', a + ' × ' + d + ' = ' + a * d + ' et ' + a + ' × ' + u + ' = ' + a * u + '.', a * d + ' + ' + a * u + ' = <b>' + a * b + '</b>.']);
+    }
+    const W = ent(6, 12), H = ent(5, 10), cw = ent(2, W - 3), ch = ent(2, H - 2), A1 = W * (H - ch), A2 = (W - cw) * ch;
+    return QD('La cour du donjon a une forme en L. <span class="gros">Quelle est son aire?</span>', svgL(W, H, cw, ch), RN(A1 + A2, 'm²'),
+      ['Coupe le L en deux rectangles.', 'Le bas : ' + W + ' × ' + (H - ch) + ' = ' + A1 + '. Le haut : ' + (W - cw) + ' × ' + ch + ' = ' + A2 + '.', A1 + ' + ' + A2 + ' = <b>' + (A1 + A2) + ' m²</b>.']); } },
+  { titre: 'Mètres et centimètres', desc: 'Côtés dans des unités différentes', gen: k => {
+    const m = ent(1, 4), c = ent(2, 9) * 10;
+    if (k === 1 || k === 4) { const m2 = ent(1, 3), c2 = ent(10, 90); return QD('Une poutre de ' + m2 + ' m et une autre de ' + c2 + ' cm, bout à bout. <span class="gros">Longueur totale en cm?</span>', '', RN(m2 * 100 + c2, 'cm'), ['Mets tout en centimètres : ' + m2 + ' m = ' + m2 * 100 + ' cm.', m2 * 100 + ' + ' + c2, '= <b>' + (m2 * 100 + c2) + ' cm</b>.']); }
+    if (k === 3) return QD('Le long côté mesure ' + m + ' m, le court ' + c + ' cm. <span class="gros">Combien de cm de plus pour le long côté?</span>', svgRect(m * 100, c, m + ' m', c + ' cm', { couleur: '#9ab8d8' }), RN(m * 100 - c, 'cm'), [m + ' m = ' + m * 100 + ' cm.', m * 100 + ' − ' + c, '= <b>' + (m * 100 - c) + ' cm</b> de plus.']);
+    return QD('Grognak met une bordure autour d’un étendard. <span class="gros">Combien de cm de bordure?</span>', svgRect(m * 100, c, m + ' m', c + ' cm', { couleur: '#9ab8d8' }), RN(2 * (m * 100 + c), 'cm'),
+      ['Mets tout dans la même unité : ' + m + ' m = ' + m * 100 + ' cm.', m * 100 + ' + ' + c + ' + ' + m * 100 + ' + ' + c, '= <b>' + 2 * (m * 100 + c) + ' cm</b>.']); } },
+  { titre: 'Le grand chantier', desc: 'Problèmes complets : clôture, gazon, km, côté manquant', gen: k => {
+    const t = [0, 1, 2, 3, 4][k] ?? ent(0, 4);
+    if (t === 0) { const W = ent(8, 20), H = ent(5, 12), P = 2 * (W + H); return QD('Le jardin du château mesure ' + W + ' m sur ' + H + ' m. On met une clôture tout autour, mais on laisse une porte de 2 m. <span class="gros">Combien de mètres de clôture?</span>', svgRect(W, H, W + ' m', H + ' m'), RN(P - 2, 'm'), ['Le tour complet : ' + W + ' + ' + H + ' + ' + W + ' + ' + H + ' = ' + P + ' m.', 'Sans la porte : ' + P + ' − 2.', '= <b>' + (P - 2) + ' m</b>.']); }
+    if (t === 1) { const W = ent(8, 15), H = ent(6, 10), c = ent(2, 4); return QD('Le jardin mesure ' + W + ' m sur ' + H + ' m. Au milieu, un étang carré de ' + c + ' m de côté. <span class="gros">Combien de m² de gazon?</span>', svgRect(W, H, W + ' m', H + ' m'), RN(W * H - c * c, 'm²'), ['Tout le jardin : ' + W + ' × ' + H + ' = ' + W * H + ' m².', 'L’étang : ' + c + ' × ' + c + ' = ' + c * c + ' m².', W * H + ' − ' + c * c + ' = <b>' + (W * H - c * c) + ' m²</b>.']); }
+    if (t === 2) { const km = ent(1, 5), m = ent(1, 9) * 50; return QD('La route du château fait ' + km + ' km et ' + m + ' m. <span class="gros">Combien de mètres?</span>', '', RN(km * 1000 + m, 'm'), ['1 km = 1000 m.', km + ' km = ' + km * 1000 + ' m.', km * 1000 + ' + ' + m + ' = <b>' + (km * 1000 + m) + ' m</b>.']); }
+    if (t === 3) { const a = ent(4, 15), b = ent(3, 12), P = 2 * (a + b); return QD('Le périmètre d’un champ rectangulaire est ' + P + ' m. Un côté mesure ' + a + ' m. <span class="gros">Combien mesure l’autre côté?</span>', '', RN(b, 'm'), ['Deux côtés différents font la moitié du tour : ' + P + ' ÷ 2 = ' + (a + b) + ' m.', (a + b) + ' − ' + a, '= <b>' + b + ' m</b>.']); }
+    const m = ent(2, 4), c = ent(1, 9) * 10, c2 = ent(12, 19) * 10; return QD('Un côté de la tour mesure ' + m + ' m ' + c + ' cm, l’autre ' + c2 + ' cm. <span class="gros">Périmètre en cm?</span>', svgRect(m * 100 + c, c2, m + ' m ' + c + ' cm', c2 + ' cm', { couleur: '#9ab8d8' }), RN(2 * (m * 100 + c + c2), 'cm'), [m + ' m ' + c + ' cm = ' + (m * 100 + c) + ' cm.', (m * 100 + c) + ' + ' + c2 + ' = ' + (m * 100 + c + c2) + ' (la moitié du tour).', (m * 100 + c + c2) + ' × 2 = <b>' + 2 * (m * 100 + c + c2) + ' cm</b>.']); } },
+];
+
+// ---------- les 10 défis de Mélusine ----------
+const NOM_FR = { 2: 'moitié', 4: 'quart', 3: 'tiers', 5: 'cinquième', 6: 'sixième', 10: 'dixième' };
+const DEFIS_MELUSINE = [
+  { titre: 'Les fioles à moitié', desc: 'Moitiés et quarts en images', gen: k => {
+    if (k % 2 === 1) {
+      const vals = melanger([[2, 4], [1, 4], [3, 4]]), bon = vals.findIndex(v => v[0] === 2);
+      return QD('<span class="gros">Quelle fiole est remplie à la moitié?</span>', svgFioles(vals.map((v, i) => ({ parts: 4, pleines: v[0], nom: 'ABC'[i] }))), CHX(['A', 'B', 'C'], bon),
+        ['La moitié, c’est 1 part sur 2… ou 2 parts sur 4.', 'La fiole ' + 'ABC'[bon] + ' a 2 quarts remplis sur 4.', '<b>' + 'ABC'[bon] + '</b> est à moitié pleine.']);
+    }
+    const p = ent(1, 4), opts = [fra(1, 4), fra(1, 2), fra(3, 4), 'pleine'];
+    return QD('<span class="gros">Combien de potion dans la fiole?</span>', svgFioles([{ parts: 4, pleines: p }]), CHX(opts, p - 1),
+      ['La fiole est coupée en 4 parts égales : des quarts.', p + ' part' + (p > 1 ? 's' : '') + ' remplie' + (p > 1 ? 's' : '') + '.', p === 2 ? '2 quarts = <b>une moitié (1/2)</b>.' : p === 4 ? '4 quarts = <b>la fiole pleine</b>.' : '<b>' + p + '/4</b>.']); } },
+  { titre: 'Partager les ingrédients', desc: 'Partager également, sans reste', gen: k => {
+    const g = ent(2, k < 3 ? 4 : 6), p = ent(2, k < 3 ? 5 : 8), n = g * p, [em, nom] = choisir([['🍄', 'champignons'], ['🌿', 'feuilles'], ['💎', 'cristaux'], ['🕯️', 'bougies']]);
+    return QD('Mélusine partage ' + n + ' ' + nom + ' également dans ' + g + ' chaudrons. <span class="gros">Combien dans chaque chaudron?</span>', svgObjets(n, em, n > 24 ? 8 : 6), RN(p, nom),
+      ['On partage ' + n + ' en ' + g + ' parts égales : ' + n + ' ÷ ' + g + '.', 'Quel nombre fois ' + g + ' donne ' + n + '? ' + g + ' × ' + p + ' = ' + n + '.', '<b>' + p + ' ' + nom + '</b> par chaudron.']); } },
+  { titre: 'Quelle fiole est la plus pleine?', desc: 'Comparer des fractions simples', gen: k => {
+    let a, b;
+    if (k < 3) { const d = choisir([3, 4, 5, 6]), x = ent(1, d - 1); let y; do y = ent(1, d - 1); while (y === x); if (k === 2 && Math.random() < .3) y = x; a = [x, d]; b = [y, d]; }
+    else if (k < 5) { const d1 = choisir([2, 3, 4]), d2 = choisir([3, 4, 5, 6].filter(x => x !== d1)); a = [1, d1]; b = [1, d2]; if (Math.random() < .5) [a, b] = [b, a]; }
+    else { a = choisir([[2, 4], [1, 2]]); b = a[1] === 4 ? [1, 2] : [2, 4]; }
+    const va = a[0] / a[1], vb = b[0] / b[1], s = ['&lt;', '&gt;', '='][va < vb - 1e-9 ? 0 : va > vb + 1e-9 ? 1 : 2];
+    return QD('<span class="gros">' + fra(...a) + ' ? ' + fra(...b) + '</span><br>Choisis le bon signe.', svgFioles([{ parts: a[1], pleines: a[0], couleur: '#ff7ad0', texte: a[0] + '/' + a[1] }, { parts: b[1], pleines: b[0], couleur: '#7ad8ff', texte: b[0] + '/' + b[1] }], { ecrire: true }), COMP(va, vb),
+      a[1] === b[1] ? ['Les deux fioles sont coupées en ' + a[1] + ' parts égales.', a[0] + ' parts et ' + b[0] + ' parts.', '<b>' + a[0] + '/' + a[1] + ' ' + s + ' ' + b[0] + '/' + b[1] + '</b>.']
+        : va === vb ? ['Les deux potions montent à la même hauteur.', '2 quarts, c’est une moitié.', '<b>' + a[0] + '/' + a[1] + ' = ' + b[0] + '/' + b[1] + '</b>.']
+          : ['Plus on coupe la fiole en beaucoup de parts, plus chaque part est petite.', '1 ' + NOM_FR[a[1]] + ' et 1 ' + NOM_FR[b[1]] + '.', '<b>' + a[0] + '/' + a[1] + ' ' + s + ' ' + b[0] + '/' + b[1] + '</b>.']); } },
+  { titre: 'Les dixièmes', desc: 'La fiole à 10 traits (3/10 = 0,3)', gen: k => {
+    const p = ent(1, 9), t = k % 3;
+    if (t === 0) return QD('<span class="gros">Écris la quantité de potion en nombre décimal.</span><br><small>(La fiole entière = 1 litre)</small>', svgFioles([{ parts: 10, pleines: p, couleur: '#6aff9a' }]), RN(p / 10, 'L'),
+      ['La fiole a 10 parts égales : chaque part est un dixième (1/10 = 0,1).', p + ' parts remplies : ' + p + '/10.', p + '/10 = <b>' + nbFr(p / 10) + ' L</b>.']);
+    if (t === 1) return QD('Mélusine veut <b>' + nbFr(p / 10) + ' L</b> de potion. <span class="gros">Combien de traits faut-il remplir?</span>', svgFioles([{ parts: 10, pleines: 0 }]), RN(p, 'traits'),
+      [nbFr(p / 10) + ' = ' + p + ' dixièmes.', 'Chaque trait est un dixième.', 'Il faut remplir <b>' + p + ' traits</b>.']);
+    return QD('<span class="gros">' + fra(p, 10) + ' = ? </span><br>Écris-le en nombre décimal.', '', RN(p / 10), [p + '/10, c’est ' + p + ' dixièmes.', 'Les dixièmes s’écrivent juste après la virgule.', '<b>' + nbFr(p / 10) + '</b>.']); } },
+  { titre: 'Les chandeliers', desc: 'Division avec reste', gen: k => {
+    const d = ent(2, k < 3 ? 5 : 8), q = ent(2, k < 3 ? 5 : 9), r = ent(1, d - 1), n = d * q + r;
+    return QD('Mélusine a ' + n + ' bougies. Elle en met ' + d + ' sur chaque chandelier. <span class="gros">' + n + ' ÷ ' + d + '</span>',
+      svgObjets(n, '🕯️', n > 30 ? 10 : 8), { type: 'deux', libelles: ['chandeliers pleins', 'bougies qui restent'], singuliers: ['chandelier plein', 'bougie qui reste'], bonnes: [q, r] },
+      ['Combien de fois ' + d + ' entre dans ' + n + '? ' + d + ' × ' + q + ' = ' + d * q + ' (et ' + d + ' × ' + (q + 1) + ' = ' + d * (q + 1) + ', c’est trop).', '<b>' + q + ' chandeliers</b> pleins.', n + ' − ' + d * q + ' = <b>' + r + ' bougie' + (r > 1 ? 's' : '') + '</b> qui reste' + (r > 1 ? 'nt' : '') + '.']); } },
+  { titre: 'Le plus grand nombre', desc: 'Comparer des nombres décimaux', gen: k => {
+    let a, b;
+    if (k < 2) { a = ent(1, 9) / 10; b = ent(1, 9) / 10; if (a === b) b = (a * 10 % 9 + 1) / 10; }
+    else if (k < 4) { a = ent(1, 9) / 10; b = ent(11, 99) / 100; if (k === 3) { b = Math.floor(a * 10) / 10 + ent(1, 9) / 100 - .1; b = Math.max(.01, +b.toFixed(2)); } }
+    else { const t = choisir([[.45, .5], [.3, .25], [.7, .70], [.08, .1], [1.2, .99], [.6, .65]]); [a, b] = Math.random() < .5 ? t : [t[1], t[0]]; }
+    a = +a.toFixed(2); b = +b.toFixed(2);
+    const s = ['&lt;', '&gt;', '='][a < b ? 0 : a > b ? 1 : 2], cent = x => nbFr(x).includes(',') && nbFr(x).split(',')[1].length === 1 ? nbFr(x) + '0' : nbFr(x);
+    return QD('<span class="gros">' + nbFr(a) + ' ? ' + nbFr(b) + '</span><br>Choisis le bon signe.', '', COMP(a, b),
+      ['Compare d’abord les unités, puis les dixièmes, puis les centièmes.', 'Astuce : écris-les avec le même nombre de chiffres après la virgule : ' + cent(a) + ' et ' + cent(b) + '.', '<b>' + nbFr(a) + ' ' + s + ' ' + nbFr(b) + '</b>.']); } },
+  { titre: 'Fractions et décimaux', desc: '1/2, 1/4, 3/4, 1/5 en nombres décimaux', gen: k => {
+    const C = [[1, 2, .5, '1 $ partagé en 2 = 50 ¢'], [1, 4, .25, '1 $ partagé en 4 = 25 ¢'], [3, 4, .75, '3 pièces de 25 ¢ = 75 ¢'], [1, 5, .2, '1 $ partagé en 5 = 20 ¢'], [1, 10, .1, '1 $ partagé en 10 = 10 ¢']];
+    const c = choisir(C);
+    if (k % 2 === 0) return QD('<span class="gros">' + fra(c[0], c[1]) + ' = ?</span><br>Écris-le en nombre décimal.', '', RN(c[2]), ['Pense à l’argent : 1 $ = 1,00.', c[3] + '.', c[0] + '/' + c[1] + ' = <b>' + nbFr(c[2]) + '</b>.']);
+    const opts = melanger(C.slice(0, 4).filter(x => x !== c).slice(0, 3).concat([c])).slice(0, 4);
+    return QD('<span class="gros">' + nbFr(c[2]) + ' = ?</span><br>Choisis la bonne fraction.', '', CHX(opts.map(x => fra(x[0], x[1])), opts.indexOf(c)), ['Pense à l’argent : ' + nbFr(c[2]) + ' $ = ' + Math.round(c[2] * 100) + ' ¢.', c[3] + '.', '<b>' + nbFr(c[2]) + ' = ' + c[0] + '/' + c[1] + '</b>.']); } },
+  { titre: 'La ligne magique', desc: 'Placer fractions et décimaux sur une ligne', gen: k => {
+    if (k % 3 === 1) { const p = ent(1, 3); return QD('<span class="gros">Quelle fraction est à la flèche?</span>', svgLigne(1, 4, p, i => i === 0 ? '0' : i === 4 ? '1' : null), CHX([fra(1, 4), fra(1, 2), fra(3, 4)], p - 1),
+      ['Entre 0 et 1, la ligne est coupée en 4 parts égales.', 'La flèche est sur le trait n° ' + p + '.', '<b>' + (p === 2 ? '2/4 = 1/2' : p + '/4') + '</b>.']); }
+    if (k >= 4) { const p = ent(11, 19); return QD('<span class="gros">Quel nombre est à la flèche?</span>', svgLigne(2, 20, p, i => i % 10 === 0 ? String(i / 10) : null), RN(p / 10),
+      ['Entre 0 et 1, il y a 10 petits espaces : chacun vaut 0,1.', 'La flèche est après le 1, ' + (p - 10) + ' petits espaces plus loin.', '1 + ' + nbFr((p - 10) / 10) + ' = <b>' + nbFr(p / 10) + '</b>.']); }
+    const p = choisir([1, 2, 3, 4, 6, 7, 8, 9]); return QD('<span class="gros">Quel nombre décimal est à la flèche?</span>', svgLigne(1, 10, p, i => i === 0 ? '0' : i === 10 ? '1' : i === 5 ? '0,5' : null), RN(p / 10),
+      ['Entre 0 et 1, il y a 10 espaces égaux : chacun vaut un dixième (0,1).', 'La flèche est sur le trait n° ' + p + '.', '<b>' + nbFr(p / 10) + '</b>.']); } },
+  { titre: 'Les balais volants', desc: 'Que faire avec le reste?', gen: k => {
+    const d = ent(3, 6), q = ent(3, 8), r = ent(1, d - 1), n = d * q + r, t = k % 3;
+    if (t === 0) return QD(n + ' apprentis veulent voler. Chaque balai porte ' + d + ' apprentis. <span class="gros">Combien de balais faut-il pour que tout le monde vole?</span>', '', RN(q + 1, 'balais'),
+      [n + ' ÷ ' + d + ' = ' + q + ' reste ' + r + '.', q + ' balais ne suffisent pas : il reste ' + r + ' apprenti' + (r > 1 ? 's' : '') + ' au sol!', 'Il faut un balai de plus : <b>' + (q + 1) + ' balais</b>.']);
+    if (t === 1) return QD('Mélusine a ' + n + ' gouttes. Une fiole se remplit avec ' + d + ' gouttes. <span class="gros">Combien de fioles <u>pleines</u>?</span>', '', RN(q, 'fioles'),
+      [n + ' ÷ ' + d + ' = ' + q + ' reste ' + r + '.', 'Les ' + r + ' gouttes qui restent ne remplissent pas une fiole.', '<b>' + q + ' fioles</b> pleines.']);
+    return QD('Mélusine range ' + n + ' œufs de dragon par boîtes de ' + d + '. <span class="gros">Combien d’œufs restent hors des boîtes?</span>', '', RN(r, 'œufs'),
+      [n + ' ÷ ' + d + ' : ' + d + ' × ' + q + ' = ' + d * q + '.', n + ' − ' + d * q + ' = ' + r + '.', '<b>' + r + ' œuf' + (r > 1 ? 's' : '') + '</b> restent.']); } },
+  { titre: 'La grande recette', desc: 'Ordonner fractions et décimaux, partager une recette', gen: k => {
+    const V = [[.5, fra(1, 2)], [.25, fra(1, 4)], [.75, fra(3, 4)], [.2, fra(1, 5)], [.3, '0,3'], [.6, '0,6'], [.45, '0,45'], [.9, '0,9'], [.1, '0,1']];
+    const t = [0, 1, 2, 3, 0, 1][k] ?? ent(0, 3);
+    if (t === 0) { let l; do { l = melanger(V.slice()).slice(0, 3); } while (new Set(l.map(x => x[0])).size < 3); const bon = l.reduce((m, x, i) => x[0] > l[m][0] ? i : m, 0);
+      return QD('<span class="gros">Quel ingrédient est en plus grande quantité?</span><br><small>(en litres)</small>', '', CHX(l.map(x => x[1] + ' L'), bon),
+        ['Écris tout en nombres décimaux : ' + l.map(x => nbFr(x[0])).join(' ; ') + '.', 'Compare les dixièmes (puis les centièmes).', 'Le plus grand : <b>' + nbFr(l[bon][0]) + ' L</b>.']); }
+    if (t === 1) { let l; do { l = melanger(V.slice()).slice(0, 3); } while (new Set(l.map(x => x[0])).size < 3); const ordre = l.slice().sort((a, b) => a[0] - b[0]);
+      const propositions = melanger([ordre, [ordre[1], ordre[0], ordre[2]], [ordre[2], ordre[1], ordre[0]]]);
+      return QD('<span class="gros">Range du plus petit au plus grand.</span>', '', CHX(propositions.map(p => p.map(x => x[1]).join(' &lt; ')), propositions.indexOf(ordre)),
+        ['Écris tout en nombres décimaux : ' + l.map(x => nbFr(x[0])).join(' ; ') + '.', 'Du plus petit au plus grand : ' + ordre.map(x => nbFr(x[0])).join(' < ') + '.', '<b>' + ordre.map(x => x[1]).join(' &lt; ') + '</b>.']); }
+    if (t === 2) { const [a, b] = choisir([[.75, .5], [.5, .25], [.75, .25], [1, .75], [.9, .5]]); const fa = V.find(x => x[0] === a), ta = fa ? fa[1] : nbFr(a);
+      return QD('La recette demande ' + ta + ' L de bave de crapaud. Mélusine a ' + nbFr(b) + ' L. <span class="gros">Combien lui en manque-t-il?</span><br><small>Réponds en nombre décimal.</small>', '', RN(+(a - b).toFixed(2), 'L'),
+        [ta + ' L = ' + nbFr(a) + ' L.', nbFr(a) + ' − ' + nbFr(b) + '.', '= <b>' + nbFr(a - b) + ' L</b>.']); }
+    const p = ent(3, 6), g = ent(4, 9), n = ent(2, 4) + (k > 3 ? p : 0);
+    return QD('Pour ' + p + ' potions, il faut ' + p * g + ' gouttes d’étoile. <span class="gros">Combien de gouttes pour ' + n + ' potions?</span>', '', RN(n * g, 'gouttes'),
+      ['D’abord pour 1 potion : ' + p * g + ' ÷ ' + p + ' = ' + g + ' gouttes.', 'Puis pour ' + n + ' potions : ' + g + ' × ' + n + '.', '= <b>' + n * g + ' gouttes</b>.']); } },
+];
+const DEFIS = { Knight: DEFIS_GROGNAK, Mage: DEFIS_MELUSINE };
+const PAROLES_DEFI = {
+  Knight: { salut: 'Hé, petit! Viens bâtir le château avec moi. Le papier et le crayon sont permis!', liste: 'Choisis ton chantier. Les erreurs font partie de l’entraînement!', intro: 'Tu veux que je te montre d’abord?',
+    bon: ['Hé hé! Solide comme une enclume!', 'Bien visé, petit!', 'Ça, c’est du travail de forgeron!', 'Parfait! Le mur tient debout!'],
+    faux: ['Pas grave! Regarde comment on fait.', 'Une erreur, c’est un coup de marteau pour apprendre!', 'Les erreurs font partie de l’entraînement!', 'Hum, presque! Lis bien l’explication.'],
+    gagne: 'Bravo! Tu deviens chaque jour plus fort!', perdu: 'Pas cette fois… mais tu as appris des choses! On réessaie?', exemple: 'Regarde bien, je fais le premier avec toi.' },
+  Mage: { salut: 'Bienvenue, apprenti! Mes potions demandent des fractions bien mesurées.', liste: 'Quelle potion veux-tu préparer? Se tromper fait partie de la magie!', intro: 'Veux-tu que je te montre la recette d’abord?',
+    bon: ['Magnifique! La potion bouillonne!', 'Exactement! Quel talent!', 'Ah! Ça scintille de partout!', 'Parfait, petit sorcier!'],
+    faux: ['Oups! Ce n’est rien, regarde la recette.', 'Les erreurs font partie de l’entraînement!', 'Presque! Chaque essai te rend meilleur.', 'Pas grave, la magie s’apprend!'],
+    gagne: 'Merveilleux! Tu deviens meilleur chaque jour!', perdu: 'La potion a débordé… mais tu as appris! On recommence?', exemple: 'Je te montre une recette, étape par étape.' },
+};
+
+// ---------- le terrain des défis (les deux tuteurs) ----------
+VUES.defis = { pos: new THREE.Vector3(0, 2.25, 9.3), cible: new THREE.Vector3(0, 1.2, 0) };
+const POS_TUTEUR = { Knight: new THREE.Vector3(-1.3, 0, .1), Mage: new THREE.Vector3(1.3, 0, .1) };
+let terrain = null;
+const D = { tuteur: null, n: 0, etape: 'accueil', q: null, k: 0, bons: 0, erreurs: 0, saisie: [''], champ: 0, choisi: null, gain: null, exemple: null };
+function creerSorciere() { // la mage, verdâtre, avec chapeau et cape violets
+  const s = creerActeur('Mage'); s.P = P_HEROS;
+  s.racine.traverse(o => { if (o.isMesh && o.material.color) o.material.color.lerp(new THREE.Color(0x6ac85a), .5); });
+  for (const [k, os, id, c] of [['tete', 'head', 'Mage_Hat', 0x3a1a5a], ['cape', 'chest', 'Mage_Cape', 0x2a1a3a]]) if (garderobe[id]) {
+    const p = garderobe[id].clone(true); materiauxPropres(p); p.traverse(x => { if (x.isMesh) x.material.color.lerp(new THREE.Color(c), .7); });
+    s.racine.getObjectByName(os).add(p);
+  }
+  return s;
+}
+function construireTerrain() {
+  if (terrain) return terrain;
+  const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: .85 });
+  // tableau noir des défis
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#23402f'; x.fillRect(0, 0, 1024, 512); x.strokeStyle = '#7a5232'; x.lineWidth = 36; x.strokeRect(0, 0, 1024, 512);
+  x.fillStyle = '#f4f1e4'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 150px Georgia, serif'; x.fillText('DÉFIS', 512, 210);
+  x.font = 'bold 54px "Comic Sans MS", system-ui, sans-serif'; x.globalAlpha = .85;
+  x.fillText('7 × 8', 170, 90); x.fillText('½ = 0,5', 850, 92); x.fillText('3 m = 300 cm', 280, 410); x.fillText('¾ > ½', 800, 410);
+  x.strokeStyle = '#f4f1e4'; x.lineWidth = 6; x.strokeRect(470, 340, 110, 70); x.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const tab = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.65), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 })); tab.position.set(0, 2.15, -1.6); g.add(tab);
+  for (const dx of [-1.45, 1.45]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.14, 3, .14), bois); p.position.set(dx, 1.5, -1.66); p.castShadow = true; g.add(p); }
+  // Grognak et son enclume
+  const orc = creerActeur('q_Big_Orc'); orc.P = profil('q_Big_Orc');
+  orc.racine.scale.setScalar(H_HEROS * 1.15 / modeles.q_Big_Orc.hauteur); orc.racine.position.copy(POS_TUTEUR.Knight); orc.racine.rotation.y = .3;
+  g.add(orc.racine); jouer(orc, 'Idle');
+  const fonte = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: .45, metalness: .7 });
+  const souche = new THREE.Mesh(new THREE.CylinderGeometry(.3, .36, .36, 10), bois); souche.position.set(-2.55, .18, .45); souche.castShadow = true; g.add(souche);
+  const encl = new THREE.Mesh(new THREE.BoxGeometry(.62, .14, .26), fonte); encl.position.set(-2.55, .45, .45); encl.castShadow = true; g.add(encl);
+  // Mélusine et son chaudron
+  const mel = creerSorciere(); mel.racine.position.copy(POS_TUTEUR.Mage); mel.racine.rotation.y = -.3; g.add(mel.racine); jouer(mel, 'Idle');
+  const ch = chaudron(g, 2.6, .45, .38, 0x6aff7a);
+  const lum = new THREE.PointLight(0x6aff7a, 5, 4, 1.6); lum.position.set(2.6, 1.1, .45); g.add(lum);
+  terrain = { g, orc, mel, ch, acteur: id => id === 'Mage' ? mel : orc };
+  return terrain;
+}
+function vueDefis() {
+  if (!D.tuteur || D.etape === 'accueil') return VUES.defis;
+  const p = POS_TUTEUR[D.tuteur], dx = D.tuteur === 'Mage' ? -1 : 1, grand = mqLarge.matches;
+  if (D.etape === 'liste') return { pos: new THREE.Vector3(p.x + .5 * dx, 1.95, 6.7), cible: new THREE.Vector3(p.x + .15 * dx, 1.05, 0) };
+  // pendant un défi : le tuteur dans le coin en bas à gauche, l'encadré prend presque toute la place
+  return grand ? { pos: new THREE.Vector3(p.x, 1.9, D.tuteur === 'Mage' ? 7.6 : 8.4), cible: new THREE.Vector3(p.x, 1.85, 0) } : { pos: new THREE.Vector3(p.x + .4 * dx, 1.8, 5.2), cible: new THREE.Vector3(p.x, 1.1, 0) };
+}
+function entrerDefis() {
+  construireTerrain(); scene.add(terrain.g);
+  D.tuteur = null; D.q = null; changerEtape('accueil');
+}
+function quitterDefis() { if (terrain) scene.remove(terrain.g); clearInterval(parole); }
+function animerDefis(dt) {
+  if (!terrain || !terrain.g.parent) return;
+  terrain.orc.mixer.update(dt); terrain.mel.mixer.update(dt);
+  const C = terrain.ch;
+  if (Math.random() < dt * 6) { const a = Math.random() * 6.3, rr = Math.random() * C.r * .7; flamme(new THREE.Vector3(C.x + Math.cos(a) * rr, C.y + .02, C.z + Math.sin(a) * rr), { v: new THREE.Vector3(0, .3 + Math.random() * .3, 0), taille: .05 + Math.random() * .05, vie: .6, couleurs: [0xc0ffc8, 0x6aff7a, 0x2a8a3a] }); }
+}
+function geste(id, nom) { // le tuteur réagit, puis revient au repos
+  const ac = terrain && terrain.acteur(id); if (!ac || !ac.actions[nom]) return;
+  jouer(ac, nom, { une: true }).then(() => jouer(ac, 'Idle'));
+}
+function parler(id, t) { $('nomPnj').textContent = id ? TUTEURS[id].nom : 'Grognak et Mélusine'; dire(t); }
+function changerEtape(e) {
+  D.etape = e;
+  const defi = ['intro', 'exemple', 'question', 'correction', 'fin'].includes(e);
+  partEncadre = defi ? .74 : .43;
+  $('encDefis').classList.toggle('en-defi', defi); zone.classList.toggle('en-defi', defi);
+  vueCam = vueDefis(); ajuster(); afficherDefis();
+  $('encDefis').scrollTop = 0;
+}
+
+// ---------- l'encadré : accueil, liste, défi ----------
+function bouton(html, cls, f) { const b = document.createElement('button'); b.innerHTML = html; if (cls) b.className = cls; b.onclick = f; return b; }
+function elt(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function afficherDefis() {
+  const E = $('encDefis'); E.innerHTML = '';
+  if (D.tuteur) E.style.setProperty('--c', TUTEURS[D.tuteur].couleur); else E.style.removeProperty('--c');
+  ({ accueil: pageAccueilDefis, liste: pageListeDefis, intro: pageIntroDefi, exemple: pageExemple, question: pageQuestion, correction: pageQuestion, fin: pageFinDefi }[D.etape])(E);
+}
+function pageAccueilDefis(E) {
+  if (D.etape === 'accueil') parler(null, 'Grognak : « Viens bâtir le château! » — Mélusine : « Non, viens préparer mes potions! »');
+  E.appendChild(elt('div', 'tete-panneau', '<h2>🎯 Les défis des tuteurs</h2>'));
+  E.appendChild(elt('p', 'expl', 'Chaque défi réussi rend ton héros plus fort pour toujours. Pas de chrono : prends ton papier et ton crayon!'));
+  const l = elt('div', 'tuteurs');
+  for (const [id, T] of Object.entries(TUTEURS)) {
+    const n = nbDefis(id), b = bouton('', 'tuteur ' + T.classe, () => { D.tuteur = id; parler(id, PAROLES_DEFI[id].liste); geste(id, id === 'Mage' ? 'Cheer' : 'Wave'); changerEtape('liste'); });
+    b.innerHTML = '<span class="ic">' + T.icone + '</span><b></b><small></small><span class="progres">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? 'ok' : '') + '"></i>').join('') + '</span>';
+    b.querySelector('b').textContent = 'Défis de ' + T.nom + ' — ' + CLASSES[id].nom.toLowerCase();
+    b.querySelector('small').textContent = T.theme + ' ' + n + '/10 réussis · ' + RESSOURCES[T.ressource].icone + ' ' + ((etat.ressources || {})[T.ressource] || 0);
+    l.appendChild(b);
+  }
+  E.appendChild(l);
+  if (!defiDebloque(1)) E.appendChild(elt('p', 'recompenses-defi', '🔒 Le premier défi s’ouvre quand tu bats le dernier boss de l’aventure de niveau 1.'));
+}
+function pageListeDefis(E) {
+  const id = D.tuteur, T = TUTEURS[id], res = RESSOURCES[T.ressource], n = nbDefis(id);
+  const h = elt('div', 'tete-panneau'); h.appendChild(bouton('← Retour', 'retour', () => { D.tuteur = null; changerEtape('accueil'); }));
+  h.appendChild(elt('h2', '', T.icone + ' Défis de ' + T.nom)); E.appendChild(h);
+  const info = elt('div', 'recompenses-defi');
+  info.innerHTML = 'Pour ' + (id === 'Mage' ? 'la' : 'le') + ' <b>' + T.heros + '</b> : chaque défi réussi donne <b>+5 PV</b> et <b>+2 % ' + T.effetDefi + '</b>. Réussis : <b>' + n + '/10</b> · ' + res.icone + ' <b>' + ((etat.ressources || {})[T.ressource] || 0) + '</b> ' + res.pluriel + '.';
+  E.appendChild(info);
+  const l = elt('div', 'liste-defis');
+  DEFIS[id].forEach((d, i) => {
+    const num = i + 1, ok = defiDebloque(num), fois = (etat.defis[id] || {})[num] || 0;
+    const b = bouton('', 'defi-ligne' + (fois ? ' reussi' : ''), () => { D.n = num; parler(id, PAROLES_DEFI[id].intro); changerEtape('intro'); });
+    b.innerHTML = '<span class="num">' + num + '</span><b></b><span class="etat"></span><small></small>';
+    b.querySelector('b').textContent = d.titre; b.querySelector('small').textContent = ok ? d.desc : 'Bats l’aventure de niveau ' + num + ' pour l’ouvrir';
+    b.querySelector('.etat').textContent = !ok ? '🔒' : fois ? '⭐' : '';
+    b.disabled = !ok; l.appendChild(b);
+  });
+  E.appendChild(l);
+  // paliers : tenues et anneau
+  const p = elt('div', 'recompenses-defi');
+  p.innerHTML = PALIERS_TENUES.map((s, i) => (n >= s ? '✅' : '⬜') + ' ' + s + ' défis : tenue <b>' + T.tenues[i] + '</b>' + (i === 0 ? ' + case <b>Anneau</b>' : '') + (n >= s ? '' : '')).join('<br>') + '<br><small>Les tenues arrivent bientôt dans le vestiaire!</small>';
+  E.appendChild(p);
+  if (anneauDebloque(id)) {
+    const r = niveauAnneau(id), a = elt('div', 'recompenses-defi');
+    a.innerHTML = '💍 <b></b><br>' + texteAnneau(id);
+    a.querySelector('b').textContent = nomAnneau(id);
+    if (r < ANNEAU_MAX) {
+      const cout = coutAnneau(id), assez = (etat.ressources[T.ressource] || 0) >= cout;
+      const b = bouton('Améliorer l’anneau : ' + cout + ' ' + res.icone, 'principal' + (assez ? '' : ' cher'), () => {
+        if (!assez) { parler(id, 'Il me faut ' + cout + ' ' + res.pluriel + '. Réussis des défis pour en gagner!'); return; }
+        etat.ressources[T.ressource] -= cout; etat.anneaux[id] = r + 1; sauver(); son('enchante'); geste(id, id === 'Mage' ? 'Spellcast_Shoot' : 'Punch');
+        parler(id, 'Et voilà! ' + nomAnneau(id) + '!'); afficherDefis();
+      });
+      b.style.cssText = 'width:100%;margin-top:8px'; a.appendChild(b);
+    } else a.innerHTML += '<br><b>Niveau maximum!</b>';
+    E.appendChild(a);
+  }
+}
+function pageIntroDefi(E) {
+  const id = D.tuteur, d = DEFIS[id][D.n - 1], fois = (etat.defis[id] || {})[D.n] || 0;
+  const P = elt('div', 'plateau');
+  P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">' + TUTEURS[id].icone + ' Défi ' + D.n + ' : ' + d.titre + '</span>'));
+  P.appendChild(elt('div', 'enonce', d.desc));
+  const g = gainDefi(id, D.n, fois > 0), res = RESSOURCES[TUTEURS[id].ressource];
+  P.appendChild(elt('div', 'recompenses-defi', 'But : <b>' + BUT_DEFI + ' bonnes réponses</b> ⭐ avant la 3e erreur (tu as droit à <b>' + ERREURS_PERMISES + ' erreurs</b> ❤️).<br>Pas de chrono : calcule sur papier, puis écris seulement la réponse.<br>' +
+    (fois ? 'Déjà réussi ' + fois + ' fois. Récompense : ' : 'Première réussite : ') + '<b>' + texteArgent(g.or) + '</b>, <b>' + g.xp + ' XP</b>, <b>' + g.res + ' ' + res.icone + '</b>' + (fois ? '' : ', <b>+5 PV</b> et <b>+2 % ' + TUTEURS[id].effetDefi + '</b> pour ' + (id === 'Mage' ? 'la ' : 'le ') + TUTEURS[id].heros) + '.'));
+  const bt = elt('div', 'boutons-defi');
+  bt.appendChild(bouton('📖 Montre-moi comment', '', () => { D.exemple = d.gen(0); parler(id, PAROLES_DEFI[id].exemple); changerEtape('exemple'); }));
+  bt.appendChild(bouton('💪 Je sais déjà!', 'principal', commencerDefi));
+  bt.appendChild(bouton('← Retour', 'retour', () => changerEtape('liste')));
+  P.appendChild(bt); E.appendChild(P);
+}
+function pageExemple(E) {
+  const id = D.tuteur, d = DEFIS[id][D.n - 1], q = D.exemple, P = elt('div', 'plateau');
+  P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">📖 Exemple — ' + d.titre + '</span>'));
+  P.appendChild(elt('div', 'enonce', q.texte));
+  if (q.visuel) { P.appendChild(elt('div', 'visuel', q.visuel)); if (!imageLarge(q.visuel)) P.classList.add('avec-visuel'); }
+  const C = elt('div', 'colonne-rep');
+  C.appendChild(elt('div', 'correction bon', '<b>Réponse : ' + texteBonne(q) + '</b>'));
+  const et = elt('div', 'etapes'); for (const s of q.etapes) et.appendChild(elt('div', '', s)); C.appendChild(et);
+  const bt = elt('div', 'boutons-defi');
+  bt.appendChild(bouton('Un autre exemple', '', () => { D.exemple = d.gen(1 + Math.floor(Math.random() * 4)); changerEtape('exemple'); }));
+  bt.appendChild(bouton('💪 À moi de jouer!', 'principal', commencerDefi));
+  C.appendChild(bt); P.appendChild(C); E.appendChild(P);
+}
+function commencerDefi() {
+  Object.assign(D, { k: 0, bons: 0, erreurs: 0, gain: null });
+  questionDefi(); parler(D.tuteur, 'C’est parti! Prends ton temps.'); changerEtape('question');
+}
+function questionDefi() {
+  D.q = DEFIS[D.tuteur][D.n - 1].gen(D.k);
+  D.saisie = D.q.rep.type === 'deux' ? ['', ''] : ['']; D.champ = 0; D.choisi = null;
+}
+function compteurs() {
+  return '<div class="compteurs"><span class="etoiles">' + Array.from({ length: BUT_DEFI }, (_, i) => '<i class="' + (i < D.bons ? 'ok' : '') + '">★</i>').join('') + '</span>' +
+    '<span class="coeurs">' + Array.from({ length: ERREURS_PERMISES }, (_, i) => '<i class="' + (i < ERREURS_PERMISES - D.erreurs ? 'ok' : '') + '">❤️</i>').join('') + '</span></div>';
+}
+const imageLarge = v => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(v); return m && m[1] / m[2] > 2.6; };
+function pageQuestion(E) {
+  const id = D.tuteur, d = DEFIS[id][D.n - 1], q = D.q, corr = D.etape === 'correction', P = elt('div', 'plateau');
+  P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">' + TUTEURS[id].icone + ' Défi ' + D.n + ' : ' + d.titre + '</span>' + compteurs()));
+  P.appendChild(elt('div', 'enonce', q.texte));
+  if (q.visuel) { P.appendChild(elt('div', 'visuel', q.visuel)); if (!imageLarge(q.visuel)) P.classList.add('avec-visuel'); }
+  const C = elt('div', 'colonne-rep'), Z = elt('div', 'zone-reponse');
+  if (q.rep.type === 'choix') {
+    const c = elt('div', 'choix-rep');
+    q.rep.options.forEach((o, i) => { const b = bouton(o, '', () => repondreDefi(i)); b.disabled = corr; if (corr && i === q.rep.bonne) b.style.borderColor = '#5bd16b'; if (corr && i === D.choisi && i !== q.rep.bonne) b.style.borderColor = '#ff7a4a'; c.appendChild(b); });
+    Z.appendChild(c);
+  } else {
+    const libs = q.rep.type === 'deux' ? q.rep.libelles : [q.rep.unite];
+    const L = elt('div', 'ligne-reponse');
+    libs.forEach((lib, i) => {
+      const ch = elt('span', 'champ' + (i === D.champ && !corr ? ' actif' : '') + (D.saisie[i] ? '' : ' vide'));
+      ch.textContent = D.saisie[i]; ch.onclick = () => { if (!corr) { D.champ = i; afficherDefis(); } };
+      L.appendChild(ch); if (lib) L.appendChild(elt('span', '', lib));
+    });
+    if (!corr) Z.appendChild(L);
+    if (!corr) {
+      const pave = elt('div', 'pave');
+      for (const t of ['7', '8', '9', '⌫', '4', '5', '6', ',', '1', '2', '3', '0']) pave.appendChild(bouton(t, '', () => saisirDefi(t)));
+      pave.appendChild(bouton('OK ✔', 'ok', () => repondreDefi()));
+      Z.appendChild(pave);
+    }
+  }
+  C.appendChild(Z);
+  if (corr) {
+    const bon = D.dernierBon, c = elt('div', 'correction ' + (bon ? 'bon' : 'faux'));
+    c.innerHTML = bon ? '<b>✔ Bravo!</b> ' + texteBonne(q) : '<b>La bonne réponse : ' + texteBonne(q) + '</b>';
+    if (!bon) { const et = elt('div', 'etapes'); et.style.marginTop = '8px'; for (const s of q.etapes) et.appendChild(elt('div', '', s)); c.appendChild(et); }
+    C.appendChild(c);
+    const bt = elt('div', 'boutons-defi'), finit = D.bons >= BUT_DEFI || D.erreurs > ERREURS_PERMISES;
+    const suite = bouton(finit ? 'Voir le résultat' : 'Question suivante ➜', 'principal', suiteDefi); suite.id = 'suiteDefi';
+    bt.appendChild(suite); C.appendChild(bt);
+  }
+  P.appendChild(C); E.appendChild(P);
+  if (corr) setTimeout(() => { const s = $('suiteDefi'); if (s) s.focus({ preventScroll: true }); }, 30);
+}
+function texteBonne(q) {
+  if (q.rep.type === 'choix') return q.rep.options[q.rep.bonne];
+  if (q.rep.type === 'deux') return q.rep.bonnes.map((v, i) => nbFr(v) + ' ' + (v === 1 && q.rep.singuliers ? q.rep.singuliers[i] : q.rep.libelles[i])).join(', ');
+  return nbFr(q.rep.bonne) + (q.rep.unite ? ' ' + q.rep.unite : '');
+}
+function saisirDefi(t) {
+  if (D.etape !== 'question' || D.q.rep.type === 'choix') return;
+  let s = D.saisie[D.champ];
+  if (t === '⌫') s = s.slice(0, -1);
+  else if (t === ',') { if (!s.includes(',')) s = (s || '0') + ','; }
+  else if (s.length < 7) s = (s === '0' ? '' : s) + t;
+  D.saisie[D.champ] = s; afficherDefis();
+}
+const lireNombre = s => s === '' ? NaN : parseFloat(s.replace(',', '.'));
+function repondreDefi(i) {
+  if (D.etape !== 'question') return;
+  const q = D.q; let bon;
+  if (q.rep.type === 'choix') { D.choisi = i; bon = i === q.rep.bonne; }
+  else {
+    const v = D.saisie.map(lireNombre);
+    if (v.some(isNaN)) { D.champ = v.findIndex(isNaN); afficherDefis(); return; } // il manque une réponse
+    bon = q.rep.type === 'deux' ? q.rep.bonnes.every((b, k) => Math.abs(v[k] - b) < 1e-6) : Math.abs(v[0] - q.rep.bonne) < 1e-6;
+  }
+  D.dernierBon = bon;
+  if (bon) { D.bons++; son('piece'); geste(D.tuteur, D.tuteur === 'Mage' ? 'Cheer' : 'Jump'); parler(D.tuteur, choisir(PAROLES_DEFI[D.tuteur].bon)); }
+  else { D.erreurs++; son('erreur'); parler(D.tuteur, choisir(PAROLES_DEFI[D.tuteur].faux)); }
+  changerEtape('correction');
+}
+function suiteDefi() {
+  if (D.bons >= BUT_DEFI || D.erreurs > ERREURS_PERMISES) { finirDefi(D.bons >= BUT_DEFI); return; }
+  D.k++; questionDefi(); changerEtape('question');
+}
+function gainDefi(id, n, deja) {
+  const f = deja ? .25 : 1;
+  return { or: Math.round(400 * MULT_OR[n - 1] * f), xp: Math.round(120 * MULT_XP[n - 1] * f), res: deja ? 1 : 2 };
+}
+function finirDefi(reussi) {
+  const id = D.tuteur, T = TUTEURS[id];
+  D.gain = null;
+  if (reussi) {
+    const avant = nbDefis(id), deja = ((etat.defis[id] || {})[D.n] || 0) > 0, g = gainDefi(id, D.n, deja);
+    etat.defis[id] = etat.defis[id] || {}; etat.defis[id][D.n] = (etat.defis[id][D.n] || 0) + 1;
+    etat.cuivre += g.or; etat.xp = (etat.xp || 0) + g.xp; etat.xpTotal = (etat.xpTotal || 0) + g.xp; etat.ressources[T.ressource] = (etat.ressources[T.ressource] || 0) + g.res;
+    sauver(); fanfare('victoire');
+    const apres = nbDefis(id);
+    D.gain = { ...g, deja, paliers: PALIERS_TENUES.map((s, i) => avant < s && apres >= s ? i : -1).filter(i => i >= 0) };
+    geste(id, id === 'Mage' ? 'Cheer' : 'Jump'); parler(id, PAROLES_DEFI[id].gagne);
+  } else parler(id, PAROLES_DEFI[id].perdu);
+  changerEtape('fin');
+}
+function pageFinDefi(E) {
+  const id = D.tuteur, T = TUTEURS[id], d = DEFIS[id][D.n - 1], g = D.gain, P = elt('div', 'plateau'), res = RESSOURCES[T.ressource];
+  P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">' + T.icone + ' Défi ' + D.n + ' : ' + d.titre + '</span>' + compteurs()));
+  if (g) {
+    P.appendChild(elt('div', 'enonce', '<span class="gros">🏆 Défi réussi!</span>'));
+    let t = 'Tu gagnes <b>' + texteArgent(g.or) + '</b>, <b>' + g.xp + ' XP</b> et <b>' + g.res + ' ' + res.icone + ' ' + (g.res > 1 ? res.pluriel : res.nom.toLowerCase()) + '</b>.';
+    if (!g.deja) t += '<br>' + T.ton + ' gagne pour toujours <b>+5 PV</b> et <b>+2 % ' + T.effetDefi + '</b>!';
+    for (const i of g.paliers) t += '<br>🎉 Nouvelle tenue débloquée : <b>' + T.tenues[i] + '</b> (bientôt dans le vestiaire)' + (i === 0 ? ', et la case <b>Anneau</b> 💍 est ouverte dans le vestiaire!' : '!');
+    P.appendChild(elt('div', 'correction bon', t));
+  } else {
+    P.appendChild(elt('div', 'enonce', '<span class="gros">💪 Presque!</span>'));
+    P.appendChild(elt('div', 'correction faux', 'Tu as eu <b>' + D.bons + ' bonne' + (D.bons > 1 ? 's' : '') + ' réponse' + (D.bons > 1 ? 's' : '') + '</b> sur ' + BUT_DEFI + '. Les erreurs font partie de l’entraînement : chaque essai te rend meilleur. Tu peux revoir l’exemple avant de réessayer!'));
+  }
+  const bt = elt('div', 'boutons-defi');
+  if (!g) bt.appendChild(bouton('📖 Revoir l’exemple', '', () => { D.exemple = d.gen(0); changerEtape('exemple'); }));
+  bt.appendChild(bouton(g ? '🔁 Rejouer' : '🔁 Réessayer', g ? '' : 'principal', commencerDefi));
+  bt.appendChild(bouton('Autres défis', g ? 'principal' : '', () => changerEtape('liste')));
+  P.appendChild(bt); E.appendChild(P);
+}
+// clavier : chiffres, virgule, effacer, Entrée, Tab (deux réponses), 1-4 pour les choix
+addEventListener('keydown', e => {
+  if (mode !== 'defis' || !D.q) return;
+  if (D.etape === 'correction' && e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); suiteDefi(); return; }
+  if (D.etape !== 'question') return;
+  const t = D.q.rep.type;
+  if (t === 'choix') { const i = '1234'.indexOf(e.key); if (i >= 0 && i < D.q.rep.options.length) { e.preventDefault(); e.stopImmediatePropagation(); repondreDefi(i); } return; }
+  let k = e.key;
+  if (k === '.') k = ',';
+  if (/^[0-9,]$/.test(k) || k === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); saisirDefi(k === 'Backspace' ? '⌫' : k); }
+  else if (k === 'Enter' && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); repondreDefi(); }
+  else if (k === 'Tab' && t === 'deux') { e.preventDefault(); e.stopImmediatePropagation(); D.champ = 1 - D.champ; afficherDefis(); }
+}, true);
+
 function afficherVue(v) {
   if (v !== 'aventure' && mode === 'aventure' && enCours) {
     const avant = fini; fini = true;
     montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).', [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue(v); }]]);
     return;
   }
-  mode = v; cacherMessage();
+  mode = v; pageCourante = v; cacherMessage();
   if (heros && heros.armesTombees) habiller(); // l'arme tombée pendant la défaite revient dans la main
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
-  document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure');
-  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
+  document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure'); document.body.classList.toggle('mode-page', PAGES_ENC.includes(v));
+  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere';
+  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis';
+  if (v !== 'defis') quitterDefis();
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
   if (v !== 'sorciere') quitterHutte();
   if (v !== 'talents' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
-  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', aventure: 'cadreAv' }[v]).appendChild(zone);
-  zone.classList.toggle('vestiaire', ['vestiaire', 'forge', 'talents', 'magasin', 'sorciere'].includes(v)); zone.classList.toggle('plein', plein);
-  zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere'].includes(v));
+  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', defis: 'cadreDefis', aventure: 'cadreAv' }[v]).appendChild(zone);
+  partEncadre = .43; zone.classList.remove('en-defi');
+  zone.classList.toggle('vestiaire', PAGES_ENC.includes(v)); zone.classList.toggle('plein', plein);
+  zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere', 'defis'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere'].includes(v));
   if (plein) {
     quitterAventure(); decor('foret', true); installerTableau();
     if (heros) heros.racine.visible = false;
@@ -4210,21 +4992,24 @@ function afficherVue(v) {
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true;
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
-      vueCam = VUES.vestiaire; afficherVestiaire();
+      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire();
     } else if (v === 'magasin') {
       quitterAventure(); decor('marais', true); if (heros) heros.racine.visible = false; achatAConfirmer = null;
-      vueCam = VUES.magasin; entrerMagasin();
+      vueCam = vuePage('magasin'); entrerMagasin();
     } else if (v === 'forge') {
       quitterAventure(); decor('volcan', true); if (heros) heros.racine.visible = false;
-      vueCam = VUES.forge; entrerForge();
+      vueCam = vuePage('forge'); entrerForge();
     } else if (v === 'sorciere') {
-      quitterAventure(); decor('champignons', true); if (heros) heros.racine.visible = false;
-      vueCam = VUES.sorciere; entrerHutte();
+      quitterAventure(); decor('foret'); if (heros) heros.racine.visible = false; // la hutte (murs, étagères, herbes) entoure Mélusine
+      vueCam = vuePage('sorciere'); entrerHutte();
     } else if (v === 'talents') {
       quitterAventure(); decor('etoiles', true);
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true; heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .3; jouer(heros, poseRepos(heros));
-      scene.add(construireCercle()); vueCam = VUES.talents; talentAConfirmer = null; niveauAConfirmer = false; afficherTalents();
+      scene.add(construireCercle()); vueCam = vuePage('talents'); talentAConfirmer = null; niveauAConfirmer = false; afficherTalents();
+    } else if (v === 'defis') {
+      quitterAventure(); decor('foret', true); if (heros) heros.racine.visible = false;
+      entrerDefis(); vueCam = vuePage('defis');
     } else {
       vueCam = VUES.combat;
       if (!enCours) nouvelleAventure();
@@ -4238,6 +5023,7 @@ $('ongletForge').onclick = () => afficherVue('forge');
 $('ongletMagasin').onclick = () => afficherVue('magasin');
 $('ongletTalents').onclick = () => afficherVue('talents');
 $('ongletSorciere').onclick = () => afficherVue('sorciere');
+$('ongletDefis').onclick = () => afficherVue('defis');
 // Au départ : choisir le niveau parmi ceux qui sont débloqués (monde, région de départ, ingrédients)
 function ingredientsDuMonde(M) {
   return Object.entries(REGIONS).filter(([, r]) => (r.monde || 1) === M).map(([id]) => MATERIAU_REGION[id]).filter(Boolean).map(i => MATERIAUX[i].icone).join('');
@@ -4308,7 +5094,7 @@ function boucle() {
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
-  animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt);
+  animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt); animerDefis(dt);
   if (mode === 'aventure' && monstre && !fini && niveauAv >= 3) for (const ac of vivants()) if (Math.random() < dt * niveauAv * 1.6 / groupe.length) {
     const c = NIV_COUL[niveauAv], p = ac.racine.position, r = .5 * ac.rayon;
     flamme(new THREE.Vector3(p.x + (Math.random() - .5) * 2 * r, .1 + Math.random() * .3, p.z + (Math.random() - .5) * r), { v: new THREE.Vector3(0, .8 + Math.random(), 0), taille: .12 + .01 * niveauAv, vie: .9, couleurs: [0xffffff, c, c], monte: .4 });
@@ -4388,7 +5174,7 @@ installerHeros();
 majPuceProfil();
 afficherVue('accueil');
 requestAnimationFrame(boucle);
-window.__jeu = { get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+window.__jeu = { D, defis: { changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);

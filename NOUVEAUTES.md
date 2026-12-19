@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.42.0
+
+Combat de maths : nouvelle page « Défis »! Grognak et Mélusine deviennent tuteurs. Grognak propose 10 défis de mesure, de formes et de grands calculs pour le chevalier; Mélusine, 10 défis de fractions, de nombres décimaux et de partages pour la magicienne. Le défi N s'ouvre quand on bat l'aventure de niveau N. Pas de chrono, papier et crayon permis : il faut 4 bonnes réponses avant la 3e erreur, et chaque erreur montre la bonne réponse avec l'explication. On peut demander « Montre-moi comment » avant de commencer. Chaque défi réussi donne pour toujours +5 PV et +2 % de blocage (chevalier) ou d'effets élémentaires (magicienne), plus des pièces, de l'XP et des clous d'or ou des gouttes d'étoile. Après 3 défis, la case Anneau s'ouvre dans le vestiaire, et le tuteur l'améliore avec ces ressources. Toutes les pages ont maintenant un grand cadre, avec les choix dans un encadré à droite. Le vestiaire est simplifié : un grand héros entouré de ses cases (on clique sur une case pour choisir l'objet), et des cartes avec l'image de chaque héros et son aptitude. La sorcière retrouve sa hutte, et le forgeron a maintenant son échoppe, avec un toit et un auvent.
+
 ## 0.41.0
 
 Combat de maths : un deuxième nouveau monstre! Dans les montagnes enneigées, le Yéti des cimes, au long poil blanc, lance des boules de neige. Corrections : dans les combats contre plusieurs monstres, la ligne du dernier monstre vaincu affiche maintenant « vaincu » et une barre vide, au lieu de rester figée avec quelques PV. Et un monstre achevé par une riposte ou par des épines tombe tout de suite, avec sa barre de vie à jour.

@@ -19,7 +19,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 
 ## Comment ça se joue
 
-- **Vestiaire** : choisir le guerrier ou le mage (grandes cartes) et équiper les objets qu'on possède.
+- **Vestiaire** (refait en 0.42.0) : grand héros entouré de ses cases d'équipement (tête, arme, dos, main gauche, et l'anneau après 3 défis). Un clic sur une case montre dans l'encadré les objets qu'on possède pour cette case. Les cartes des héros montrent une image du héros (rendue une fois avec son modèle 3D, `portraitHeros`), son aptitude et ses bonus de défis; les statistiques détaillées ne sont plus affichées.
 - **Magasin** (0.23.0) : Crapaudin, grenouille marchande (`q_Big_Frog`) derrière son comptoir; rayons (armes, boucliers et livres, chapeaux et casques, capes),
   l'objet choisi tourne sur le comptoir, une réplique amusante par objet (`PARLE`), achat en 2 clics (l'objet est aussitôt équipé). Pièces : cuivre, argent, or (100 pour 1).
 - **La sorcière Mélusine** (0.30.0, onglet « Sorcière ») : chaque monstre laisse l'ingrédient de sa région (`MATERIAUX`, `MATERIAU_REGION`; 1 ou 2, boss 3 à 5),
@@ -148,3 +148,22 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   Mixamo *Header Soccerball* (coup reçu) et *Dying* (chute), coup de patte = *Sword And Shield Slash*. `boue: true` : boule de boue (`lancerBoue`, `gouttesBoue`).
 - Yéti des cimes (`Yeti.json`, montagnes enneigées, remplace q_Blob_Yeti) : mêmes animations que le crapaud (`ALIAS_TRIPO.Yeti`), lance des boules de neige
   (`boue: 'neige'`; `MATIERES` donne la couleur des boules lancées).
+
+## Pages en grand cadre et défis des tuteurs (0.42.0)
+
+- **Grand cadre** : sur un écran d'au moins 900 px de large, toutes les pages (vestiaire, magasin, forge, sorcière, talents, défis) prennent la hauteur de la fenêtre, comme l'aventure.
+  Les choix sont dans un **encadré** à droite, dans la scène (`.cadre-page > .encadre`, 41 % de la largeur, 72 % pendant un défi). L'image 3D est décalée vers la gauche
+  avec `camera.setViewOffset` (sans déformation) pour que le personnage soit au milieu de la partie libre (`partEncadre`, `pageLarge()`, `VUES_ENC` pour les vues propres au grand écran).
+  Sur un écran plus étroit, l'encadré reste sous la scène.
+- **Hutte** : les murs, les étagères de potions et les herbes suspendues sont revenus (sans paysage peint). **Forge** : échoppe en bois (`standForge` : poteaux, toit de planches, auvent rayé, murets de pierre, enseigne).
+- **Défis** (onglet « Défis ») : Grognak (chevalier : mesure, géométrie, grands calculs) et Mélusine (magicienne : fractions, décimaux, partages) attendent sur un terrain avec un tableau noir.
+  `DEFIS_GROGNAK` et `DEFIS_MELUSINE` : 10 défis chacun; `gen(k)` fabrique la question n° k (plus difficile en avançant) avec son image SVG (grille, règle, rectangle, forme en L,
+  fioles, droite numérique, objets à partager), sa réponse (`nombre`, `choix` ou `deux` nombres) et les étapes de l'explication.
+  Le défi N s'ouvre quand l'aventure de niveau N est battue (`etat.niveauDebloque > N`; battre le niveau 10 met `niveauDebloque` à 11).
+  Déroulement (`D.etape`) : liste → intro (« Montre-moi comment » ou « Je sais déjà! ») → questions → correction → fin. Réussite : 4 bonnes réponses avant la 3e erreur.
+  Pas de chrono; pavé numérique à l'écran et clavier (chiffres, virgule, Entrée, Tab entre deux réponses, 1-4 pour les choix). Le tuteur est dans le coin, avec ses encouragements dans la bulle.
+- **Récompenses** (`gainDefi`) : 1re réussite 400 cuivre × `MULT_OR` et 120 XP × `MULT_XP` (du niveau N), 2 ressources; ensuite le quart, et 1 ressource.
+  Ressources (`etat.ressources`) : clou d'or (Grognak), goutte d'étoile (Mélusine). Chaque défi réussi (une fois) : +5 PV et +2 % de blocage (chevalier) ou d'effets élémentaires (magicienne), dans `stats()` par `bonusDefis`.
+  Après 3 défis : case **Anneau** (invisible sur le héros), améliorée par le tuteur (★1 à ★5, coût ★ + 1 ressources) : +5 PV et +1 % de l'effet du héros par ★.
+  Tenues (3, 6 et 10 défis) : notées dans la liste, les modèles arriveront plus tard; leurs pouvoirs (tenues 2 et 3) restent à décider.
+- Sauvegarde : `etat.defis` (`{ Knight: { n: nombre de réussites } }`), `etat.ressources`, `etat.anneaux`.
