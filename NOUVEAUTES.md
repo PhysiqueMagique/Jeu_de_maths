@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.46.0
+
+Combat de maths : les tenues des rangs 3 et 4 sont arrivées! Le Chevalier aguerri porte un tabard bleu au soleil doré, le Paladin légendaire une armure blanche et dorée; l'Enchanteresse a une robe bleu nuit étoilée, et l'Archimage une robe blanche et or. Elles se chargent pendant qu'on choisit son profil, et le héros les met dès qu'elles sont prêtes.
+
 ## 0.45.0
 
 Combat de maths : la chouette de l'Enchanteresse agit maintenant toute seule, dans un combat au hasard de chaque région (pas contre les boss). Nouveau pouvoir pour l'Archimage : à chaque coup critique, une pluie d'étoiles filantes frappe tous les monstres et fait reculer leur barre d'attaque. Quand on change de classe, l'écran de l'étage réussi montre les statistiques qui montent et explique la nouvelle habileté. Équilibre : à partir du niveau 6, les monstres attaquent plus souvent mais moins fort (mêmes dégâts au total), pour qu'ils aient le temps de frapper. Dans les combats contre un groupe, les barres d'attaque des monstres démarrent presque en même temps (1,5 seconde d'écart), au lieu de chacun son tour.

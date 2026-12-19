@@ -1877,14 +1877,15 @@ const ALIAS_TRIPO = {
     Death_A: ['mourir'], Spellcast_Shoot: ['coup_epee', .2, 1.5] },
 };
 ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud;
-ALIAS_TRIPO.Heroine2 = ALIAS_TRIPO.Heroine; ALIAS_TRIPO.Chevalier2 = ALIAS_TRIPO.Chevalier; // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
+for (const k of [2, 3, 4]) { ALIAS_TRIPO['Heroine' + k] = ALIAS_TRIPO.Heroine; ALIAS_TRIPO['Chevalier' + k] = ALIAS_TRIPO.Chevalier; } // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
 const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
 // prise du manche (0.43.0) : les mains Tripo restent des « mitaines »; le centre des doigts repliés est au-dessus de la paume, le manche passait
 // sous la main. On déplace la prise vers la paume (paume) et vers le poignet (av < 0), en largeurs de main.
 const PRISE_MAIN = { defaut: { av: -.15, paume: .45 } };
 // garde sans bouclier, par modèle : écart du bras vers l'extérieur et du coude (radians), pour les tenues plus larges (le bras passait dans le ventre)
-const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroine2: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
+const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroine2: { ecart: .2, tourne: .45, coude: .35 },
+  Chevalier3: { ecart: .25, tourne: .55, coude: .4 }, Chevalier4: { ecart: .3, tourne: .6, coude: .4 }, Heroine3: { ecart: .2, tourne: .45, coude: .35 }, Heroine4: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
 // orientation de l'arme dans la main selon le geste (repos = garde, tir = tous les autres gestes : attaque, tir, sort) : arbalète pointée vers l'avant, bâton loin de la tête
 const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .7], tir: [0, 0, .9] } }; // en plus de la prise du poing (radians) : le bâton penche vers le monstre, loin du visage
@@ -4646,7 +4647,7 @@ const rangHeros = id => PALIERS_TENUES.filter(p => nbDefis(id) >= p).length;
 const nomClasse = id => { const r = rangHeros(id); return r && TUTEURS[id] ? TUTEURS[id].titres[r - 1][1] : CLASSES[id].nom; };
 const anneauDebloque = id => rangHeros(id) >= 1;
 // Modèles 3D de chaque rang (le rang 1 a sa tenue; les rangs 2 et 3 gardent la dernière tenue reçue en attendant les leurs)
-const MODELES_RANG = { Knight: ['Chevalier', 'Chevalier2'], Mage: ['Heroine', 'Heroine2'] };
+const MODELES_RANG = { Knight: ['Chevalier', 'Chevalier2', 'Chevalier3', 'Chevalier4'], Mage: ['Heroine', 'Heroine2', 'Heroine3', 'Heroine4'] };
 const modeleRang = (id, r) => { const l = MODELES_RANG[id] || [id]; for (let k = Math.min(r, l.length - 1); k >= 0; k--) if (modeles[l[k]]) return l[k]; return id; };
 const modeleHeros = id => modeleRang(id, rangHeros(id));
 function bonusDefis(k) { // ajouté dans stats()
@@ -5691,8 +5692,20 @@ function boucle() {
 chargerPeint('foret');
 decor('foret');
 installerHeros();
+// tenues des rangs 3 et 4 (0.46.0) : chargées après le démarrage, pour ne pas allonger l'attente; le héros change de tenue dès qu'elle est prête
+const TENUES_TARD = ['Chevalier3', 'Heroine3', 'Chevalier4', 'Heroine4'];
+async function chargerTenues() {
+  for (const n of TENUES_TARD) {
+    try { await chargerModele(n); preparerTripo(n); } catch (e) { console.warn('tenue', n, e); continue; }
+    if (heros && !enCours && heros.nom !== modeleHeros(choix.heros)) {
+      installerHeros(); heros.racine.visible = mode === 'vestiaire' || mode === 'talents';
+      if (mode === 'vestiaire') afficherVestiaire();
+    } else if (mode === 'vestiaire') afficherVestiaire(); // portraits
+  }
+}
 majPuceProfil();
 afficherVue('accueil');
+chargerTenues();
 requestAnimationFrame(boucle);
 window.__jeu = { chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,

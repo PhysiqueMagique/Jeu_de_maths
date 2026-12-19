@@ -203,3 +203,10 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **Changement de classe** : la page de victoire montre la nouvelle habileté (icône, nom, explication) sous les statistiques.
 - **Équilibre** : `VITESSE_MONSTRES` (niveaux 6 à 10 : ×0,8, ×0,75, ×0,7, ×0,67, ×0,64) multiplie le délai **et** les dégâts des monstres (`statsMonstre` enveloppe `statsMonstreBase`) : même dégâts par seconde, attaques plus fréquentes. Délai minimum 2,2 s.
 - **Groupes** : les barres d'attaque démarrent à `ECART_GROUPE` (1,5 s) d'écart au lieu d'être réparties sur tout le délai.
+
+## 0.46.0 — tenues des rangs 3 et 4
+
+- `Chevalier3.json` (Chevalier aguerri), `Chevalier4.json` (Paladin légendaire), `Heroine3.json` (Enchanteresse), `Heroine4.json` (Archimage) : modèles Tripo de JF sans animations,
+  animations reciblées comme pour les tenues 2 (`recibler.py`, mêmes sources). `Chevalier4` a un os de plus (`neutral_bone`, ignoré).
+- `MODELES_RANG` : 4 tenues par héros. Les tenues 3 et 4 sont chargées après le démarrage (`TENUES_TARD`, `chargerTenues`) pour ne pas allonger l'attente;
+  le héros change de tenue dès qu'elle est prête (sauf pendant une aventure). `GARDE_LIBRE` réglé pour chaque tenue.
