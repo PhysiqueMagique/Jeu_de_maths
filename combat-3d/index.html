@@ -2578,6 +2578,8 @@ const POUVOIRS_CLASSE = { Knight: [null, null, 'bouclier', 'ange'], Mage: [null,
 const pouvoir = nom => (POUVOIRS_CLASSE[choix.heros] || []).slice(0, rangHeros(choix.heros) + 1).includes(nom);
 let bouclierDispo = true, angeClasseUtilise = false, chouetteRegion = null, chouette = null, chouetteCible = 0, chouetteCibleRegion = null, tempsCombat = 0;
 const MINI_DEGATS = .35, ETOILES_DEGATS = .35, ETOILES_RECUL = .4;
+// la chouette vole devant la magicienne et un peu plus haut que sa tête (derrière, un casque la cachait)
+const POS_CHOUETTE = (window.__posChouette && new THREE.Vector3(...window.__posChouette)) || new THREE.Vector3(-.15, 2.55, .6);
 const peutRapetisser = () => mode === 'aventure' && enCours && phase === 'combat' && !fini && pouvoir('chouette') && chouetteRegion !== regionId && !combatDeBoss() && vivants().some(a => !a.mini);
 function majPouvoirs() { // les pouvoirs de la magicienne sont automatiques : plus de boutons (0.45.0)
   const box = $('pouvoirsHeros'); if (box && box.innerHTML) box.innerHTML = '';
@@ -2604,7 +2606,7 @@ function animerPouvoirs(dt) {
     chouette.g.visible = !!veut;
     if (veut && !chouette.vole) {
       const h = heros.racine.position, b = Math.sin(maintenant * 2.4) * .08;
-      chouette.g.position.set(h.x - .35, 2.05 + b, h.z - .45);
+      chouette.g.position.copy(h).add(POS_CHOUETTE); chouette.g.position.y += b;
     }
     const f = Math.sin(maintenant * (chouette.vole ? 22 : 9)) * .5;
     chouette.g.userData['aile-1'].rotation.z = f; chouette.g.userData.aile1.rotation.z = -f;
@@ -2632,7 +2634,7 @@ async function rapetisser() {
   }
   texte(torse(cibles[0]).add(new THREE.Vector3(0, 1.1, 0)), 'Rapetissés!', '#d8b0ff', true); son('bulle');
   await pause(.35);
-  const p1 = o.position.clone(); await tween(.55, p => o.position.lerpVectors(p1, heros.racine.position.clone().add(new THREE.Vector3(-.35, 2.05, -.45)), lisse(p)));
+  const p1 = o.position.clone(); await tween(.55, p => o.position.lerpVectors(p1, heros.racine.position.clone().add(POS_CHOUETTE), lisse(p)));
   chouette.vole = false;
 }
 // Pluie d'étoiles (Archimage) : à chaque coup critique, des étoiles filantes tombent sur tous les monstres,
