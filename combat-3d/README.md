@@ -186,3 +186,12 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **But par étage** (`butDefi`) : 6 bonnes réponses aux étages 1-3, 5 aux étages 4-6, 4 ensuite; `questionDefi` ne repose jamais la même question (clé texte + image + réponse).
 - **Victoire** (`lancerVictoire`, `pageVictoire`) : le héros en grand sous une pluie de lumière; l'encadré montre classe, PV et effet avant ➜ après (`statsDe`), puis les gains.
 - **Vestiaire** : badge « Niveau N » (étages réussis) sur la carte de chaque héros.
+
+## 0.44.0 — pouvoirs des habits 3 et 4
+
+- `POUVOIRS_CLASSE` (par rang) et `pouvoir(nom)`; textes dans `TUTEURS[id].pouvoirs` (vestiaire, étiquettes de la tour, message du changement de classe, page de victoire).
+- **Bouclier de lumière** (Chevalier aguerri) : `bouclierDispo`, remis à chaque combat; le 1er coup qui n'est pas esquivé est bloqué (texte doré, étincelles).
+- **Ange gardien** (Paladin légendaire) : `angeClasseUtilise`, une fois par aventure, dans le même déroulement que le bonus « ange » (relève à 50 % des PV, plumes de lumière).
+- **Chouette** (Enchanteresse) : petite chouette faite de formes simples près du héros (`construireChouette`, `animerPouvoirs`); `rapetisser()` (bouton ou C) une fois par région (`chouetteRegion`), pas sur un boss :
+  les monstres du combat rapetissent (−45 %) et font 35 % de leurs dégâts (`MINI_DEGATS`).
+- **Arrêt du temps** (Archimage) : `arreterTemps()` (bouton ou T) une fois par combat; les minuteries et les animations des monstres s'arrêtent 5 s (`DUREE_ARRET`), image bleutée et compte à rebours.

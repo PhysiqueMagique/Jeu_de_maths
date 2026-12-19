@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.44.0
+
+Combat de maths : les habits 3 et 4 donnent des pouvoirs! Le Chevalier aguerri a le Bouclier de lumière : le premier coup de chaque combat est toujours bloqué. Le Paladin légendaire a un Ange gardien : une fois par aventure, il le relève avec la moitié de ses PV. L'Enchanteresse a une chouette : une fois par région, elle rapetisse une équipe de monstres (pas les boss), qui font alors beaucoup moins de dégâts (bouton ou touche C). L'Archimage peut arrêter le temps : une fois par combat, les monstres s'arrêtent 5 secondes (bouton ou touche T). Les pouvoirs sont affichés dans le vestiaire, dans la tour et au changement de classe.
+
 ## 0.43.0
 
 Combat de maths : les armes tiennent mieux dans les mains des héros (le manche passe dans le poing). Le Roi crapaud et le Yéti des cimes sont maintenant les boss du marais et des montagnes, en plus gros, et ils apparaissent sur l'écran d'accueil. Tours des défis : chaque tour a sa propre scène, avec le tuteur et le héros à entraîner debout à côté. À l'accueil des défis, de grands boutons « Entraîner la Recrue », « Entraîner la Novice »… Chaque étage se présente en une phrase avec une image. Les premiers étages demandent plus de bonnes réponses (6, puis 5, puis 4), et une même question ne revient plus deux fois. Nouvelles questions de fioles plus difficiles (trouver 3/4 quand il y a aussi 3/5). Un étage réussi montre le héros en grand dans la lumière, avec ce qui a changé (PV, blocage ou effets élémentaires, classe) et ce qu'on a gagné. Le vestiaire montre le niveau de chaque héros. Corrections : le bas des tours n'est plus caché par le décor, et le héros range ses armes quand il lève les bras de joie.

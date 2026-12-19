@@ -595,6 +595,19 @@
   .plateau.victoire .gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: clamp(16px, 1.5vw, 22px); }
   .carte-heros .portrait { position: relative; }
   .niveau-heros { position: absolute; left: 6px; top: 6px; z-index: 1; padding: 2px 9px; border-radius: 99px; background: #141623e0; border: 1px solid var(--or); color: var(--or); font-weight: 900; font-size: .8rem; }
+
+  /* 0.44.0 : pouvoirs de classe en combat */
+  .pouvoirs-heros { position: absolute; left: 2%; top: calc(3% + 4.9em); display: flex; gap: 6px; z-index: 4; font-size: clamp(10px, 1.6vw, 15px); }
+  .scene.vestiaire .pouvoirs-heros, .scene:not(.q-visible) .pouvoirs-heros:empty { display: none; }
+  .btn-pouvoir { display: inline-flex; align-items: center; gap: .35em; padding: .3em .7em; border-radius: 99px; background: #2a1f48e6; border: 2px solid #b58cff; color: #fff; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 0 12px #b58cff66; }
+  .btn-pouvoir .ic { font-size: 1.3em; } .btn-pouvoir kbd { font: inherit; font-size: .75em; padding: 0 .4em; border-radius: 5px; background: #ffffff22; }
+  .btn-pouvoir:hover:not(:disabled) { background: #3a2a68; } .btn-pouvoir:disabled { opacity: .4; box-shadow: none; cursor: default; }
+  .arret-temps { display: none; position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font-size: clamp(22px, 4vw, 48px); font-weight: 900; color: #cfeaff; text-shadow: 0 0 14px #3a8aff, 0 3px 0 #0a2a5a; z-index: 6; }
+  .scene.temps-arrete .arret-temps { display: block; }
+  .scene.temps-arrete::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; background: radial-gradient(ellipse at center, #9fd8ff10 30%, #3a7aff55 100%); box-shadow: inset 0 0 60px #7ac8ffaa; }
+
+  .pouvoirs-carte { color: #d8c2ff; font-size: .78rem; font-weight: 800; line-height: 1.25; }
+  .pouvoir-suivant { font-size: .84rem; color: var(--doux); margin: -2px 0 6px; text-align: center; }
 </style>
 </head>
 <body>
@@ -613,6 +626,8 @@
         <div class="pv"><i id="pvH"></i></div>
         <div class="petit" id="combo">&nbsp;</div>
       </div>
+      <div class="pouvoirs-heros" id="pouvoirsHeros"></div>
+      <div class="arret-temps" id="arretTemps"></div>
       <div class="bloc d">
         <div class="nom"><span><span id="nomMonstre">Squelette</span> <span class="niv-monstre" id="nivMonstre" hidden></span></span><span id="txtPvM"></span></div>
         <div class="pv"><i id="pvM"></i></div>
@@ -2539,6 +2554,91 @@ const SORTS = {
 // Glace : le monstre est figé dans la glace (son chrono s'arrête); Feu : il brûle (ses PV baissent peu à peu); Foudre : tous les monstres sont frappés.
 const EFFETS_EL = { glace: { duree: 2.5 }, feu: { part: .6, duree: 4 }, foudre: { part: .4 } };
 let fioleUtilisee = false;
+// ---------- Pouvoirs de classe (0.44.0) : rang 2 et rang 3 de la tour des défis ----------
+// chevalier : Bouclier de lumière (le 1er coup de chaque combat est bloqué), Ange gardien (une fois par aventure, se relève à 50 % des PV)
+// magicienne : Chouette (une fois par région, rapetisse une équipe de monstres, pas les boss), Arrêt du temps (une fois par combat, 5 s)
+const POUVOIRS_CLASSE = { Knight: [null, null, 'bouclier', 'ange'], Mage: [null, null, 'chouette', 'arret'] };
+const pouvoir = nom => (POUVOIRS_CLASSE[choix.heros] || []).slice(0, rangHeros(choix.heros) + 1).includes(nom);
+let bouclierDispo = true, angeClasseUtilise = false, chouetteRegion = null, arretUtilise = false, tempsArreteJusqua = 0, chouette = null;
+const MINI_DEGATS = .35, DUREE_ARRET = 5;
+const tempsArrete = () => maintenant < tempsArreteJusqua;
+const peutRapetisser = () => mode === 'aventure' && enCours && phase === 'combat' && !fini && pouvoir('chouette') && chouetteRegion !== regionId && !combatDeBoss() && vivants().some(a => !a.mini);
+const peutArreter = () => mode === 'aventure' && enCours && phase === 'combat' && !fini && pouvoir('arret') && !arretUtilise;
+function majPouvoirs() { // boutons des pouvoirs dans la scène (combat)
+  const box = $('pouvoirsHeros'); if (!box) return;
+  const l = [];
+  if (pouvoir('chouette')) l.push(['chouette', '🦉', 'Rapetisser', 'C', peutRapetisser(), chouetteRegion === regionId ? 'déjà utilisée dans cette région' : combatDeBoss() ? 'pas sur un boss' : '']);
+  if (pouvoir('arret')) l.push(['arret', '⏳', 'Arrêt du temps', 'T', peutArreter(), arretUtilise ? 'déjà utilisé dans ce combat' : '']);
+  const cle = JSON.stringify(l); if (box.dataset.cle === cle) return; box.dataset.cle = cle;
+  box.innerHTML = '';
+  for (const [id, ic, nom, touche, ok, pourquoi] of l) {
+    const b = document.createElement('button'); b.className = 'btn-pouvoir'; b.disabled = !ok;
+    b.innerHTML = '<span class="ic">' + ic + '</span><span class="n"></span><kbd>' + touche + '</kbd>'; b.querySelector('.n').textContent = nom;
+    b.title = nom + (pourquoi ? ' (' + pourquoi + ')' : '') + ' — touche ' + touche;
+    b.onclick = e => { e.currentTarget.blur(); id === 'chouette' ? rapetisser() : arreterTemps(); };
+    box.appendChild(b);
+  }
+}
+function construireChouette() { // petite chouette lilas (formes simples)
+  const g = new THREE.Group(), m = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .7 }, o));
+  const brun = m(0x8a6a9a), clair = m(0xe8d8f0), orange = m(0xffa030), noir = m(0x1a1420), blanc = m(0xffffff, { emissive: 0xffffff, emissiveIntensity: .2 });
+  const corps = new THREE.Mesh(new THREE.SphereGeometry(.17, 16, 12), brun); corps.scale.set(1, 1.15, .95); g.add(corps);
+  const ventre = new THREE.Mesh(new THREE.SphereGeometry(.12, 14, 10), clair); ventre.position.set(0, -.03, .09); ventre.scale.set(1, 1.1, .6); g.add(ventre);
+  for (const s of [-1, 1]) {
+    const oeil = new THREE.Mesh(new THREE.SphereGeometry(.055, 12, 10), blanc); oeil.position.set(s * .06, .08, .14); g.add(oeil);
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(.03, 10, 8), noir); pup.position.set(s * .06, .08, .185); g.add(pup);
+    const touffe = new THREE.Mesh(new THREE.ConeGeometry(.035, .1, 8), brun); touffe.position.set(s * .1, .2, 0); touffe.rotation.z = -s * .4; g.add(touffe);
+    const aile = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 10), brun); aile.scale.set(.35, 1, .8); aile.position.set(s * .17, -.01, -.01); g.add(aile); g.userData['aile' + s] = aile;
+  }
+  const bec = new THREE.Mesh(new THREE.ConeGeometry(.025, .06, 8), orange); bec.rotation.x = Math.PI / 2 + .4; bec.position.set(0, .03, .18); g.add(bec);
+  g.rotation.y = Math.PI / 2; g.scale.setScalar(1.45); // regarde les monstres
+  return { g, vole: false };
+}
+function animerPouvoirs(dt) {
+  const veut = mode === 'aventure' && enCours && heros && heros.racine.visible && pouvoir('chouette');
+  if (veut && !chouette) { chouette = construireChouette(); scene.add(chouette.g); }
+  if (chouette) {
+    chouette.g.visible = !!veut;
+    if (veut && !chouette.vole) {
+      const h = heros.racine.position, b = Math.sin(maintenant * 2.4) * .08;
+      chouette.g.position.set(h.x - .35, 2.05 + b, h.z - .45);
+    }
+    const f = Math.sin(maintenant * (chouette.vole ? 22 : 9)) * .5;
+    chouette.g.userData['aile-1'].rotation.z = f; chouette.g.userData.aile1.rotation.z = -f;
+  }
+  if (zone.classList.contains('temps-arrete') && !tempsArrete()) finArretTemps();
+  if (tempsArrete()) $('arretTemps').textContent = '⏳ ' + Math.ceil(tempsArreteJusqua - maintenant);
+  if (mode === 'aventure') majPouvoirs();
+}
+async function rapetisser() {
+  if (!peutRapetisser()) { son('erreur'); return; }
+  chouetteRegion = regionId; majPouvoirs();
+  const cibles = vivants(), o = chouette.g, p0 = o.position.clone(), centre = new THREE.Vector3();
+  for (const ac of cibles) centre.add(ac.racine.position); centre.divideScalar(cibles.length).add(new THREE.Vector3(0, 2.6, 0));
+  son('enchante'); chouette.vole = true;
+  await tween(.55, p => o.position.lerpVectors(p0, centre, lisse(p)));
+  for (const ac of cibles) {
+    ac.mini = true; const e0 = ac.racine.scale.x;
+    etincelles(torse(ac), [0xd8b0ff, 0xffffff, 0xb070ff], 30, 3); etoile(torse(ac), 2, 0xe0c0ff);
+    tween(.5, p => ac.racine.scale.setScalar(e0 * (1 - .45 * lisse(p))));
+    if (ac.aura) tween(.5, p => ac.aura.scale.setScalar(1 - .45 * lisse(p)));
+  }
+  texte(centre.clone(), 'Rapetissés!', '#d8b0ff', true); son('bulle');
+  await pause(.35);
+  const p1 = o.position.clone(); await tween(.55, p => o.position.lerpVectors(p1, heros.racine.position.clone().add(new THREE.Vector3(-.35, 2.05, -.45)), lisse(p)));
+  chouette.vole = false;
+}
+function arreterTemps() {
+  if (!peutArreter()) { son('erreur'); return; }
+  arretUtilise = true; tempsArreteJusqua = maintenant + DUREE_ARRET; majPouvoirs();
+  for (const ac of vivants()) if (!ac.occupe) ac.mixer.timeScale = 0;
+  zone.classList.add('temps-arrete'); son('glaceLance'); flashEcran(.15);
+  texte(torse(heros).add(new THREE.Vector3(0, .9, 0)), 'Arrêt du temps!', '#9fd8ff', true);
+}
+function finArretTemps() {
+  zone.classList.remove('temps-arrete'); tempsArreteJusqua = 0;
+  for (const ac of groupe) if (ac.mixer) ac.mixer.timeScale = 1;
+}
 function fioleSiBesoin(s) { // fiole de soin : une fois par combat, quand les PV tombent sous 35 % (elle peut même sauver le héros)
   if (!s.fiole || fioleUtilisee || pvH > s.pvMax * .35) return;
   fioleUtilisee = true; const soin = Math.round(s.pvMax * s.fiole); pvH = Math.min(s.pvMax, Math.max(0, pvH) + soin);
@@ -2833,8 +2933,10 @@ async function attaqueMonstre(mo) {
   journal.push('monstre attaque');
   mo.occupe = true;
   const m = mo.m, s = stats(), P = mo.P, parti = () => !mo.vivant || !enCours || fini;
-  const esquive = Math.random() < s.esquive, bloque = !esquive && Math.random() < s.bloc;
-  const deg = Math.round(m.degats * (1 - s.armure) * (.9 + Math.random() * .2));
+  const esquive = Math.random() < s.esquive;
+  let bloque = !esquive && Math.random() < s.bloc, lumiere = false;
+  if (!esquive && bouclierDispo && pouvoir('bouclier')) { bouclierDispo = false; bloque = lumiere = true; } // Bouclier de lumière : le 1er coup du combat
+  const deg = Math.round(m.degats * (mo.mini ? MINI_DEGATS : 1) * (1 - s.armure) * (.9 + Math.random() * .2));
   const reagir = nom => { if (!herosAttaque) jouer(heros, nom, { une: true, fondu: .05, vitesse: 1.3 }).then(() => { if (pvH > 0 && !herosAttaque && !fini) jouer(heros, poseRepos(heros)); }); };
   const impact = () => {
     if (parti()) return;
@@ -2846,7 +2948,8 @@ async function attaqueMonstre(mo) {
     }
     if (bloque) {
       son('bloque'); reagir('Block');
-      texte(haut, 'BLOQUÉ!', '#9fd3ff'); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0x9fd3ff], 14);
+      if (lumiere) { texte(haut, 'Bouclier de lumière!', '#ffe680', true); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0xffe680, 0xffd84a], 36, 3.5); eclairLumineux(p, 0xfff0a0, 25, 5, .5); etoile(p.clone().add(new THREE.Vector3(.5, 0, 0)), 2.5, 0xfff2c0); }
+      else { texte(haut, 'BLOQUÉ!', '#9fd3ff'); etincelles(p.clone().add(new THREE.Vector3(.4, 0, 0)), [0xffffff, 0x9fd3ff], 14); }
       if (s.riposte) { blesserMonstre(mo, s.riposte); majBarres(); toucher(mo, 0xffffff); texte(torse(mo).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
       return;
     }
@@ -2890,12 +2993,14 @@ async function attaqueMonstre(mo) {
   if (!mo.vivant || !groupe.includes(mo)) return;
   if (!fini) jouer(mo, poseRepos(mo), { fondu: .15 });
   if (pvH <= 0 && !fini && enCours) {
-    const ange = bonusActifs.find(b => b.ange && !b.utilise);
-    if (!ange) { herosAttaque = false; await defaite(); return; }
-    ange.utilise = true; pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
+    const ange = bonusActifs.find(b => b.ange && !b.utilise), angeClasse = !ange && pouvoir('ange') && !angeClasseUtilise;
+    if (!ange && !angeClasse) { herosAttaque = false; await defaite(); return; }
+    if (ange) ange.utilise = true; else angeClasseUtilise = true; // l'ange gardien du Paladin : une fois par aventure
+    pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
     const p = torse(heros); eclairLumineux(p, 0xfff6d0, 40, 8, 1); flashEcran(.25);
     for (let i = 0; i < 30; i++) flamme(p.clone().add(aleaDir(.6)), { v: new THREE.Vector3(0, 2, 0).add(aleaDir(.5)), taille: .3, vie: 1, couleurs: [0xffffff, 0xfff3b0, 0xffd060], monte: .5 });
-    texte(p.clone().add(new THREE.Vector3(0, .8, 0)), 'Ange gardien!', '#fff3b0', true); son('ange');
+    texte(p.clone().add(new THREE.Vector3(0, .8, 0)), angeClasse ? 'Ange gardien du Paladin!' : 'Ange gardien!', '#fff3b0', true); son('ange');
+    if (angeClasse) { onde(heros.racine.position, 0xfff3b0); for (let i = 0; i < 40; i++) flamme(p.clone().add(new THREE.Vector3((Math.random() - .5) * 1.4, 2 + Math.random() * 1.5, (Math.random() - .5) * 1.2)), { v: new THREE.Vector3(0, -1.2, 0), monte: -5, taille: .14, vie: 1.4, couleurs: [0xffffff, 0xfff3b0, 0xffd060] }); }
   }
   verifierVictoire();
 }
@@ -3334,7 +3439,8 @@ function montrerMessage(html, boutons) {
 function cacherMessage() { $('message').style.display = 'none'; }
 function lancerCombat({ arrivee = 0 } = {}) {
   cacherMessage();
-  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; serie = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
+  if (tempsArrete() || zone.classList.contains('temps-arrete')) finArretTemps();
+  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; bouclierDispo = true; arretUtilise = false; serie = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
   if (arrivee) { // ils attendent plus loin : la marche les amène à leur place
     fini = true; phase = 'marche';
     for (const ac of groupe) { ac.racine.position.x += arrivee; if (ac.aura) ac.aura.position.x += arrivee; }
@@ -3357,7 +3463,7 @@ async function arriveeBoss() { // le boss tombe du ciel
 }
 async function nouvelleAventure() {
   if (pvH <= 0 || !enCours) installerHeros();
-  bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs();
+  bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null;
   enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
@@ -3549,6 +3655,8 @@ addEventListener('keydown', e => {
     const principal = $('message').style.display === 'block' && $('message').querySelector('button.principal');
     if (principal) { e.preventDefault(); principal.click(); return; }
   }
+  if (mode === 'aventure' && !e.repeat && (e.key === 'c' || e.key === 'C') && pouvoir('chouette')) { e.preventDefault(); rapetisser(); return; }
+  if (mode === 'aventure' && !e.repeat && (e.key === 't' || e.key === 'T') && pouvoir('arret')) { e.preventDefault(); arreterTemps(); return; }
   if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === 'Backspace') touche('⌫');
 });
 
@@ -3572,6 +3680,8 @@ function afficherVestiaire() {
     bt.querySelector('b').textContent = nomClasse(id);
     bt.querySelector('.apt').textContent = '✦ ' + c.effet;
     bt.querySelector('.bonus-defis').textContent = texteBonusDefis(id);
+    const pv = TUTEURS[id] ? TUTEURS[id].pouvoirs.slice(1, rangHeros(id)) : [];
+    if (pv.length) { const l = document.createElement('span'); l.className = 'pouvoirs-carte'; l.textContent = pv.map(x => x[0] + ' ' + x[1]).join(' · '); l.title = pv.map(x => x[1] + ' : ' + x[2]).join('\n'); bt.insertBefore(l, bt.querySelector('.bonus-defis')); }
     bt.onclick = () => { if (choix.heros === id) return; choix.heros = id; paneVest = null; sauver(); installerHeros(); jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros))); afficherVestiaire(); };
     cls.appendChild(bt);
   }
@@ -4492,10 +4602,12 @@ const htmlRessource = (r, n) => '<span class="ressource">' + RESSOURCES[r].icone
 const TUTEURS = {
   Knight: { nom: 'Grognak', heros: 'chevalier', ton: 'Ton chevalier', icTour: '🏰', ressource: 'clou', effetDefi: 'de blocage', cle: 'bloc', couleur: '#ff9a4a', icone: '🔨', classe: '',
     theme: 'Bâtir et défendre le château : mesures, formes et grands calculs.', tour: 'La tour du château',
-    titres: [['un', 'Écuyer'], ['un', 'Chevalier aguerri'], ['un', 'Paladin légendaire']] },
+    titres: [['un', 'Écuyer'], ['un', 'Chevalier aguerri'], ['un', 'Paladin légendaire']],
+    pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau.'], ['🛡️', 'Bouclier de lumière', 'Le premier coup de chaque combat est toujours bloqué.'], ['👼', 'Ange gardien', 'Une fois par aventure, ton ange te relève avec la moitié de tes PV.']] },
   Mage: { nom: 'Mélusine', heros: 'magicienne', ton: 'Ta magicienne', icTour: '🔮', ressource: 'goutte', effetDefi: 'd’effets élémentaires', cle: 'elem', couleur: '#b58cff', icone: '🧪', classe: 'mage',
     theme: 'L’atelier des potions : fractions, nombres décimaux et partages.', tour: 'La tour des potions',
-    titres: [['une', 'Apprentie'], ['une', 'Enchanteresse'], ['une', 'Archimage']] },
+    titres: [['une', 'Apprentie'], ['une', 'Enchanteresse'], ['une', 'Archimage']],
+    pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau.'], ['🦉', 'Chouette', 'Une fois par région, ta chouette rapetisse une équipe de monstres (pas les boss) : ils font beaucoup moins de dégâts. Touche C.'], ['⏳', 'Arrêt du temps', 'Une fois par combat, les monstres s’arrêtent 5 secondes. Touche T.']] },
 };
 const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 10], ERREURS_PERMISES = 2;
 const butDefi = n => n <= 3 ? 6 : n <= 6 ? 5 : 4; // étages 1-3 : 6 bonnes réponses, 4-6 : 5, 7-10 : 4
@@ -4940,7 +5052,8 @@ function uiTour() {
     e.className = 'etiquette-rang droite' + (ok ? ' ok' : ''); e.dataset.n = p;
     e.innerHTML = '<span>♛</span><b></b><small></small>';
     e.querySelector('b').textContent = T.titres[i][1];
-    e.querySelector('small').textContent = ok ? 'atteint!' : 'à l’étage ' + p;
+    e.querySelector('small').textContent = (ok ? 'atteint! ' : 'étage ' + p + ' · ') + T.pouvoirs[i][0] + ' ' + T.pouvoirs[i][1];
+    e.title = T.pouvoirs[i][1] + ' : ' + T.pouvoirs[i][2];
     box.appendChild(e);
   });
 }
@@ -5062,6 +5175,7 @@ function pageTour(E) {
   rg.querySelector('b').textContent = nomClasse(id);
   if (prochainP) rg.querySelectorAll('b')[1].textContent = T.titres[r][1];
   E.appendChild(rg);
+  if (prochainP) { const pp = elt('div', 'pouvoir-suivant'); pp.textContent = T.pouvoirs[r][0] + ' ' + T.pouvoirs[r][1] + ' : ' + T.pouvoirs[r][2]; E.appendChild(pp); }
   // l'étage choisi : une phrase, une image, le but et les gains
   const ok = defiDebloque(id, D.n), fois = (etat.defis[id] || {})[D.n] || 0, carte = elt('div', 'carte-etage' + (ok ? '' : ' ferme'));
   carte.innerHTML = '<div class="num-etage">' + D.n + '</div><div><b></b><small></small></div>' + (fois ? '<div class="deja">⭐×' + fois + '</div>' : '');
@@ -5139,7 +5253,8 @@ async function lancerAscension(id, palier) {
   for (let k = 0; k < 5; k++) setTimeout(() => { if (vivant()) etincelles(h.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1.5 + Math.random() * 1.5, 0)), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 26, 3.5); }, 300 + k * 380);
   await pause(3.4); if (!vivant()) return;
   montrerMessage('<h2>🎉 Félicitations!</h2><p class="grand-msg">Tu es maintenant ' + art + ' <b>' + titre + '</b>!</p>' +
-    (palier === 0 ? '<p>Tu as débloqué la possibilité de porter des <b>anneaux</b> 💍 : achètes-en au magasin, puis équipe-les au vestiaire!</p>' : '<p>Continue à monter la tour!</p>'),
+    (palier === 0 ? '<p>Tu as débloqué la possibilité de porter des <b>anneaux</b> 💍 : achètes-en au magasin, puis équipe-les au vestiaire!</p>'
+      : '<p>Nouveau pouvoir : ' + T.pouvoirs[palier][0] + ' <b>' + T.pouvoirs[palier][1] + '</b>!<br>' + T.pouvoirs[palier][2] + '</p>'),
     [['Super!', () => {
       cine.arreter();
       if (heros && choix.heros === id) { installerHeros(); heros.racine.visible = mode === 'vestiaire' || mode === 'talents'; }
@@ -5283,6 +5398,7 @@ function pageVictoire(E) {
   const pc = x => Math.round(x * 100) + ' %', effet = s => id === 'Mage' ? s.elemChance : s.bloc;
   const lignes = [];
   if (g.rang0 !== g.rang1) lignes.push(['♛', 'Classe', g.rang0, g.rang1]);
+  for (const i of g.paliers) lignes.push([T.pouvoirs[i][0], 'Pouvoir', '', T.pouvoirs[i][1]]);
   if (g.s0.pvMax !== g.s1.pvMax) lignes.push(['❤️', 'PV', g.s0.pvMax, g.s1.pvMax]);
   if (effet(g.s0) !== effet(g.s1)) lignes.push([id === 'Mage' ? '✨' : '🛡️', id === 'Mage' ? 'Effets élém.' : 'Blocage', pc(effet(g.s0)), pc(effet(g.s1))]);
   if (lignes.length) {
@@ -5443,7 +5559,7 @@ function boucle() {
     let reste = Infinity, part = 0;   // le chrono montre la prochaine attaque, peu importe le monstre
     for (const ac of vivants()) {
       const d = Math.max(3, ac.m.delai + extra);
-      if (!ac.occupe && !ac.glace) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
+      if (!ac.occupe && !ac.glace && !tempsArrete()) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
       if (d - ac.t < reste) { reste = d - ac.t; part = Math.max(0, ac.t) / d; }
     }
     $('chrono').style.width = (Math.min(1, part) * 100) + '%';
@@ -5469,7 +5585,7 @@ function boucle() {
   }
   if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
   if (figurants.length) animerTableau(dt);
-  animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt); animerDefis(dt);
+  animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt); animerDefis(dt); animerPouvoirs(dt);
   if (mode === 'aventure' && monstre && !fini && niveauAv >= 3) for (const ac of vivants()) if (Math.random() < dt * niveauAv * 1.6 / groupe.length) {
     const c = NIV_COUL[niveauAv], p = ac.racine.position, r = .5 * ac.rayon;
     flamme(new THREE.Vector3(p.x + (Math.random() - .5) * 2 * r, .1 + Math.random() * .3, p.z + (Math.random() - .5) * r), { v: new THREE.Vector3(0, .8 + Math.random(), 0), taille: .12 + .01 * niveauAv, vie: .9, couleurs: [0xffffff, c, c], monte: .4 });
