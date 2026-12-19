@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.41.0
+
+Combat de maths : un deuxième nouveau monstre! Dans les montagnes enneigées, le Yéti des cimes, au long poil blanc, lance des boules de neige. Corrections : dans les combats contre plusieurs monstres, la ligne du dernier monstre vaincu affiche maintenant « vaincu » et une barre vide, au lieu de rester figée avec quelques PV. Et un monstre achevé par une riposte ou par des épines tombe tout de suite, avec sa barre de vie à jour.
+
 ## 0.40.0
 
 Combat de maths : un premier nouveau monstre! Dans le marais gluant, le Crapaud chevalier, avec sa couronne et sa cape, remplace la grenouille géante. Il recule quand on le frappe, s'écroule quand on le bat, et il lance de vraies boules de boue qui éclaboussent partout!

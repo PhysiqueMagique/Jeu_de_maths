@@ -1960,7 +1960,7 @@ function viserSuivant() {
 }
 function blesserMonstre(ac, n) { // dégâts des épines et des ripostes, sur le monstre qui a frappé
   if (!Number.isFinite(n)) return;
-  if (ac === monstre) { pvM -= n; return; }
+  if (ac === monstre) { pvM -= n; majBarres(); verifierVictoire(); return; } // brûlure, foudre, tourbillon, épines : la barre suit, et le monstre peut tomber
   ac.pv -= n; if (ac.pv <= 0 && ac.vivant) mortMembre(ac);
 }
 
@@ -2490,6 +2490,11 @@ function vague(a, b, { couleur = 0xdff3ff, taille = 1, duree = .14, gauche = fal
 function verifierVictoire() {
   if (fini || !enCours || pvM > 0) return;
   if (vivants().length > 1) { mortMembre(monstre); viserSuivant(); return; }
+  majBarres();
+  if (monstre && monstre.ligne) { // dernier monstre d'un groupe : sa ligne du panneau passe à « vaincu » (la boucle de combat ne la met plus à jour)
+    const l = monstre.ligne; l.querySelector('.pv > i').style.width = '0%'; l.querySelector('.n span').textContent = 'vaincu';
+    l.querySelector('.chrono > i').style.width = '0%'; l.classList.add('mort'); l.classList.remove('cible');
+  }
   victoire();
 }
 async function attaqueHeros(multCrit = 2) {
