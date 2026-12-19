@@ -19,7 +19,7 @@ Ouvrir `index.html` directement ne fonctionne pas, parce que le fureteur refuse 
 
 ## Comment ça se joue
 
-- **Vestiaire** (refait en 0.42.0) : grand héros entouré de ses cases d'équipement (tête, arme, dos, main gauche, et l'anneau après 3 défis). Un clic sur une case montre dans l'encadré les objets qu'on possède pour cette case. Les cartes des héros montrent une image du héros (rendue une fois avec son modèle 3D, `portraitHeros`), son aptitude et ses bonus de défis; les statistiques détaillées ne sont plus affichées.
+- **Vestiaire** (refait en 0.42.0) : grand héros entouré de ses cases d'équipement (tête, arme, dos, main gauche, et l'anneau au rang Écuyer / Apprentie). Un clic sur une case montre dans l'encadré les objets qu'on possède pour cette case. Les cartes des héros montrent une image du héros (rendue une fois avec son modèle 3D, `portraitHeros`), son aptitude et ses bonus de défis; les statistiques détaillées ne sont plus affichées.
 - **Magasin** (0.23.0) : Crapaudin, grenouille marchande (`q_Big_Frog`) derrière son comptoir; rayons (armes, boucliers et livres, chapeaux et casques, capes),
   l'objet choisi tourne sur le comptoir, une réplique amusante par objet (`PARLE`), achat en 2 clics (l'objet est aussitôt équipé). Pièces : cuivre, argent, or (100 pour 1).
 - **La sorcière Mélusine** (0.30.0, onglet « Sorcière ») : chaque monstre laisse l'ingrédient de sa région (`MATERIAUX`, `MATERIAU_REGION`; 1 ou 2, boss 3 à 5),
@@ -159,11 +159,18 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **Défis** (onglet « Défis ») : Grognak (chevalier : mesure, géométrie, grands calculs) et Mélusine (magicienne : fractions, décimaux, partages) attendent sur un terrain avec un tableau noir.
   `DEFIS_GROGNAK` et `DEFIS_MELUSINE` : 10 défis chacun; `gen(k)` fabrique la question n° k (plus difficile en avançant) avec son image SVG (grille, règle, rectangle, forme en L,
   fioles, droite numérique, objets à partager), sa réponse (`nombre`, `choix` ou `deux` nombres) et les étapes de l'explication.
-  Le défi N s'ouvre quand l'aventure de niveau N est battue (`etat.niveauDebloque > N`; battre le niveau 10 met `niveauDebloque` à 11).
-  Déroulement (`D.etape`) : liste → intro (« Montre-moi comment » ou « Je sais déjà! ») → questions → correction → fin. Réussite : 4 bonnes réponses avant la 3e erreur.
+  **Tours d'ascension** : chaque tuteur a sa tour de 10 étages (`construireTour`, `TOURS`; défi 1 en bas, défi 10 au sommet). Plaque de chaque étage : or et étoile (réussi), blanche et lumineuse (prochain), grise avec cadenas (fermé).
+  On clique un étage (boutons HTML posés sur les étages, `uiTour` / `placerUiTour`); les titres des rangs sont affichés à côté des étages 3, 6 et 10.
+  L'étage N s'ouvre quand l'aventure de niveau N est battue **et** que l'étage N − 1 est réussi (`defiDebloque`; battre le niveau 10 met `niveauDebloque` à 11).
+  Déroulement (`D.etape`) : accueil → tour → exemple (« Montre-moi comment ») ou questions → correction → fin. Réussite : 4 bonnes réponses avant la 3e erreur.
   Pas de chrono; pavé numérique à l'écran et clavier (chiffres, virgule, Entrée, Tab entre deux réponses, 1-4 pour les choix). Le tuteur est dans le coin, avec ses encouragements dans la bulle.
+- **Rangs** (`rangHeros`, `nomClasse`) : 3 étages → Écuyer / Apprentie, 6 → Chevalier aguerri / Enchanteresse, 10 → Paladin légendaire / Archimage (pouvoirs des rangs 2 et 3 à décider).
+  Tenues (`MODELES_RANG`) : `Chevalier2.json` et `Heroine2.json` (modèles Tripo de JF sans animations : les animations du héros de départ et de Mixamo ont été reciblées dessus avec `recibler.py`,
+  sources `chevalier.glb#walk`, `#hit_to_side`, `magicienne.glb#walk`, `#hit_to_body_01`, `#defeat_03`, et les FBX garde, coup d'épée, tir, victoire, mort). Les rangs 2 et 3 gardent la tenue 2 en attendant les leurs.
+  **Changement de classe** (`lancerAscension`) : le héros en grand devant les tuteurs, pluie de lumière et colonne dorée, éclair blanc, nouvelle tenue, titre « Tu deviens … », joie (victoire), puis le message de félicitations.
 - **Récompenses** (`gainDefi`) : 1re réussite 400 cuivre × `MULT_OR` et 120 XP × `MULT_XP` (du niveau N), 2 ressources; ensuite le quart, et 1 ressource.
-  Ressources (`etat.ressources`) : clou d'or (Grognak), goutte d'étoile (Mélusine). Chaque défi réussi (une fois) : +5 PV et +2 % de blocage (chevalier) ou d'effets élémentaires (magicienne), dans `stats()` par `bonusDefis`.
-  Après 3 défis : case **Anneau** (invisible sur le héros), améliorée par le tuteur (★1 à ★5, coût ★ + 1 ressources) : +5 PV et +1 % de l'effet du héros par ★.
-  Tenues (3, 6 et 10 défis) : notées dans la liste, les modèles arriveront plus tard; leurs pouvoirs (tenues 2 et 3) restent à décider.
-- Sauvegarde : `etat.defis` (`{ Knight: { n: nombre de réussites } }`), `etat.ressources`, `etat.anneaux`.
+  Ressources (`etat.ressources`, icônes dessinées `ICO_CLOU` doré et `ICO_GOUTTE`) : clou d'or (Grognak), goutte d'étoile (Mélusine). Chaque étage réussi (une fois) : +5 PV et +2 % de blocage (chevalier) ou d'effets élémentaires (magicienne), dans `stats()` par `bonusDefis`.
+- **Anneaux** (`ANNEAUX`) : case Anneau au rang 1 (invisible sur le héros). Six anneaux chez Crapaudin (rayon « Anneaux », prix en pièces + ressources, `res`, `htmlCout`, `assezPour`) :
+  vie (+25 PV), rempart (blocage +8 %), force (dégâts +8 %, `degatsPct`), éléments (+6 % d'effets élémentaires avec toutes les armes, `elemTout`), sagesse (XP +15 %), fortune (pièces +15 %).
+  Achat seulement quand un héros a la case Anneau. Modèles 3D faits dans le jeu (anneau doré et pierre de couleur).
+- Sauvegarde : `etat.defis` (`{ Knight: { n: nombre de réussites } }`), `etat.ressources`, et l'anneau porté dans `etat.equip[héros].anneau`.
