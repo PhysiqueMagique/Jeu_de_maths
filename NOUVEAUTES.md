@@ -5,7 +5,7 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 ## 0.44.0
 
-Combat de maths : les habits 3 et 4 donnent des pouvoirs! Le Chevalier aguerri a le Bouclier de lumière : le premier coup de chaque combat est toujours bloqué. Le Paladin légendaire a un Ange gardien : une fois par aventure, il le relève avec la moitié de ses PV. L'Enchanteresse a une chouette : une fois par région, elle rapetisse une équipe de monstres (pas les boss), qui font alors beaucoup moins de dégâts (bouton ou touche C). L'Archimage peut arrêter le temps : une fois par combat, les monstres s'arrêtent 5 secondes (bouton ou touche T). Les pouvoirs sont affichés dans le vestiaire, dans la tour et au changement de classe.
+Combat de maths : les habits 3 et 4 donnent des pouvoirs! Le Chevalier aguerri a le Bouclier de lumière : le premier coup de chaque combat est toujours bloqué. Le Paladin légendaire a un Ange gardien : une fois par aventure, il le relève avec la moitié de ses PV. L'Enchanteresse a une chouette : une fois par région, elle rapetisse une équipe de monstres (pas les boss), qui font alors beaucoup moins de dégâts (bouton ou touche C). L'Archimage peut arrêter le temps : une fois par combat, les monstres s'arrêtent 5 secondes (bouton ou touche T). Les pouvoirs sont affichés dans le vestiaire, dans la tour et au changement de classe. Correction : après une défaite, l'arme et le bouclier tombés par terre ne restent plus au sol quand on recommence une aventure.
 
 ## 0.43.0
 

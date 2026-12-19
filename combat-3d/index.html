@@ -2090,7 +2090,11 @@ function poseRepos(ac) {
 }
 function installerHeros() {
   const pos = heros ? heros.racine.position.clone() : new THREE.Vector3(), rot = heros ? heros.racine.rotation.y : 0;
-  if (heros) scene.remove(heros.racine);
+  if (heros) { // l'ancien héros part avec son équipement, même celui tombé par terre pendant une défaite (il restait au sol aux aventures suivantes)
+    for (const p of Object.values(heros.pieces)) if (p) p.removeFromParent();
+    scene.remove(heros.racine);
+  }
+  for (const o of scene.children.filter(o => o.userData.tombee)) o.removeFromParent(); // filet de sécurité
   heros = creerActeur(modeleHeros(choix.heros)); heros.P = P_HEROS;
   heros.racine.position.copy(pos); heros.racine.rotation.y = rot;
   habiller(); jouer(heros, poseRepos(heros), { fondu: 0 });
@@ -2100,7 +2104,7 @@ function lacherArmes(ac) {
   const Q = THREE.Quaternion, V = THREE.Vector3;
   ['droite', 'gauche'].forEach((k, i) => {
     const p = ac.pieces[k]; if (!p || !p.parent) return;
-    scene.attach(p); // garde sa position et son orientation dans le monde
+    scene.attach(p); p.userData.tombee = true; // garde sa position et son orientation dans le monde
     const p0 = p.position.clone(), q0 = p.quaternion.clone();
     const haut = new V(0, 1, 0).applyQuaternion(q0), plat = new V(haut.x, 0, haut.z);
     if (plat.lengthSq() < .01) plat.set(i ? 1 : -1, 0, .3);
@@ -2112,6 +2116,7 @@ function lacherArmes(ac) {
 }
 function habiller() {
   if (heros.armesTombees) heros.armesTombees = false;
+  for (const o of scene.children.filter(o => o.userData.tombee)) o.removeFromParent(); // armes restées par terre
   const ids = objetsPortes();
   Object.entries(EMPLACEMENTS).forEach(([k, e], i) => porter(heros, k, e.os, ids[i]));
 }
@@ -2997,6 +3002,7 @@ async function attaqueMonstre(mo) {
     if (!ange && !angeClasse) { herosAttaque = false; await defaite(); return; }
     if (ange) ange.utilise = true; else angeClasseUtilise = true; // l'ange gardien du Paladin : une fois par aventure
     pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
+    if (heros.armesTombees) habiller(); // l'arme revient dans la main
     const p = torse(heros); eclairLumineux(p, 0xfff6d0, 40, 8, 1); flashEcran(.25);
     for (let i = 0; i < 30; i++) flamme(p.clone().add(aleaDir(.6)), { v: new THREE.Vector3(0, 2, 0).add(aleaDir(.5)), taille: .3, vie: 1, couleurs: [0xffffff, 0xfff3b0, 0xffd060], monte: .5 });
     texte(p.clone().add(new THREE.Vector3(0, .8, 0)), angeClasse ? 'Ange gardien du Paladin!' : 'Ange gardien!', '#fff3b0', true); son('ange');
@@ -5665,7 +5671,7 @@ installerHeros();
 majPuceProfil();
 afficherVue('accueil');
 requestAnimationFrame(boucle);
-window.__jeu = { D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+window.__jeu = { armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
