@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.40.0
+
+Combat de maths : un premier nouveau monstre! Dans le marais gluant, le Crapaud chevalier, avec sa couronne et sa cape, remplace la grenouille géante. Il recule quand on le frappe, s'écroule quand on le bat, et il lance de vraies boules de boue qui éclaboussent partout!
+
 ## 0.39.0
 
 Combat de maths : le chevalier a lui aussi un nouveau visage! C'est maintenant un petit garçon peint à l'aquarelle, avec les mêmes animations que la magicienne : garde, coup d'épée, tir, coup reçu. Son casque, sa cape, son bouclier et tout son équipement lui vont. Quand il est vaincu, il tombe avec son épée et son bouclier. Et après chaque victoire, le chevalier comme la magicienne lèvent maintenant les bras pour célébrer!

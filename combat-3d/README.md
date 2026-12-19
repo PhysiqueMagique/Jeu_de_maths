@@ -143,3 +143,6 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - 0.39.0 : **le chevalier** est aussi un héros Tripo (`Chevalier.json`, un petit garçon), `MODELE_CLASSE = { Knight: 'Chevalier', Mage: 'Heroine' }`,
   code commun `preparerTripo(nom)` / `estTripo(ac)`, différences d'animations dans `ALIAS_TRIPO`. Victoire (`Cheer`) = Mixamo *Victory* pour les deux;
   défaite du chevalier = Mixamo *Sword And Shield Death*. Les modèles KayKit Knight et Mage restent chargés (taille de référence `H_HEROS`, garde-robe, Mélusine).
+- 0.40.0 : **premier monstre Tripo**, le Crapaud chevalier du marais (`Crapaud.json`). `MONSTRES_TRIPO` (taille × `H_HEROS`) : chargé avec sa région par `assurer`,
+  puis préparé par `preparerTripo`. Animations : repos et marche copiés du chevalier (`recibler.py` lit aussi un clip d'un GLB : `fichier.glb#clip`, via `glblire.py`),
+  Mixamo *Header Soccerball* (coup reçu) et *Dying* (chute), coup de patte = *Sword And Shield Slash*. `boue: true` : boule de boue (`lancerBoue`, `gouttesBoue`).
