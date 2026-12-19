@@ -5,6 +5,7 @@ import sys, json, struct, math
 import numpy as np
 sys.path.insert(0, '/home/claude/outils')
 from fbxlire import extraire
+from glblire import extraire_glb
 
 def q_mul(a, b):
     x1, y1, z1, w1 = a; x2, y2, z2, w2 = b
@@ -23,7 +24,7 @@ def lire_glb(path):
     return j, bytearray(bin_)
 
 def recibler(fbx, glb_json, nom_clip, garder_y=True, debut=0, fin=None, fps=30):
-    src = extraire(fbx)
+    src = extraire_glb(fbx) if '.glb#' in fbx else extraire(fbx)
     ms, hier, pistes = src['modeles'], src['hier'], src['pistes']
     # --- source : rotations locales de repos et animées
     def pre(m):

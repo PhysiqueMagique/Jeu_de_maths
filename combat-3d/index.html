@@ -994,7 +994,7 @@ const REGIONS = {
       M('Skeleton_Warrior', 'Squelette guerrier', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A' }), M('Skeleton_Mage', 'Squelette mage', 82, 12, 6.5, { droite: 'Skeleton_Staff', magie: true })],
     boss: [M('Skeleton_Warrior', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 0 })] },
   marais: { nom: 'Le marais gluant', theme: 'marais', desc: 'Gelées, grenouilles et orcs', enfants: ['champignons', 'jungle'],
-    monstres: [M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Big_Frog', 'Grenouille géante', 80, 11, 6), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
+    monstres: [M('Crapaud', 'Crapaud chevalier', 80, 11, 6), M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
     boss: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 110, 13, 7, { aura: 0x7aff5a })] },
   neige: { nom: 'Les montagnes enneigées', theme: 'neige', desc: 'Yétis et créatures des glaces', enfants: ['desert', 'volcan'],
     monstres: [M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Blob_Yeti', 'Petit yéti', 85, 11, 6.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
@@ -1588,6 +1588,8 @@ const peintActif = () => !!peint;
 // ils donnent la taille de référence (H_HEROS), toutes les pièces d'équipement (garde-robe) et Mélusine.
 const MODELE_CLASSE = { Knight: 'Chevalier', Mage: 'Heroine' };
 const MODELES_TRIPO = ['Heroine', 'Chevalier'];
+// Monstres Tripo (squelette Mixamo, profil « kaykit ») : chargés avec leur région, puis préparés comme les héros. hauteur : × H_HEROS.
+const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 } };
 const chargeur = new GLTFLoader();
 const modeles = {}, enCharge = {};
 const txtCharge = document.getElementById('chargement');
@@ -1609,7 +1611,7 @@ function chargerModele(n) {
     return (modeles[n] = g);
   })());
 }
-const assurer = liste => Promise.all(liste.map(chargerModele));
+const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
 const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'q_Blob_Mushnub', 'q_Big_Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
@@ -1636,6 +1638,9 @@ const ALIAS_HEROINE = {
 const ALIAS_TRIPO = {
   Heroine: {},
   Chevalier: { Hit_A: ['hit_to_side'], HitReact: ['hit_to_side'], HitRecieve: ['hit_to_side'], Block: ['hit_to_side'], Death_A: ['mort'] },
+  // monstres : repos de Tripo (bras baissés), coup de tête de Mixamo pour le coup reçu, chute « Dying »
+  Crapaud: { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Hit_A: ['touche', 0, 1.2], HitReact: ['touche', 0, 1.2], HitRecieve: ['touche', 0, 1.2],
+    Death_A: ['mourir'], Spellcast_Shoot: ['coup_epee', .2, 1.5] },
 };
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
 const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
@@ -1650,7 +1655,7 @@ const FENTES_HEROINE = { // os, position (unités de l'os), rotation, échelle d
 };
 function preparerTripo(nomModele) {
   const g = modeles[nomModele]; if (!g || g.pret) return; g.pret = true; g.tripo = true;
-  const sc = g.scene, b = new THREE.Box3().setFromObject(sc), ech = H_HEROS * .9 / (b.max.y - b.min.y);
+  const sc = g.scene, b = new THREE.Box3().setFromObject(sc), ech = H_HEROS * ((MONSTRES_TRIPO[nomModele] || {}).hauteur || .9) / (b.max.y - b.min.y);
   // largeur de la tête (cheveux compris), mesurée sur le maillage au-dessus de l'os de la tête, pour la taille des chapeaux
   const largeurTete = (() => {
     sc.updateMatrixWorld(true); const yTete = sc.getObjectByName('mixamorigHead').getWorldPosition(new THREE.Vector3()).y;
