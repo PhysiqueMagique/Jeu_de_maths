@@ -608,6 +608,10 @@
 
   .pouvoirs-carte { color: #d8c2ff; font-size: .78rem; font-weight: 800; line-height: 1.25; }
   .pouvoir-suivant { font-size: .84rem; color: var(--doux); margin: -2px 0 6px; text-align: center; }
+
+  .pouvoir-nouveau { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, var(--c, #f5c542) 28%, #23273d), #23273d); border: 2px solid var(--c, var(--or)); box-shadow: 0 0 18px color-mix(in srgb, var(--c, #f5c542) 35%, transparent); }
+  .pouvoir-nouveau .ic { font-size: 2.6rem; flex: none; } .pouvoir-nouveau small { display: block; color: var(--doux); text-transform: uppercase; letter-spacing: .06em; font-size: .72rem; font-weight: 800; }
+  .pouvoir-nouveau b { display: block; font-size: clamp(18px, 1.7vw, 26px); color: #fff; } .pouvoir-nouveau p { margin: 4px 0 0; color: #e8e4f4; font-size: clamp(14px, 1.25vw, 18px); line-height: 1.35; }
 </style>
 </head>
 <body>
@@ -627,7 +631,6 @@
         <div class="petit" id="combo">&nbsp;</div>
       </div>
       <div class="pouvoirs-heros" id="pouvoirsHeros"></div>
-      <div class="arret-temps" id="arretTemps"></div>
       <div class="bloc d">
         <div class="nom"><span><span id="nomMonstre">Squelette</span> <span class="niv-monstre" id="nivMonstre" hidden></span></span><span id="txtPvM"></span></div>
         <div class="pv"><i id="pvM"></i></div>
@@ -1286,7 +1289,14 @@ let niveauAv = 1;
 // 0.35.0 (jeu trop difficile pour les enfants) : délai d'attaque allongé et coups adoucis, surtout aux premiers niveaux
 const BONUS_DELAI = [2, 1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, 1];          // secondes ajoutées au délai des monstres, par niveau d'aventure
 const DOUCEUR_DEG = [.7, .72, .75, .78, .8, .82, .84, .86, .88, .9];       // multiplicateur des coups des monstres, par niveau d'aventure
+// 0.45.0 : du niveau 6 au niveau 10, les monstres attaquent plus souvent mais moins fort (même dégâts par seconde) :
+// avec les armes fortes, ils tombaient souvent sans avoir frappé une seule fois
+const VITESSE_MONSTRES = [1, 1, 1, 1, 1, .8, .75, .7, .67, .64];
 function statsMonstre(m, n, boss = false) {
+  const v = VITESSE_MONSTRES[niveauAv - 1] || 1, r = statsMonstreBase(m, n, boss);
+  return v === 1 ? r : { ...r, delai: r.delai * v, degats: Math.max(1, Math.round(r.degats * v)) };
+}
+function statsMonstreBase(m, n, boss = false) {
   const L = niveauAv - 1, f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L] * DOUCEUR_DEG[L], bd = BONUS_DELAI[L];
   const nom = m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : '');
   if (boss) return { ...m, nom, boss: true, echelle: 1.45 * (1 + .035 * L) * (m.grand || 1), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
@@ -1303,7 +1313,8 @@ function monstreDuCombat(n) {
 // ---------- Combats contre plusieurs monstres (0.35.0) ----------
 // Dans chaque région : le 2e combat est contre 2 monstres, le 4e contre 3. Ils sont plus petits, ont moins de PV
 // et frappent moins fort; chacun attaque moins souvent, à tour de rôle : au total, pas plus difficile qu'un seul monstre.
-const GROUPES = { 2: 2, 4: 3 };                       // n° du combat dans la région → nombre de monstres
+const GROUPES = { 2: 2, 4: 3 };
+const ECART_GROUPE = 1.5; // secondes entre le départ de la barre d'attaque de chaque monstre d'un groupe                       // n° du combat dans la région → nombre de monstres
 const PV_GROUPE = { 2: .45, 3: .3 }, DEG_GROUPE = { 2: .6, 3: .45 };
 const POS_GROUPE = { 2: [[2.5, .45], [3.95, -.5]], 3: [[2.2, .55], [3.45, -.6], [4.6, .35]] };
 // Certains boss (toujours les mêmes) viennent avec 2 larbins (champ larbins : indice dans la liste des monstres de la région)
@@ -2125,7 +2136,7 @@ function installerGroupe(liste) {
   retirerMonstre(); $('listeGroupe').innerHTML = '';
   groupe = liste.map((m, i) => {
     const ac = creerMonstre(m);
-    ac.m = m; ac.pv = m.pv; ac.vivant = true; ac.t = -i * Math.min(...liste.map(x => x.delai)) / liste.length; // à tour de rôle
+    ac.m = m; ac.pv = m.pv; ac.vivant = true; ac.t = -i * ECART_GROUPE; // 0.45.0 : presque en même temps (avant : à tour de rôle, trop facile)
     if (liste.length > 1) {
       const b = document.createElement('div'); b.className = 'mini-pv'; b.innerHTML = '<i></i>'; hud.appendChild(b); ac.barre = b;
       const l = document.createElement('div'); l.className = 'ligne-m';
@@ -2561,28 +2572,14 @@ const EFFETS_EL = { glace: { duree: 2.5 }, feu: { part: .6, duree: 4 }, foudre: 
 let fioleUtilisee = false;
 // ---------- Pouvoirs de classe (0.44.0) : rang 2 et rang 3 de la tour des défis ----------
 // chevalier : Bouclier de lumière (le 1er coup de chaque combat est bloqué), Ange gardien (une fois par aventure, se relève à 50 % des PV)
-// magicienne : Chouette (une fois par région, rapetisse une équipe de monstres, pas les boss), Arrêt du temps (une fois par combat, 5 s)
-const POUVOIRS_CLASSE = { Knight: [null, null, 'bouclier', 'ange'], Mage: [null, null, 'chouette', 'arret'] };
+// magicienne : Chouette (toute seule, dans un combat au hasard de chaque région : rapetisse l'équipe de monstres, pas les boss), Pluie d'étoiles (à chaque coup critique)
+const POUVOIRS_CLASSE = { Knight: [null, null, 'bouclier', 'ange'], Mage: [null, null, 'chouette', 'etoiles'] };
 const pouvoir = nom => (POUVOIRS_CLASSE[choix.heros] || []).slice(0, rangHeros(choix.heros) + 1).includes(nom);
-let bouclierDispo = true, angeClasseUtilise = false, chouetteRegion = null, arretUtilise = false, tempsArreteJusqua = 0, chouette = null;
-const MINI_DEGATS = .35, DUREE_ARRET = 5;
-const tempsArrete = () => maintenant < tempsArreteJusqua;
+let bouclierDispo = true, angeClasseUtilise = false, chouetteRegion = null, chouette = null, chouetteCible = 0, chouetteCibleRegion = null, tempsCombat = 0;
+const MINI_DEGATS = .35, ETOILES_DEGATS = .35, ETOILES_RECUL = .4;
 const peutRapetisser = () => mode === 'aventure' && enCours && phase === 'combat' && !fini && pouvoir('chouette') && chouetteRegion !== regionId && !combatDeBoss() && vivants().some(a => !a.mini);
-const peutArreter = () => mode === 'aventure' && enCours && phase === 'combat' && !fini && pouvoir('arret') && !arretUtilise;
-function majPouvoirs() { // boutons des pouvoirs dans la scène (combat)
-  const box = $('pouvoirsHeros'); if (!box) return;
-  const l = [];
-  if (pouvoir('chouette')) l.push(['chouette', '🦉', 'Rapetisser', 'C', peutRapetisser(), chouetteRegion === regionId ? 'déjà utilisée dans cette région' : combatDeBoss() ? 'pas sur un boss' : '']);
-  if (pouvoir('arret')) l.push(['arret', '⏳', 'Arrêt du temps', 'T', peutArreter(), arretUtilise ? 'déjà utilisé dans ce combat' : '']);
-  const cle = JSON.stringify(l); if (box.dataset.cle === cle) return; box.dataset.cle = cle;
-  box.innerHTML = '';
-  for (const [id, ic, nom, touche, ok, pourquoi] of l) {
-    const b = document.createElement('button'); b.className = 'btn-pouvoir'; b.disabled = !ok;
-    b.innerHTML = '<span class="ic">' + ic + '</span><span class="n"></span><kbd>' + touche + '</kbd>'; b.querySelector('.n').textContent = nom;
-    b.title = nom + (pourquoi ? ' (' + pourquoi + ')' : '') + ' — touche ' + touche;
-    b.onclick = e => { e.currentTarget.blur(); id === 'chouette' ? rapetisser() : arreterTemps(); };
-    box.appendChild(b);
-  }
+function majPouvoirs() { // les pouvoirs de la magicienne sont automatiques : plus de boutons (0.45.0)
+  const box = $('pouvoirsHeros'); if (box && box.innerHTML) box.innerHTML = '';
 }
 function construireChouette() { // petite chouette lilas (formes simples)
   const g = new THREE.Group(), m = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .7 }, o));
@@ -2611,12 +2608,16 @@ function animerPouvoirs(dt) {
     const f = Math.sin(maintenant * (chouette.vole ? 22 : 9)) * .5;
     chouette.g.userData['aile-1'].rotation.z = f; chouette.g.userData.aile1.rotation.z = -f;
   }
-  if (zone.classList.contains('temps-arrete') && !tempsArrete()) finArretTemps();
-  if (tempsArrete()) $('arretTemps').textContent = '⏳ ' + Math.ceil(tempsArreteJusqua - maintenant);
+  // la chouette agit toute seule, une fois par région, dans un combat choisi au hasard (pas le boss)
+  if (veut && phase === 'combat' && !fini) {
+    if (chouetteCibleRegion !== regionId) { chouetteCibleRegion = regionId; chouetteCible = 1 + Math.floor(Math.random() * (COMBATS_PAR_REGION - 1)); }
+    tempsCombat += dt;
+    if (kRegion === chouetteCible && tempsCombat > 1.2 && !chouette.vole && peutRapetisser()) rapetisser();
+  }
   if (mode === 'aventure') majPouvoirs();
 }
 async function rapetisser() {
-  if (!peutRapetisser()) { son('erreur'); return; }
+  if (!peutRapetisser()) return;
   chouetteRegion = regionId; majPouvoirs();
   const cibles = vivants(), o = chouette.g, p0 = o.position.clone(), centre = new THREE.Vector3();
   for (const ac of cibles) centre.add(ac.racine.position); centre.divideScalar(cibles.length).add(new THREE.Vector3(0, 2.6, 0));
@@ -2628,21 +2629,41 @@ async function rapetisser() {
     tween(.5, p => ac.racine.scale.setScalar(e0 * (1 - .45 * lisse(p))));
     if (ac.aura) tween(.5, p => ac.aura.scale.setScalar(1 - .45 * lisse(p)));
   }
-  texte(centre.clone(), 'Rapetissés!', '#d8b0ff', true); son('bulle');
+  texte(torse(cibles[0]).add(new THREE.Vector3(0, 1.1, 0)), 'Rapetissés!', '#d8b0ff', true); son('bulle');
   await pause(.35);
   const p1 = o.position.clone(); await tween(.55, p => o.position.lerpVectors(p1, heros.racine.position.clone().add(new THREE.Vector3(-.35, 2.05, -.45)), lisse(p)));
   chouette.vole = false;
 }
-function arreterTemps() {
-  if (!peutArreter()) { son('erreur'); return; }
-  arretUtilise = true; tempsArreteJusqua = maintenant + DUREE_ARRET; majPouvoirs();
-  for (const ac of vivants()) if (!ac.occupe) ac.mixer.timeScale = 0;
-  zone.classList.add('temps-arrete'); son('glaceLance'); flashEcran(.15);
-  texte(torse(heros).add(new THREE.Vector3(0, .9, 0)), 'Arrêt du temps!', '#9fd8ff', true);
-}
-function finArretTemps() {
-  zone.classList.remove('temps-arrete'); tempsArreteJusqua = 0;
-  for (const ac of groupe) if (ac.mixer) ac.mixer.timeScale = 1;
+// Pluie d'étoiles (Archimage) : à chaque coup critique, des étoiles filantes tombent sur tous les monstres,
+// les blessent et font reculer leur barre d'attaque
+async function pluieEtoiles(deg) {
+  const cibles = vivants(); if (!cibles.length) return;
+  const degE = Math.max(1, Math.round(deg * ETOILES_DEGATS));
+  texte(torse(heros).add(new THREE.Vector3(0, 1, 0)), 'Pluie d’étoiles!', '#fff2a0', true); son('lumiere');
+  const etoiles = [];
+  for (const ac of cibles) for (let k = 0; k < 3; k++) {
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(.24, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff2a0).multiplyScalar(3) })); st.scale.set(1, 1, .5);
+    const fin = torse(ac).add(new THREE.Vector3((Math.random() - .5) * .8, (Math.random() - .5) * .5, (Math.random() - .5) * .6));
+    const debut = fin.clone().add(new THREE.Vector3(-2.6 - Math.random() * 1.5, 6 + Math.random() * 2, -.5));
+    st.position.copy(debut); scene.add(st); etoiles.push({ st, debut, fin, retard: k * .12 + Math.random() * .1, ac });
+  }
+  await tween(.85, p => {
+    for (const e of etoiles) {
+      const q = Math.max(0, Math.min(1, (p * .85 - e.retard) / .55));
+      e.st.position.lerpVectors(e.debut, e.fin, q * q); e.st.rotation.z += .3; e.st.visible = q < 1;
+      if (q > 0 && q < 1) for (let t = 0; t < 2; t++) flamme(e.st.position.clone().add(aleaDir(.08)), { v: new THREE.Vector3(0, 0, 0), taille: .42, vie: .5, couleurs: [0xffffff, 0xffe680, 0x7ad8ff], monte: 0 });
+    }
+  });
+  for (const e of etoiles) scene.remove(e.st);
+  if (!enCours) return;
+  for (const ac of cibles) {
+    if (!ac.vivant) continue;
+    const p = torse(ac); etincelles(p, [0xffffff, 0xffe680, 0x7ad8ff], 22, 3); etoile(p, 2, 0xfff2c0);
+    const d = Math.max(2.2, ac.m.delai + stats().temps); ac.t = Math.max(-1, ac.t - d * ETOILES_RECUL); // la barre d'attaque recule
+    texte(p.clone().add(new THREE.Vector3(.3, .9, 0)), '★ ' + degE, '#fff2a0');
+    if (!fini) blesserMonstre(ac, degE);
+  }
+  majBarres(); son('foudreImpact');
 }
 function fioleSiBesoin(s) { // fiole de soin : une fois par combat, quand les PV tombent sous 35 % (elle peut même sauver le héros)
   if (!s.fiole || fioleUtilisee || pvH > s.pvMax * .35) return;
@@ -2854,6 +2875,7 @@ async function attaqueHeros(multCrit = 2) {
       for (let i = 0; i < 40; i++) flamme(p.clone(), { v: aleaDir(3 + Math.random() * 4), taille: .3, vie: .5, couleurs: [0xffffff, 0xff7ad8, 0x8a3aff], monte: .2 });
     }
     if (pvM > 0 && !mo.occupe) jouer(mo, mo.P.touche, { une: true, fondu: .05, vitesse: 1.4 }).then(() => { if (mo.vivant && !mo.occupe && !fini) jouer(mo, poseRepos(mo)); });
+    if (crit && pouvoir('etoiles')) pluieEtoiles(deg); // Archimage
     verifierVictoire();
   };
   const auRepos = anim => Promise.resolve(anim).then(() => { if (dernier() && !parti()) { herosAttaque = false; jouer(heros, poseRepos(heros), { fondu: .15 }); } });
@@ -3445,8 +3467,7 @@ function montrerMessage(html, boutons) {
 function cacherMessage() { $('message').style.display = 'none'; }
 function lancerCombat({ arrivee = 0 } = {}) {
   cacherMessage();
-  if (tempsArrete() || zone.classList.contains('temps-arrete')) finArretTemps();
-  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; bouclierDispo = true; arretUtilise = false; serie = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
+  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; bouclierDispo = true; tempsCombat = 0; serie = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
   if (arrivee) { // ils attendent plus loin : la marche les amène à leur place
     fini = true; phase = 'marche';
     for (const ac of groupe) { ac.racine.position.x += arrivee; if (ac.aura) ac.aura.position.x += arrivee; }
@@ -3469,7 +3490,7 @@ async function arriveeBoss() { // le boss tombe du ciel
 }
 async function nouvelleAventure() {
   if (pvH <= 0 || !enCours) installerHeros();
-  bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null;
+  bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
   enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
@@ -3661,8 +3682,6 @@ addEventListener('keydown', e => {
     const principal = $('message').style.display === 'block' && $('message').querySelector('button.principal');
     if (principal) { e.preventDefault(); principal.click(); return; }
   }
-  if (mode === 'aventure' && !e.repeat && (e.key === 'c' || e.key === 'C') && pouvoir('chouette')) { e.preventDefault(); rapetisser(); return; }
-  if (mode === 'aventure' && !e.repeat && (e.key === 't' || e.key === 'T') && pouvoir('arret')) { e.preventDefault(); arreterTemps(); return; }
   if (/^[0-9]$/.test(e.key)) touche(e.key); else if (e.key === 'Backspace') touche('⌫');
 });
 
@@ -4609,11 +4628,11 @@ const TUTEURS = {
   Knight: { nom: 'Grognak', heros: 'chevalier', ton: 'Ton chevalier', icTour: '🏰', ressource: 'clou', effetDefi: 'de blocage', cle: 'bloc', couleur: '#ff9a4a', icone: '🔨', classe: '',
     theme: 'Bâtir et défendre le château : mesures, formes et grands calculs.', tour: 'La tour du château',
     titres: [['un', 'Écuyer'], ['un', 'Chevalier aguerri'], ['un', 'Paladin légendaire']],
-    pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau.'], ['🛡️', 'Bouclier de lumière', 'Le premier coup de chaque combat est toujours bloqué.'], ['👼', 'Ange gardien', 'Une fois par aventure, ton ange te relève avec la moitié de tes PV.']] },
+    pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau : achètes-en au magasin, puis équipe-le au vestiaire.'], ['🛡️', 'Bouclier de lumière', 'Le premier coup de chaque combat est toujours bloqué.'], ['👼', 'Ange gardien', 'Une fois par aventure, ton ange te relève avec la moitié de tes PV.']] },
   Mage: { nom: 'Mélusine', heros: 'magicienne', ton: 'Ta magicienne', icTour: '🔮', ressource: 'goutte', effetDefi: 'd’effets élémentaires', cle: 'elem', couleur: '#b58cff', icone: '🧪', classe: 'mage',
     theme: 'L’atelier des potions : fractions, nombres décimaux et partages.', tour: 'La tour des potions',
     titres: [['une', 'Apprentie'], ['une', 'Enchanteresse'], ['une', 'Archimage']],
-    pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau.'], ['🦉', 'Chouette', 'Une fois par région, ta chouette rapetisse une équipe de monstres (pas les boss) : ils font beaucoup moins de dégâts. Touche C.'], ['⏳', 'Arrêt du temps', 'Une fois par combat, les monstres s’arrêtent 5 secondes. Touche T.']] },
+    pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau : achètes-en au magasin, puis équipe-le au vestiaire.'], ['🦉', 'Chouette', 'Dans chaque région, ta chouette rapetisse toute seule une équipe de monstres (pas les boss) : ils font beaucoup moins de dégâts.'], ['🌠', 'Pluie d’étoiles', 'À chaque coup critique, des étoiles filantes frappent tous les monstres et font reculer leur barre d’attaque.']] },
 };
 const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 10], ERREURS_PERMISES = 2;
 const butDefi = n => n <= 3 ? 6 : n <= 6 ? 5 : 4; // étages 1-3 : 6 bonnes réponses, 4-6 : 5, 7-10 : 4
@@ -5404,13 +5423,17 @@ function pageVictoire(E) {
   const pc = x => Math.round(x * 100) + ' %', effet = s => id === 'Mage' ? s.elemChance : s.bloc;
   const lignes = [];
   if (g.rang0 !== g.rang1) lignes.push(['♛', 'Classe', g.rang0, g.rang1]);
-  for (const i of g.paliers) lignes.push([T.pouvoirs[i][0], 'Pouvoir', '', T.pouvoirs[i][1]]);
   if (g.s0.pvMax !== g.s1.pvMax) lignes.push(['❤️', 'PV', g.s0.pvMax, g.s1.pvMax]);
   if (effet(g.s0) !== effet(g.s1)) lignes.push([id === 'Mage' ? '✨' : '🛡️', id === 'Mage' ? 'Effets élém.' : 'Blocage', pc(effet(g.s0)), pc(effet(g.s1))]);
   if (lignes.length) {
     const t = elt('div', 'ameliorations');
     for (const [ic, nom, a, b] of lignes) { const r = elt('div', 'amelio-ligne', '<span class="ic">' + ic + '</span><span class="nom"></span><span class="avant"></span><span class="fl">➜</span><span class="apres"></span>'); r.querySelector('.nom').textContent = nom; r.querySelector('.avant').textContent = a; r.querySelector('.apres').textContent = b; t.appendChild(r); }
     P.appendChild(t);
+  }
+  for (const i of g.paliers) { // la nouvelle habileté, expliquée
+    const b = elt('div', 'pouvoir-nouveau', '<span class="ic"></span><div><small>Nouvelle habileté</small><b></b><p></p></div>');
+    b.querySelector('.ic').textContent = T.pouvoirs[i][0]; b.querySelector('b').textContent = T.pouvoirs[i][1]; b.querySelector('p').textContent = T.pouvoirs[i][2];
+    P.appendChild(b);
   }
   P.appendChild(elt('div', 'gains', '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain xp">✦ +' + g.xp + ' XP</span>' + htmlRessource(T.ressource, '+' + g.res)));
   const bt = elt('div', 'boutons-defi');
@@ -5564,15 +5587,15 @@ function boucle() {
     const extra = stats().temps + (q.extreme ? EXTREME[niveauCalcul()].temps : 0);
     let reste = Infinity, part = 0;   // le chrono montre la prochaine attaque, peu importe le monstre
     for (const ac of vivants()) {
-      const d = Math.max(3, ac.m.delai + extra);
-      if (!ac.occupe && !ac.glace && !tempsArrete()) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
+      const d = Math.max(2.2, ac.m.delai + extra);
+      if (!ac.occupe && !ac.glace) { ac.t += dt; if (ac.t >= d) { ac.t = 0; attaqueMonstre(ac); } }
       if (d - ac.t < reste) { reste = d - ac.t; part = Math.max(0, ac.t) / d; }
     }
     $('chrono').style.width = (Math.min(1, part) * 100) + '%';
     $('sec').textContent = Math.max(0, Math.ceil(reste));
     if (groupe.length > 1) for (const ac of groupe) {
       if (!ac.ligne) continue;
-      const d = Math.max(3, ac.m.delai + extra), pv = Math.max(0, ac === monstre ? pvM : ac.pv), l = ac.ligne;
+      const d = Math.max(2.2, ac.m.delai + extra), pv = Math.max(0, ac === monstre ? pvM : ac.pv), l = ac.ligne;
       l.querySelector('.pv > i').style.width = (pv / ac.m.pv * 100) + '%';
       l.querySelector('.n span').textContent = ac.vivant ? Math.round(pv) + ' PV · ' + Math.max(0, Math.ceil(d - ac.t)) + ' s' : 'vaincu';
       l.querySelector('.chrono > i').style.width = (ac.vivant ? Math.min(1, Math.max(0, ac.t) / d) * 100 : 0) + '%';
@@ -5671,7 +5694,7 @@ installerHeros();
 majPuceProfil();
 afficherVue('accueil');
 requestAnimationFrame(boucle);
-window.__jeu = { armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+window.__jeu = { chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);

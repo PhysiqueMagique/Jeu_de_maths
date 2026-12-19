@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.45.0
+
+Combat de maths : la chouette de l'Enchanteresse agit maintenant toute seule, dans un combat au hasard de chaque région (pas contre les boss). Nouveau pouvoir pour l'Archimage : à chaque coup critique, une pluie d'étoiles filantes frappe tous les monstres et fait reculer leur barre d'attaque. Quand on change de classe, l'écran de l'étage réussi montre les statistiques qui montent et explique la nouvelle habileté. Équilibre : à partir du niveau 6, les monstres attaquent plus souvent mais moins fort (mêmes dégâts au total), pour qu'ils aient le temps de frapper. Dans les combats contre un groupe, les barres d'attaque des monstres démarrent presque en même temps (1,5 seconde d'écart), au lieu de chacun son tour.
+
 ## 0.44.0
 
 Combat de maths : les habits 3 et 4 donnent des pouvoirs! Le Chevalier aguerri a le Bouclier de lumière : le premier coup de chaque combat est toujours bloqué. Le Paladin légendaire a un Ange gardien : une fois par aventure, il le relève avec la moitié de ses PV. L'Enchanteresse a une chouette : une fois par région, elle rapetisse une équipe de monstres (pas les boss), qui font alors beaucoup moins de dégâts (bouton ou touche C). L'Archimage peut arrêter le temps : une fois par combat, les monstres s'arrêtent 5 secondes (bouton ou touche T). Les pouvoirs sont affichés dans le vestiaire, dans la tour et au changement de classe. Correction : après une défaite, l'arme et le bouclier tombés par terre ne restent plus au sol quand on recommence une aventure.

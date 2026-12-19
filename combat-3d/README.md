@@ -195,3 +195,11 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **Chouette** (Enchanteresse) : petite chouette faite de formes simples près du héros (`construireChouette`, `animerPouvoirs`); `rapetisser()` (bouton ou C) une fois par région (`chouetteRegion`), pas sur un boss :
   les monstres du combat rapetissent (−45 %) et font 35 % de leurs dégâts (`MINI_DEGATS`).
 - **Arrêt du temps** (Archimage) : `arreterTemps()` (bouton ou T) une fois par combat; les minuteries et les animations des monstres s'arrêtent 5 s (`DUREE_ARRET`), image bleutée et compte à rebours.
+
+## 0.45.0
+
+- **Chouette automatique** : `chouetteCible` (combat 1 à 4 de la région, au hasard, tiré en entrant dans la région); `rapetisser()` part toute seule 1,2 s après le début de ce combat. Plus de boutons ni de touches pour les pouvoirs.
+- **Pluie d'étoiles** (Archimage, remplace l'arrêt du temps) : `pluieEtoiles(deg)` à chaque coup critique; 3 étoiles filantes par monstre, 35 % des dégâts du coup (`ETOILES_DEGATS`) à chaque monstre et barre d'attaque reculée de 40 % de son délai (`ETOILES_RECUL`).
+- **Changement de classe** : la page de victoire montre la nouvelle habileté (icône, nom, explication) sous les statistiques.
+- **Équilibre** : `VITESSE_MONSTRES` (niveaux 6 à 10 : ×0,8, ×0,75, ×0,7, ×0,67, ×0,64) multiplie le délai **et** les dégâts des monstres (`statsMonstre` enveloppe `statsMonstreBase`) : même dégâts par seconde, attaques plus fréquentes. Délai minimum 2,2 s.
+- **Groupes** : les barres d'attaque démarrent à `ECART_GROUPE` (1,5 s) d'écart au lieu d'être réparties sur tout le délai.
