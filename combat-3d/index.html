@@ -1732,8 +1732,10 @@ function retirerPeint() {
   peint = null;
 }
 const camRef = new THREE.PerspectiveCamera();
+let cacherProche = false; // scène des tours : pas de plan peint d'avant-plan (il cachait le bas de la tour)
 function placerPeint() {
   if (!peint) return;
+  if (peint.plans.proche) peint.plans.proche.visible = !cacherProche;
   // on place les plans pour la vue visée (même si la caméra glisse encore vers elle)
   camRef.copy(camera); camRef.position.copy(vueCam.pos); camRef.lookAt(vueCam.cible); camRef.updateProjectionMatrix(); camRef.updateMatrixWorld();
   const proj = v => v.project(camRef);
@@ -4997,7 +4999,11 @@ function geste(id, nom) { // le tuteur réagit, puis revient au repos
   const ac = D.st && D.st.g.parent && D.st.id === id ? D.st.tut : terrain && terrain.acteur(id); if (!ac || !ac.actions[nom]) return;
   jouer(ac, nom, { une: true }).then(() => jouer(ac, 'Idle'));
 }
-function joieHeros() { const h = D.st && D.st.heros; if (!h) return; jouer(h, 'Cheer', { une: true }).then(() => { if (D.st && D.st.heros === h) jouer(h, h.repos); }); }
+function joieHeros() { // les bras en l'air : on range les armes (elles passaient dans la tête), puis on les reprend
+  const h = D.st && D.st.heros; if (!h) return;
+  const armes = ['droite', 'gauche'].map(k => h.pieces[k]).filter(Boolean); armes.forEach(a => a.visible = false);
+  jouer(h, 'Cheer', { une: true }).then(() => { armes.forEach(a => a.visible = true); if (D.st && D.st.heros === h) jouer(h, h.repos); });
+}
 function parler(id, t) { $('nomPnj').textContent = id ? TUTEURS[id].nom : 'Grognak et Mélusine'; dire(t); }
 function changerEtape(e) {
   D.etape = e;
@@ -5007,6 +5013,7 @@ function changerEtape(e) {
     if (avecTour()) { const st = scenePour(D.tuteur); scene.remove(terrain.g); scene.add(st.g); if (D.decor !== DECOR_TOUR[D.tuteur]) { D.decor = DECOR_TOUR[D.tuteur]; decor(D.decor, true); } }
     else { if (D.st) scene.remove(D.st.g); scene.add(terrain.g); if (D.decor !== 'foret') { D.decor = 'foret'; decor('foret', true); } }
   }
+  cacherProche = avecTour();
   const defi = ['exemple', 'question', 'correction', 'fin'].includes(e);
   partEncadre = e === 'ascension' ? 0 : defi ? .74 : .43;
   $('encDefis').classList.toggle('en-defi', defi); zone.classList.toggle('en-defi', defi);
@@ -5344,7 +5351,7 @@ function afficherVue(v) {
   if (v !== 'talents' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
   $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', defis: 'cadreDefis', aventure: 'cadreAv' }[v]).appendChild(zone);
-  partEncadre = .43; zone.classList.remove('en-defi', 'tour', 'ascension');
+  partEncadre = .43; cacherProche = false; zone.classList.remove('en-defi', 'tour', 'ascension');
   zone.classList.toggle('vestiaire', PAGES_ENC.includes(v)); zone.classList.toggle('plein', plein);
   zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere', 'defis'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere'].includes(v));
   if (plein) {
