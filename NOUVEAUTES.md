@@ -7,6 +7,8 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 Combat de maths : la chouette de l'Enchanteresse vole maintenant devant la magicienne, un peu au-dessus de sa tête. Elle n'est plus cachée quand la magicienne porte un casque.
 
+Au vestiaire, on peut maintenant choisir le niveau de son arme parmi ceux déjà forgés (Base, +1, +2…) : un niveau plus bas donne des calculs plus simples, mais aussi moins de dégâts. On revient au meilleur niveau d'un clic, sans rien payer. La forge montre toujours l'arme à son meilleur niveau, et une amélioration remet l'arme à ce nouveau niveau.
+
 ## 0.46.0
 
 Combat de maths : les tenues des rangs 3 et 4 sont arrivées! Le Chevalier aguerri porte un tabard bleu au soleil doré, le Paladin légendaire une armure blanche et dorée; l'Enchanteresse a une robe bleu nuit étoilée, et l'Archimage une robe blanche et or. Elles se chargent pendant qu'on choisit son profil, et le héros les met dès qu'elles sont prêtes.

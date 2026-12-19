@@ -210,3 +210,9 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   animations reciblées comme pour les tenues 2 (`recibler.py`, mêmes sources). `Chevalier4` a un os de plus (`neutral_bone`, ignoré).
 - `MODELES_RANG` : 4 tenues par héros. Les tenues 3 et 4 sont chargées après le démarrage (`TENUES_TARD`, `chargerTenues`) pour ne pas allonger l'attente;
   le héros change de tenue dès qu'elle est prête (sauf pendant une aventure). `GARDE_LIBRE` réglé pour chaque tenue.
+
+## 0.46.1 — chouette visible, niveau d'arme au choix
+
+- `POS_CHOUETTE` : la chouette vole devant la magicienne et au-dessus de sa tête (un casque la cachait).
+- `etat.rangChoisi[id]` : niveau choisi au vestiaire (case Main droite) parmi les niveaux forgés. `rangMax` = niveau forgé (`etat.enchant`),
+  `rang` = niveau utilisé (calculs, dégâts, apparence). À la forge (`rangForge`), on voit et on améliore le niveau maximal; une amélioration efface le choix.

@@ -206,6 +206,13 @@
   .objet.confirmer { border-color: #7fd38a; background: #24412c; }
   .objet.verrou { opacity: .45; cursor: default; }
   .objet .calc { font-style: normal; color: #9fd3ff; font-size: .8rem; line-height: 1.25; }
+  .choix-niveau { display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 12px; background: #2d3250; border: 2px solid #9fd3ff55; }
+  .choix-niveau p { margin: 0; font-weight: 700; color: #9fd3ff; }
+  .choix-niveau p b { color: #fff; }
+  .niveaux-arme { display: flex; flex-wrap: wrap; gap: 6px; }
+  .niveaux-arme button { min-width: 2.5em; padding: .35em .55em; border-radius: 9px; background: #1c1f33; border: 2px solid #ffffff30; font-weight: 900; font-size: 1.05rem; color: #fff; }
+  .niveaux-arme button.actif { background: linear-gradient(#ffe27a, #e0a51e); color: #3a2204; border-color: #fff; }
+  .choix-niveau small { color: var(--doux); font-size: .8rem; line-height: 1.3; }
   /* Monnaie : or, argent, cuivre */
   .monnaie { display:inline-flex; align-items:center; gap: .45em; }
   .pc { display:inline-flex; align-items:center; gap: .2em; font-weight: 900; }
@@ -939,7 +946,11 @@ function statEquip(k, v) { // équipement affaibli au départ (40 %), puis +12 %
 }
 const degatsArme = (id, r) => ENCHANT.degats[r];
 const RANG_MAX = ENCHANT.couts.length;
-const rang = id => (etat.enchant && etat.enchant[id]) || 0;
+// Niveau d'une arme : celui forgé (rangMax), ou un niveau plus bas choisi au vestiaire pour des calculs plus simples (etat.rangChoisi).
+// À la forge, on voit toujours l'arme à son meilleur niveau.
+let rangForge = false;
+const rangMax = id => (etat.enchant && etat.enchant[id]) || 0;
+const rang = id => { const m = rangMax(id), c = etat.rangChoisi && etat.rangChoisi[id]; return rangForge || c == null || c >= m ? m : Math.max(0, c); };
 function obj(id) { // l'objet avec son enchantement (armes) ou ses améliorations de la sorcière (équipement)
   const o = OBJETS[id]; if (!o) return {};
   if (PISTES_EQUIP[id]) {
@@ -1070,6 +1081,7 @@ function chargerEtat(d) {
   for (const id of PARTIE_NEUVE().possede) if (!etat.possede.includes(id)) etat.possede.push(id);
   etat.possede = etat.possede.filter(id => !(OBJETS[id] && OBJETS[id].retire)); // filet de sécurité : jamais d'objet retiré dans le sac
   if (!etat.enchant || typeof etat.enchant !== 'object') etat.enchant = {};
+  if (!etat.rangChoisi || typeof etat.rangChoisi !== 'object') etat.rangChoisi = {};
   if (!etat.talents || typeof etat.talents !== 'object') etat.talents = {};
   if (!etat.materiaux || typeof etat.materiaux !== 'object') etat.materiaux = {};
   if (!etat.amelio || typeof etat.amelio !== 'object') etat.amelio = {};
@@ -3736,6 +3748,19 @@ function remplirCase(k) {
   const em = $('emplacements'); em.innerHTML = '';
   const e = k === 'anneau' ? { titre: '💍 Anneau', ids: ['', ...ANNEAUX] } : EMPLACEMENTS[k]; $('titreObjets').textContent = e.titre;
   if (k === 'anneau') em.appendChild(elt('p', 'expl', 'L’anneau ne se voit pas sur ton héros, mais son pouvoir marche dans tous les combats.'));
+  if (k === 'droite' && choix.droite && rangMax(choix.droite) > 0) { // choisir un niveau déjà forgé, pour des calculs plus simples
+    const id = choix.droite, m = rangMax(id), r = rang(id), box = elt('div', 'choix-niveau'), rangee = elt('div', 'niveaux-arme');
+    box.appendChild(elt('p', '', '<b></b> : niveau des calculs')); box.querySelector('b').textContent = OBJETS[id].nom;
+    for (let i = 0; i <= m; i++) {
+      const b = elt('button', i === r ? 'actif' : '', i ? '+' + i : 'Base'); // comme le nom de l'arme (Épée +2) et les losanges de la forge b.title = CALCULS[i + 1];
+      b.onclick = () => { if (i === r) return; if (i === m) delete etat.rangChoisi[id]; else etat.rangChoisi[id] = i; sauver(); habiller(); jouer(heros, poseRepos(heros)); afficherVestiaire(); };
+      rangee.appendChild(b);
+    }
+    box.appendChild(rangee);
+    box.appendChild(elt('small', '', r < m ? 'Ton arme est à ' + (r ? '+' + r : 'la base') + ' au lieu de +' + m + ' : calculs plus simples, mais dégâts plus faibles. Choisis +' + m + ' pour reprendre toute sa force.'
+      : 'Choisis un niveau plus bas pour des calculs plus simples (les dégâts baissent aussi).'));
+    em.appendChild(box);
+  }
   for (const id of e.ids.filter(x => x === '' || etat.possede.includes(x))) {
     const o = obj(id), bt = document.createElement('button');
     bt.className = 'objet avec-ico' + (choix[k] === id ? ' actif' : '');
@@ -4122,11 +4147,11 @@ function afficherForge() {
 }
 $('ameliorer').onclick = async () => {
   if (forgeOccupee) return;
-  const id = armeForge, r = rang(id); if (r >= RANG_MAX) return;
+  const id = armeForge, r = rangMax(id); if (r >= RANG_MAX) return;
   const cout = ENCHANT.couts[r];
   if (etat.cuivre < cout) { dire(choisirIn(DIRE.pauvre)); son('erreur'); return; }
   if (!forgeAConfirmer) { forgeAConfirmer = true; dire(DIRE.confirmer(texteArgent(cout))); afficherForge(); return; }
-  forgeAConfirmer = false; etat.cuivre -= cout; etat.enchant[id] = r + 1;
+  forgeAConfirmer = false; etat.cuivre -= cout; etat.enchant[id] = r + 1; delete etat.rangChoisi[id]; // l'arme améliorée reprend son meilleur niveau
   if (CLASSES[choix.heros].base.droite === id) choix.droite = id;
   sauver(); son('piece'); forgeOccupee = true; afficherForge(); volumeMusique(.3);
   dire('Hmmf! Grognak se concentre…');
@@ -5484,6 +5509,7 @@ function afficherVue(v) {
     return;
   }
   mode = v; pageCourante = v; cacherMessage();
+  { const etaitForge = rangForge; rangForge = v === 'forge'; if (etaitForge && !rangForge && heros && !enCours) habiller(); } // en sortant de la forge, l'arme reprend le niveau choisi
   if (heros && !enCours && heros.nom !== modeleHeros(choix.heros)) installerHeros(); // nouvelle tenue après un changement de classe
   if (heros && heros.armesTombees) habiller(); // l'arme tombée pendant la défaite revient dans la main
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
