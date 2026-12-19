@@ -762,8 +762,8 @@ import { OutputPass } from './lib/jsm/postprocessing/OutputPass.js';
 {
 // ================= Classes et équipement =================
 const CLASSES = {
-  Knight:    { nom: 'Chevalier', pv: 120, effet: 'Armure : +10 % (les coups font moins mal)', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
-  Mage:      { nom: 'Magicienne', pv: 100, effet: 'Effets élémentaires : +10 % de chance, avec toutes les armes', elem: .1, base: { tete: '', cape: '', droite: '2H_Staff', gauche: '' } },
+  Knight:    { nom: 'Recrue', pv: 120, effet: 'Armure : +10 % (les coups font moins mal)', armure: .1, base: { tete: '', cape: '', droite: '1H_Sword', gauche: '' } },
+  Mage:      { nom: 'Novice', pv: 100, effet: 'Effets élémentaires : +10 % de chance, avec toutes les armes', elem: .1, base: { tete: '', cape: '', droite: '2H_Staff', gauche: '' } },
   Barbarian: { nom: 'Barbare',  verrou: true, effet: 'Bientôt' },
   Rogue:     { nom: 'Voleuse',  verrou: true, effet: 'Bientôt' },
 };
@@ -1826,6 +1826,8 @@ ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud;
 ALIAS_TRIPO.Heroine2 = ALIAS_TRIPO.Heroine; ALIAS_TRIPO.Chevalier2 = ALIAS_TRIPO.Chevalier; // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
 const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
+// garde sans bouclier, par modèle : écart du bras vers l'extérieur et du coude (radians), pour les tenues plus larges (le bras passait dans le ventre)
+const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroine2: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
 // orientation de l'arme dans la main selon le geste (repos = garde, tir = tous les autres gestes : attaque, tir, sort) : arbalète pointée vers l'avant, bâton loin de la tête
 const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .7], tir: [0, 0, .9] } }; // en plus de la prise du poing (radians) : le bâton penche vers le monstre, loin du visage
@@ -1904,7 +1906,12 @@ function preparerTripo(nomModele) {
     const B = n => sc.getObjectByName('mixamorigLeft' + n), Q = () => new THREE.Quaternion();
     const bras = B('Arm'), gBras = bras.getWorldQuaternion(Q()), gPar = bras.parent.getWorldQuaternion(Q()), gMain = B('Hand').getWorldQuaternion(Q());
     const R = Q().setFromAxisAngle(new V(1, 0, 0), BAISSE_BRAS_HEROINE);
+    const G = GARDE_LIBRE[nomModele] || {};
+    if (G.ecart) R.premultiply(Q().setFromAxisAngle(new V(0, 0, 1), G.ecart));
+    if (G.tourne) R.premultiply(Q().setFromAxisAngle(new V(0, 1, 0), G.tourne));
     bras.quaternion.copy(gPar.clone().invert().multiply(R).multiply(gBras)); sc.updateMatrixWorld(true);
+    if (G.coude) { const av = B('ForeArm'), gAv = av.getWorldQuaternion(Q()), gPa = av.parent.getWorldQuaternion(Q());
+      av.quaternion.copy(gPa.invert().multiply(Q().setFromAxisAngle(new V(0, 1, 0), G.coude)).multiply(gAv)); sc.updateMatrixWorld(true); }
     const fixe = { Shoulder: B('Shoulder').quaternion.clone(), Arm: bras.quaternion.clone(), ForeArm: B('ForeArm').quaternion.clone(),
       Hand: B('ForeArm').getWorldQuaternion(Q()).invert().multiply(gMain) };
     mix.stopAllAction(); mix.uncacheRoot(sc);

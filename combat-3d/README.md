@@ -164,7 +164,8 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   L'étage N s'ouvre quand l'aventure de niveau N est battue **et** que l'étage N − 1 est réussi (`defiDebloque`; battre le niveau 10 met `niveauDebloque` à 11).
   Déroulement (`D.etape`) : accueil → tour → exemple (« Montre-moi comment ») ou questions → correction → fin. Réussite : 4 bonnes réponses avant la 3e erreur.
   Pas de chrono; pavé numérique à l'écran et clavier (chiffres, virgule, Entrée, Tab entre deux réponses, 1-4 pour les choix). Le tuteur est dans le coin, avec ses encouragements dans la bulle.
-- **Rangs** (`rangHeros`, `nomClasse`) : 3 étages → Écuyer / Apprentie, 6 → Chevalier aguerri / Enchanteresse, 10 → Paladin légendaire / Archimage (pouvoirs des rangs 2 et 3 à décider).
+- **Rangs** (`rangHeros`, `nomClasse`) : au départ Recrue (chevalier) et Novice (magicienne); 3 étages → Écuyer / Apprentie, 6 → Chevalier aguerri / Enchanteresse, 10 → Paladin légendaire / Archimage (pouvoirs des rangs 2 et 3 à décider).
+  Garde sans bouclier des tenues plus larges : le bras gauche est écarté et tourné vers l'extérieur (`GARDE_LIBRE`), sinon le poing entrait dans le ventre.
   Tenues (`MODELES_RANG`) : `Chevalier2.json` et `Heroine2.json` (modèles Tripo de JF sans animations : les animations du héros de départ et de Mixamo ont été reciblées dessus avec `recibler.py`,
   sources `chevalier.glb#walk`, `#hit_to_side`, `magicienne.glb#walk`, `#hit_to_body_01`, `#defeat_03`, et les FBX garde, coup d'épée, tir, victoire, mort). Les rangs 2 et 3 gardent la tenue 2 en attendant les leurs.
   **Changement de classe** (`lancerAscension`) : le héros en grand devant les tuteurs, pluie de lumière et colonne dorée, éclair blanc, nouvelle tenue, titre « Tu deviens … », joie (victoire), puis le message de félicitations.
