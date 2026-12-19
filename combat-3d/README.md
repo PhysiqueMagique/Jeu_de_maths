@@ -175,3 +175,14 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   vie (+25 PV), rempart (blocage +8 %), force (dégâts +8 %, `degatsPct`), éléments (+6 % d'effets élémentaires avec toutes les armes, `elemTout`), sagesse (XP +15 %), fortune (pièces +15 %).
   Achat seulement quand un héros a la case Anneau. Modèles 3D faits dans le jeu (anneau doré et pierre de couleur).
 - Sauvegarde : `etat.defis` (`{ Knight: { n: nombre de réussites } }`), `etat.ressources`, et l'anneau porté dans `etat.equip[héros].anneau`.
+
+## 0.43.0
+
+- **Prise des armes** (`PRISE_MAIN`) : les mains Tripo restent des « mitaines »; la fente de la main est déplacée vers la paume (0,45 largeur de main) et vers le poignet (0,15), sinon le manche passait sous la main.
+- **Boss** : Roi crapaud (marais) et Yéti des cimes (montagnes), `grand: 1.18` en plus de la taille de boss; ils remplacent le champignon et le yéti Quaternius sur l'écran titre (chargés au départ et préparés avec `preparerTripo`).
+- **Scène de la tour** (`construireSceneTour`, `scenePour`) : tour, tuteur et héros de la classe (`acteurHerosDefi`, sa tenue et son arme), paysage peint propre (`DECOR_TOUR` : volcan pour Grognak, champignons pour Mélusine).
+  Les défis, la victoire et le changement de classe se passent dans cette scène; l'accueil des défis garde le terrain au tableau noir.
+- **Accueil des défis** : boutons « Entraîner » avec l'image du héros (`avecArticle(nomClasse(id))`). **Étage** : une phrase (`ACCROCHES`), l'image de la 1re question (`apercuDefi`), le but et les gains en icônes.
+- **But par étage** (`butDefi`) : 6 bonnes réponses aux étages 1-3, 5 aux étages 4-6, 4 ensuite; `questionDefi` ne repose jamais la même question (clé texte + image + réponse).
+- **Victoire** (`lancerVictoire`, `pageVictoire`) : le héros en grand sous une pluie de lumière; l'encadré montre classe, PV et effet avant ➜ après (`statsDe`), puis les gains.
+- **Vestiaire** : badge « Niveau N » (étages réussis) sur la carte de chaque héros.

@@ -458,7 +458,7 @@
   .carte-heros { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 12px; border-radius: 16px; background: #2d3250; border: 3px solid transparent; text-align: center; color: inherit; font: inherit; cursor: pointer; }
   .carte-heros .portrait { width: 100%; aspect-ratio: 4 / 5; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #4a5390, #1c1f33 75%); display: grid; place-items: center; overflow: hidden; }
   .carte-heros .portrait img { width: 100%; height: 100%; object-fit: contain; }
-  .carte-heros .portrait span { font-size: 3.4rem; }
+  .carte-heros .portrait .emo { font-size: 3.4rem; }
   .carte-heros b { font-size: 1.25rem; }
   .carte-heros .apt { color: #ffe6a6; font-size: .86rem; font-weight: 700; line-height: 1.25; }
   .carte-heros .bonus-defis { color: var(--doux); font-size: .76rem; line-height: 1.25; }
@@ -569,6 +569,32 @@
   .titre-classe.visible { transform: translateX(-50%) scale(1); opacity: 1; }
   .titre-classe small { display: block; font-family: system-ui, sans-serif; font-size: .3em; color: #fff; text-shadow: 0 2px 6px #000; letter-spacing: .08em; }
   .message .grand-msg { font-size: 1.35em; }
+
+  /* 0.43.0 : accueil des défis (entraîner un héros), aperçu du défi, victoire */
+  .entrainer { --c: #ff9a4a; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; padding: 10px 14px 10px 10px; border-radius: 18px; cursor: pointer;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, #23273d), #23273d); border: 3px solid color-mix(in srgb, var(--c) 65%, transparent); color: inherit; font: inherit; }
+  .entrainer.mage { --c: #b58cff; }
+  .entrainer:hover, .entrainer:focus-visible { border-color: var(--c); outline: none; box-shadow: 0 0 20px color-mix(in srgb, var(--c) 45%, transparent); transform: translateY(-1px); }
+  .entrainer .portrait { width: 92px; aspect-ratio: 4 / 5; border-radius: 12px; background: radial-gradient(circle at 50% 35%, #4a5390, #1c1f33 75%); overflow: hidden; display: grid; place-items: center; }
+  .entrainer .portrait img { width: 100%; height: 100%; object-fit: contain; }
+  .entrainer .txt { display: flex; flex-direction: column; gap: 4px; } .entrainer b { font-size: clamp(18px, 1.7vw, 26px); color: #fff; }
+  .entrainer small { color: var(--doux); font-size: .9rem; }
+  .apercu { display: grid; place-items: center; background: #ffffff08; border-radius: 12px; padding: 8px; margin: 6px 0; }
+  .apercu svg { width: 100%; max-height: 26vh; height: auto; }
+  .apercu-texte { font-size: 1.15rem; font-weight: 800; text-align: center; } .apercu-texte .gros { font-size: 1.3em; display: block; }
+  .gains-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; font-weight: 800; }
+  .gains-ligne > span:first-child { color: #ffd84a; letter-spacing: .05em; }
+  .gain { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; background: #2d3250; border: 1px solid #ffffff22; font-weight: 800; }
+  .gain.xp { color: #d8c2ff; }
+  .carte-etage .deja { margin-left: auto; color: var(--or); font-weight: 800; }
+  .titre-etage-ok { text-align: center; font-family: "Cinzel Decorative", Georgia, serif; font-weight: 900; font-size: clamp(22px, 2.4vw, 38px); color: #ffe27a; text-shadow: 0 0 14px #ffb00088; }
+  .ameliorations { display: grid; gap: 8px; }
+  .amelio-ligne { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: #2d3250; font-size: clamp(16px, 1.5vw, 22px); }
+  .amelio-ligne .ic { font-size: 1.3em; } .amelio-ligne .nom { color: var(--doux); font-weight: 700; } .amelio-ligne .avant { color: #c8c6d6; }
+  .amelio-ligne .fl { color: var(--or); } .amelio-ligne .apres { color: #7dff8a; font-weight: 900; font-size: 1.15em; }
+  .plateau.victoire .gains { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: clamp(16px, 1.5vw, 22px); }
+  .carte-heros .portrait { position: relative; }
+  .niveau-heros { position: absolute; left: 6px; top: 6px; z-index: 1; padding: 2px 9px; border-radius: 99px; background: #141623e0; border: 1px solid var(--or); color: var(--or); font-weight: 900; font-size: .8rem; }
 </style>
 </head>
 <body>
@@ -1160,12 +1186,12 @@ const REGIONS = {
       M('Skeleton_Warrior', 'Squelette guerrier', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A' }), M('Skeleton_Mage', 'Squelette mage', 82, 12, 6.5, { droite: 'Skeleton_Staff', magie: true })],
     boss: [M('Skeleton_Warrior', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 0 })] },
   marais: { nom: 'Le marais gluant', theme: 'marais', desc: 'Gelées, grenouilles et orcs', enfants: ['champignons', 'jungle'],
-    monstres: [M('Crapaud', 'Crapaud chevalier', 80, 11, 6, { magie: true, boue: true, sonSort: 'bulle' }), M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
-    boss: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 110, 13, 7, { aura: 0x7aff5a })] },
+    monstres: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 85, 11, 6.5), M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
+    boss: [M('Crapaud', 'Roi crapaud', 110, 13, 7, { magie: true, boue: true, sonSort: 'bulle', aura: 0x7aff5a, grand: 1.18 })] }, // 0.43.0 : le crapaud chevalier devient le boss
   neige: { nom: 'Les montagnes enneigées', theme: 'neige', desc: 'Yétis et créatures des glaces', enfants: ['desert', 'volcan'],
-    monstres: [M('Yeti', 'Yéti des cimes', 85, 11, 6.5, { magie: true, boue: 'neige', sonSort: 'esquive' }), M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
+    monstres: [M('q_Big_Yeti', 'Petit yéti', 85, 11, 6.5), M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
       M('q_Big_BlueDemon', 'Diablotin des glaces', 95, 12, 6.5, { arme: true, magie: true, couleurs: PAL.glace })],
-    boss: [M('q_Big_Yeti', 'Yéti géant', 115, 14, 7, { aura: 0x9fe0ff })] },
+    boss: [M('Yeti', 'Yéti des cimes', 115, 14, 7, { magie: true, boue: 'neige', sonSort: 'esquive', aura: 0x9fe0ff, grand: 1.18 })] }, // 0.43.0 : le yéti Tripo devient le boss
   champignons: { nom: 'La forêt des champignons', theme: 'champignons', desc: 'Champignons, abeilles et sorciers', enfants: ['cimetiere'],
     monstres: [M('q_Blob_Mushnub', 'Champignon', 85, 12, 6), M('q_Flying_Armabee', 'Abeille', 75, 12, 5.5), M('q_Blob_Wizard', 'Sorcier', 90, 13, 6, { magie: true, couleurs: PAL.ombre }),
       M('q_Blob_Mushnub_Evolved', 'Champignon épineux', 110, 14, 6.5)],
@@ -1248,7 +1274,7 @@ const DOUCEUR_DEG = [.7, .72, .75, .78, .8, .82, .84, .86, .88, .9];       // mu
 function statsMonstre(m, n, boss = false) {
   const L = niveauAv - 1, f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L] * DOUCEUR_DEG[L], bd = BONUS_DELAI[L];
   const nom = m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : '');
-  if (boss) return { ...m, nom, boss: true, echelle: 1.45 * (1 + .035 * L), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
+  if (boss) return { ...m, nom, boss: true, echelle: 1.45 * (1 + .035 * L) * (m.grand || 1), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
   return { ...m, nom, echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
 }
 function monstreDuCombat(n) {
@@ -1792,7 +1818,7 @@ function chargerModele(n) {
   })());
 }
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'q_Blob_Mushnub', 'q_Big_Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -1826,6 +1852,9 @@ ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud;
 ALIAS_TRIPO.Heroine2 = ALIAS_TRIPO.Heroine; ALIAS_TRIPO.Chevalier2 = ALIAS_TRIPO.Chevalier; // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
 const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
+// prise du manche (0.43.0) : les mains Tripo restent des « mitaines »; le centre des doigts repliés est au-dessus de la paume, le manche passait
+// sous la main. On déplace la prise vers la paume (paume) et vers le poignet (av < 0), en largeurs de main.
+const PRISE_MAIN = { defaut: { av: -.15, paume: .45 } };
 // garde sans bouclier, par modèle : écart du bras vers l'extérieur et du coude (radians), pour les tenues plus larges (le bras passait dans le ventre)
 const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroine2: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
@@ -1873,7 +1902,8 @@ function preparerTripo(nomModele) {
       const x = L('Middle1').normalize(); x.addScaledVector(y, -x.dot(y)).normalize();
       const z = new V().crossVectors(x, y);
       f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-      f.position.copy(centre).add(new V(...pos));
+      const PM = (window.__prise && window.__prise[nomModele]) || PRISE_MAIN[nomModele] || PRISE_MAIN.defaut, larg = L('Index1').distanceTo(L('Pinky1'));
+      f.position.copy(centre).add(new V(...pos)).addScaledVector(x, PM.av * larg).addScaledVector(z, PM.paume * larg * (cote === 'Left' ? -1 : 1));
     } else {
       const r = ref.getObjectByName(nom); f.position.fromArray(pos);
       if (r) f.quaternion.copy(o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(r.getWorldQuaternion(new THREE.Quaternion())));
@@ -1922,6 +1952,7 @@ function preparerTripo(nomModele) {
   }
 }
 MODELES_TRIPO.forEach(preparerTripo);
+for (const n of Object.keys(MONSTRES_TRIPO)) if (modeles[n]) preparerTripo(n); // monstres Tripo de l'écran titre
 
 // Garde-robe : toutes les pièces rigides accrochées aux os, prises dans tous les héros
 const OS_EQUIP = new Set(['head', 'chest', 'handslotr', 'handslotl']);
@@ -3531,10 +3562,11 @@ function afficherVestiaire() {
   for (const [id, c] of Object.entries(CLASSES)) {
     if (c.verrou) continue;
     const bt = document.createElement('button'); bt.className = 'carte-heros' + (choix.heros === id ? ' actif' : '');
-    bt.innerHTML = '<span class="portrait"></span><b></b><span class="apt"></span><span class="bonus-defis"></span>';
+    bt.innerHTML = '<span class="portrait"><span class="niveau-heros"></span></span><b></b><span class="apt"></span><span class="bonus-defis"></span>';
+    bt.querySelector('.niveau-heros').textContent = 'Niveau ' + nbDefis(id);
     const src = portraitHeros(id), po = bt.querySelector('.portrait');
     if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; po.appendChild(im); }
-    else { const sp = document.createElement('span'); sp.textContent = id === 'Mage' ? '🔮' : '⚔️'; po.appendChild(sp); }
+    else { const sp = document.createElement('span'); sp.className = 'emo'; sp.textContent = id === 'Mage' ? '🔮' : '⚔️'; po.appendChild(sp); }
     bt.querySelector('b').textContent = nomClasse(id);
     bt.querySelector('.apt').textContent = '✦ ' + c.effet;
     bt.querySelector('.bonus-defis').textContent = texteBonusDefis(id);
@@ -3622,8 +3654,8 @@ const TABLEAU = [ // les personnages de l'écran titre
   { m: 'Heroine', x: .9, z: 1.3, rot: -.32, repos: 'GardeLibre', gestes: ['Spellcast_Shoot', 'Cheer'],
     equip: { droite: '2H_Staff', gauche: 'Spellbook_open' } },
   { m: 'Skeleton_Warrior', x: -4.4, z: -1.6, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
-  { m: 'q_Blob_Mushnub', x: -2.7, z: .3, rot: .7, taille: .72, gestes: ['Jump', 'Bite_Front'] },
-  { m: 'q_Big_Yeti', x: 4.4, z: -1.8, rot: -.8, taille: 1.3, gestes: ['Punch', 'Wave'] },
+  { m: 'Crapaud', x: -2.75, z: .3, rot: .7, echelle: 1.05, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] }, // 0.43.0 : les monstres Tripo
+  { m: 'Yeti', x: 4.4, z: -1.8, rot: -.8, echelle: 1.3, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] },
   { m: 'q_Flying_Dragon', x: 2.7, z: -.4, rot: -.7, taille: .8, vol: 1.3, gestes: ['Headbutt', 'Punch'] },
 ];
 const MODELES_TITRE = TABLEAU.map(t => t.m).concat(['Skeleton_Blade']);
@@ -3635,7 +3667,7 @@ function installerTableau() {
     const ac = creerActeur(t.m), P = profil(t.m); ac.P = P; ac.t = t;
     let ech = 1;
     if (P.q) ech = H_HEROS * t.taille / modeles[t.m].hauteur;
-    ac.racine.scale.setScalar(ech);
+    ac.racine.scale.setScalar(t.echelle || ech);
     ac.racine.position.set(t.x, t.vol || 0, t.z); ac.racine.rotation.y = t.rot;
     for (const [k, id] of Object.entries(t.equip || {})) if (id) porter(ac, k, EMPLACEMENTS[k] ? EMPLACEMENTS[k].os : 'handslotr', id);
     ac.repos = t.repos || P.repos;
@@ -4463,7 +4495,8 @@ const TUTEURS = {
     theme: 'L’atelier des potions : fractions, nombres décimaux et partages.', tour: 'La tour des potions',
     titres: [['une', 'Apprentie'], ['une', 'Enchanteresse'], ['une', 'Archimage']] },
 };
-const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 10], BUT_DEFI = 4, ERREURS_PERMISES = 2;
+const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 10], ERREURS_PERMISES = 2;
+const butDefi = n => n <= 3 ? 6 : n <= 6 ? 5 : 4; // étages 1-3 : 6 bonnes réponses, 4-6 : 5, 7-10 : 4
 const reussi = (id, n) => (((etat.defis || {})[id] || {})[n] || 0) > 0;
 const nbDefis = id => Object.values((etat.defis || {})[id] || {}).filter(x => x > 0).length;
 // La tour se monte dans l'ordre : l'étage N s'ouvre quand l'aventure de niveau N est battue ET que l'étage N − 1 est réussi
@@ -4641,6 +4674,22 @@ const DEFIS_GROGNAK = [
 const NOM_FR = { 2: 'moitié', 4: 'quart', 3: 'tiers', 5: 'cinquième', 6: 'sixième', 10: 'dixième' };
 const DEFIS_MELUSINE = [
   { titre: 'Les fioles à moitié', desc: 'Moitiés et quarts en images', gen: k => {
+    if (k >= 4) { // plus difficile : pas seulement des quarts (trouver 3/4 quand il y a aussi 3/5 dans le lot)
+      const val = f => f[0] / f[1], diff = (f, l) => l.every(g => Math.abs(val(g) - val(f)) > 1e-9);
+      if (k % 2 === 0) {
+        const c = choisir([[3, 4], [2, 3], [3, 5], [2, 5], [4, 5], [5, 6], [1, 3], [3, 8]]), l = [c];
+        for (const f of melanger([[c[0], c[1] + 1], [c[0], c[1] - 1], [c[0] + 1, c[1]], [c[0] - 1, c[1]], [c[1] - c[0], c[1]]]))
+          if (l.length < 3 && f[0] > 0 && f[0] < f[1] && f[1] <= 8 && diff(f, l)) l.push(f);
+        const vals = melanger(l), bon = vals.indexOf(c);
+        return QD('<span class="gros">Trouve la fiole remplie à ' + fra(...c) + '!</span>', svgFioles(vals.map((v, i) => ({ parts: v[1], pleines: v[0], nom: 'ABC'[i] }))), CHX(['A', 'B', 'C'], bon),
+          ['Compte d’abord les parts de chaque fiole (les espaces entre les traits) : c’est le nombre du bas.', 'Puis compte les parts remplies : c’est le nombre du haut.', 'La fiole <b>' + 'ABC'[bon] + '</b> a ' + c[1] + ' parts et ' + c[0] + ' remplies : ' + c[0] + '/' + c[1] + '.']);
+      }
+      const b = choisir([3, 5, 6, 8]), a = ent(1, b - 1), c = [a, b], l = [c];
+      for (const f of melanger([[a, b + 1], [a, b - 1], [a + 1, b], [a - 1, b], [b - a, b]])) if (l.length < 4 && f[0] > 0 && f[0] < f[1] && f[1] >= 2 && diff(f, l)) l.push(f);
+      const opts = melanger(l);
+      return QD('<span class="gros">Quelle fraction de la fiole est remplie?</span>', svgFioles([{ parts: b, pleines: a, couleur: '#ff7ad0' }]), CHX(opts.map(f => fra(...f)), opts.indexOf(c)),
+        ['Compte les parts égales de la fiole : ' + b + '. C’est le nombre du bas.', 'Compte les parts remplies : ' + a + '. C’est le nombre du haut.', '<b>' + a + '/' + b + '</b>.']);
+    }
     if (k % 2 === 1) {
       const vals = melanger([[2, 4], [1, 4], [3, 4]]), bon = vals.findIndex(v => v[0] === 2);
       return QD('<span class="gros">Quelle fiole est remplie à la moitié?</span>', svgFioles(vals.map((v, i) => ({ parts: 4, pleines: v[0], nom: 'ABC'[i] }))), CHX(['A', 'B', 'C'], bon),
@@ -4655,8 +4704,8 @@ const DEFIS_MELUSINE = [
       ['On partage ' + n + ' en ' + g + ' parts égales : ' + n + ' ÷ ' + g + '.', 'Quel nombre fois ' + g + ' donne ' + n + '? ' + g + ' × ' + p + ' = ' + n + '.', '<b>' + p + ' ' + nom + '</b> par chaudron.']); } },
   { titre: 'Quelle fiole est la plus pleine?', desc: 'Comparer des fractions simples', gen: k => {
     let a, b;
-    if (k < 3) { const d = choisir([3, 4, 5, 6]), x = ent(1, d - 1); let y; do y = ent(1, d - 1); while (y === x); if (k === 2 && Math.random() < .3) y = x; a = [x, d]; b = [y, d]; }
-    else if (k < 5) { const d1 = choisir([2, 3, 4]), d2 = choisir([3, 4, 5, 6].filter(x => x !== d1)); a = [1, d1]; b = [1, d2]; if (Math.random() < .5) [a, b] = [b, a]; }
+    if (k < 3 || k === 6) { const d = choisir([3, 4, 5, 6]), x = ent(1, d - 1); let y; do y = ent(1, d - 1); while (y === x); if (k === 2 && Math.random() < .3) y = x; a = [x, d]; b = [y, d]; }
+    else if (k !== 5) { const d1 = choisir([2, 3, 4]), d2 = choisir([3, 4, 5, 6].filter(x => x !== d1)); a = [1, d1]; b = [1, d2]; if (Math.random() < .5) [a, b] = [b, a]; }
     else { a = choisir([[2, 4], [1, 2]]); b = a[1] === 4 ? [1, 2] : [2, 4]; }
     const va = a[0] / a[1], vb = b[0] / b[1], s = ['&lt;', '&gt;', '='][va < vb - 1e-9 ? 0 : va > vb + 1e-9 ? 1 : 2];
     return QD('<span class="gros">' + fra(...a) + ' ? ' + fra(...b) + '</span><br>Choisis le bon signe.', svgFioles([{ parts: a[1], pleines: a[0], couleur: '#ff7ad0', texte: a[0] + '/' + a[1] }, { parts: b[1], pleines: b[0], couleur: '#7ad8ff', texte: b[0] + '/' + b[1] }], { ecrire: true }), COMP(va, vb),
@@ -4723,6 +4772,16 @@ const DEFIS_MELUSINE = [
       ['D’abord pour 1 potion : ' + p * g + ' ÷ ' + p + ' = ' + g + ' gouttes.', 'Puis pour ' + n + ' potions : ' + g + ' × ' + n + '.', '= <b>' + n * g + ' gouttes</b>.']); } },
 ];
 const DEFIS = { Knight: DEFIS_GROGNAK, Mage: DEFIS_MELUSINE };
+// présentation courte de chaque défi (une phrase, avec une image de la première question)
+const ACCROCHES = {
+  Knight: ['Fais le tour du mur! Compte chaque côté de carré.', 'Couvre la cour de dalles! Compte les carrés.', 'Mesure les épées avec la règle!', 'Clôture le potager : additionne les 4 côtés!',
+    'Aire ou tour? Couvre le plancher : longueur × largeur!', 'Commande de clous : multiplie sur papier!', 'Mètres, centimètres, millimètres : convertis!', 'Grands calculs et cours en L!',
+    'Mètres et centimètres mélangés : tout en cm!', 'Le grand chantier : clôtures, gazon et kilomètres!'],
+  Mage: ['Associe chaque fiole à sa fraction!', 'Partage les ingrédients également!', 'Compare les fioles! Trouve la plus remplie.', 'La fiole à 10 traits : les dixièmes!',
+    'Remplis les chandeliers… que reste-t-il?', 'Quel nombre décimal est le plus grand?', 'Fractions et décimaux : trouve les jumeaux!', 'Place les nombres sur la ligne magique!',
+    'Balais volants : que faire du reste?', 'La grande recette : range les quantités!'],
+};
+for (const [id, l] of Object.entries(DEFIS)) l.forEach((d, i) => { d.accroche = ACCROCHES[id][i]; });
 const PAROLES_DEFI = {
   Knight: { salut: 'Hé, petit! Viens bâtir le château avec moi. Le papier et le crayon sont permis!', liste: 'Voici la tour du château! On monte un étage à la fois. Les erreurs font partie de l’entraînement!', intro: 'Tu veux que je te montre d’abord?',
     bon: ['Hé hé! Solide comme une enclume!', 'Bien visé, petit!', 'Ça, c’est du travail de forgeron!', 'Parfait! Le mur tient debout!'],
@@ -4738,7 +4797,7 @@ const PAROLES_DEFI = {
 VUES.defis = { pos: new THREE.Vector3(0, 2.25, 9.3), cible: new THREE.Vector3(0, 1.2, 0) };
 const POS_TUTEUR = { Knight: new THREE.Vector3(-1.3, 0, .1), Mage: new THREE.Vector3(1.3, 0, .1) };
 let terrain = null;
-const D = { cine: null, tuteur: null, n: 0, etape: 'accueil', q: null, k: 0, bons: 0, erreurs: 0, saisie: [''], champ: 0, choisi: null, gain: null, exemple: null };
+const D = { cine: null, st: null, decor: null, apercu: null, vues: null, tuteur: null, n: 0, etape: 'accueil', q: null, k: 0, bons: 0, erreurs: 0, saisie: [''], champ: 0, choisi: null, gain: null, exemple: null };
 function creerSorciere() { // la mage, verdâtre, avec chapeau et cape violets
   const s = creerActeur('Mage'); s.P = P_HEROS;
   s.racine.traverse(o => { if (o.isMesh && o.material.color) o.material.color.lerp(new THREE.Color(0x6ac85a), .5); });
@@ -4762,8 +4821,7 @@ function construireTerrain() {
   const tab = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.65), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 })); tab.position.set(0, 2.15, -1.6); g.add(tab);
   for (const dx of [-1.45, 1.45]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.14, 3, .14), bois); p.position.set(dx, 1.5, -1.66); p.castShadow = true; g.add(p); }
   // Grognak et son enclume
-  const orc = creerActeur('q_Big_Orc'); orc.P = profil('q_Big_Orc');
-  orc.racine.scale.setScalar(H_HEROS * 1.15 / modeles.q_Big_Orc.hauteur); orc.racine.position.copy(POS_TUTEUR.Knight); orc.racine.rotation.y = .3;
+  const orc = creerOrc(); orc.racine.position.copy(POS_TUTEUR.Knight); orc.racine.rotation.y = .3;
   g.add(orc.racine); jouer(orc, 'Idle');
   const fonte = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, roughness: .45, metalness: .7 });
   const souche = new THREE.Mesh(new THREE.CylinderGeometry(.3, .36, .36, 10), bois); souche.position.set(-2.55, .18, .45); souche.castShadow = true; g.add(souche);
@@ -4772,15 +4830,15 @@ function construireTerrain() {
   const mel = creerSorciere(); mel.racine.position.copy(POS_TUTEUR.Mage); mel.racine.rotation.y = -.3; g.add(mel.racine); jouer(mel, 'Idle');
   const ch = chaudron(g, 2.6, .45, .38, 0x6aff7a);
   const lum = new THREE.PointLight(0x6aff7a, 5, 4, 1.6); lum.position.set(2.6, 1.1, .45); g.add(lum);
-  const tours = { Knight: construireTour('Knight'), Mage: construireTour('Mage') }; g.add(tours.Knight, tours.Mage);
-  terrain = { g, orc, mel, ch, tours, acteur: id => id === 'Mage' ? mel : orc };
+  terrain = { g, orc, mel, ch, acteur: id => id === 'Mage' ? mel : orc };
   return terrain;
 }
 // ---------- les tours d'ascension (10 étages : le défi 1 en bas, le défi 10 au sommet) ----------
-const TOURS = { Knight: new THREE.Vector3(-4.0, 0, -1.2), Mage: new THREE.Vector3(4.0, 0, -1.2) };
+// 0.43.0 : chaque tour a sa propre scène (tour, tuteur, héros à entraîner), avec son paysage peint
 const H_ETAGE = .78, R_TOUR = [1.0, .8];
+const POS_TOUR = new THREE.Vector3(.2, 0, -1.0), POS_TUTEUR_T = new THREE.Vector3(-2.75, 0, -.5), POS_HEROS_T = new THREE.Vector3(-1.6, 0, .25), ECH_SCENE_TOUR = 1.25;
+const DECOR_TOUR = { Knight: 'volcan', Mage: 'champignons' };
 const rayonEtage = i => R_TOUR[0] + (R_TOUR[1] - R_TOUR[0]) * i / 9; // i : 0 (étage 1) à 9 (étage 10)
-const cotePlus = id => id === 'Mage' ? 1 : -1; // côté extérieur (loin du tuteur) : les titres des rangs s'y affichent
 function plaqueEtage(n, etatE, palier) { // texture du numéro de l'étage : réussi (or), ouvert (blanc), fermé (gris, cadenas)
   const c = document.createElement('canvas'); c.width = 160; c.height = 112; const x = c.getContext('2d');
   const fond = { fait: '#f5c542', ouvert: '#fff8e8', ferme: '#3a3a48' }[etatE], bord = { fait: '#a8740f', ouvert: '#ffffff', ferme: '#22222c' }[etatE];
@@ -4797,8 +4855,7 @@ function plaqueEtage(n, etatE, palier) { // texture du numéro de l'étage : ré
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function construireTour(id) {
-  const T = TUTEURS[id], P = TOURS[id], g = new THREE.Group(), coul = new THREE.Color(T.couleur), mage = id === 'Mage';
-  g.position.copy(P);
+  const T = TUTEURS[id], g = new THREE.Group(), coul = new THREE.Color(T.couleur), mage = id === 'Mage';
   const pierre = new THREE.MeshStandardMaterial({ color: mage ? 0x7a7098 : 0x8f857a, roughness: .92 });
   const pierreF = new THREE.MeshStandardMaterial({ color: mage ? 0x5a5078 : 0x6f665c, roughness: .92 });
   const etages = [];
@@ -4807,7 +4864,7 @@ function construireTour(id) {
     const seg = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, H_ETAGE, 24), i % 2 ? pierre : pierreF); seg.position.y = y + H_ETAGE / 2; seg.castShadow = seg.receiveShadow = true; g.add(seg);
     const corniche = new THREE.Mesh(new THREE.CylinderGeometry(r1 + .07, r1 + .07, .07, 24), pierreF); corniche.position.y = y + H_ETAGE; g.add(corniche);
     const rm = (r0 + r1) / 2;
-    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.62, .43), new THREE.MeshStandardMaterial({ map: plaqueEtage(i + 1, 'ferme', false), roughness: .6, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: null }));
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.62, .43), new THREE.MeshStandardMaterial({ map: plaqueEtage(i + 1, 'ferme', false), roughness: .6, emissive: 0xffffff, emissiveIntensity: 0 }));
     plaque.position.set(0, y + H_ETAGE * .5, rm + .02); g.add(plaque);
     const fenetres = [-1, 1].map(s => { // deux fenêtres, allumées quand l'étage est réussi
       const f = new THREE.Mesh(new THREE.PlaneGeometry(.16, .3), new THREE.MeshStandardMaterial({ color: 0x1a1420, emissive: 0xffb050, emissiveIntensity: 0 }));
@@ -4815,8 +4872,6 @@ function construireTour(id) {
     });
     etages.push({ plaque, fenetres, y });
   }
-  // porte
-  const porte = new THREE.Mesh(new THREE.PlaneGeometry(.42, .55), new THREE.MeshStandardMaterial({ color: 0x4a2c16, roughness: .9 })); porte.position.set(0, .28, R_TOUR[0] + .03); g.add(porte);
   // sommet : créneaux et drapeau (château) ou toit pointu et étoile (potions)
   const yHaut = 10 * H_ETAGE, rh = R_TOUR[1];
   if (mage) {
@@ -4832,8 +4887,31 @@ function construireTour(id) {
   g.userData.etages = etages;
   return g;
 }
+// le héros d'une classe (avec sa tenue et son arme), pour la tour et les grandes scènes
+function acteurHerosDefi(id, nom = modeleHeros(id)) {
+  const eq = etat.equip[id] || CLASSES[id].base, ac = creerActeur(nom); scene.remove(ac.racine); ac.P = P_HEROS;
+  porter(ac, 'droite', 'handslotr', eq.droite || CLASSES[id].base.droite);
+  if (eq.gauche && !obj(eq.droite).deuxMains) porter(ac, 'gauche', 'handslotl', eq.gauche);
+  ac.repos = ac.actions.GardeLibre && !/Shield/.test(eq.gauche || '') ? 'GardeLibre' : 'Idle';
+  jouer(ac, ac.repos, { fondu: 0 }); return ac;
+}
+function creerOrc() {
+  const orc = creerActeur('q_Big_Orc'); orc.P = profil('q_Big_Orc');
+  orc.racine.scale.setScalar(H_HEROS * 1.15 / modeles.q_Big_Orc.hauteur); return orc;
+}
+function construireSceneTour(id) {
+  const g = new THREE.Group(), tour = construireTour(id); tour.position.copy(POS_TOUR); g.add(tour);
+  const tut = id === 'Mage' ? creerSorciere() : creerOrc(); tut.racine.position.copy(POS_TUTEUR_T); tut.racine.rotation.y = .5; tut.racine.scale.multiplyScalar(ECH_SCENE_TOUR); g.add(tut.racine); jouer(tut, 'Idle');
+  const her = acteurHerosDefi(id); her.racine.position.copy(POS_HEROS_T); her.racine.rotation.y = .3; her.racine.scale.multiplyScalar(ECH_SCENE_TOUR); g.add(her.racine);
+  return { id, g, tour, tut, heros: her, modele: her.nom };
+}
+function scenePour(id) { // la scène de la tour (refaite si la tenue du héros a changé)
+  if (D.st && (D.st.id !== id || D.st.modele !== modeleHeros(id))) { scene.remove(D.st.g); D.st = null; }
+  if (!D.st) D.st = construireSceneTour(id);
+  return D.st;
+}
 function majTour(id) { // états des étages (plaques, fenêtres)
-  const g = terrain.tours[id], prochain = prochainEtage(id);
+  const g = D.st.tour, prochain = prochainEtage(id);
   g.userData.etages.forEach((e, i) => {
     const n = i + 1, etatE = reussi(id, n) ? 'fait' : defiDebloque(id, n) ? 'ouvert' : 'ferme', palier = PALIERS_TENUES.includes(n);
     if (e.etat !== etatE) { e.plaque.material.map.dispose(); e.plaque.material.map = plaqueEtage(n, etatE, palier); e.plaque.material.emissiveMap = e.plaque.material.map; e.plaque.material.needsUpdate = true; e.etat = etatE; }
@@ -4842,23 +4920,22 @@ function majTour(id) { // états des étages (plaques, fenêtres)
   });
 }
 const prochainEtage = id => { for (let n = 1; n <= 10; n++) if (!reussi(id, n)) return n; return 10; };
-// Boutons HTML posés sur les étages (cliquer un étage) et titres des rangs à côté des étages 3, 6 et 10
+// Boutons HTML posés sur les étages (cliquer un étage) et titres des rangs à droite des étages 3, 6 et 10
 function uiTour() {
   let box = $('uiTour');
-  if (!box) { box = document.createElement('div'); box.id = 'uiTour'; box.className = 'ui-tour'; zone.appendChild(box); }
+  if (!box) { box = document.createElement('div'); box.id = 'uiTour'; box.className = 'ui-tour'; }
   if (box.parentNode !== zone) zone.appendChild(box);
   box.innerHTML = '';
   const id = D.tuteur, T = TUTEURS[id];
   for (let n = 1; n <= 10; n++) {
     const b = document.createElement('button'); b.className = 'etage-btn' + (n === D.n ? ' choisi' : ''); b.dataset.n = n;
-    b.title = 'Étage ' + n + ' : ' + DEFIS[id][n - 1].titre;
-    b.setAttribute('aria-label', b.title);
+    b.title = 'Étage ' + n + ' : ' + DEFIS[id][n - 1].titre; b.setAttribute('aria-label', b.title);
     b.onclick = () => { D.n = n; son('piece'); afficherDefis(); uiTour(); };
     box.appendChild(b);
   }
   PALIERS_TENUES.forEach((p, i) => {
     const e = document.createElement('div'), ok = rangHeros(id) > i;
-    e.className = 'etiquette-rang' + (ok ? ' ok' : '') + (cotePlus(id) > 0 ? ' droite' : ' gauche'); e.dataset.n = p;
+    e.className = 'etiquette-rang droite' + (ok ? ' ok' : ''); e.dataset.n = p;
     e.innerHTML = '<span>♛</span><b></b><small></small>';
     e.querySelector('b').textContent = T.titres[i][1];
     e.querySelector('small').textContent = ok ? 'atteint!' : 'à l’étage ' + p;
@@ -4867,8 +4944,8 @@ function uiTour() {
 }
 const vEtage = new THREE.Vector3();
 function placerUiTour() {
-  const box = $('uiTour'); if (!box || !D.tuteur) return;
-  const id = D.tuteur, P = TOURS[id], W = zone.clientWidth, H = zone.clientHeight;
+  const box = $('uiTour'); if (!box || !D.st) return;
+  const P = D.st.tour.position, W = zone.clientWidth, H = zone.clientHeight;
   const ecran = (x, y, z) => { vEtage.set(x, y, z).project(camera); return [(vEtage.x + 1) / 2 * W, (1 - vEtage.y) / 2 * H]; };
   for (const el of box.children) {
     const n = +el.dataset.n, i = n - 1, r = rayonEtage(i), y = i * H_ETAGE;
@@ -4876,53 +4953,66 @@ function placerUiTour() {
       const [x0, y0] = ecran(P.x - r, y + H_ETAGE, P.z + r), [x1, y1] = ecran(P.x + r, y, P.z + r);
       Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
     } else {
-      const s = cotePlus(id), [xe, ye] = ecran(P.x + s * (r + .12), y + H_ETAGE * .5, P.z + r * .3);
-      el.style.top = ye + 'px'; if (s > 0) { el.style.left = xe + 'px'; el.style.right = ''; } else { el.style.left = ''; el.style.right = (W - xe) + 'px'; }
+      const [xe, ye] = ecran(P.x + r + .12, y + H_ETAGE * .5, P.z + r * .3);
+      el.style.top = ye + 'px'; el.style.left = xe + 'px';
     }
   }
 }
 
-// ---------- le terrain des défis : le tableau, les deux tuteurs et leurs tours ----------
+// ---------- les vues, l'entrée et la sortie, l'animation ----------
+const avecTour = () => D.etape !== 'accueil' && !!D.tuteur;
+function tuteurActif() { return D.st && D.st.g.parent ? D.st.tut : terrain && terrain.acteur(D.tuteur); }
 function vueDefis() {
-  if (!D.tuteur || D.etape === 'accueil') return VUES.defis;
-  const p = POS_TUTEUR[D.tuteur], dx = D.tuteur === 'Mage' ? -1 : 1, grand = mqLarge.matches;
-  if (D.etape === 'tour') { const t = TOURS[D.tuteur]; return { pos: new THREE.Vector3(t.x + .1 * cotePlus(D.tuteur), 4.9, t.z + 17.5), cible: new THREE.Vector3(t.x + .1 * cotePlus(D.tuteur), 4.75, t.z) }; }
-  if (D.etape === 'ascension') return { pos: new THREE.Vector3(0, 1.3, 5.75), cible: new THREE.Vector3(0, 1.12, 2.4) };
-  // pendant un défi : le tuteur dans le coin en bas à gauche, l'encadré prend presque toute la place
-  return grand ? { pos: new THREE.Vector3(p.x, 1.9, D.tuteur === 'Mage' ? 7.6 : 8.4), cible: new THREE.Vector3(p.x, 1.85, 0) } : { pos: new THREE.Vector3(p.x + .4 * dx, 1.8, 5.2), cible: new THREE.Vector3(p.x, 1.1, 0) };
+  if (!avecTour()) return VUES.defis;
+  const grand = mqLarge.matches, t = D.st ? D.st.tut.racine.position : POS_TUTEUR_T, h = D.st ? D.st.heros.racine.position : POS_HEROS_T;
+  if (D.etape === 'tour') return { pos: new THREE.Vector3(POS_TOUR.x - .1, 4.75, POS_TOUR.z + 17.8), cible: new THREE.Vector3(POS_TOUR.x - .1, 4.55, POS_TOUR.z) };
+  if (D.etape === 'ascension' || D.etape === 'victoire') return { pos: new THREE.Vector3(h.x + .2, 1.45, h.z + 4.9), cible: new THREE.Vector3(h.x, 1.25, h.z) };
+  // pendant un défi : le tuteur dans le coin en bas à gauche (la tour derrière), l'encadré prend presque toute la place
+  return grand ? { pos: new THREE.Vector3(t.x, 1.9, t.z + (D.tuteur === 'Mage' ? 7.6 : 8.4)), cible: new THREE.Vector3(t.x, 1.85, t.z) } : { pos: new THREE.Vector3(t.x + .4, 1.8, t.z + 5.2), cible: new THREE.Vector3(t.x, 1.1, t.z) };
 }
 function entrerDefis() {
-  construireTerrain(); scene.add(terrain.g);
+  construireTerrain(); D.decor = 'foret';
   D.tuteur = null; D.q = null; changerEtape('accueil');
 }
-function quitterDefis() { if (terrain) scene.remove(terrain.g); clearInterval(parole); if (D.cine) D.cine.arreter(); }
+function quitterDefis() {
+  if (terrain) scene.remove(terrain.g); if (D.st) scene.remove(D.st.g);
+  clearInterval(parole); if (D.cine) D.cine.arreter();
+}
 function animerDefis(dt) {
-  if (!terrain || !terrain.g.parent) return;
-  terrain.orc.mixer.update(dt); terrain.mel.mixer.update(dt);
-  if (D.cine && D.cine.ac) D.cine.ac.mixer.update(dt);
-  const C = terrain.ch;
-  if (Math.random() < dt * 6) { const a = Math.random() * 6.3, rr = Math.random() * C.r * .7; flamme(new THREE.Vector3(C.x + Math.cos(a) * rr, C.y + .02, C.z + Math.sin(a) * rr), { v: new THREE.Vector3(0, .3 + Math.random() * .3, 0), taille: .05 + Math.random() * .05, vie: .6, couleurs: [0xc0ffc8, 0x6aff7a, 0x2a8a3a] }); }
-  for (const id of Object.keys(TOURS)) {
-    const g = terrain.tours[id];
+  if (terrain && terrain.g.parent) {
+    terrain.orc.mixer.update(dt); terrain.mel.mixer.update(dt);
+    const C = terrain.ch;
+    if (Math.random() < dt * 6) { const a = Math.random() * 6.3, rr = Math.random() * C.r * .7; flamme(new THREE.Vector3(C.x + Math.cos(a) * rr, C.y + .02, C.z + Math.sin(a) * rr), { v: new THREE.Vector3(0, .3 + Math.random() * .3, 0), taille: .05 + Math.random() * .05, vie: .6, couleurs: [0xc0ffc8, 0x6aff7a, 0x2a8a3a] }); }
+  }
+  if (D.st && D.st.g.parent) {
+    D.st.tut.mixer.update(dt); D.st.heros.mixer.update(dt);
+    const g = D.st.tour;
     for (const e of g.userData.etages) e.plaque.material.emissiveIntensity = e.prochain ? .35 + .3 * Math.sin(maintenant * 4) : e.etat === 'fait' ? .25 : 0;
     if (g.userData.etoile) g.userData.etoile.rotation.y += dt * 1.5;
     if (g.userData.drapeau) g.userData.drapeau.rotation.y = Math.sin(maintenant * 2.2) * .25;
+    if (D.etape === 'tour') placerUiTour();
   }
-  if (D.etape === 'tour') placerUiTour();
 }
 function geste(id, nom) { // le tuteur réagit, puis revient au repos
-  const ac = terrain && terrain.acteur(id); if (!ac || !ac.actions[nom]) return;
+  const ac = D.st && D.st.g.parent && D.st.id === id ? D.st.tut : terrain && terrain.acteur(id); if (!ac || !ac.actions[nom]) return;
   jouer(ac, nom, { une: true }).then(() => jouer(ac, 'Idle'));
 }
+function joieHeros() { const h = D.st && D.st.heros; if (!h) return; jouer(h, 'Cheer', { une: true }).then(() => { if (D.st && D.st.heros === h) jouer(h, h.repos); }); }
 function parler(id, t) { $('nomPnj').textContent = id ? TUTEURS[id].nom : 'Grognak et Mélusine'; dire(t); }
 function changerEtape(e) {
   D.etape = e;
+  if (D.cine && e !== 'ascension' && e !== 'victoire') D.cine.arreter();
+  // la scène : le terrain (accueil) ou la tour du tuteur (tout le reste)
+  if (terrain) {
+    if (avecTour()) { const st = scenePour(D.tuteur); scene.remove(terrain.g); scene.add(st.g); if (D.decor !== DECOR_TOUR[D.tuteur]) { D.decor = DECOR_TOUR[D.tuteur]; decor(D.decor, true); } }
+    else { if (D.st) scene.remove(D.st.g); scene.add(terrain.g); if (D.decor !== 'foret') { D.decor = 'foret'; decor('foret', true); } }
+  }
   const defi = ['exemple', 'question', 'correction', 'fin'].includes(e);
   partEncadre = e === 'ascension' ? 0 : defi ? .74 : .43;
   $('encDefis').classList.toggle('en-defi', defi); zone.classList.toggle('en-defi', defi);
-  $('encDefis').classList.toggle('cache', e === 'ascension'); zone.classList.toggle('ascension', e === 'ascension');
+  $('encDefis').classList.toggle('cache', e === 'ascension'); zone.classList.toggle('ascension', e === 'ascension' || e === 'victoire');
   zone.classList.toggle('tour', e === 'tour');
-  if (e === 'tour' && terrain) { majTour(D.tuteur); if (!D.n || !defiDebloque(D.tuteur, D.n)) D.n = Math.max(1, prochainEtage(D.tuteur)); uiTour(); }
+  if (e === 'tour' && D.st) { majTour(D.tuteur); if (!D.n || !defiDebloque(D.tuteur, D.n)) D.n = Math.max(1, prochainEtage(D.tuteur)); uiTour(); }
   vueCam = vueDefis(); ajuster(); afficherDefis();
   $('encDefis').scrollTop = 0;
 }
@@ -4933,71 +5023,90 @@ function elt(tag, cls, html) { const e = document.createElement(tag); if (cls) e
 function afficherDefis() {
   const E = $('encDefis'); E.innerHTML = '';
   if (D.tuteur) E.style.setProperty('--c', TUTEURS[D.tuteur].couleur); else E.style.removeProperty('--c');
-  ({ accueil: pageAccueilDefis, tour: pageTour, exemple: pageExemple, question: pageQuestion, correction: pageQuestion, fin: pageFinDefi, ascension: () => {} }[D.etape])(E);
+  ({ accueil: pageAccueilDefis, tour: pageTour, exemple: pageExemple, question: pageQuestion, correction: pageQuestion, fin: pageFinDefi, victoire: pageVictoire, ascension: () => {} }[D.etape])(E);
 }
+const ART_DEF = { Recrue: 'la', Novice: 'la', 'Chevalier aguerri': 'le', 'Paladin légendaire': 'le' };
+const avecArticle = nom => /^[AEIOUÉÈÊaeiouéèê]/.test(nom) ? 'l’' + nom : (ART_DEF[nom] || 'le') + ' ' + nom;
 function pageAccueilDefis(E) {
-  if (D.etape === 'accueil') parler(null, 'Grognak : « Viens bâtir le château! » — Mélusine : « Non, viens préparer mes potions! »');
+  parler(null, 'Grognak : « Viens bâtir le château! » — Mélusine : « Non, viens préparer mes potions! »');
   E.appendChild(elt('div', 'tete-panneau', '<h2>🏰 Les tours des défis</h2>'));
-  E.appendChild(elt('p', 'expl', 'Chaque étage réussi rend ton héros plus fort pour toujours. Monte jusqu’au sommet pour changer de classe! Pas de chrono : prends ton papier et ton crayon.'));
   const l = elt('div', 'tuteurs');
   for (const [id, T] of Object.entries(TUTEURS)) {
-    const n = nbDefis(id), b = bouton('', 'tuteur ' + T.classe, () => { D.tuteur = id; D.n = 0; parler(id, PAROLES_DEFI[id].liste); geste(id, id === 'Mage' ? 'Cheer' : 'Wave'); changerEtape('tour'); });
-    b.innerHTML = '<span class="ic">' + T.icone + '</span><b></b><small></small><span class="progres">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? 'ok' : '') + '"></i>').join('') + '</span>';
-    b.querySelector('b').textContent = T.tour + ' de ' + T.nom + ' — ' + nomClasse(id);
-    b.querySelector('small').innerHTML = T.theme + ' Étage ' + n + '/10 · ' + htmlRessource(T.ressource, (etat.ressources || {})[T.ressource] || 0);
+    const n = nbDefis(id), b = bouton('', 'entrainer ' + T.classe, () => { D.tuteur = id; D.n = 0; parler(id, PAROLES_DEFI[id].liste); changerEtape('tour'); geste(id, id === 'Mage' ? 'Cheer' : 'Wave'); });
+    b.innerHTML = '<span class="portrait"></span><span class="txt"><b></b><small></small><span class="progres">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? 'ok' : '') + '"></i>').join('') + '</span></span>';
+    const src = portraitHeros(id); if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.querySelector('.portrait').appendChild(im); }
+    b.querySelector('b').textContent = 'Entraîner ' + avecArticle(nomClasse(id));
+    b.querySelector('small').textContent = T.icone + ' avec ' + T.nom + ' · étage ' + n + '/10';
     l.appendChild(b);
   }
   E.appendChild(l);
-  if ((etat.niveauDebloque || 1) <= 1) E.appendChild(elt('p', 'recompenses-defi', '🔒 Le premier étage s’ouvre quand tu bats le dernier boss de l’aventure de niveau 1.'));
+  if ((etat.niveauDebloque || 1) <= 1) E.appendChild(elt('p', 'recompenses-defi', '🔒 Bats le dernier boss de l’aventure de niveau 1 pour ouvrir le premier étage.'));
+}
+function apercuDefi(id, n) { // une image du défi (sa première question), gardée tant qu'on reste sur cet étage
+  if (!D.apercu || D.apercu.cle !== id + n) { const q = DEFIS[id][n - 1].gen(0); D.apercu = { cle: id + n, html: q.visuel || '<div class="apercu-texte">' + q.texte.replace(/<br>.*$/, '') + '</div>' }; }
+  return D.apercu.html;
 }
 function pageTour(E) {
-  const id = D.tuteur, T = TUTEURS[id], n = nbDefis(id), r = rangHeros(id), d = DEFIS[id][D.n - 1];
+  const id = D.tuteur, T = TUTEURS[id], r = rangHeros(id), d = DEFIS[id][D.n - 1];
   const h = elt('div', 'tete-panneau'); h.appendChild(bouton('← Retour', 'retour', () => { D.tuteur = null; changerEtape('accueil'); }));
   h.appendChild(elt('h2', '', T.icTour + ' ' + T.tour)); E.appendChild(h);
-  // le rang : titre actuel et prochain titre
-  const rg = elt('div', 'rang-tour');
-  const prochainP = PALIERS_TENUES[r];
-  rg.innerHTML = '<div><small>Ta classe</small><b></b></div>' + (prochainP ? '<div class="fleche">➜</div><div class="suivant"><small>à l’étage ' + prochainP + '</small><b></b></div>' : '<div class="fleche">👑</div>');
+  const rg = elt('div', 'rang-tour'), prochainP = PALIERS_TENUES[r];
+  rg.innerHTML = '<div><b></b></div>' + (prochainP ? '<div class="fleche">➜</div><div class="suivant"><small>étage ' + prochainP + '</small><b></b></div>' : '<div class="fleche">👑</div>');
   rg.querySelector('b').textContent = nomClasse(id);
   if (prochainP) rg.querySelectorAll('b')[1].textContent = T.titres[r][1];
   E.appendChild(rg);
-  E.appendChild(elt('p', 'expl', 'Étages réussis : <b>' + n + '/10</b> · ' + htmlRessource(T.ressource, (etat.ressources || {})[T.ressource] || 0) + ' · chaque étage : <b>+5 PV</b> et <b>+2 % ' + T.effetDefi + '</b> pour ' + (id === 'Mage' ? 'la ' : 'le ') + T.heros + '. Clique sur un étage de la tour!'));
-  // l'étage choisi
+  // l'étage choisi : une phrase, une image, le but et les gains
   const ok = defiDebloque(id, D.n), fois = (etat.defis[id] || {})[D.n] || 0, carte = elt('div', 'carte-etage' + (ok ? '' : ' ferme'));
-  carte.innerHTML = '<div class="num-etage">' + D.n + '</div><div><b></b><small></small></div>';
-  carte.querySelector('b').textContent = 'Étage ' + D.n + ' : ' + d.titre; carte.querySelector('small').textContent = d.desc;
+  carte.innerHTML = '<div class="num-etage">' + D.n + '</div><div><b></b><small></small></div>' + (fois ? '<div class="deja">⭐×' + fois + '</div>' : '');
+  carte.querySelector('b').textContent = d.titre; carte.querySelector('small').textContent = d.accroche || d.desc;
   E.appendChild(carte);
   if (!ok) { E.appendChild(elt('div', 'recompenses-defi', '🔒 ' + raisonVerrou(id, D.n))); return; }
-  const g = gainDefi(id, D.n, fois > 0), res = RESSOURCES[T.ressource];
-  E.appendChild(elt('div', 'recompenses-defi', 'But : <b>' + BUT_DEFI + ' bonnes réponses</b> ★ avant la 3e erreur (tu as droit à <b>' + ERREURS_PERMISES + ' erreurs</b> ❤️).<br>' +
-    (fois ? '⭐ Déjà réussi ' + fois + ' fois. Récompense : ' : 'Récompense : ') + '<b>' + texteArgent(g.or) + '</b>, <b>' + g.xp + ' XP</b>, ' + htmlRessource(T.ressource, g.res) +
-    (fois ? '' : ', <b>+5 PV</b> et <b>+2 % ' + T.effetDefi + '</b>') + (!fois && PALIERS_TENUES.includes(D.n) ? '<br>♛ En réussissant cet étage, tu deviens <b>' + T.titres[PALIERS_TENUES.indexOf(D.n)][1] + '</b>!' : '') + '.'));
+  E.appendChild(elt('div', 'apercu', apercuDefi(id, D.n)));
+  const g = gainDefi(id, D.n, fois > 0);
+  E.appendChild(elt('div', 'gains-ligne', '<span title="bonnes réponses à trouver">' + '★'.repeat(butDefi(D.n)) + '</span><span title="erreurs permises">' + '❤️'.repeat(ERREURS_PERMISES) + '</span>' +
+    '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain">✦ ' + g.xp + '</span>' + htmlRessource(T.ressource, '+' + g.res) +
+    (fois ? '' : '<span class="gain">❤ +5</span>') + (!fois && PALIERS_TENUES.includes(D.n) ? '<span class="gain">♛ ' + T.titres[PALIERS_TENUES.indexOf(D.n)][1] + '</span>' : '')));
   const bt = elt('div', 'boutons-defi');
-  bt.appendChild(bouton('📖 Montre-moi comment', '', () => { D.exemple = d.gen(0); parler(id, PAROLES_DEFI[id].exemple); changerEtape('exemple'); }));
+  bt.appendChild(bouton('📖 Montre-moi', '', () => { D.exemple = d.gen(0); parler(id, PAROLES_DEFI[id].exemple); changerEtape('exemple'); }));
   bt.appendChild(bouton('💪 Je sais déjà!', 'principal', commencerDefi));
   E.appendChild(bt);
 }
 // ---------- changement de classe : le héros en grand, une pluie de lumière, le nouveau costume, son titre et sa joie ----------
+function pluieDeLumiere(cine, h, duree, force = 1) { // colonne dorée et lumière qui tombe sur le héros (position h)
+  const cg = document.createElement('canvas'); cg.width = 4; cg.height = 128; { const x = cg.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 128); }
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(.62, .7, 7, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0b0, alphaMap: new THREE.CanvasTexture(cg), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  col.position.set(h.x, 3.5, h.z); D.st.g.add(col); cine.morceaux.push(col);
+  const sol = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: 0xffe080, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  sol.rotation.x = -Math.PI / 2; sol.position.set(h.x, .02, h.z); D.st.g.add(sol); cine.morceaux.push(sol);
+  if (!cine.lum) { cine.lum = prendreLumiere(0xfff0c0, 7); } cine.lum.position.set(h.x, 2.6, h.z + .8);
+  const vivant = () => !cine.fini;
+  const fin = tween(duree, p => {
+    if (!vivant()) return;
+    col.material.opacity = .13 * force * Math.min(1, p * 3); sol.material.opacity = .45 * Math.min(1, p * 3); cine.lum.intensity = 12 * force * Math.min(1, p * 2);
+    for (let k = 0; k < 3; k++) flamme(new THREE.Vector3(h.x + (Math.random() - .5) * 1.9, 3.4 + Math.random() * 1.2, h.z + (Math.random() - .5) * 1.4),
+      { v: new THREE.Vector3(0, -1.2, 0), monte: -7, taille: .08 + Math.random() * .1, vie: 1.3, couleurs: [0xffffff, 0xfff2a0, 0xffc040] });
+    if (Math.random() < .25) etincelles(new THREE.Vector3(h.x + (Math.random() - .5) * 1.2, .4 + Math.random() * 1.6, h.z + .2), [0xffffff, 0xffe680], 4, 1.5);
+  });
+  return { col, sol, fin, eteindre: d => tween(d, p => { if (vivant()) { col.material.opacity = .13 * force * (1 - p); sol.material.opacity = .45 * (1 - p); if (cine.lum) cine.lum.intensity = 12 * force * (1 - p); } }) };
+}
+function nouvelleCine() {
+  if (D.cine) D.cine.arreter();
+  const cine = D.cine = { fini: false, morceaux: [], lum: null };
+  cine.arreter = () => {
+    cine.fini = true;
+    for (const m of cine.morceaux) { if (m.parent) m.parent.remove(m); if (m.remove && m.nodeType) m.remove(); }
+    if (cine.lum) { rendre(cine.lum); cine.lum = null; }
+    if (D.cine === cine) D.cine = null;
+  };
+  return cine;
+}
 async function lancerAscension(id, palier) {
   const T = TUTEURS[id], [art, titre] = T.titres[palier];
   const avant = modeleRang(id, palier), apres = modeleRang(id, palier + 1);
-  const cine = D.cine = { ac: null, fini: false, morceaux: [], lum: null };
-  const vivant = () => !cine.fini && D.cine === cine;
-  cine.arreter = () => {
-    cine.fini = true;
-    if (cine.ac) terrain.g.remove(cine.ac.racine);
-    for (const m of cine.morceaux) { if (m.parent) m.parent.remove(m); if (m.remove && m.nodeType) m.remove(); }
-    if (cine.lum) rendre(cine.lum);
-    if (D.cine === cine) D.cine = null;
-  };
-  const eq = etat.equip[id] || CLASSES[id].base;
-  const placer = nom => {
-    if (cine.ac) terrain.g.remove(cine.ac.racine);
-    const ac = creerActeur(nom); ac.P = P_HEROS;
-    porter(ac, 'droite', 'handslotr', eq.droite || CLASSES[id].base.droite);
-    if (eq.gauche && !obj(eq.droite).deuxMains) porter(ac, 'gauche', 'handslotl', eq.gauche);
-    ac.racine.position.set(0, 0, 2.4); ac.racine.rotation.y = 0; terrain.g.add(ac.racine);
-    jouer(ac, ac.actions.GardeLibre && !/Shield/.test(eq.gauche || '') ? 'GardeLibre' : 'Idle', { fondu: 0 }); cine.ac = ac; return ac;
+  const st = scenePour(id), cine = nouvelleCine(), vivant = () => !cine.fini && D.cine === cine;
+  const placer = nom => { // remplace le héros de la tour par le modèle voulu, au même endroit
+    const v = st.heros, ac = acteurHerosDefi(id, nom); ac.racine.position.copy(v.racine.position); ac.racine.rotation.y = .05; ac.racine.scale.copy(v.racine.scale);
+    st.g.remove(v.racine); st.g.add(ac.racine); st.heros = ac; st.modele = nom; return ac;
   };
   placer(avant);
   changerEtape('ascension');
@@ -5006,45 +5115,38 @@ async function lancerAscension(id, palier) {
   const flash = html('flash-blanc', ''), titreEl = html('titre-classe', '<small>Tu deviens</small><span></span>');
   titreEl.querySelector('span').textContent = '♛ ' + titre + ' ♛';
   await pause(1.2); if (!vivant()) return;
-  // pluie de lumière et colonne dorée
   son('lumiere');
-  const cg = document.createElement('canvas'); cg.width = 4; cg.height = 128; { const x = cg.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.35, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 128); }
-  const tcol = new THREE.CanvasTexture(cg);
-  const col = new THREE.Mesh(new THREE.CylinderGeometry(.62, .7, 7, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0b0, alphaMap: tcol, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  col.position.set(0, 3.5, 2.4); terrain.g.add(col); cine.morceaux.push(col);
-  const sol = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ color: 0xffe080, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-  sol.rotation.x = -Math.PI / 2; sol.position.set(0, .02, 2.4); terrain.g.add(sol); cine.morceaux.push(sol);
-  cine.lum = prendreLumiere(0xfff0c0, 7); cine.lum.position.set(0, 2.6, 3.2);
-  await tween(2.8, p => {
-    if (!vivant()) return;
-    col.material.opacity = .13 * Math.min(1, p * 3); sol.material.opacity = .45 * Math.min(1, p * 3); cine.lum.intensity = 12 * Math.min(1, p * 2);
-    for (let k = 0; k < 3; k++) flamme(new THREE.Vector3((Math.random() - .5) * 1.9, 3.4 + Math.random() * 1.2, 2.4 + (Math.random() - .5) * 1.4),
-      { v: new THREE.Vector3(0, -1.2, 0), monte: -7, taille: .08 + Math.random() * .1, vie: 1.3, couleurs: [0xffffff, 0xfff2a0, 0xffc040] });
-    if (Math.random() < .25) etincelles(new THREE.Vector3((Math.random() - .5) * 1.2, .4 + Math.random() * 1.6, 2.6), [0xffffff, 0xffe680], 4, 1.5);
-  });
-  if (!vivant()) return;
+  const h = st.heros.racine.position.clone(), pl = pluieDeLumiere(cine, h, 2.8);
+  await pl.fin; if (!vivant()) return;
   // éclair blanc : le nouveau costume
   son('colonne'); flash.style.transition = 'none'; flash.style.opacity = '1';
   await pause(.12); if (!vivant()) return;
   const ac = placer(apres);
-  etincelles(new THREE.Vector3(0, 1.1, 2.6), [0xffffff, 0xffd84a, 0xfff2a0, new THREE.Color(T.couleur).getHex()], 70, 5);
-  etoile(new THREE.Vector3(0, 1.2, 2.7), 3.5, 0xfff2c0);
+  etincelles(h.clone().add(new THREE.Vector3(0, 1.1, .2)), [0xffffff, 0xffd84a, 0xfff2a0, new THREE.Color(T.couleur).getHex()], 70, 5);
+  etoile(h.clone().add(new THREE.Vector3(0, 1.2, .3)), 3.5, 0xfff2c0);
   flash.style.transition = 'opacity .9s'; flash.style.opacity = '0';
-  tween(1.2, p => { if (vivant()) { col.material.opacity = .13 * (1 - p); sol.material.opacity = .45 * (1 - p) + .12; cine.lum.intensity = 12 * (1 - p) + 3; } });
+  pl.eteindre(1.2);
   await pause(.5); if (!vivant()) return;
-  // le titre et la joie
   titreEl.classList.add('visible'); fanfare('victoire'); son('enchante');
-  jouer(ac, 'Cheer', { une: true }).then(() => { if (vivant()) jouer(ac, ac.actions.GardeLibre ? 'GardeLibre' : 'Idle'); });
-  geste('Knight', 'Jump'); geste('Mage', 'Cheer');
-  for (let k = 0; k < 5; k++) setTimeout(() => { if (vivant()) etincelles(new THREE.Vector3((Math.random() - .5) * 3, 1.5 + Math.random() * 1.5, 2.2), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 26, 3.5); }, 300 + k * 380);
+  joieHeros(); geste(id, id === 'Mage' ? 'Cheer' : 'Jump');
+  for (let k = 0; k < 5; k++) setTimeout(() => { if (vivant()) etincelles(h.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1.5 + Math.random() * 1.5, 0)), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 26, 3.5); }, 300 + k * 380);
   await pause(3.4); if (!vivant()) return;
   montrerMessage('<h2>🎉 Félicitations!</h2><p class="grand-msg">Tu es maintenant ' + art + ' <b>' + titre + '</b>!</p>' +
     (palier === 0 ? '<p>Tu as débloqué la possibilité de porter des <b>anneaux</b> 💍 : achètes-en au magasin, puis équipe-les au vestiaire!</p>' : '<p>Continue à monter la tour!</p>'),
     [['Super!', () => {
       cine.arreter();
       if (heros && choix.heros === id) { installerHeros(); heros.racine.visible = mode === 'vestiaire' || mode === 'talents'; }
-      changerEtape('fin');
+      lancerVictoire(true);
     }, true]]);
+}
+// Étage réussi : le héros en grand, une pluie de lumière, et dans l'encadré ce qui a changé et ce qu'on a gagné
+async function lancerVictoire(apresAscension = false) {
+  const st = scenePour(D.tuteur), cine = nouvelleCine();
+  changerEtape('victoire');
+  if (!apresAscension) { fanfare('victoire'); son('lumiere'); }
+  const pl = pluieDeLumiere(cine, st.heros.racine.position.clone(), apresAscension ? 1.2 : 1.8, .6);
+  joieHeros();
+  await pl.fin; if (!cine.fini) await pl.eteindre(1.4);
 }
 function pageExemple(E) {
   const id = D.tuteur, d = DEFIS[id][D.n - 1], q = D.exemple, P = elt('div', 'plateau');
@@ -5063,12 +5165,15 @@ function commencerDefi() {
   Object.assign(D, { k: 0, bons: 0, erreurs: 0, gain: null });
   questionDefi(); parler(D.tuteur, 'C’est parti! Prends ton temps.'); changerEtape('question');
 }
-function questionDefi() {
-  D.q = DEFIS[D.tuteur][D.n - 1].gen(D.k);
+function questionDefi() { // jamais deux fois la même question dans un défi
+  const d = DEFIS[D.tuteur][D.n - 1], cle = q => q.texte + '|' + q.visuel + '|' + JSON.stringify(q.rep);
+  if (!D.k || !D.vues) D.vues = new Set();
+  let q = d.gen(D.k); for (let i = 0; i < 60 && D.vues.has(cle(q)); i++) q = d.gen(D.k);
+  D.vues.add(cle(q)); D.q = q;
   D.saisie = D.q.rep.type === 'deux' ? ['', ''] : ['']; D.champ = 0; D.choisi = null;
 }
 function compteurs() {
-  return '<div class="compteurs"><span class="etoiles">' + Array.from({ length: BUT_DEFI }, (_, i) => '<i class="' + (i < D.bons ? 'ok' : '') + '">★</i>').join('') + '</span>' +
+  return '<div class="compteurs"><span class="etoiles">' + Array.from({ length: butDefi(D.n) }, (_, i) => '<i class="' + (i < D.bons ? 'ok' : '') + '">★</i>').join('') + '</span>' +
     '<span class="coeurs">' + Array.from({ length: ERREURS_PERMISES }, (_, i) => '<i class="' + (i < ERREURS_PERMISES - D.erreurs ? 'ok' : '') + '">❤️</i>').join('') + '</span></div>';
 }
 const imageLarge = v => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(v); return m && m[1] / m[2] > 2.6; };
@@ -5104,7 +5209,7 @@ function pageQuestion(E) {
     c.innerHTML = bon ? '<b>✔ Bravo!</b> ' + texteBonne(q) : '<b>La bonne réponse : ' + texteBonne(q) + '</b>';
     if (!bon) { const et = elt('div', 'etapes'); et.style.marginTop = '8px'; for (const s of q.etapes) et.appendChild(elt('div', '', s)); c.appendChild(et); }
     C.appendChild(c);
-    const bt = elt('div', 'boutons-defi'), finit = D.bons >= BUT_DEFI || D.erreurs > ERREURS_PERMISES;
+    const bt = elt('div', 'boutons-defi'), finit = D.bons >= butDefi(D.n) || D.erreurs > ERREURS_PERMISES;
     const suite = bouton(finit ? 'Voir le résultat' : 'Question suivante ➜', 'principal', suiteDefi); suite.id = 'suiteDefi';
     bt.appendChild(suite); C.appendChild(bt);
   }
@@ -5140,7 +5245,7 @@ function repondreDefi(i) {
   changerEtape('correction');
 }
 function suiteDefi() {
-  if (D.bons >= BUT_DEFI || D.erreurs > ERREURS_PERMISES) { finirDefi(D.bons >= BUT_DEFI); return; }
+  if (D.bons >= butDefi(D.n) || D.erreurs > ERREURS_PERMISES) { finirDefi(D.bons >= butDefi(D.n)); return; }
   D.k++; questionDefi(); changerEtape('question');
 }
 function gainDefi(id, n, deja) {
@@ -5151,16 +5256,38 @@ function finirDefi(ok) {
   const id = D.tuteur, T = TUTEURS[id];
   D.gain = null;
   if (ok) {
-    const avant = nbDefis(id), deja = ((etat.defis[id] || {})[D.n] || 0) > 0, g = gainDefi(id, D.n, deja);
+    const avant = nbDefis(id), deja = ((etat.defis[id] || {})[D.n] || 0) > 0, g = gainDefi(id, D.n, deja), s0 = statsDe(id), rang0 = nomClasse(id);
     etat.defis[id] = etat.defis[id] || {}; etat.defis[id][D.n] = (etat.defis[id][D.n] || 0) + 1;
     etat.cuivre += g.or; etat.xp = (etat.xp || 0) + g.xp; etat.xpTotal = (etat.xpTotal || 0) + g.xp; etat.ressources[T.ressource] = (etat.ressources[T.ressource] || 0) + g.res;
-    sauver(); fanfare('victoire');
+    sauver();
     const apres = nbDefis(id);
-    D.gain = { ...g, deja, paliers: PALIERS_TENUES.map((s, i) => avant < s && apres >= s ? i : -1).filter(i => i >= 0) };
+    D.gain = { ...g, deja, s0, s1: statsDe(id), rang0, rang1: nomClasse(id), paliers: PALIERS_TENUES.map((s, i) => avant < s && apres >= s ? i : -1).filter(i => i >= 0) };
     geste(id, id === 'Mage' ? 'Cheer' : 'Jump'); parler(id, PAROLES_DEFI[id].gagne);
   } else parler(id, PAROLES_DEFI[id].perdu);
   if (D.gain && D.gain.paliers.length) { lancerAscension(id, Math.max(...D.gain.paliers)); return; } // nouvelle classe : la grande scène d'abord
+  if (D.gain) { lancerVictoire(); return; }
   changerEtape('fin');
+}
+function statsDe(id) { const h = etat.heros; etat.heros = id; try { return stats(); } finally { etat.heros = h; } }
+function pageVictoire(E) {
+  const id = D.tuteur, T = TUTEURS[id], g = D.gain; if (!g) return;
+  const P = elt('div', 'plateau victoire');
+  P.appendChild(elt('div', 'titre-etage-ok', '★ Étage ' + D.n + ' réussi! ★'));
+  const pc = x => Math.round(x * 100) + ' %', effet = s => id === 'Mage' ? s.elemChance : s.bloc;
+  const lignes = [];
+  if (g.rang0 !== g.rang1) lignes.push(['♛', 'Classe', g.rang0, g.rang1]);
+  if (g.s0.pvMax !== g.s1.pvMax) lignes.push(['❤️', 'PV', g.s0.pvMax, g.s1.pvMax]);
+  if (effet(g.s0) !== effet(g.s1)) lignes.push([id === 'Mage' ? '✨' : '🛡️', id === 'Mage' ? 'Effets élém.' : 'Blocage', pc(effet(g.s0)), pc(effet(g.s1))]);
+  if (lignes.length) {
+    const t = elt('div', 'ameliorations');
+    for (const [ic, nom, a, b] of lignes) { const r = elt('div', 'amelio-ligne', '<span class="ic">' + ic + '</span><span class="nom"></span><span class="avant"></span><span class="fl">➜</span><span class="apres"></span>'); r.querySelector('.nom').textContent = nom; r.querySelector('.avant').textContent = a; r.querySelector('.apres').textContent = b; t.appendChild(r); }
+    P.appendChild(t);
+  }
+  P.appendChild(elt('div', 'gains', '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain xp">✦ +' + g.xp + ' XP</span>' + htmlRessource(T.ressource, '+' + g.res)));
+  const bt = elt('div', 'boutons-defi');
+  bt.appendChild(bouton('🔁 Rejouer', '', commencerDefi));
+  bt.appendChild(bouton(T.icTour + ' Retour à la tour', 'principal', () => changerEtape('tour')));
+  P.appendChild(bt); E.appendChild(P);
 }
 function pageFinDefi(E) {
   const id = D.tuteur, T = TUTEURS[id], d = DEFIS[id][D.n - 1], g = D.gain, P = elt('div', 'plateau'), res = RESSOURCES[T.ressource];
@@ -5173,7 +5300,7 @@ function pageFinDefi(E) {
     P.appendChild(elt('div', 'correction bon', t));
   } else {
     P.appendChild(elt('div', 'enonce', '<span class="gros">💪 Presque!</span>'));
-    P.appendChild(elt('div', 'correction faux', 'Tu as eu <b>' + D.bons + ' bonne' + (D.bons > 1 ? 's' : '') + ' réponse' + (D.bons > 1 ? 's' : '') + '</b> sur ' + BUT_DEFI + '. Les erreurs font partie de l’entraînement : chaque essai te rend meilleur. Tu peux revoir l’exemple avant de réessayer!'));
+    P.appendChild(elt('div', 'correction faux', 'Tu as eu <b>' + D.bons + ' bonne' + (D.bons > 1 ? 's' : '') + ' réponse' + (D.bons > 1 ? 's' : '') + '</b> sur ' + butDefi(D.n) + '. Les erreurs font partie de l’entraînement : chaque essai te rend meilleur. Tu peux revoir l’exemple avant de réessayer!'));
   }
   const bt = elt('div', 'boutons-defi');
   if (!g) bt.appendChild(bouton('📖 Revoir l’exemple', '', () => { D.exemple = d.gen(0); changerEtape('exemple'); }));
