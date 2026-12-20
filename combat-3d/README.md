@@ -246,3 +246,12 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - Dessins : `svgCour` (mur = périmètre tracé et compté, dalles = aire), `svgRect` (`anim: 'tour' | 'tour-somme' | 'aire'`), `svgL(…, anim)`, `svgRegle(…, sauts)`,
   `svgFioles` (`remplir`, `compter`), `svgPartage` (chaudrons), `svgChandeliers` (division avec reste), `svgLigne(…, valeur)` (sauts).
 - Vérifier : `outils/defis_anim.py` (animations figées à plusieurs instants) et `outils/defis_video.py` (petit film, horloge virtuelle pour ne pas dessiner la 3D).
+
+## 0.49.0 — les 16 armes Tripo
+
+- `MODELES_ARMES` : 4 modèles par arme (paliers 0, 3, 6, 9). `REGLAGE_ARMES[nom]` : `manche` (hauteur du milieu de la prise, fraction), `taille`, `avant`
+  (direction du tranchant ou du devant dans le modèle Tripo), `arbalete` (axe de la crosse-pistolet mesuré entre deux tranches).
+- `preparerArmes` place chaque modèle dans le repère de la fente : prise à l'origine, manche selon +Y, avant selon +X; pièce tournée d'un demi-tour
+  (comme les armes KayKit) pour que les angles de prise de l'héroïne (`ROT_ARME_HEROINE`) penchent du bon côté. `affinerManche` amincit en x et en z séparément.
+- Chargement : le 1er modèle de chaque arme au départ (`ARMES_DEPART`), les 12 autres juste après (`chargerArmesTard`, avant les tenues); icônes refaites.
+- `teinterArme` : les armes Tripo gardent leur peinture (voile de 12 %, lueur colorée modérée); les armes KayKit prennent la teinte comme avant.

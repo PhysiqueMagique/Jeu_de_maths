@@ -3,6 +3,14 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.49.0
+
+Combat de maths : toutes les armes ont leurs nouveaux modèles peints, un par palier de forge!
+- Épée : d'apprenti (Base à +2), de chevalier (+3 à +5), lame de cristal (+6 à +8), épée du soleil (+9).
+- Hache : de bûcheron, naine, de givre, du dragon. Arbalète : de chasseur, renforcée, elfique, royale. Bâton : noueux, de lune, d'étoile, céleste.
+- Le modèle suit le niveau choisi au vestiaire. Le poing se ferme sur chaque manche, et l'arbalète se tient par sa crosse-pistolet.
+- Les armes enchantées gardent leur peinture, avec une lueur de la couleur de leur rang.
+
 ## 0.48.0
 
 Combat de maths, tour des défis : les explications s'animent!

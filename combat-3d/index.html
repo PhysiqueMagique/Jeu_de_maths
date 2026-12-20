@@ -1869,13 +1869,23 @@ function chargerModele(n) {
 // Chaque arme peut avoir un modèle par palier (rangs 0–2, 3–5, 6–8, 9). Le modèle suit le niveau UTILISÉ (rang, donc le niveau choisi au vestiaire),
 // pas le niveau maximal forgé. Palier sans modèle : on garde le dernier modèle prêt, sinon le modèle KayKit.
 const PALIERS_ARMES = [0, 3, 6, 9];
-const MODELES_ARMES = { '1H_Sword': ['Epee1'] };
-// Modèles Tripo (arme debout, de 0 à 1 en hauteur) : manche = milieu du manche (fraction de la hauteur depuis le bas), taille = longueur finale
-// (unités de l'arme KayKit de référence, dont on reprend le repère : la main tient le même point).
-const REGLAGE_ARMES = { Epee1: { ref: '1H_Sword', manche: .17, taille: 1.6 } };
-const MANCHE_KAYKIT = { '1H_Sword': -.04 }; // milieu du manche des armes KayKit (y local)
+const MODELES_ARMES = { '1H_Sword': ['Epee1', 'Epee2', 'Epee3', 'Epee4'], '1H_Axe': ['Hache1', 'Hache2', 'Hache3', 'Hache4'],
+  '1H_Crossbow': ['Arbalete1', 'Arbalete2', 'Arbalete3', 'Arbalete4'], '2H_Staff': ['Baton1', 'Baton2', 'Baton3', 'Baton4'] };
+// Modèles Tripo des armes (0.48.0). Chaque modèle est replacé dans le repère de la fente de la main : manche selon +Y (vers la lame, la tête ou le fût),
+// milieu de la prise à l'origine, « avant » (tranchant de la hache, devant de l'arbalète) vers +X (du côté des doigts).
+//  manche : hauteur du milieu de la prise (fraction de la hauteur, armes debout); avant : direction de l'avant dans le modèle Tripo;
+//  taille : longueur finale (unités de la fente; les armes KayKit : épée 1,78, hache 1,24, bâton 2,15, arbalète 1,22).
+//  arbalete : la crosse-pistolet est sous le fût; son axe est mesuré entre deux tranches (bas et haut de la poignée).
+const REGLAGE_ARMES = {
+  Epee1: { manche: .17, taille: 1.6 }, Epee2: { manche: .19, taille: 1.65 }, Epee3: { manche: .19, taille: 1.7 }, Epee4: { manche: .2, taille: 1.75 },
+  Hache1: { manche: .2, taille: 1.3, avant: [-1, 0, 0] }, Hache2: { manche: .2, taille: 1.35, avant: [-1, 0, 0] }, Hache3: { manche: .2, taille: 1.4, avant: [-1, 0, 0] }, Hache4: { manche: .2, taille: 1.45, avant: [-1, 0, 0] },
+  Baton1: { manche: .4, taille: 2 }, Baton2: { manche: .4, taille: 2.05 }, Baton3: { manche: .4, taille: 2.1 }, Baton4: { manche: .4, taille: 2.15 },
+  Arbalete1: { arbalete: true, taille: 1.15, avant: [-1, 0, 0] }, Arbalete2: { arbalete: true, taille: 1.2, avant: [-1, 0, 0] },
+  Arbalete3: { arbalete: true, taille: 1.2, avant: [-1, 0, 0] }, Arbalete4: { arbalete: true, taille: 1.25, avant: [-1, 0, 0] },
+};
+const ARMES_DEPART = Object.values(MODELES_ARMES).map(l => l[0]); // le 1er modèle de chaque arme est chargé au départ, les autres juste après
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...Object.keys(REGLAGE_ARMES), 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2056,15 +2066,28 @@ for (const n of Object.keys(CLASSES)) modeles[n].scene.traverse(o => {
 });
 for (const n of ['Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff']) garderobe[n] = modeles[n].scene;
 function preparerArmes() {
-  for (const [n, R] of Object.entries(REGLAGE_ARMES)) {
-    if (!modeles[n] || garderobe[n] || !garderobe[R.ref]) continue;
+  for (const [n, R0] of Object.entries(REGLAGE_ARMES)) {
+    if (!modeles[n] || garderobe[n]) continue;
+    const R = Object.assign({}, R0, (window.__armes || {})[n]); // window.__armes : réglage à l'essai
     let src = null; modeles[n].scene.updateMatrixWorld(true); modeles[n].scene.traverse(o => { if (o.isMesh && !src) src = o; });
     const geo = src.geometry.clone().applyMatrix4(src.matrixWorld); geo.computeBoundingBox();
-    const bb = geo.boundingBox, h = bb.max.y - bb.min.y, ech = ((window.__armes && window.__armes[n]) || R).taille / h;
-    const manche = ((window.__armes && window.__armes[n]) || R).manche;
-    geo.translate(0, -(bb.min.y + manche * h), 0); geo.scale(ech, ech, ech); geo.translate(0, MANCHE_KAYKIT[R.ref] || 0, 0);
+    const bb = geo.boundingBox, pos = geo.attributes.position, V = THREE.Vector3;
+    const tranche = (y0, y1) => { // milieu (x, z) des sommets entre deux hauteurs
+      let a = [1e9, -1e9, 1e9, -1e9], k = 0;
+      for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y < y0 || y > y1) continue; const x = pos.getX(i), z = pos.getZ(i); a = [Math.min(a[0], x), Math.max(a[1], x), Math.min(a[2], z), Math.max(a[3], z)]; k++; }
+      return new V((a[0] + a[1]) / 2, (y0 + y1) / 2, (a[2] + a[3]) / 2);
+    };
+    let centre, axe, long;
+    if (R.arbalete) { const h = bb.max.y - bb.min.y, b = tranche(bb.min.y, bb.min.y + .08 * h), t = tranche(bb.min.y + .22 * h, bb.min.y + .3 * h); centre = b.clone().lerp(t, .5); axe = t.sub(b).normalize(); long = bb.max.x - bb.min.x; }
+    else { const h = bb.max.y - bb.min.y, y = bb.min.y + R.manche * h; centre = tranche(y - .03 * h, y + .03 * h); axe = new V(0, 1, 0); long = h; }
+    const X = new V(...(R.avant || [1, 0, 0])); X.addScaledVector(axe, -X.dot(axe)).normalize();
+    const base = new THREE.Matrix4().makeBasis(X, axe, new V().crossVectors(X, axe)), ech = R.taille / long;
+    geo.translate(-centre.x, -centre.y, -centre.z); geo.applyMatrix4(base.clone().transpose()); geo.scale(ech, ech, ech);
     const m = src.material; m.metalnessMap = null; m.metalness = 0; m.roughness = .7; m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.needsUpdate = true; // peinture mate, comme les héros
-    const k = garderobe[R.ref], mesh = new THREE.Mesh(geo, m); mesh.name = n; mesh.position.copy(k.position); mesh.quaternion.copy(k.quaternion);
+    // Comme les armes KayKit : pièce tournée d'un demi-tour (axe Y) et géométrie tournée en sens inverse. Même allure, mais les angles de prise
+    // de l'héroïne (ROT_ARME_HEROINE, autour de l'axe Z de la pièce) penchent du même côté qu'avec le bâton KayKit (loin du visage).
+    geo.rotateY(Math.PI);
+    const mesh = new THREE.Mesh(geo, m); mesh.name = n; mesh.userData.tripo = true; mesh.quaternion.setFromAxisAngle(new V(0, 1, 0), Math.PI);
     garderobe[n] = mesh; affinerManche(n);
   }
 }
@@ -2077,19 +2100,27 @@ const AFFINER = ['1H_Sword', '1H_Axe', '2H_Staff'];
 function affinerManche(nom) {
   const k = garderobe[nom]; if (!k || !k.isMesh || k.userData.affine) return;
   const g = k.geometry.clone(), p = g.attributes.position, M = new THREE.Matrix4().compose(k.position, k.quaternion, k.scale), Mi = M.clone().invert(), v = new THREE.Vector3();
-  let rMax = 0;
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); const r = Math.hypot(v.x, v.z); if (Math.abs(v.y) < ZONE_POING && r < .15) rMax = Math.max(rMax, r); }
+  let rMax = 0, xMax = 0, zMax = 0;
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); const r = Math.hypot(v.x, v.z); if (Math.abs(v.y) < ZONE_POING && r < .15) { rMax = Math.max(rMax, r); xMax = Math.max(xMax, Math.abs(v.x)); zMax = Math.max(zMax, Math.abs(v.z)); } }
   if (rMax <= R_MANCHE) return;
-  const s = R_MANCHE / rMax;
+  const sx = Math.min(1, R_MANCHE / xMax), sz = Math.min(1, R_MANCHE / zMax); // en x et en z séparément : une poignée plate devient ronde
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).applyMatrix4(M); const r = Math.hypot(v.x, v.z), a = Math.abs(v.y);
     if (r > rMax * 1.05 || a > ZONE_POING + FONDU_POING) continue;
-    const t = a <= ZONE_POING ? 1 : 1 - (a - ZONE_POING) / FONDU_POING, w = t * t * (3 - 2 * t), f = 1 - w * (1 - s);
-    v.x *= f; v.z *= f; v.applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z);
+    const t = a <= ZONE_POING ? 1 : 1 - (a - ZONE_POING) / FONDU_POING, w = t * t * (3 - 2 * t);
+    v.x *= 1 - w * (1 - sx); v.z *= 1 - w * (1 - sz); v.applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z);
   }
   p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
-  const n = new THREE.Mesh(g, k.material); n.name = k.name; n.position.copy(k.position); n.quaternion.copy(k.quaternion); n.scale.copy(k.scale); n.userData.affine = true;
+  const n = new THREE.Mesh(g, k.material); n.name = k.name; n.position.copy(k.position); n.quaternion.copy(k.quaternion); n.scale.copy(k.scale); n.userData = Object.assign({}, k.userData, { affine: true });
   garderobe[nom] = n;
+}
+// Lueur d'enchantement : les armes KayKit (couleur unie) prennent la teinte; les armes Tripo (peintes) gardent leur peinture,
+// avec un léger voile et une lueur de la teinte par-dessus leur éclairage « peint ».
+function teinterArme(x, o) {
+  const c = new THREE.Color(o.teinte);
+  if (x.userData.tripo || (x.parent && x.parent.userData.tripo)) { x.material.color.lerp(c, .12); x.material.emissive = new THREE.Color(0xffffff).lerp(c, .7); x.material.emissiveIntensity = .28 + o.lueur * .1; }
+  else { x.material.color.lerp(c, .55); x.material.emissive = c; x.material.emissiveIntensity = o.lueur * .35; }
+  memoriserLueur(x);
 }
 function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
   const o = obj(id), liste = MODELES_ARMES[id];
@@ -2148,7 +2179,7 @@ function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour c
     garderobe[id] = a;
   }
 })();
-AFFINER.forEach(affinerManche); // avant preparerArmes : les modèles Tripo prennent le repère (position, rotation) de l'arme KayKit
+AFFINER.forEach(affinerManche);
 preparerArmes();
 
 function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
@@ -2172,7 +2203,7 @@ function porter(ac, emplacement, os, id) {
   if (!id) return;
   const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
-  if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
+  if (o.teinte) p.traverse(x => { if (x.isMesh) teinterArme(x, o); });
   if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
   p.userData.prise = emplacement === 'droite' && estTripo(ac) ? ROT_ARME_HEROINE[o.base || id] : null;
   if (p.userData.prise) { p.userData.q0 = p.quaternion.clone(); p.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.userData.prise.repos))); }
@@ -4171,7 +4202,7 @@ function initRendIcone() {
 }
 function iconeObjet(id) {
   if (!id || !OBJETS[id]) return '';
-  const o = obj(id), cle = id + '|' + o.nom;
+  const o = obj(id), cle = id + '|' + o.nom + '|' + visuelArme(id); // le modèle peut arriver après le départ
   if (icones[cle]) return icones[cle];
   if (!garderobe[o.base || id]) return '';
   initRendIcone();
@@ -4186,7 +4217,7 @@ function iconeObjet(id) {
 function pieceSeule(id) { // une arme posée, avec son enchantement
   const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
-  if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
+  if (o.teinte) p.traverse(x => { if (x.isMesh) teinterArme(x, o); });
   if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
   const g = new THREE.Group(); g.add(p);
   const b = new THREE.Box3().setFromObject(p), c = b.getCenter(new THREE.Vector3()); p.position.sub(c); // centrée
@@ -6000,7 +6031,14 @@ decor('foret');
 installerHeros();
 // tenues des rangs 3 et 4 (0.46.0) : chargées après le démarrage, pour ne pas allonger l'attente; le héros change de tenue dès qu'elle est prête
 const TENUES_TARD = ['Chevalier3', 'Heroine3', 'Chevalier4', 'Heroine4'];
+async function chargerArmesTard() { // les modèles des paliers 2 à 4 des armes, juste après le départ
+  const reste = Object.keys(REGLAGE_ARMES).filter(n => !ARMES_DEPART.includes(n));
+  await Promise.all(reste.map(n => chargerModele(n).catch(e => console.warn('arme', n, e))));
+  preparerArmes();
+  if (heros && !enCours) { habiller(); if (mode === 'vestiaire') afficherVestiaire(); }
+}
 async function chargerTenues() {
+  try { await chargerArmesTard(); } catch (e) { console.warn('armes', e); }
   for (const n of TENUES_TARD) {
     try { await chargerModele(n); preparerTripo(n); } catch (e) { console.warn('tenue', n, e); continue; }
     if (heros && !enCours && heros.nom !== modeleHeros(choix.heros)) {
