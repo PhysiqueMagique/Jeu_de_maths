@@ -276,6 +276,8 @@
   .ameliorer.cher, .debloquer.cher, .t-achat.cher { opacity: .55; }
   .ameliorer.confirmer, .debloquer.confirmer, .t-achat.confirmer { background: linear-gradient(#ffe27a, #e0a51e); color: #3a2204; }
   .xp-total { font-size: 1.05rem; font-weight: 800; color: #d8c2ff; margin-bottom: 8px; }
+  /* l'XP à dépenser reste visible quand on descend dans la liste des talents (0.53.0) */
+  .panneau-xp .xp-total { position: sticky; top: -12px; z-index: 20; margin: -12px -12px 8px; padding: 12px 12px 8px; background: #161827; border-bottom: 1px solid #ffffff1f; border-radius: 12px 12px 0 0; }
   .xp-total span { color: #b58cff; margin-right: .2em; } .xp-total b { font-size: 1.8rem; color: #fff; margin-right: .2em; }
   .xp-total small { display: block; color: var(--doux); font-weight: 600; }
   .piste-niveaux { display: flex; gap: 6px; margin: 6px 0 10px; }
@@ -1149,6 +1151,7 @@ const TALENTS = [
   { id: 'gardeSerie', niveau: 9, nom: 'Série protégée', icone: '🛡️', texte: r => r + ' erreur' + (r > 1 ? 's' : '') + ' par combat ne casse' + (r > 1 ? 'nt' : '') + ' pas ta série', effet: { gardeSerie: 1 }, couts: [120000, 250000], couleur: 0xffd34a },
 ];
 const rangTalent = id => (etat.talents && etat.talents[id]) || 0;
+const milliers = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f'); // 125000 → « 125 000 » (espace fine insécable)
 const talent = k => TALENTS.reduce((s, t) => s + (t.effet[k] || 0) * rangTalent(t.id), 0);
 chargerEtat(joueur() && joueur().jeu);
 // Monnaie : tout est compté en cuivre
@@ -3284,7 +3287,7 @@ async function victoire() {
     const s = stats(), gainXp = Math.round((2 + combat) * (bossC ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct));
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
     const ph = torse(heros).add(new THREE.Vector3(0, .9, 0));
-    pause(.5).then(() => { texte(ph, '+' + gainXp + ' XP', '#c9a8ff', bossC); afficherXp(); });
+    pause(.5).then(() => { texte(ph, '+' + milliers(gainXp) + ' XP', '#c9a8ff', bossC); afficherXp(); });
     const mid = MATERIAU_REGION[regionId];
     if (mid) { // ingrédient de la région pour la sorcière
       const M = MATERIAUX[mid], nb = (mCourant.boss ? 3 + Math.floor(Math.random() * 3) : 1 + (Math.random() < .35 ? 1 : 0)) + (Math.random() < s.matPct ? 1 : 0);
@@ -3311,7 +3314,7 @@ async function victoire() {
 // ---------- Coffre au trésor et pièces d'or ----------
 let matAventure = {}, xpAventure = 0, orAventure = 0, orCible = 0, attenteSuite = false, jetonCoffre = 0, coffreObj = null;
 const piecesVol = [];
-function afficherXp() { $('xpAv').textContent = xpAventure; }
+function afficherXp() { $('xpAv').textContent = milliers(xpAventure); }
 function afficherOr(saut) { $('monnaie').innerHTML = htmlArgent(orAventure); if (saut) { const b = $('bourse'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); } }
 // ================= Sons (synthétisés) et musique (fichiers dans musique/) =================
 let audio = null, busSons = null, busMusique = null, reverbe = null, bruitBuf = null;
@@ -3672,7 +3675,7 @@ async function defaite() {
   montrerMessage('<b>Beau travail, héros!</b><br>Les monstres ont gagné cette fois-ci, mais tu t’es bien battu.' +
     '<br>Retourne à la base pour améliorer tes talents et ton équipement, puis reviens plus fort! 💪<br>' +
     '<br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
-    '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' + texteIngredients() + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
+    '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
     [['Retour à la base', () => afficherVue('vestiaire'), true], ['Recommencer', nouvelleAventure]]);
 }
 const texteIngredients = () => { const l = Object.entries(matAventure).map(([id, n]) => n + ' ' + MATERIAUX[id].icone); return l.length ? '<br>Ingrédients pour la sorcière : ' + l.join(' · ') : ''; };
@@ -3693,7 +3696,7 @@ function victoireFinale() {
   if (aDebloquer) boutons.push(['Voir les talents', () => afficherVue('talents'), true]);
   boutons.push(['Rejouer ce niveau', nouvelleAventure, !suivant && !aDebloquer], ['Retour au vestiaire', () => afficherVue('vestiaire')]);
   montrerMessage('<b>🏆 Aventure réussie!</b><br>Tu as vaincu tous les boss ' + (n => n.startsWith('Les ') ? 'des ' + n.slice(4) : n.startsWith('Le ') ? 'du ' + n.slice(3) : 'de ' + n)(MONDES[mondeDe(L)].nom) + ' (niveau ' + L + ').' +
-    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + xpAventure + ' XP (tu en as ' + etat.xp + ')' + texteIngredients() +
+    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() +
     '<br>Dans ta bourse : ' + texteArgent(etat.cuivre) +
     (nouveau ? '<br><br><b>Niveau ' + (L + 1) + ' débloqué!</b>' + (L + 1 === 5 || L + 1 === 10 ? ' Un nouveau monde t’attend : ' + MONDES[mondeDe(L + 1)].nom + '!' : '') : '') + (suivant ? '<br>Prêt pour le niveau ' + (L + 1) + '?' : aDebloquer ? '<br><br>Débloque le niveau ' + (L + 1) + ' dans les talents pour aller plus loin!' : '<br><br>Tu as terminé le niveau le plus difficile. Bravo, héros!'),
     boutons);
@@ -4464,7 +4467,7 @@ function effetTalent(couleur) {
   jouer(heros, 'Cheer', { une: true }).then(() => { if (mode === 'talents') jouer(heros, poseRepos(heros)); });
 }
 function afficherTalents() {
-  $('xpDispo').textContent = etat.xp || 0; $('xpTotal').textContent = etat.xpTotal || 0;
+  $('xpDispo').textContent = milliers(etat.xp || 0); $('xpTotal').textContent = milliers(etat.xpTotal || 0);
   // les niveaux de difficulté
   const piste = $('pisteNiveaux'); piste.innerHTML = '';
   for (let n = 1; n <= NIVEAUX_AV; n++) {
@@ -4491,7 +4494,7 @@ function afficherTalents() {
     else if (r >= max) { bt.disabled = true; bt.textContent = 'Maximum!'; }
     else {
       const c = t.couts[r], conf = talentAConfirmer === t.id;
-      bt.textContent = conf ? 'Apprendre pour ' + c + ' XP ?' : (r ? 'Niveau ' + (r + 1) + ' : ' + t.texte(r + 1) + ' — ' : 'Apprendre — ') + c + ' XP';
+      bt.textContent = conf ? 'Apprendre pour ' + milliers(c) + ' XP ?' : (r ? 'Niveau ' + (r + 1) + ' : ' + t.texte(r + 1) + ' — ' : 'Apprendre — ') + milliers(c) + ' XP';
       if ((etat.xp || 0) < c) bt.classList.add('cher'); if (conf) bt.classList.add('confirmer');
       bt.onclick = () => {
         if ((etat.xp || 0) < c) { son('erreur'); return; }
@@ -5881,7 +5884,7 @@ function pageVictoire(E) {
     b.querySelector('.ic').textContent = T.pouvoirs[i][0]; b.querySelector('b').textContent = T.pouvoirs[i][1]; b.querySelector('p').textContent = T.pouvoirs[i][2];
     P.appendChild(b);
   }
-  P.appendChild(elt('div', 'gains', '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain xp">✦ +' + g.xp + ' XP</span>' + htmlRessource(T.ressource, '+' + g.res)));
+  P.appendChild(elt('div', 'gains', '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain xp">✦ +' + milliers(g.xp) + ' XP</span>' + htmlRessource(T.ressource, '+' + g.res)));
   const bt = elt('div', 'boutons-defi');
   bt.appendChild(bouton('🔁 Rejouer', '', commencerDefi));
   bt.appendChild(bouton(T.icTour + ' Retour à la tour', 'principal', () => changerEtape('tour')));
@@ -5892,7 +5895,7 @@ function pageFinDefi(E) {
   P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">' + T.icone + ' Étage ' + D.n + ' : ' + d.titre + '</span>' + compteurs()));
   if (g) {
     P.appendChild(elt('div', 'enonce', '<span class="gros">🏆 Défi réussi!</span>'));
-    let t = 'Tu gagnes <b>' + texteArgent(g.or) + '</b>, <b>' + g.xp + ' XP</b> et <b>' + g.res + ' ' + res.icone + ' ' + (g.res > 1 ? res.pluriel : res.nom.toLowerCase()) + '</b>.';
+    let t = 'Tu gagnes <b>' + texteArgent(g.or) + '</b>, <b>' + milliers(g.xp) + ' XP</b> et <b>' + g.res + ' ' + res.icone + ' ' + (g.res > 1 ? res.pluriel : res.nom.toLowerCase()) + '</b>.';
     if (!g.deja) t += '<br>' + T.ton + ' gagne pour toujours <b>+5 PV</b> et <b>+2 % ' + T.effetDefi + '</b>!';
     for (const i of g.paliers) t += '<br>♛ Nouvelle classe : <b>' + T.titres[i][1] + '</b>!' + (i === 0 ? ' Tu peux maintenant porter des anneaux 💍 : achètes-en au magasin, puis équipe-les au vestiaire.' : '');
     P.appendChild(elt('div', 'correction bon', t));
