@@ -128,6 +128,10 @@
     transition: font-size .35s cubic-bezier(.3,1.6,.5,1), border-color .3s, box-shadow .3s;
     text-shadow: 0 2px 0 #0008; position: relative; }
   .question.chaud { border-color: #f5c54288; box-shadow: 0 0 14px #f5c54233; }
+  .question.envol { position: absolute; margin: 0; pointer-events: none; z-index: 3; transition: none; animation: envol .9s cubic-bezier(.2,.7,.3,1) forwards !important; }
+  .question.envol::before, .question.envol::after { display: none; }
+  .question.envol .reponse { color: #7dffa0; }
+  @keyframes envol { 0% { transform: translateY(0); opacity: 1; } 35% { transform: translateY(-1.25em); opacity: 1; } 100% { transform: translateY(-2em); opacity: 0; } }
   .question.pret { border-color: #ffe27a; color: #fff6c8; background: radial-gradient(ellipse at 50% 40%, #6a4a12f0, #241a08f0 75%);
     animation: pret-entree .5s ease-out, pret-lueur 1s ease-in-out .5s infinite alternate; }
   .question.pret::before, .question.pret::after { content: '✦'; position:absolute; top: 50%; color: #ffe27a; font-size: .55em; text-shadow: 0 0 8px #ffd84a;
@@ -216,6 +220,8 @@
   /* Monnaie : or, argent, cuivre */
   .monnaie { display:inline-flex; align-items:center; gap: .45em; }
   .pc { display:inline-flex; align-items:center; gap: .2em; font-weight: 900; }
+  /* dans un bouton (souvent jaune), le prix est posé sur une petite pastille sombre : l'or reste lisible (0.52.0) */
+  button .pc { background: #1c1f33e6; padding: .08em .45em .08em .22em; border-radius: 999px; text-shadow: none; margin: 0 .05em; }
   .pc i { width: .85em; height: .85em; border-radius: 50%; display:inline-block; box-shadow: inset 0 0 0 1.5px #0005; }
   .pc.or i { background: radial-gradient(circle at 35% 30%, #fff6c4 0 18%, #ffd34a 45%, #c98a12); } .pc.or { color: #ffd34a; }
   .pc.argent i { background: radial-gradient(circle at 35% 30%, #ffffff 0 18%, #d8dee8 45%, #8a94a6); } .pc.argent { color: #e3e8f0; }
@@ -3881,10 +3887,18 @@ function touche(k) {
   afficherQ();
   if (saisie.length === String(q.reponse).length) enAttente = true; // envoi automatique
 }
+function envolerQuestion() { // bonne réponse : une copie du calcul (avec la réponse en vert) monte et s'efface; le calcul suivant s'affiche tout de suite
+  const el = $('question'), Z = el && el.parentNode; if (!el || !Z || !el.offsetWidth) return;
+  const f = el.cloneNode(true); f.removeAttribute('id'); f.classList.add('envol');
+  const rz = Z.getBoundingClientRect(), re = el.getBoundingClientRect();
+  f.style.left = (re.left - rz.left) + 'px'; f.style.top = (re.top - rz.top) + 'px';
+  Z.appendChild(f); f.addEventListener('animationend', () => f.remove()); setTimeout(() => f.remove(), 2000);
+}
 function valider() {
   journal.push('valider ' + saisie + ' ' + q.reponse);
   enAttente = false;
   if (+saisie === q.reponse) {
+    envolerQuestion();
     serie++; aide(q.extreme ? 'COUP CRITIQUE EXTRÊME!' : serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
     attaqueHeros(q.extreme ? EXTREME[niveauCalcul()].mult : 2).then(majBarres);
   } else {

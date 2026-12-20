@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.52.0
+
+Combat de maths : les prix dans les boutons (forge, magasin) sont posés sur une petite pastille sombre, pour que les pièces d'or restent lisibles sur les boutons jaunes. En aventure, une bonne réponse s'affiche en vert dans le calcul, qui monte et s'efface pendant que le calcul suivant apparaît tout de suite.
+
 ## 0.51.0
 
 Combat de maths : talents de fin de partie, pour que l'expérience redevienne utile. Ils se débloquent avec le niveau d'aventure atteint et coûtent cher (de 10 000 à 80 000 XP par rang) :

@@ -270,3 +270,8 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - `TALENTS` : 5 talents avec `niveau` (niveau d'aventure atteint, `niveauMax()`); cartes grisées et verrouillées avant (`.talent.ferme`), titre « Talents de fin de partie ».
 - Effets : `matPct` et `elemTout` (déjà utilisés par l'équipement), `echo` (`coupEcho` après l'impact : deuxième coup sans critique), `volVie` (soin = dégâts × taux,
   avec le bonus `vampire`), `gardeSerie` (`gardesTalent`, remis à 0 à chaque combat; après le casque à cornes).
+
+## 0.52.0
+
+- `button .pc` : prix sur une pastille sombre (pièce d'or jaune sur bouton jaune).
+- `envolerQuestion` (bonne réponse) : copie du calcul (`.question.envol`, réponse en vert) qui monte et s'efface (0,9 s); le calcul suivant s'affiche sans attendre.
