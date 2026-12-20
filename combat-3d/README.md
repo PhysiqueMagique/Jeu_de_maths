@@ -236,3 +236,13 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   0,040 : le manche traversait les doigts. `affinerManche` ramène le manche à `R_MANCHE` dans la zone du poing seulement (`ZONE_POING`, fondu `FONDU_POING`) pour
   l'épée, la hache, le bâton et les armes Tripo; torche amincie, lanterne tenue par une poignée.
 - Vérifier : outil `mains.py` (photos rapprochées des mains avec l'horloge virtuelle; `window.__jeu` donne `porter`, `camera`, `compo`, `modeles`, `garderobe`).
+
+## 0.48.0 — explications animées dans la tour des défis
+
+- `QD(texte, visuel, rep, etapes, visuelCorr)` : `visuelCorr` = image animée montrée à la correction et dans l'exemple (`imageDefi`).
+- Animations CSS sur des éléments SVG : classe `anim` + `an(nom, départ, durée)` (`a-trace`, `a-apparait`, `a-fondu`, `a-monte`, `a-vole`).
+  La page des défis est redessinée à chaque touche : `--t0` (secondes déjà écoulées, posé sur `.visuel`) fait reprendre l'animation au lieu de la recommencer.
+  Bouton « ↻ Revoir ».
+- Dessins : `svgCour` (mur = périmètre tracé et compté, dalles = aire), `svgRect` (`anim: 'tour' | 'tour-somme' | 'aire'`), `svgL(…, anim)`, `svgRegle(…, sauts)`,
+  `svgFioles` (`remplir`, `compter`), `svgPartage` (chaudrons), `svgChandeliers` (division avec reste), `svgLigne(…, valeur)` (sauts).
+- Vérifier : `outils/defis_anim.py` (animations figées à plusieurs instants) et `outils/defis_video.py` (petit film, horloge virtuelle pour ne pas dessiner la 3D).

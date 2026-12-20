@@ -522,7 +522,15 @@
     .plateau.avec-visuel .visuel svg { max-height: 52vh; }
     .plateau.avec-visuel .boutons-defi { margin-top: 4px; }
   }
-  .visuel { display: grid; place-items: center; }
+  .visuel { display: grid; place-items: center; position: relative; }
+  /* Images animées des défis (0.48.0) : --del = départ, --t0 = temps déjà écoulé (la page est redessinée à chaque touche : l'animation reprend où elle était) */
+  .anim { animation-delay: calc(var(--del, 0s) - var(--t0, 0s)); animation-fill-mode: both; animation-timing-function: ease-out; transform-box: fill-box; transform-origin: 50% 50%; }
+  @keyframes a-trace { to { stroke-dashoffset: 0; } }
+  @keyframes a-apparait { from { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.25); } to { opacity: 1; transform: scale(1); } }
+  @keyframes a-fondu { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes a-monte { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes a-vole { to { transform: translate(0, 0); } }
+  .revoir { position: absolute; top: 4px; right: 4px; padding: 4px 10px; font-size: .85rem; border-radius: 10px; background: #2d3250cc; }
   .visuel svg { width: 100%; max-width: 760px; height: auto; max-height: 40vh; }
   .zone-reponse { display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .ligne-reponse { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-size: clamp(20px, 2.2vw, 32px); font-weight: 800; }
@@ -4781,7 +4789,7 @@ const ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const nbFr = x => String(+(+x).toFixed(3)).replace('.', ',');                  // 0.25 → « 0,25 »
 const fra = (a, b) => '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>';
 const melanger = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
-const QD = (texte, visuel, rep, etapes) => ({ texte, visuel: visuel || '', rep, etapes });
+const QD = (texte, visuel, rep, etapes, visuelCorr) => ({ texte, visuel: visuel || '', rep, etapes, visuelCorr: visuelCorr || '' }); // visuelCorr : image animée de la correction et de l'exemple
 const RN = (bonne, unite = '') => ({ type: 'nombre', bonne, unite });
 const CHX = (options, bonne) => ({ type: 'choix', options, bonne });           // options : html; bonne : indice
 const COMP = (a, b) => CHX(['&lt;', '&gt;', '='], a < b - 1e-9 ? 0 : a > b + 1e-9 ? 1 : 2);
@@ -4801,25 +4809,25 @@ function svgGrille(cols, rangs, cases, { bord = false, remplir = true } = {}) {
 }
 const casesRect = (x0, y0, w, h) => { const l = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) l.push([x0 + x, y0 + y]); return l; };
 const casesL = (x0, y0, W, H, cw, ch) => casesRect(x0, y0, W, H).filter(([x, y]) => !(x >= x0 + W - cw && y < y0 + ch));
-// Rectangle avec ses côtés écrits (proportionnel)
-function svgRect(lx, ly, haut, droite, { couleur = '#a8d08d' } = {}) {
-  const k = Math.min(420 / lx, 220 / ly), w = Math.max(70, lx * k), h = Math.max(46, ly * k), W = w + 170, H = h + 90;
-  return svg(W, H, '<rect x="40" y="46" width="' + w + '" height="' + h + '" rx="4" fill="' + couleur + '" stroke="#3a4a2a" stroke-width="5"/>' +
-    txt(40 + w / 2, 24, haut, 'font-size="28" font-weight="800" fill="#fff"') + txt(52 + w + 50, 46 + h / 2, droite, 'font-size="28" font-weight="800" fill="#fff"'));
-}
 // Forme en L : W × H moins le coin en haut à droite (cw × ch); les 6 côtés sont écrits
-function svgL(Wm, Hm, cw, ch, u = 'm') {
+function svgL(Wm, Hm, cw, ch, u = 'm', anim = false) {
   const k = Math.min(380 / Wm, 240 / Hm), x0 = 70, y0 = 40, w = Wm * k, h = Hm * k, a = (Wm - cw) * k, b = ch * k;
+  const A1 = Wm * (Hm - ch), A2 = (Wm - cw) * ch, decoupe = !anim ? '' : // la correction : on coupe le L en deux rectangles
+    '<rect x="' + x0 + '" y="' + (y0 + b) + '" width="' + w + '" height="' + (h - b) + '" fill="#ffd84a" fill-opacity=".55" stroke="#ffd84a" stroke-width="4" ' + an('a-fondu', .4, .5) + '/>' +
+    txt(x0 + w / 2, y0 + b + (h - b) / 2, Wm + ' × ' + (Hm - ch) + ' = ' + A1, 'font-size="24" font-weight="900" fill="#3a2a10" ' + halo.replace('#fff', '#fff6d0') + ' ' + an('a-apparait', .9, .4)) +
+    '<rect x="' + x0 + '" y="' + y0 + '" width="' + a + '" height="' + b + '" fill="#7ad8ff" fill-opacity=".6" stroke="#7ad8ff" stroke-width="4" ' + an('a-fondu', 2.2, .5) + '/>' +
+    txt(x0 + a / 2, y0 + b / 2, (Wm - cw) + ' × ' + ch + ' = ' + A2, 'font-size="22" font-weight="900" fill="#10303a" ' + halo.replace('#fff', '#e0f6ff') + ' ' + an('a-apparait', 2.7, .4)) +
+    txt(x0 + w / 2, y0 + h + 66, A1 + ' + ' + A2 + ' = ' + (A1 + A2) + ' ' + u + '²', 'font-size="28" font-weight="900" fill="#ffd84a" ' + an('a-apparait', 4, .4));
   const pts = [[x0, y0], [x0 + a, y0], [x0 + a, y0 + b], [x0 + w, y0 + b], [x0 + w, y0 + h], [x0, y0 + h]].map(p => p.join(',')).join(' ');
   const t = (x, y, s) => txt(x, y, s, 'font-size="24" font-weight="800" fill="#fff"');
-  return svg(w + 190, h + 90, '<polygon points="' + pts + '" fill="#c9a26a" stroke="#5a4020" stroke-width="5" stroke-linejoin="round"/>' +
+  return svg(w + 190, h + (anim ? 120 : 90), '<polygon points="' + pts + '" fill="#c9a26a" stroke="#5a4020" stroke-width="5" stroke-linejoin="round"/>' + decoupe +
     t(x0 + a / 2, y0 - 18, (Wm - cw) + ' ' + u) + t(x0 - 36, y0 + h / 2, Hm + ' ' + u) + t(x0 + w / 2, y0 + h + 26, Wm + ' ' + u) +
     t(x0 + w + 44, y0 + b + (h - b) / 2, (Hm - ch) + ' ' + u) +
     txt(x0 + w - 4, y0 + b - 16, cw + ' ' + u, 'font-size="24" font-weight="800" fill="#fff" text-anchor="end"').replace('text-anchor="middle" ', '') +
     txt(x0 + a + 8, y0 + 14, ch + ' ' + u, 'font-size="24" font-weight="800" fill="#fff" text-anchor="start"').replace('text-anchor="middle" ', ''));
 }
 // Règle en cm (0 à 15) avec une épée posée dessus de « de » à « a »
-function svgRegle(de, a) {
+function svgRegle(de, a, sauts = false) {
   const c = 44, x0 = 30, W = 15 * c + 60;
   let s = '<rect x="10" y="96" width="' + (W - 20) + '" height="74" rx="8" fill="#f2d27a" stroke="#a88430" stroke-width="3"/>';
   for (let i = 0; i <= 30; i++) { const x = x0 + i * c / 2, long = i % 2 === 0; s += '<line x1="' + x + '" y1="96" x2="' + x + '" y2="' + (96 + (long ? 30 : 16)) + '" stroke="#3a2a10" stroke-width="' + (long ? 3 : 2) + '"/>'; if (long) s += txt(x, 146, i / 2, 'font-size="20" font-weight="700" fill="#3a2a10"'); }
@@ -4828,31 +4836,27 @@ function svgRegle(de, a) {
     '<polygon points="' + (x2 - 2) + ',58 ' + x2 + ',65 ' + (x2 - 2) + ',72" fill="#cfd6e6"/>' +
     '<rect x="' + (x1 + 14) + '" y="46" width="8" height="38" rx="3" fill="#8a5a2b"/><rect x="' + x1 + '" y="60" width="14" height="10" rx="3" fill="#6a4020"/>' +
     '<line x1="' + x1 + '" y1="40" x2="' + x1 + '" y2="96" stroke="#d04040" stroke-width="2" stroke-dasharray="5 4"/><line x1="' + x2 + '" y1="40" x2="' + x2 + '" y2="96" stroke="#d04040" stroke-width="2" stroke-dasharray="5 4"/>';
-  return svg(W, 180, s);
-}
-// Fioles : liste de { parts, pleines, nom }
-function svgFioles(liste, { traits = true, ecrire = false } = {}) {
-  const w = 96, h = 230, gap = 70, W = liste.length * w + (liste.length - 1) * gap + 60, H = h + (ecrire ? 120 : 60);
-  let s = '';
-  liste.forEach((f, i) => {
-    const x = 30 + i * (w + gap), y = 30, ht = h - 30, part = ht / f.parts, plein = f.pleines * part;
-    s += '<rect x="' + (x + w * .32) + '" y="' + (y - 22) + '" width="' + w * .36 + '" height="30" rx="5" fill="#d8e6f2" stroke="#7a8aa0" stroke-width="3"/>';
-    s += '<rect x="' + (x + w * .3) + '" y="' + (y - 30) + '" width="' + w * .4 + '" height="12" rx="4" fill="#8a5a2b"/>';
-    s += '<rect x="' + x + '" y="' + (y + 8) + '" width="' + w + '" height="' + ht + '" rx="16" fill="#ffffff22" stroke="#d8e6f2" stroke-width="4"/>';
-    if (plein > 0) s += '<rect x="' + (x + 4) + '" y="' + (y + 8 + ht - plein) + '" width="' + (w - 8) + '" height="' + (plein - 4) + '" rx="12" fill="' + (f.couleur || '#b070ff') + '"/>';
-    if (traits) for (let k = 1; k < f.parts; k++) s += '<line x1="' + x + '" y1="' + (y + 8 + k * part) + '" x2="' + (x + w * .45) + '" y2="' + (y + 8 + k * part) + '" stroke="#fff" stroke-width="3"/>';
-    if (f.nom) s += txt(x + w / 2, y + h + 4, f.nom, 'font-size="30" font-weight="900" fill="#fff"');
-    if (ecrire) s += txt(x + w / 2, y + h + 52, f.texte || '', 'font-size="30" font-weight="900" fill="#ffe6a6"');
-  });
-  return svg(W, H, s);
+  if (!sauts) return svg(W, 180, s);
+  const pas = Math.min(.45, 6 / (a - de)); // un saut par centimètre, de la poignée à la pointe
+  for (let i = 0; i < a - de; i++) {
+    const xa = x0 + (de + i) * c, xb = xa + c;
+    s += trace('M' + xa + ' 172 Q' + (xa + c / 2) + ' 214 ' + xb + ' 172', c * 1.25, .4 + i * pas, pas * .9, 'stroke="#ffd84a" stroke-width="4" stroke-linecap="round"') +
+      txt(xa + c / 2, 228, i + 1, 'font-size="22" font-weight="900" fill="#ffd84a" ' + an('a-apparait', .4 + (i + .7) * pas, .3));
+  }
+  return svg(W, 244, s);
 }
 // Droite numérique de 0 à « max », « n » intervalles, flèche à la position p (en intervalles)
-function svgLigne(max, n, p, etiquettes) {
+function svgLigne(max, n, p, etiquettes, valeur = null) {
   const x0 = 50, L = 660, W = L + 100;
   let s = '<line x1="' + x0 + '" y1="110" x2="' + (x0 + L) + '" y2="110" stroke="#fff" stroke-width="5"/>';
   for (let i = 0; i <= n; i++) { const x = x0 + L * i / n, gros = etiquettes(i) !== null; s += '<line x1="' + x + '" y1="' + (gros ? 92 : 98) + '" x2="' + x + '" y2="' + (gros ? 128 : 122) + '" stroke="#fff" stroke-width="' + (gros ? 5 : 3) + '"/>'; if (gros) s += txt(x, 156, etiquettes(i), 'font-size="26" font-weight="800" fill="#fff"'); }
   const xp = x0 + L * p / n;
-  s += '<polygon points="' + (xp - 16) + ',30 ' + (xp + 16) + ',30 ' + xp + ',82" fill="#ffd84a"/>' + txt(xp, 18, '?', 'font-size="26" font-weight="900" fill="#ffd84a"');
+  s += '<polygon points="' + (xp - 16) + ',30 ' + (xp + 16) + ',30 ' + xp + ',82" fill="#ffd84a"/>' + txt(xp, 18, '?', 'font-size="26" font-weight="900" fill="#ffd84a"' + (valeur !== null ? ' ' + an('a-fondu', 0, .01, 'animation-direction:reverse;--del:' + (.6 + p * Math.min(.45, 6 / p)).toFixed(2) + 's') : ''));
+  if (valeur === null) return svg(W, 180, s);
+  const e = L / n, pas = Math.min(.45, 6 / p); // la correction : des sauts d'un espace à l'autre, de 0 jusqu'à la flèche
+  for (let i = 0; i < p; i++) s += trace('M' + (x0 + i * e) + ' 104 Q' + (x0 + (i + .5) * e) + ' ' + (104 - Math.min(30, e * .7)) + ' ' + (x0 + (i + 1) * e) + ' 104', e * 1.3, .4 + i * pas, pas * .9, 'stroke="#7ad8ff" stroke-width="4" stroke-linecap="round"') +
+    txt(x0 + (i + .5) * e, 132, i + 1, 'font-size="' + (n > 12 ? 14 : 18) + '" font-weight="900" fill="#7ad8ff" ' + an('a-apparait', .4 + (i + .7) * pas, .3));
+  s += txt(xp, 18, valeur, 'font-size="26" font-weight="900" fill="#ffd84a" ' + an('a-apparait', .6 + p * pas, .4));
   return svg(W, 180, s);
 }
 // Objets à partager (émojis en rangées)
@@ -4862,37 +4866,193 @@ function svgObjets(n, emoji, parRang = 10) {
   return svg(W, H, s);
 }
 
+// ---------- images animées des défis (0.48.0) ----------
+// Animations CSS : classe « anim », --del = départ (s). Voir .anim dans le style : --t0 (posé sur le cadre de l'image) fait reprendre l'animation
+// là où elle était quand la page est redessinée (chaque touche du pavé redessine la page).
+const an = (nom, del, dur, plus = '') => 'class="anim" style="animation-name:' + nom + ';--del:' + (+del).toFixed(3) + 's;animation-duration:' + (+dur).toFixed(3) + 's;' + plus + '"';
+const lin = 'animation-timing-function:linear;';
+const trace = (d, long, del, dur, attrs) => '<path d="' + d + '" fill="none" ' + attrs + ' ' + an('a-trace', del, dur, lin + 'stroke-dasharray:' + long.toFixed(1) + ';stroke-dashoffset:' + long.toFixed(1)) + '/>';
+const vole = (dx, dy, del, dur, contenu) => '<g ' + an('a-vole', del, dur, 'transform:translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)') + '>' + contenu + '</g>';
+const halo = 'stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round"';
+// Bord d'une forme faite de cases : arêtes dans le sens des aiguilles d'une montre, enchaînées en une boucle (un point par mètre de mur)
+function contourCases(cases) {
+  const pris = new Set(cases.map(([x, y]) => x + ',' + y)), suiv = new Map();
+  for (const [x, y] of cases) for (const [dx, dy, a, b] of [[0, -1, [x, y], [x + 1, y]], [1, 0, [x + 1, y], [x + 1, y + 1]], [0, 1, [x + 1, y + 1], [x, y + 1]], [-1, 0, [x, y + 1], [x, y]]])
+    if (!pris.has((x + dx) + ',' + (y + dy))) suiv.set(a.join(','), b);
+  const dep = [...suiv.keys()].map(k => k.split(',').map(Number)).sort((p, q) => p[1] - q[1] || p[0] - q[0])[0], pts = [dep];
+  for (let p = suiv.get(dep.join(',')); p && p.join(',') !== dep.join(',') && pts.length < 500; p = suiv.get(p.join(','))) pts.push(p);
+  return pts;
+}
+// La cour du château sur une grille. mode : 'mur' (le mur se trace tout autour), 'mur-compte' (+ les mètres comptés un à un),
+// 'dalles' (les dalles se posent), 'dalles-compte' (+ numérotées, et le nombre de dalles de chaque rangée)
+function svgCour(cols, rangs, cases, mode) {
+  const c = 44, m = 14, Wg = cols * c + 2 * m, Hg = rangs * c + 2 * m, W = Math.max(Wg, 470), ox = (W - Wg) / 2, H = Hg + 52;
+  const X = x => ox + m + x * c, Y = y => m + y * c, dalles = mode.startsWith('dalles'), compte = mode.endsWith('compte');
+  let s = '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="12" fill="#f4ecd8"/>';
+  for (const [x, y] of cases) s += '<rect x="' + X(x) + '" y="' + Y(y) + '" width="' + c + '" height="' + c + '" fill="' + (dalles ? '#efe0c2' : '#d9b98a') + '"/>';
+  for (let i = 0; i <= cols; i++) s += '<line x1="' + X(i) + '" y1="' + Y(0) + '" x2="' + X(i) + '" y2="' + Y(rangs) + '" stroke="#b8a888" stroke-width="1.5"/>';
+  for (let j = 0; j <= rangs; j++) s += '<line x1="' + X(0) + '" y1="' + Y(j) + '" x2="' + X(cols) + '" y2="' + Y(j) + '" stroke="#b8a888" stroke-width="1.5"/>';
+  const pts = contourCases(cases), P = pts.length, chemin = 'M' + pts.map(([x, y]) => X(x) + ' ' + Y(y)).join(' L') + ' Z';
+  if (dalles) {
+    const ordre = cases.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]), pas = Math.min(compte ? .3 : .12, (compte ? 8 : 3.5) / ordre.length);
+    s += '<path d="' + chemin + '" fill="none" stroke="#8a6a3a" stroke-width="3"/>';
+    ordre.forEach(([x, y], i) => {
+      s += '<rect x="' + (X(x) + 3) + '" y="' + (Y(y) + 3) + '" width="' + (c - 6) + '" height="' + (c - 6) + '" rx="5" fill="#c9a26a" stroke="#8a6a3a" stroke-width="2" ' + an('a-apparait', .3 + i * pas, .35) + '/>';
+      if (compte) s += txt(X(x) + c / 2, Y(y) + c / 2 + 1, i + 1, 'font-size="18" font-weight="800" fill="#fff" ' + an('a-fondu', .45 + i * pas, .2));
+    });
+    if (compte) for (const y of [...new Set(ordre.map(p => p[1]))]) {
+      const rang = ordre.filter(p => p[1] === y), fin = ordre.indexOf(rang[rang.length - 1]), xmax = Math.max(...rang.map(p => p[0]));
+      s += txt(X(xmax + 1) + c / 2 + 4, Y(y) + c / 2 + 1, rang.length, 'font-size="20" font-weight="900" fill="#2a7a3a" ' + an('a-apparait', .6 + fin * pas, .35));
+    }
+  } else {
+    const dur = compte ? Math.min(10, P * .38) : 2.8;
+    s += '<path d="' + chemin + '" fill="none" stroke="#6a6f7a" stroke-width="8" stroke-opacity=".18" stroke-linejoin="round"/>'; // l'endroit où ira le mur
+    s += trace(chemin, P * c, .4, dur, 'stroke="#6a6f7a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"');
+    const dir = i => { const a = pts[i % P], b = pts[(i + 1) % P]; return [b[0] - a[0], b[1] - a[1]]; };
+    const creux = i => { const [ax, ay] = dir(i - 1 + P), [bx, by] = dir(i); return ax * by - ay * bx < 0; }; // coin rentrant au point i (les numéros s'y touchaient)
+    if (compte) pts.forEach((p, i) => {
+      const q = pts[(i + 1) % P], dx = q[0] - p[0], dy = q[1] - p[1], gl = (creux(i) ? 9 : 0) - (creux(i + 1) ? 9 : 0);
+      s += txt(X((p[0] + q[0]) / 2) + dy * 15 + dx * gl, Y((p[1] + q[1]) / 2) - dx * 15 + dy * gl, i + 1, 'font-size="15" font-weight="900" fill="#b03a2a" ' + an('a-apparait', .4 + (i + .7) * dur / P, .3));
+    });
+  }
+  const cx = cases.reduce((a, p) => a + p[0] + .5, 0) / cases.length, cy = cases.reduce((a, p) => a + p[1] + .5, 0) / cases.length;
+  if (!dalles || !compte) s += txt(X(cx), Y(cy), 'la cour', 'font-size="20" font-weight="900" fill="#5a3a10" ' + halo + (dalles ? ' ' + an('a-fondu', 4, .5) : ''));
+  const yl = Hg + 26;
+  s += dalles
+    ? '<rect x="14" y="' + (yl - 13) + '" width="26" height="26" rx="4" fill="#c9a26a" stroke="#8a6a3a" stroke-width="2"/>' + '<text x="48" y="' + yl + '" dominant-baseline="middle" font-size="17" font-weight="700" fill="#3a2a10">1 dalle = 1 carré · l’aire = le nombre de dalles</text>'
+    : '<line x1="16" y1="' + yl + '" x2="52" y2="' + yl + '" stroke="#6a6f7a" stroke-width="8" stroke-linecap="round"/>' + '<text x="62" y="' + yl + '" dominant-baseline="middle" font-size="17" font-weight="700" fill="#3a2a10">le mur tout autour = le périmètre de la cour</text>';
+  return svg(W, H, s);
+}
+// Rectangle (cours, potager, plancher) avec ses côtés écrits. anim : 'tour' (le tour se trace), 'tour-somme' (+ les 4 côtés additionnés),
+// 'aire' (les carrés de 1 × 1 se posent rangée par rangée). somme : [terme haut, terme droite, résultat] pour 'tour-somme'.
+function svgRect(lx, ly, haut, droite, { couleur = '#a8d08d', anim = '', somme = null, carres = null } = {}) {
+  const k = Math.min(420 / lx, 220 / ly), w = Math.max(70, lx * k), h = Math.max(46, ly * k), x0 = anim ? 100 : 40, y0 = 46;
+  const W = w + x0 + 130, H = h + (anim === 'tour-somme' || anim === 'aire' ? 150 : 90);
+  const t = (x, y, v, o = '') => txt(x, y, v, 'font-size="28" font-weight="800" fill="#fff" ' + o);
+  let s = '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" rx="4" fill="' + couleur + '" stroke="#3a4a2a" stroke-width="5"/>';
+  s += t(x0 + w / 2, 24, haut) + t(x0 + w + 62, y0 + h / 2, droite);
+  if (anim === 'tour' || anim === 'tour-somme') {
+    const cotes = [[x0, y0, x0 + w, y0, w], [x0 + w, y0, x0 + w, y0 + h, h], [x0 + w, y0 + h, x0, y0 + h, w], [x0, y0 + h, x0, y0, h]], dur = anim === 'tour' ? .7 : 1.1;
+    cotes.forEach(([a, b, c, d, L], i) => { s += trace('M' + a + ' ' + b + ' L' + c + ' ' + d, L, .4 + i * dur, dur * .9, 'stroke="#ffd84a" stroke-width="9" stroke-linecap="round"'); });
+    if (anim === 'tour-somme') {
+      s += t(x0 + w / 2, y0 + h + 28, haut, an('a-apparait', .4 + 2.6 * dur, .4)) + t(x0 - 50, y0 + h / 2, droite, an('a-apparait', .4 + 3.6 * dur, .4));
+      const [a, b, r] = somme || [haut, droite, ''], termes = [a, b, a, b], y = y0 + h + 92;
+      const morceaux = termes.map((v, i) => [v + (i < 3 ? ' +' : ''), .4 + (i + .8) * dur]).concat([['= ' + r, .4 + 4.3 * dur]]);
+      const larg = morceaux.map(([v]) => v.length * 15 + 14), tot = larg.reduce((a, b) => a + b, 0); let x = Math.max(10, (W - tot) / 2);
+      morceaux.forEach(([v, del], i) => { s += '<text x="' + (x + larg[i] / 2) + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" font-size="26" font-weight="900" fill="' + (i === 4 ? '#ffd84a' : '#fff') + '" ' + an('a-apparait', del, .4) + '>' + v + '</text>'; x += larg[i]; });
+    }
+  }
+  if (anim === 'aire' && carres) {
+    const [nx, ny] = carres, cw = w / nx, ch = h / ny, pas = Math.min(.7, 5 / ny);
+    for (let j = 0; j < ny; j++) {
+      let r = ''; for (let i = 0; i < nx; i++) r += '<rect x="' + (x0 + i * cw + 2) + '" y="' + (y0 + j * ch + 2) + '" width="' + (cw - 4) + '" height="' + (ch - 4) + '" rx="3" fill="#e8c890" stroke="#7a5a2a" stroke-width="2"/>';
+      s += '<g ' + an('a-fondu', .4 + j * pas, .35) + '>' + r + '</g>' + txt(x0 - 24, y0 + (j + .5) * ch, j + 1, 'font-size="20" font-weight="900" fill="#ffd84a" ' + an('a-apparait', .4 + j * pas, .35));
+    }
+    s += txt(W / 2, y0 + h + 92, ny + ' rangée' + (ny > 1 ? 's' : '') + ' de ' + nx + ' carrés = ' + nx * ny + ' m²', 'font-size="26" font-weight="900" fill="#ffd84a" ' + an('a-apparait', .6 + ny * pas, .4));
+  }
+  return svg(W, H, s);
+}
+// Fioles : liste de { parts, pleines, nom, couleur, texte }. remplir : indices des fioles qui se remplissent (correction), compter : numéros des parts
+function svgFioles(liste, { traits = true, ecrire = false, remplir = null, compter = false, pas = .4 } = {}) {
+  const w = 96, h = 230, gap = 70, W = liste.length * w + (liste.length - 1) * gap + 60, H = h + (ecrire ? 120 : 60);
+  let s = '';
+  liste.forEach((f, i) => {
+    const x = 30 + i * (w + gap), y = 30, ht = h - 30, part = ht / f.parts, plein = f.pleines * part, anime = remplir && remplir.includes(i);
+    if (anime && remplir.length < liste.length) s += '<rect x="' + (x - 10) + '" y="' + (y - 40) + '" width="' + (w + 20) + '" height="' + (ht + 58) + '" rx="22" fill="#ffd84a22" stroke="#ffd84a" stroke-width="5" ' + an('a-fondu', .1, .4) + '/>';
+    s += '<rect x="' + (x + w * .32) + '" y="' + (y - 22) + '" width="' + w * .36 + '" height="30" rx="5" fill="#d8e6f2" stroke="#7a8aa0" stroke-width="3"/>';
+    s += '<rect x="' + (x + w * .3) + '" y="' + (y - 30) + '" width="' + w * .4 + '" height="12" rx="4" fill="#8a5a2b"/>';
+    s += '<rect x="' + x + '" y="' + (y + 8) + '" width="' + w + '" height="' + ht + '" rx="16" fill="#ffffff22" stroke="#d8e6f2" stroke-width="4"/>';
+    if (plein > 0) s += '<rect x="' + (x + 4) + '" y="' + (y + 8 + ht - plein) + '" width="' + (w - 8) + '" height="' + (plein - 4) + '" rx="12" fill="' + (f.couleur || '#b070ff') + '"' +
+      (anime ? ' ' + an('a-monte', .5, f.pleines * pas, lin + 'transform-origin:50% 100%') : '') + '/>';
+    if (traits) for (let k = 1; k < f.parts; k++) s += '<line x1="' + x + '" y1="' + (y + 8 + k * part) + '" x2="' + (x + w * .45) + '" y2="' + (y + 8 + k * part) + '" stroke="#fff" stroke-width="3"/>';
+    if (anime && compter) for (let k = 1; k <= f.pleines; k++) s += txt(x + w + 16, y + 8 + ht - (k - .5) * part, k, 'font-size="' + (f.parts > 8 ? 17 : 22) + '" font-weight="900" fill="#ffe6a6" ' + an('a-apparait', .5 + (k - .25) * pas, .3));
+    if (f.nom) s += txt(x + w / 2, y + h + 4, f.nom, 'font-size="30" font-weight="900" fill="#fff"');
+    if (ecrire) s += txt(x + w / 2, y + h + 52, f.texte || '', 'font-size="30" font-weight="900" fill="#ffe6a6"');
+  });
+  return svg(W, H, s);
+}
+// Chaudron vu de face, ouverture en (x, y)
+const svgChaudron = (x, y) => '<ellipse cx="' + x + '" cy="' + (y + 50) + '" rx="40" ry="8" fill="#00000040"/>' +
+  '<path d="M' + (x - 44) + ' ' + y + ' Q' + (x - 50) + ' ' + (y + 50) + ' ' + x + ' ' + (y + 50) + ' Q' + (x + 50) + ' ' + (y + 50) + ' ' + (x + 44) + ' ' + y + ' Z" fill="#3a3346" stroke="#1e1a26" stroke-width="3"/>' +
+  '<ellipse cx="' + x + '" cy="' + y + '" rx="46" ry="11" fill="#5ad88a" stroke="#1e1a26" stroke-width="4"/>';
+// Partage égal : les ingrédients en haut, les chaudrons en bas. anim : ils vont un par un dans chaque chaudron, chacun son tour
+function svgPartage(n, g, em, anim) {
+  const parRang = n > 24 ? 8 : 6, c = 48, rangs = Math.ceil(n / parRang), p = n / g, lc = 124;
+  const Wi = Math.min(n, parRang) * c, W = Math.max(Wi + 40, g * lc + 40), ox = (W - Wi) / 2;
+  const yPile = rangs * c + 40, hPile = Math.ceil(p / 2) * 30, yC = yPile + hPile + 20, H = yC + (anim ? 104 : 66);
+  const cx = j => (W - g * lc) / 2 + lc / 2 + j * lc, pas = Math.min(.35, 6 / n);
+  let s = '';
+  for (let j = 0; j < g; j++) s += svgChaudron(cx(j), yC);
+  for (let i = 0; i < n; i++) {
+    const sx = ox + c / 2 + (i % parRang) * c, sy = 10 + c / 2 + Math.floor(i / parRang) * c;
+    if (!anim) { s += txt(sx, sy, em, 'font-size="38"'); continue; }
+    const j = i % g, r = Math.floor(i / g), dx = cx(j) + (r % 2 ? 15 : -15), dy = yC - 20 - Math.floor(r / 2) * 30;
+    s += vole(sx - dx, sy - dy, .4 + i * pas, .5, txt(dx, dy, em, 'font-size="30"'));
+  }
+  if (anim) for (let j = 0; j < g; j++) s += txt(cx(j), yC + 82, p, 'font-size="30" font-weight="900" fill="#ffe6a6" ' + an('a-apparait', .9 + n * pas, .4));
+  return svg(W, H, s);
+}
+// Division avec reste : les bougies vont par groupes de d sur les chandeliers; celles qui restent vont à part
+function svgChandeliers(n, d) {
+  const q = Math.floor(n / d), r = n % d, parRang = n > 30 ? 10 : 8, c = 50, rangs = Math.ceil(n / parRang);
+  const lb = d * 32 + 34, cellules = q + (r ? 1 : 0), parLigne = Math.min(cellules, 3), lignes = Math.ceil(cellules / parLigne);
+  const Wi = Math.min(n, parRang) * c, hl = 112, Wc = parLigne * (lb + 24), cote = n > 30; // beaucoup de bougies : les chandeliers à côté, pour garder l'image grande
+  const W = cote ? Wi + 60 + Wc : Math.max(Wi + 30, Wc + 30), ox = cote ? 15 : (W - Wi) / 2, y0 = cote ? 10 : rangs * c + 40, H = cote ? Math.max(rangs * c + 20, lignes * hl + 20) : y0 + lignes * hl + 10;
+  const cellX = k => (cote ? Wi + 45 : (W - Wc) / 2) + 12 + (k % parLigne) * (lb + 24), cellY = k => y0 + Math.floor(k / parLigne) * hl, pas = Math.min(.25, 7 / n);
+  let s = '';
+  for (let k = 0; k < cellules; k++) {
+    const x = cellX(k), y = cellY(k);
+    if (k < q) s += '<g ' + an('a-fondu', .3 + k * d * pas, .3) + '><rect x="' + x + '" y="' + (y + 50) + '" width="' + lb + '" height="12" rx="6" fill="#d8a838"/><rect x="' + (x + lb / 2 - 6) + '" y="' + (y + 62) + '" width="12" height="20" fill="#b88a28"/>' +
+      '<rect x="' + (x + lb / 2 - 30) + '" y="' + (y + 80) + '" width="60" height="9" rx="4" fill="#d8a838"/></g>' + txt(x + lb + 4, y + 84, k + 1, 'font-size="24" font-weight="900" fill="#ffe6a6" ' + an('a-apparait', .3 + (k + 1) * d * pas, .3));
+    else s += '<rect x="' + x + '" y="' + (y + 4) + '" width="' + lb + '" height="72" rx="10" fill="#ff7a4a22" stroke="#ff7a4a" stroke-width="3" stroke-dasharray="7 5" ' + an('a-fondu', .3 + q * d * pas, .3) + '/>' +
+      txt(x + lb / 2, y + 96, 'reste : ' + r, 'font-size="24" font-weight="900" fill="#ffb08a" ' + an('a-apparait', .5 + n * pas, .3));
+  }
+  for (let i = 0; i < n; i++) {
+    const sx = ox + c / 2 + (i % parRang) * c, sy = 10 + c / 2 + Math.floor(i / parRang) * c, k = Math.floor(i / d), dx = cellX(k) + 33 + (i % d) * 32, dy = cellY(k) + (k < q ? 30 : 40);
+    s += vole(sx - dx, sy - dy, .4 + i * pas, .45, txt(dx, dy, '🕯️', 'font-size="32"'));
+  }
+  return svg(W, H, s);
+}
+
 // ---------- les 10 défis de Grognak ----------
 const DEFIS_GROGNAK = [
-  { titre: 'Le mur de la cour', desc: 'Périmètre sur une grille', gen: k => {
+  { titre: 'Le mur de la cour', desc: 'Le périmètre sur une grille', gen: k => {
     const L = k >= 4, W = L ? ent(4, 6) : k >= 2 ? ent(3, 6) : ent(2, 4), H = L ? ent(3, 4) : k >= 2 ? ent(2, 4) : ent(2, 3), cw = L ? ent(1, W - 2) : 0, ch = L ? ent(1, H - 1) : 0, P = 2 * (W + H);
-    return QD('Grognak construit un mur <b>tout autour</b> de la cour. Chaque côté de carré = 1 mètre de mur. <span class="gros">Combien de mètres de mur?</span>',
-      svgGrille(W + 2, H + 2, L ? casesL(1, 1, W, H, cw, ch) : casesRect(1, 1, W, H), { bord: true }), RN(P, 'm'),
-      L ? ['Compte chaque côté de carré tout autour de la forme, coins compris.', 'Astuce : les marches du L font autant de chemin que le coin du grand rectangle.', W + ' + ' + H + ' + ' + W + ' + ' + H + ' = <b>' + P + ' m</b>.']
-        : ['Compte les côtés de carrés tout autour de la cour.', 'En haut ' + W + ', à droite ' + H + ', en bas ' + W + ', à gauche ' + H + '.', W + ' + ' + H + ' + ' + W + ' + ' + H + ' = <b>' + P + ' m</b>.']); } },
-  { titre: 'Les dalles de la cour', desc: 'Aire en comptant les carrés', gen: k => {
+    const cases = L ? casesL(1, 1, W, H, cw, ch) : casesRect(1, 1, W, H);
+    return QD('La <b>cour</b> est beige. Le <b>mur</b> gris fait tout le tour : sa longueur, c’est le <b>périmètre</b>. Chaque côté de carré = 1 m. <span class="gros">Quel est le périmètre de la cour?</span>',
+      svgCour(W + 2, H + 2, cases, 'mur'), RN(P, 'm'),
+      L ? ['Le <b>périmètre</b>, c’est la longueur du tour : on compte chaque côté de carré du mur, sans oublier les coins du L.', 'Astuce : les marches du L font autant de chemin que le coin du grand rectangle.', W + ' + ' + H + ' + ' + W + ' + ' + H + ' = <b>' + P + ' m</b> de périmètre.']
+        : ['Le <b>périmètre</b>, c’est la longueur du tour : on compte les côtés de carrés du mur.', 'En haut ' + W + ', à droite ' + H + ', en bas ' + W + ', à gauche ' + H + '.', W + ' + ' + H + ' + ' + W + ' + ' + H + ' = <b>' + P + ' m</b> de périmètre.'],
+      svgCour(W + 2, H + 2, cases, 'mur-compte')); } },
+  { titre: 'Les dalles de la cour', desc: 'L’aire en comptant les carrés', gen: k => {
     const L = k >= 4, W = L ? ent(4, 6) : k >= 2 ? ent(3, 6) : ent(2, 4), H = L ? ent(3, 5) : k >= 2 ? ent(3, 5) : ent(2, 3), cw = L ? ent(1, W - 2) : 0, ch = L ? ent(1, H - 1) : 0;
     const A = W * H - cw * ch;
-    return QD('Combien de <b>dalles carrées</b> faut-il pour couvrir toute la cour? <span class="gros">Combien de carrés?</span>',
-      svgGrille(W + 2, H + 2, L ? casesL(1, 1, W, H, cw, ch) : casesRect(1, 1, W, H)), RN(A, 'carrés'),
-      L ? ['Coupe la forme en deux rectangles.', 'Le bas : ' + (H - ch) + ' rangées de ' + W + ' = ' + W * (H - ch) + '. Le haut : ' + ch + ' rangée(s) de ' + (W - cw) + ' = ' + (W - cw) * ch + '.', W * (H - ch) + ' + ' + (W - cw) * ch + ' = <b>' + A + ' carrés</b>.']
-        : ['Il y a ' + H + ' rangées de ' + W + ' carrés.', 'Au lieu de tout compter : ' + W + ' × ' + H + '.', W + ' × ' + H + ' = <b>' + A + ' carrés</b>.']); } },
+    const cases = L ? casesL(1, 1, W, H, cw, ch) : casesRect(1, 1, W, H);
+    return QD('Grognak couvre toute la cour de <b>dalles carrées</b>. Le nombre de carrés qui couvrent la cour, c’est son <b>aire</b>. <span class="gros">Quelle est l’aire de la cour?</span>',
+      svgCour(W + 2, H + 2, cases, 'dalles'), RN(A, 'carrés'),
+      L ? ['L’<b>aire</b>, c’est le nombre de carrés à l’intérieur. Coupe la forme en deux rectangles.', 'Le bas : ' + (H - ch) + ' rangées de ' + W + ' = ' + W * (H - ch) + '. Le haut : ' + ch + ' rangée(s) de ' + (W - cw) + ' = ' + (W - cw) * ch + '.', W * (H - ch) + ' + ' + (W - cw) * ch + ' = <b>' + A + ' carrés</b>.']
+        : ['L’<b>aire</b>, c’est le nombre de carrés à l’intérieur. Il y a ' + H + ' rangées de ' + W + ' carrés.', 'Au lieu de tout compter : ' + W + ' × ' + H + '.', W + ' × ' + H + ' = <b>' + A + ' carrés</b>.'],
+      svgCour(W + 2, H + 2, cases, 'dalles-compte')); } },
   { titre: 'La règle du forgeron', desc: 'Mesurer en centimètres', gen: k => {
     const de = k < 2 ? 0 : ent(1, 5), lg = ent(3, Math.min(12, 15 - de)), a = de + lg;
     return QD('Grognak mesure une épée avec sa règle. <span class="gros">Combien de centimètres mesure-t-elle?</span>', svgRegle(de, a), RN(lg, 'cm'),
       de === 0 ? ['Le bout de l’épée (la poignée) est au 0.', 'La pointe arrive au ' + a + '.', 'L’épée mesure <b>' + lg + ' cm</b>.']
-        : ['Attention : l’épée ne commence pas au 0, mais au ' + de + '!', 'La pointe arrive au ' + a + '.', a + ' − ' + de + ' = <b>' + lg + ' cm</b>. (Tu peux aussi compter les espaces entre les grands traits.)']); } },
+        : ['Attention : l’épée ne commence pas au 0, mais au ' + de + '!', 'La pointe arrive au ' + a + '.', a + ' − ' + de + ' = <b>' + lg + ' cm</b>. (Tu peux aussi compter les sauts d’un grand trait à l’autre.)'],
+      svgRegle(de, a, true)); } },
   { titre: 'La clôture du potager', desc: 'Périmètre d’un rectangle', gen: k => {
     const L = ent(k < 3 ? 4 : 7, k < 3 ? 9 : 15), l = ent(2, L - 1), P = 2 * (L + l);
-    return QD('Grognak met une clôture <b>tout autour</b> du potager. <span class="gros">Combien de mètres de clôture?</span>', svgRect(L, l, L + ' m', l + ' m'), RN(P, 'm'),
-      ['Un rectangle a 4 côtés : 2 longs de ' + L + ' m et 2 courts de ' + l + ' m.', L + ' + ' + l + ' + ' + L + ' + ' + l, '= <b>' + P + ' m</b> de clôture.']); } },
+    return QD('Grognak met une clôture <b>tout autour</b> du potager. La longueur de la clôture, c’est le <b>périmètre</b> du potager. <span class="gros">Quel est le périmètre?</span>', svgRect(L, l, L + ' m', l + ' m', { anim: 'tour' }), RN(P, 'm'),
+      ['Le <b>périmètre</b> d’un rectangle : ses 4 côtés, 2 longs de ' + L + ' m et 2 courts de ' + l + ' m.', L + ' + ' + l + ' + ' + L + ' + ' + l, '= <b>' + P + ' m</b> de clôture.'],
+      svgRect(L, l, L + ' m', l + ' m', { anim: 'tour-somme', somme: [L, l, P + ' m'] })); } },
   { titre: 'Le plancher de la tour', desc: 'Aire d’un rectangle (longueur × largeur)', gen: k => {
     const L = ent(3, 9), l = ent(2, Math.min(L, 8)), tour = k === 2 || k === 5;
     return tour
-      ? QD('Attention! Grognak veut faire le <b>tour</b> de la salle avec une bordure. <span class="gros">Combien de mètres de bordure?</span>', svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a' }), RN(2 * (L + l), 'm'),
-        ['Le <b>tour</b>, c’est le périmètre (pas l’intérieur!).', L + ' + ' + l + ' + ' + L + ' + ' + l, '= <b>' + 2 * (L + l) + ' m</b>.'])
-      : QD('Grognak couvre le plancher avec des planches carrées de 1 m sur 1 m. <span class="gros">Quelle est l’aire du plancher?</span>', svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a' }), RN(L * l, 'm²'),
-        ['L’aire, c’est le nombre de carrés de 1 m × 1 m à l’intérieur.', 'Il y a ' + l + ' rangées de ' + L + ' carrés.', L + ' × ' + l + ' = <b>' + L * l + ' m²</b>.']); } },
+      ? QD('Attention! Grognak met une bordure <b>tout autour</b> de la salle : il faut son <b>périmètre</b>. <span class="gros">Combien de mètres de bordure?</span>', svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a' }), RN(2 * (L + l), 'm'),
+        ['Le tour, c’est le <b>périmètre</b> (pas l’intérieur!).', L + ' + ' + l + ' + ' + L + ' + ' + l, '= <b>' + 2 * (L + l) + ' m</b>.'],
+        svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a', anim: 'tour-somme', somme: [L, l, 2 * (L + l) + ' m'] }))
+      : QD('Grognak couvre le plancher avec des planches carrées de 1 m sur 1 m. Le nombre de carrés, c’est l’<b>aire</b>. <span class="gros">Quelle est l’aire du plancher?</span>', svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a' }), RN(L * l, 'm²'),
+        ['L’<b>aire</b>, c’est le nombre de carrés de 1 m × 1 m à l’intérieur.', 'Il y a ' + l + ' rangées de ' + L + ' carrés.', L + ' × ' + l + ' = <b>' + L * l + ' m²</b>.'],
+        svgRect(L, l, L + ' m', l + ' m', { couleur: '#c9a26a', anim: 'aire', carres: [L, l] })); } },
   { titre: 'La commande de clous', desc: 'Multiplication 2 chiffres × 1 chiffre', gen: k => {
     const a = k < 3 ? ent(12, 49) : ent(23, 99), b = ent(k < 2 ? 2 : 3, 9), d = Math.floor(a / 10) * 10, u = a % 10;
     const hist = choisir([['Grognak forge ' + b + ' boîtes de ' + a + ' clous.', 'clous'], ['Le château a ' + b + ' tours. Chaque tour a ' + a + ' pierres de garde.', 'pierres'], ['Il faut ' + a + ' planches par pont, et on construit ' + b + ' ponts.', 'planches']]);
@@ -4912,21 +5072,24 @@ const DEFIS_GROGNAK = [
         ['Sépare ' + b + ' : ' + d + ' + ' + u + '.', a + ' × ' + d + ' = ' + a * d + ' et ' + a + ' × ' + u + ' = ' + a * u + '.', a * d + ' + ' + a * u + ' = <b>' + a * b + '</b>.']);
     }
     const W = ent(6, 12), H = ent(5, 10), cw = ent(2, W - 3), ch = ent(2, H - 2), A1 = W * (H - ch), A2 = (W - cw) * ch;
-    return QD('La cour du donjon a une forme en L. <span class="gros">Quelle est son aire?</span>', svgL(W, H, cw, ch), RN(A1 + A2, 'm²'),
-      ['Coupe le L en deux rectangles.', 'Le bas : ' + W + ' × ' + (H - ch) + ' = ' + A1 + '. Le haut : ' + (W - cw) + ' × ' + ch + ' = ' + A2 + '.', A1 + ' + ' + A2 + ' = <b>' + (A1 + A2) + ' m²</b>.']); } },
+    return QD('La cour du donjon a une forme en L. <span class="gros">Quelle est son <b>aire</b>?</span>', svgL(W, H, cw, ch), RN(A1 + A2, 'm²'),
+      ['Coupe le L en deux rectangles.', 'Le bas : ' + W + ' × ' + (H - ch) + ' = ' + A1 + '. Le haut : ' + (W - cw) + ' × ' + ch + ' = ' + A2 + '.', A1 + ' + ' + A2 + ' = <b>' + (A1 + A2) + ' m²</b>.'],
+      svgL(W, H, cw, ch, 'm', true)); } },
   { titre: 'Mètres et centimètres', desc: 'Côtés dans des unités différentes', gen: k => {
     const m = ent(1, 4), c = ent(2, 9) * 10;
     if (k === 1 || k === 4) { const m2 = ent(1, 3), c2 = ent(10, 90); return QD('Une poutre de ' + m2 + ' m et une autre de ' + c2 + ' cm, bout à bout. <span class="gros">Longueur totale en cm?</span>', '', RN(m2 * 100 + c2, 'cm'), ['Mets tout en centimètres : ' + m2 + ' m = ' + m2 * 100 + ' cm.', m2 * 100 + ' + ' + c2, '= <b>' + (m2 * 100 + c2) + ' cm</b>.']); }
     if (k === 3) return QD('Le long côté mesure ' + m + ' m, le court ' + c + ' cm. <span class="gros">Combien de cm de plus pour le long côté?</span>', svgRect(m * 100, c, m + ' m', c + ' cm', { couleur: '#9ab8d8' }), RN(m * 100 - c, 'cm'), [m + ' m = ' + m * 100 + ' cm.', m * 100 + ' − ' + c, '= <b>' + (m * 100 - c) + ' cm</b> de plus.']);
-    return QD('Grognak met une bordure autour d’un étendard. <span class="gros">Combien de cm de bordure?</span>', svgRect(m * 100, c, m + ' m', c + ' cm', { couleur: '#9ab8d8' }), RN(2 * (m * 100 + c), 'cm'),
-      ['Mets tout dans la même unité : ' + m + ' m = ' + m * 100 + ' cm.', m * 100 + ' + ' + c + ' + ' + m * 100 + ' + ' + c, '= <b>' + 2 * (m * 100 + c) + ' cm</b>.']); } },
+    return QD('Grognak met une bordure autour d’un étendard. <span class="gros">Quel est son périmètre en cm?</span>', svgRect(m * 100, c, m + ' m', c + ' cm', { couleur: '#9ab8d8' }), RN(2 * (m * 100 + c), 'cm'),
+      ['Mets tout dans la même unité : ' + m + ' m = ' + m * 100 + ' cm.', m * 100 + ' + ' + c + ' + ' + m * 100 + ' + ' + c, '= <b>' + 2 * (m * 100 + c) + ' cm</b>.'],
+      svgRect(m * 100, c, m + ' m', c + ' cm', { couleur: '#9ab8d8', anim: 'tour-somme', somme: [m * 100, c, 2 * (m * 100 + c) + ' cm'] })); } },
   { titre: 'Le grand chantier', desc: 'Problèmes complets : clôture, gazon, km, côté manquant', gen: k => {
     const t = [0, 1, 2, 3, 4][k] ?? ent(0, 4);
     if (t === 0) { const W = ent(8, 20), H = ent(5, 12), P = 2 * (W + H); return QD('Le jardin du château mesure ' + W + ' m sur ' + H + ' m. On met une clôture tout autour, mais on laisse une porte de 2 m. <span class="gros">Combien de mètres de clôture?</span>', svgRect(W, H, W + ' m', H + ' m'), RN(P - 2, 'm'), ['Le tour complet : ' + W + ' + ' + H + ' + ' + W + ' + ' + H + ' = ' + P + ' m.', 'Sans la porte : ' + P + ' − 2.', '= <b>' + (P - 2) + ' m</b>.']); }
     if (t === 1) { const W = ent(8, 15), H = ent(6, 10), c = ent(2, 4); return QD('Le jardin mesure ' + W + ' m sur ' + H + ' m. Au milieu, un étang carré de ' + c + ' m de côté. <span class="gros">Combien de m² de gazon?</span>', svgRect(W, H, W + ' m', H + ' m'), RN(W * H - c * c, 'm²'), ['Tout le jardin : ' + W + ' × ' + H + ' = ' + W * H + ' m².', 'L’étang : ' + c + ' × ' + c + ' = ' + c * c + ' m².', W * H + ' − ' + c * c + ' = <b>' + (W * H - c * c) + ' m²</b>.']); }
     if (t === 2) { const km = ent(1, 5), m = ent(1, 9) * 50; return QD('La route du château fait ' + km + ' km et ' + m + ' m. <span class="gros">Combien de mètres?</span>', '', RN(km * 1000 + m, 'm'), ['1 km = 1000 m.', km + ' km = ' + km * 1000 + ' m.', km * 1000 + ' + ' + m + ' = <b>' + (km * 1000 + m) + ' m</b>.']); }
     if (t === 3) { const a = ent(4, 15), b = ent(3, 12), P = 2 * (a + b); return QD('Le périmètre d’un champ rectangulaire est ' + P + ' m. Un côté mesure ' + a + ' m. <span class="gros">Combien mesure l’autre côté?</span>', '', RN(b, 'm'), ['Deux côtés différents font la moitié du tour : ' + P + ' ÷ 2 = ' + (a + b) + ' m.', (a + b) + ' − ' + a, '= <b>' + b + ' m</b>.']); }
-    const m = ent(2, 4), c = ent(1, 9) * 10, c2 = ent(12, 19) * 10; return QD('Un côté de la tour mesure ' + m + ' m ' + c + ' cm, l’autre ' + c2 + ' cm. <span class="gros">Périmètre en cm?</span>', svgRect(m * 100 + c, c2, m + ' m ' + c + ' cm', c2 + ' cm', { couleur: '#9ab8d8' }), RN(2 * (m * 100 + c + c2), 'cm'), [m + ' m ' + c + ' cm = ' + (m * 100 + c) + ' cm.', (m * 100 + c) + ' + ' + c2 + ' = ' + (m * 100 + c + c2) + ' (la moitié du tour).', (m * 100 + c + c2) + ' × 2 = <b>' + 2 * (m * 100 + c + c2) + ' cm</b>.']); } },
+    const m = ent(2, 4), c = ent(1, 9) * 10, c2 = ent(12, 19) * 10; return QD('Un côté de la tour mesure ' + m + ' m ' + c + ' cm, l’autre ' + c2 + ' cm. <span class="gros">Périmètre en cm?</span>', svgRect(m * 100 + c, c2, m + ' m ' + c + ' cm', c2 + ' cm', { couleur: '#9ab8d8' }), RN(2 * (m * 100 + c + c2), 'cm'), [m + ' m ' + c + ' cm = ' + (m * 100 + c) + ' cm.', (m * 100 + c) + ' + ' + c2 + ' = ' + (m * 100 + c + c2) + ' (la moitié du tour).', (m * 100 + c + c2) + ' × 2 = <b>' + 2 * (m * 100 + c + c2) + ' cm</b>.'],
+      svgRect(m * 100 + c, c2, m + ' m ' + c + ' cm', c2 + ' cm', { couleur: '#9ab8d8', anim: 'tour-somme', somme: [m * 100 + c, c2, 2 * (m * 100 + c + c2) + ' cm'] })); } },
 ];
 
 // ---------- les 10 défis de Mélusine ----------
@@ -4939,50 +5102,61 @@ const DEFIS_MELUSINE = [
         const c = choisir([[3, 4], [2, 3], [3, 5], [2, 5], [4, 5], [5, 6], [1, 3], [3, 8]]), l = [c];
         for (const f of melanger([[c[0], c[1] + 1], [c[0], c[1] - 1], [c[0] + 1, c[1]], [c[0] - 1, c[1]], [c[1] - c[0], c[1]]]))
           if (l.length < 3 && f[0] > 0 && f[0] < f[1] && f[1] <= 8 && diff(f, l)) l.push(f);
-        const vals = melanger(l), bon = vals.indexOf(c);
-        return QD('<span class="gros">Trouve la fiole remplie à ' + fra(...c) + '!</span>', svgFioles(vals.map((v, i) => ({ parts: v[1], pleines: v[0], nom: 'ABC'[i] }))), CHX(['A', 'B', 'C'], bon),
-          ['Compte d’abord les parts de chaque fiole (les espaces entre les traits) : c’est le nombre du bas.', 'Puis compte les parts remplies : c’est le nombre du haut.', 'La fiole <b>' + 'ABC'[bon] + '</b> a ' + c[1] + ' parts et ' + c[0] + ' remplies : ' + c[0] + '/' + c[1] + '.']);
+        const vals = melanger(l), bon = vals.indexOf(c), fi = vals.map((v, i) => ({ parts: v[1], pleines: v[0], nom: 'ABC'[i] }));
+        return QD('<span class="gros">Trouve la fiole remplie à ' + fra(...c) + '!</span>', svgFioles(fi), CHX(['A', 'B', 'C'], bon),
+          ['Compte d’abord les parts de chaque fiole (les espaces entre les traits) : c’est le nombre du bas.', 'Puis compte les parts remplies : c’est le nombre du haut.', 'La fiole <b>' + 'ABC'[bon] + '</b> a ' + c[1] + ' parts et ' + c[0] + ' remplies : ' + c[0] + '/' + c[1] + '.'],
+          svgFioles(fi, { remplir: [bon], compter: true }));
       }
       const b = choisir([3, 5, 6, 8]), a = ent(1, b - 1), c = [a, b], l = [c];
       for (const f of melanger([[a, b + 1], [a, b - 1], [a + 1, b], [a - 1, b], [b - a, b]])) if (l.length < 4 && f[0] > 0 && f[0] < f[1] && f[1] >= 2 && diff(f, l)) l.push(f);
       const opts = melanger(l);
       return QD('<span class="gros">Quelle fraction de la fiole est remplie?</span>', svgFioles([{ parts: b, pleines: a, couleur: '#ff7ad0' }]), CHX(opts.map(f => fra(...f)), opts.indexOf(c)),
-        ['Compte les parts égales de la fiole : ' + b + '. C’est le nombre du bas.', 'Compte les parts remplies : ' + a + '. C’est le nombre du haut.', '<b>' + a + '/' + b + '</b>.']);
+        ['Compte les parts égales de la fiole : ' + b + '. C’est le nombre du bas.', 'Compte les parts remplies : ' + a + '. C’est le nombre du haut.', '<b>' + a + '/' + b + '</b>.'],
+        svgFioles([{ parts: b, pleines: a, couleur: '#ff7ad0', texte: a + '/' + b }], { remplir: [0], compter: true, ecrire: true }));
     }
     if (k % 2 === 1) {
       const vals = melanger([[2, 4], [1, 4], [3, 4]]), bon = vals.findIndex(v => v[0] === 2);
-      return QD('<span class="gros">Quelle fiole est remplie à la moitié?</span>', svgFioles(vals.map((v, i) => ({ parts: 4, pleines: v[0], nom: 'ABC'[i] }))), CHX(['A', 'B', 'C'], bon),
-        ['La moitié, c’est 1 part sur 2… ou 2 parts sur 4.', 'La fiole ' + 'ABC'[bon] + ' a 2 quarts remplis sur 4.', '<b>' + 'ABC'[bon] + '</b> est à moitié pleine.']);
+      const fi = vals.map((v, i) => ({ parts: 4, pleines: v[0], nom: 'ABC'[i] }));
+      return QD('<span class="gros">Quelle fiole est remplie à la moitié?</span>', svgFioles(fi), CHX(['A', 'B', 'C'], bon),
+        ['La moitié, c’est 1 part sur 2… ou 2 parts sur 4.', 'La fiole ' + 'ABC'[bon] + ' a 2 quarts remplis sur 4.', '<b>' + 'ABC'[bon] + '</b> est à moitié pleine.'],
+        svgFioles(fi, { remplir: [bon], compter: true }));
     }
     const p = ent(1, 4), opts = [fra(1, 4), fra(1, 2), fra(3, 4), 'pleine'];
     return QD('<span class="gros">Combien de potion dans la fiole?</span>', svgFioles([{ parts: 4, pleines: p }]), CHX(opts, p - 1),
-      ['La fiole est coupée en 4 parts égales : des quarts.', p + ' part' + (p > 1 ? 's' : '') + ' remplie' + (p > 1 ? 's' : '') + '.', p === 2 ? '2 quarts = <b>une moitié (1/2)</b>.' : p === 4 ? '4 quarts = <b>la fiole pleine</b>.' : '<b>' + p + '/4</b>.']); } },
+      ['La fiole est coupée en 4 parts égales : des quarts.', p + ' part' + (p > 1 ? 's' : '') + ' remplie' + (p > 1 ? 's' : '') + '.', p === 2 ? '2 quarts = <b>une moitié (1/2)</b>.' : p === 4 ? '4 quarts = <b>la fiole pleine</b>.' : '<b>' + p + '/4</b>.'],
+      svgFioles([{ parts: 4, pleines: p }], { remplir: [0], compter: true })); } },
   { titre: 'Partager les ingrédients', desc: 'Partager également, sans reste', gen: k => {
     const g = ent(2, k < 3 ? 4 : 6), p = ent(2, k < 3 ? 5 : 8), n = g * p, [em, nom] = choisir([['🍄', 'champignons'], ['🌿', 'feuilles'], ['💎', 'cristaux'], ['🕯️', 'bougies']]);
-    return QD('Mélusine partage ' + n + ' ' + nom + ' également dans ' + g + ' chaudrons. <span class="gros">Combien dans chaque chaudron?</span>', svgObjets(n, em, n > 24 ? 8 : 6), RN(p, nom),
-      ['On partage ' + n + ' en ' + g + ' parts égales : ' + n + ' ÷ ' + g + '.', 'Quel nombre fois ' + g + ' donne ' + n + '? ' + g + ' × ' + p + ' = ' + n + '.', '<b>' + p + ' ' + nom + '</b> par chaudron.']); } },
+    return QD('Mélusine partage ' + n + ' ' + nom + ' également dans ' + g + ' chaudrons. <span class="gros">Combien dans chaque chaudron?</span>', svgPartage(n, g, em, false), RN(p, nom),
+      ['On partage ' + n + ' en ' + g + ' parts égales : ' + n + ' ÷ ' + g + '. On en met un dans chaque chaudron, chacun son tour.', 'Quel nombre fois ' + g + ' donne ' + n + '? ' + g + ' × ' + p + ' = ' + n + '.', '<b>' + p + ' ' + nom + '</b> par chaudron.'],
+      svgPartage(n, g, em, true)); } },
   { titre: 'Quelle fiole est la plus pleine?', desc: 'Comparer des fractions simples', gen: k => {
     let a, b;
     if (k < 3 || k === 6) { const d = choisir([3, 4, 5, 6]), x = ent(1, d - 1); let y; do y = ent(1, d - 1); while (y === x); if (k === 2 && Math.random() < .3) y = x; a = [x, d]; b = [y, d]; }
     else if (k !== 5) { const d1 = choisir([2, 3, 4]), d2 = choisir([3, 4, 5, 6].filter(x => x !== d1)); a = [1, d1]; b = [1, d2]; if (Math.random() < .5) [a, b] = [b, a]; }
     else { a = choisir([[2, 4], [1, 2]]); b = a[1] === 4 ? [1, 2] : [2, 4]; }
     const va = a[0] / a[1], vb = b[0] / b[1], s = ['&lt;', '&gt;', '='][va < vb - 1e-9 ? 0 : va > vb + 1e-9 ? 1 : 2];
-    return QD('<span class="gros">' + fra(...a) + ' ? ' + fra(...b) + '</span><br>Choisis le bon signe.', svgFioles([{ parts: a[1], pleines: a[0], couleur: '#ff7ad0', texte: a[0] + '/' + a[1] }, { parts: b[1], pleines: b[0], couleur: '#7ad8ff', texte: b[0] + '/' + b[1] }], { ecrire: true }), COMP(va, vb),
+    const fi = [{ parts: a[1], pleines: a[0], couleur: '#ff7ad0', texte: a[0] + '/' + a[1] }, { parts: b[1], pleines: b[0], couleur: '#7ad8ff', texte: b[0] + '/' + b[1] }];
+    return QD('<span class="gros">' + fra(...a) + ' ? ' + fra(...b) + '</span><br>Choisis le bon signe.', svgFioles(fi, { ecrire: true }), COMP(va, vb),
       a[1] === b[1] ? ['Les deux fioles sont coupées en ' + a[1] + ' parts égales.', a[0] + ' parts et ' + b[0] + ' parts.', '<b>' + a[0] + '/' + a[1] + ' ' + s + ' ' + b[0] + '/' + b[1] + '</b>.']
         : va === vb ? ['Les deux potions montent à la même hauteur.', '2 quarts, c’est une moitié.', '<b>' + a[0] + '/' + a[1] + ' = ' + b[0] + '/' + b[1] + '</b>.']
-          : ['Plus on coupe la fiole en beaucoup de parts, plus chaque part est petite.', '1 ' + NOM_FR[a[1]] + ' et 1 ' + NOM_FR[b[1]] + '.', '<b>' + a[0] + '/' + a[1] + ' ' + s + ' ' + b[0] + '/' + b[1] + '</b>.']); } },
+          : ['Plus on coupe la fiole en beaucoup de parts, plus chaque part est petite.', '1 ' + NOM_FR[a[1]] + ' et 1 ' + NOM_FR[b[1]] + '.', '<b>' + a[0] + '/' + a[1] + ' ' + s + ' ' + b[0] + '/' + b[1] + '</b>.'],
+      svgFioles(fi, { ecrire: true, remplir: [0, 1], compter: true })); } },
   { titre: 'Les dixièmes', desc: 'La fiole à 10 traits (3/10 = 0,3)', gen: k => {
     const p = ent(1, 9), t = k % 3;
     if (t === 0) return QD('<span class="gros">Écris la quantité de potion en nombre décimal.</span><br><small>(La fiole entière = 1 litre)</small>', svgFioles([{ parts: 10, pleines: p, couleur: '#6aff9a' }]), RN(p / 10, 'L'),
-      ['La fiole a 10 parts égales : chaque part est un dixième (1/10 = 0,1).', p + ' parts remplies : ' + p + '/10.', p + '/10 = <b>' + nbFr(p / 10) + ' L</b>.']);
+      ['La fiole a 10 parts égales : chaque part est un dixième (1/10 = 0,1).', p + ' parts remplies : ' + p + '/10.', p + '/10 = <b>' + nbFr(p / 10) + ' L</b>.'],
+      svgFioles([{ parts: 10, pleines: p, couleur: '#6aff9a', texte: nbFr(p / 10) + ' L' }], { remplir: [0], compter: true, pas: .3, ecrire: true }));
     if (t === 1) return QD('Mélusine veut <b>' + nbFr(p / 10) + ' L</b> de potion. <span class="gros">Combien de traits faut-il remplir?</span>', svgFioles([{ parts: 10, pleines: 0 }]), RN(p, 'traits'),
-      [nbFr(p / 10) + ' = ' + p + ' dixièmes.', 'Chaque trait est un dixième.', 'Il faut remplir <b>' + p + ' traits</b>.']);
+      [nbFr(p / 10) + ' = ' + p + ' dixièmes.', 'Chaque trait est un dixième.', 'Il faut remplir <b>' + p + ' traits</b>.'],
+      svgFioles([{ parts: 10, pleines: p, couleur: '#6aff9a', texte: nbFr(p / 10) + ' L' }], { remplir: [0], compter: true, pas: .3, ecrire: true }));
     return QD('<span class="gros">' + fra(p, 10) + ' = ? </span><br>Écris-le en nombre décimal.', '', RN(p / 10), [p + '/10, c’est ' + p + ' dixièmes.', 'Les dixièmes s’écrivent juste après la virgule.', '<b>' + nbFr(p / 10) + '</b>.']); } },
   { titre: 'Les chandeliers', desc: 'Division avec reste', gen: k => {
     const d = ent(2, k < 3 ? 5 : 8), q = ent(2, k < 3 ? 5 : 9), r = ent(1, d - 1), n = d * q + r;
     return QD('Mélusine a ' + n + ' bougies. Elle en met ' + d + ' sur chaque chandelier. <span class="gros">' + n + ' ÷ ' + d + '</span>',
       svgObjets(n, '🕯️', n > 30 ? 10 : 8), { type: 'deux', libelles: ['chandeliers pleins', 'bougies qui restent'], singuliers: ['chandelier plein', 'bougie qui reste'], bonnes: [q, r] },
-      ['Combien de fois ' + d + ' entre dans ' + n + '? ' + d + ' × ' + q + ' = ' + d * q + ' (et ' + d + ' × ' + (q + 1) + ' = ' + d * (q + 1) + ', c’est trop).', '<b>' + q + ' chandeliers</b> pleins.', n + ' − ' + d * q + ' = <b>' + r + ' bougie' + (r > 1 ? 's' : '') + '</b> qui reste' + (r > 1 ? 'nt' : '') + '.']); } },
+      ['Combien de fois ' + d + ' entre dans ' + n + '? ' + d + ' × ' + q + ' = ' + d * q + ' (et ' + d + ' × ' + (q + 1) + ' = ' + d * (q + 1) + ', c’est trop).', '<b>' + q + ' chandeliers</b> pleins.', n + ' − ' + d * q + ' = <b>' + r + ' bougie' + (r > 1 ? 's' : '') + '</b> qui reste' + (r > 1 ? 'nt' : '') + '.'],
+      svgChandeliers(n, d)); } },
   { titre: 'Le plus grand nombre', desc: 'Comparer des nombres décimaux', gen: k => {
     let a, b;
     if (k < 2) { a = ent(1, 9) / 10; b = ent(1, 9) / 10; if (a === b) b = (a * 10 % 9 + 1) / 10; }
@@ -4999,12 +5173,12 @@ const DEFIS_MELUSINE = [
     const opts = melanger(C.slice(0, 4).filter(x => x !== c).slice(0, 3).concat([c])).slice(0, 4);
     return QD('<span class="gros">' + nbFr(c[2]) + ' = ?</span><br>Choisis la bonne fraction.', '', CHX(opts.map(x => fra(x[0], x[1])), opts.indexOf(c)), ['Pense à l’argent : ' + nbFr(c[2]) + ' $ = ' + Math.round(c[2] * 100) + ' ¢.', c[3] + '.', '<b>' + nbFr(c[2]) + ' = ' + c[0] + '/' + c[1] + '</b>.']); } },
   { titre: 'La ligne magique', desc: 'Placer fractions et décimaux sur une ligne', gen: k => {
-    if (k % 3 === 1) { const p = ent(1, 3); return QD('<span class="gros">Quelle fraction est à la flèche?</span>', svgLigne(1, 4, p, i => i === 0 ? '0' : i === 4 ? '1' : null), CHX([fra(1, 4), fra(1, 2), fra(3, 4)], p - 1),
-      ['Entre 0 et 1, la ligne est coupée en 4 parts égales.', 'La flèche est sur le trait n° ' + p + '.', '<b>' + (p === 2 ? '2/4 = 1/2' : p + '/4') + '</b>.']); }
-    if (k >= 4) { const p = ent(11, 19); return QD('<span class="gros">Quel nombre est à la flèche?</span>', svgLigne(2, 20, p, i => i % 10 === 0 ? String(i / 10) : null), RN(p / 10),
-      ['Entre 0 et 1, il y a 10 petits espaces : chacun vaut 0,1.', 'La flèche est après le 1, ' + (p - 10) + ' petits espaces plus loin.', '1 + ' + nbFr((p - 10) / 10) + ' = <b>' + nbFr(p / 10) + '</b>.']); }
-    const p = choisir([1, 2, 3, 4, 6, 7, 8, 9]); return QD('<span class="gros">Quel nombre décimal est à la flèche?</span>', svgLigne(1, 10, p, i => i === 0 ? '0' : i === 10 ? '1' : i === 5 ? '0,5' : null), RN(p / 10),
-      ['Entre 0 et 1, il y a 10 espaces égaux : chacun vaut un dixième (0,1).', 'La flèche est sur le trait n° ' + p + '.', '<b>' + nbFr(p / 10) + '</b>.']); } },
+    if (k % 3 === 1) { const p = ent(1, 3), et = i => i === 0 ? '0' : i === 4 ? '1' : null; return QD('<span class="gros">Quelle fraction est à la flèche?</span>', svgLigne(1, 4, p, et), CHX([fra(1, 4), fra(1, 2), fra(3, 4)], p - 1),
+      ['Entre 0 et 1, la ligne est coupée en 4 parts égales.', 'La flèche est sur le trait n° ' + p + '.', '<b>' + (p === 2 ? '2/4 = 1/2' : p + '/4') + '</b>.'], svgLigne(1, 4, p, et, p + '/4')); }
+    if (k >= 4) { const p = ent(11, 19), et = i => i % 10 === 0 ? String(i / 10) : null; return QD('<span class="gros">Quel nombre est à la flèche?</span>', svgLigne(2, 20, p, et), RN(p / 10),
+      ['Entre 0 et 1, il y a 10 petits espaces : chacun vaut 0,1.', 'La flèche est après le 1, ' + (p - 10) + ' petits espaces plus loin.', '1 + ' + nbFr((p - 10) / 10) + ' = <b>' + nbFr(p / 10) + '</b>.'], svgLigne(2, 20, p, et, nbFr(p / 10))); }
+    const p = choisir([1, 2, 3, 4, 6, 7, 8, 9]), et = i => i === 0 ? '0' : i === 10 ? '1' : i === 5 ? '0,5' : null; return QD('<span class="gros">Quel nombre décimal est à la flèche?</span>', svgLigne(1, 10, p, et), RN(p / 10),
+      ['Entre 0 et 1, il y a 10 espaces égaux : chacun vaut un dixième (0,1).', 'La flèche est sur le trait n° ' + p + '.', '<b>' + nbFr(p / 10) + '</b>.'], svgLigne(1, 10, p, et, nbFr(p / 10))); } },
   { titre: 'Les balais volants', desc: 'Que faire avec le reste?', gen: k => {
     const d = ent(3, 6), q = ent(3, 8), r = ent(1, d - 1), n = d * q + r, t = k % 3;
     if (t === 0) return QD(n + ' apprentis veulent voler. Chaque balai porte ' + d + ' apprentis. <span class="gros">Combien de balais faut-il pour que tout le monde vole?</span>', '', RN(q + 1, 'balais'),
@@ -5033,8 +5207,8 @@ const DEFIS_MELUSINE = [
 const DEFIS = { Knight: DEFIS_GROGNAK, Mage: DEFIS_MELUSINE };
 // présentation courte de chaque défi (une phrase, avec une image de la première question)
 const ACCROCHES = {
-  Knight: ['Fais le tour du mur! Compte chaque côté de carré.', 'Couvre la cour de dalles! Compte les carrés.', 'Mesure les épées avec la règle!', 'Clôture le potager : additionne les 4 côtés!',
-    'Aire ou tour? Couvre le plancher : longueur × largeur!', 'Commande de clous : multiplie sur papier!', 'Mètres, centimètres, millimètres : convertis!', 'Grands calculs et cours en L!',
+  Knight: ['Le périmètre : la longueur du mur tout autour de la cour!', 'L’aire : combien de dalles couvrent la cour?', 'Mesure les épées avec la règle!', 'Le périmètre du potager : additionne les 4 côtés!',
+    'Aire ou périmètre? Couvre le plancher : longueur × largeur!', 'Commande de clous : multiplie sur papier!', 'Mètres, centimètres, millimètres : convertis!', 'Grands calculs et cours en L!',
     'Mètres et centimètres mélangés : tout en cm!', 'Le grand chantier : clôtures, gazon et kilomètres!'],
   Mage: ['Associe chaque fiole à sa fraction!', 'Partage les ingrédients également!', 'Compare les fioles! Trouve la plus remplie.', 'La fiole à 10 traits : les dixièmes!',
     'Remplis les chandeliers… que reste-t-il?', 'Quel nombre décimal est le plus grand?', 'Fractions et décimaux : trouve les jumeaux!', 'Place les nombres sur la ligne magique!',
@@ -5419,7 +5593,7 @@ function pageExemple(E) {
   const id = D.tuteur, d = DEFIS[id][D.n - 1], q = D.exemple, P = elt('div', 'plateau');
   P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">📖 Exemple — ' + d.titre + '</span>'));
   P.appendChild(elt('div', 'enonce', q.texte));
-  if (q.visuel) { P.appendChild(elt('div', 'visuel', q.visuel)); if (!imageLarge(q.visuel)) P.classList.add('avec-visuel'); }
+  imageDefi(P, q, true);
   const C = elt('div', 'colonne-rep');
   C.appendChild(elt('div', 'correction bon', '<b>Réponse : ' + texteBonne(q) + '</b>'));
   const et = elt('div', 'etapes'); for (const s of q.etapes) et.appendChild(elt('div', '', s)); C.appendChild(et);
@@ -5444,11 +5618,21 @@ function compteurs() {
     '<span class="coeurs">' + Array.from({ length: ERREURS_PERMISES }, (_, i) => '<i class="' + (i < ERREURS_PERMISES - D.erreurs ? 'ok' : '') + '">❤️</i>').join('') + '</span></div>';
 }
 const imageLarge = v => { const m = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(v); return m && m[1] / m[2] > 2.6; };
+// L'image d'une question; à la correction (et dans l'exemple), son explication animée. --t0 = secondes déjà écoulées depuis le début de cette animation :
+// la page est redessinée à chaque touche, l'animation continue au lieu de recommencer.
+function imageDefi(P, q, explication) {
+  const anime = explication && q.visuelCorr, v = anime ? q.visuelCorr : q.visuel; if (!v) return;
+  const cle = anime ? 'corr' : 'q';
+  if (D.animQ !== q || D.animCle !== cle) { D.animQ = q; D.animCle = cle; D.animT = performance.now(); }
+  const V = elt('div', 'visuel', v); V.style.setProperty('--t0', ((performance.now() - D.animT) / 1000).toFixed(2) + 's');
+  if (anime) { const b = bouton('↻ Revoir', 'revoir', () => { D.animT = performance.now(); afficherDefis(); }); V.appendChild(b); }
+  P.appendChild(V); if (!imageLarge(v)) P.classList.add('avec-visuel');
+}
 function pageQuestion(E) {
   const id = D.tuteur, d = DEFIS[id][D.n - 1], q = D.q, corr = D.etape === 'correction', P = elt('div', 'plateau');
   P.appendChild(elt('div', 'haut-defi', '<span class="titre-defi">' + TUTEURS[id].icone + ' Étage ' + D.n + ' : ' + d.titre + '</span>' + compteurs()));
   P.appendChild(elt('div', 'enonce', q.texte));
-  if (q.visuel) { P.appendChild(elt('div', 'visuel', q.visuel)); if (!imageLarge(q.visuel)) P.classList.add('avec-visuel'); }
+  imageDefi(P, q, corr);
   const C = elt('div', 'colonne-rep'), Z = elt('div', 'zone-reponse');
   if (q.rep.type === 'choix') {
     const c = elt('div', 'choix-rep');
@@ -5829,7 +6013,7 @@ majPuceProfil();
 afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
-window.__jeu = { get garderobe() { return garderobe; }, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+window.__jeu = { get garderobe() { return garderobe; }, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);

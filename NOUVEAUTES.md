@@ -3,6 +3,13 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.48.0
+
+Combat de maths, tour des défis : les explications s'animent!
+- Grognak : la cour et son mur sont mieux expliqués, avec les mots « périmètre » et « aire ». Le mur se trace tout autour de la cour et les mètres se comptent un à un; les dalles se posent une à une pour l'aire. Le tour des rectangles se trace côté par côté pendant que l'addition s'écrit, le plancher se couvre de carrés rangée par rangée, le L se coupe en deux rectangles et la règle compte les centimètres par sauts.
+- Mélusine : les fioles se remplissent part par part, les ingrédients vont un à un dans les chaudrons, les bougies se rangent sur les chandeliers (le reste va à part) et la ligne magique se parcourt par sauts.
+- L'animation joue à la correction et dans l'exemple; le bouton « Revoir » la rejoue.
+
 ## 0.47.0
 
 Combat de maths : nouvelle épée d'apprenti, peinte dans le même style que les héros, avec un manche de cuir et un pommeau doré. C'est la première des nouvelles armes : chaque arme aura un modèle différent aux rangs Base, +3, +6 et +9. Le modèle suit le niveau choisi au vestiaire : une épée +7 ramenée à +1 reprend le modèle de base.
