@@ -7,6 +7,8 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 Combat de maths : les trois capes ont un nouveau modèle peint, comme les héros : la cape à poches en vert forêt, la cape de la sagesse en violet et la cape du chercheur en bleu, avec leur bordure dorée.
 
+Le chapeau de mage a aussi un nouveau modèle, avec sa boucle-étoile dorée. Sa couleur suit le rang du héros qui le porte, comme les tenues de la magicienne : beige, mauve, bleu nuit, puis blanc et or.
+
 ## 0.49.0
 
 Combat de maths : toutes les armes ont leurs nouveaux modèles peints, un par palier de forge!

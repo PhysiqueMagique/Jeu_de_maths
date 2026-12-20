@@ -261,3 +261,6 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - Un seul modèle (`Cape1.json`, crème et or) pour les 3 capes : `textureCape` recolore le crème (peu saturé) et garde l'or (`COULEURS_CAPE`).
 - `preparerCape` : le modèle de Tripo avait un pan devant le corps (forme de tabard) : les triangles devant (z < `coupeZ`) et sous les épaules
   (y < `coupeY`) sont retirés. Repère des capes KayKit dans la fente `chest` (dos vers −Z) : `REGLAGE_CAPE` (échelle, position). Double face (l'intérieur se voit).
+- Chapeau de mage (`ChapeauMage.json`) : `preparerChapeau` en fait 4 versions (`ChapeauMage0-3`, texture recolorée par `textureChapeau` : seul le violet
+  change, l'or reste). `visuelArme('Mage_Hat')` choisit selon `rangHeros(choix.heros)` (beige, mauve, bleu nuit, blanc : les tenues de la magicienne).
+  Repère du chapeau KayKit dans la fente `head` (`REGLAGE_CHAPEAU` : échelle, position, inclinaison). Mélusine garde son chapeau KayKit.

@@ -1885,7 +1885,7 @@ const REGLAGE_ARMES = {
 };
 const ARMES_DEPART = Object.values(MODELES_ARMES).map(l => l[0]); // le 1er modèle de chaque arme est chargé au départ, les autres juste après
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2160,7 +2160,38 @@ function preparerCape() {
     garderobe[id] = mesh;
   }
 }
+// ================= Chapeau de mage Tripo (0.50.0) =================
+// Peint violet et or par Tripo; recolorié selon le rang du héros qui le porte, comme les tenues de la magicienne :
+// Novice beige, Apprentie mauve (lilas), Enchanteresse bleu nuit, Archimage blanc (l'or reste). Le devant (boucle) est vers +Z, la pointe penche de côté.
+const COULEURS_CHAPEAU = [[196, 166, 118], [176, 140, 214], [58, 72, 132], [238, 232, 222]];
+const REGLAGE_CHAPEAU = { ech: 1.9, pos: [0, .3, .02], penche: -.2 }; // repère du chapeau KayKit dans la fente « head »
+function textureChapeau(img, [r0, g0, b0]) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+    let h = 0; if (mx > mn) h = mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; h /= 6;
+    if (h < .62 || h > .97 || sat < .15) continue; // seulement le tissu violet (l'or et les étoiles restent)
+    const L = Math.min(1.35, mx / .53);
+    p[i] = Math.min(255, r0 * L); p[i + 1] = Math.min(255, g0 * L); p[i + 2] = Math.min(255, b0 * L);
+  }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t;
+}
+function preparerChapeau() {
+  if (!modeles.ChapeauMage || garderobe.ChapeauMage0) return;
+  const R = Object.assign({}, REGLAGE_CHAPEAU, window.__chapeau || {});
+  let src = null; modeles.ChapeauMage.scene.updateMatrixWorld(true); modeles.ChapeauMage.scene.traverse(o => { if (o.isMesh && !src) src = o; });
+  const geo = src.geometry.clone().applyMatrix4(src.matrixWorld); geo.computeBoundingBox();
+  const bb = geo.boundingBox; geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); geo.scale(R.ech, R.ech, R.ech); // bord du chapeau à y = 0
+  COULEURS_CHAPEAU.forEach((coul, k) => {
+    const m = src.material.clone(); m.map = textureChapeau(src.material.map.image, coul); m.metalnessMap = null; m.metalness = 0; m.roughness = .85;
+    m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.needsUpdate = true;
+    const mesh = new THREE.Mesh(geo, m); mesh.name = 'Mage_Hat'; mesh.userData.tripo = true; mesh.position.set(...R.pos); mesh.rotation.x = R.penche;
+    garderobe['ChapeauMage' + k] = mesh;
+  });
+}
 function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
+  if (id === 'Mage_Hat' && garderobe.ChapeauMage0) return 'ChapeauMage' + Math.min(3, rangHeros(choix.heros)); // couleur selon le rang du héros
   const o = obj(id), liste = MODELES_ARMES[id];
   if (!liste || o.base) return o.base || id;
   const r = rang(id); let p = 0; while (p + 1 < PALIERS_ARMES.length && r >= PALIERS_ARMES[p + 1]) p++;
@@ -2220,6 +2251,7 @@ function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour c
 AFFINER.forEach(affinerManche);
 preparerArmes();
 preparerCape();
+preparerChapeau();
 
 function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
 function materiauxPropres(racine) {
