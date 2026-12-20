@@ -7,6 +7,8 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 
 Combat de maths : nouvelle épée d'apprenti, peinte dans le même style que les héros, avec un manche de cuir et un pommeau doré. C'est la première des nouvelles armes : chaque arme aura un modèle différent aux rangs Base, +3, +6 et +9. Le modèle suit le niveau choisi au vestiaire : une épée +7 ramenée à +1 reprend le modèle de base.
 
+Les mains des héros tiennent enfin bien leurs objets : les doigts se replient vraiment en poing autour du manche, et les manches sont amincis là où la main les tient. La lanterne pend maintenant sous la main.
+
 ## 0.46.1
 
 Combat de maths : la chouette de l'Enchanteresse vole maintenant devant la magicienne, un peu au-dessus de sa tête. Elle n'est plus cachée quand la magicienne porte un casque.

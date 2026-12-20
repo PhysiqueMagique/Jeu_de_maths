@@ -224,3 +224,15 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - `REGLAGE_ARMES[nom]` : modèle Tripo debout (hauteur 0 à 1), `manche` = milieu du manche (fraction de la hauteur), `taille` = longueur finale; `preparerArmes`
   reprend le repère de l'arme KayKit (`ref`, `MANCHE_KAYKIT`) pour que la main tienne le même point, et peint le modèle mat comme les héros.
 - `Epee1.json` (Épée d'apprenti) : fait avec `modeles/source/armes/arme_vers_json.py` (texture 512, sans carte de normales; environ 220 ko).
+
+### 0.47.0 — mains des héros Tripo (cause trouvée)
+
+- **Doigts** : l'ancien poing tournait chaque phalange autour de son axe X local. Chez Tripo, cet axe est la **normale de la paume** : les doigts pivotaient
+  de côté dans le plan de la main au lieu de se replier (main ouverte, doigts tordus). Maintenant (`preparerTripo`, `POING`) : axe de flexion mesuré dans la pose
+  de repos = direction du doigt × normale de la paume (côté du pouce), le même pour les 3 phalanges d'un doigt; pouce rabattu autour de l'axe des doigts.
+- **Centre du poing** : `cerclePoing` ajuste un cercle sur les articulations des doigts repliés, vues dans l'axe du manche (petit doigt → index). L'origine de la
+  fente `handslotr`/`handslotl` est ce centre (plus de décalage `PRISE_MAIN` à la main : 0 par défaut).
+- **Manches** : les mains chibi sont petites. Le trou du poing fait environ 0,017 unité de rayon (monde) alors que les manches KayKit faisaient 0,032 et l'épée Tripo
+  0,040 : le manche traversait les doigts. `affinerManche` ramène le manche à `R_MANCHE` dans la zone du poing seulement (`ZONE_POING`, fondu `FONDU_POING`) pour
+  l'épée, la hache, le bâton et les armes Tripo; torche amincie, lanterne tenue par une poignée.
+- Vérifier : outil `mains.py` (photos rapprochées des mains avec l'horloge virtuelle; `window.__jeu` donne `porter`, `camera`, `compo`, `modeles`, `garderobe`).

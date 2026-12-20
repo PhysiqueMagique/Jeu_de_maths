@@ -1900,10 +1900,22 @@ const ALIAS_TRIPO = {
 ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud;
 for (const k of [2, 3, 4]) { ALIAS_TRIPO['Heroine' + k] = ALIAS_TRIPO.Heroine; ALIAS_TRIPO['Chevalier' + k] = ALIAS_TRIPO.Chevalier; } // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
-const POING_HEROINE = 1.4, BAISSE_BRAS_HEROINE = .8; // angle des doigts repliés (radians)
+const BAISSE_BRAS_HEROINE = .8; // bras gauche baissé dans la garde sans bouclier (radians)
 // prise du manche (0.43.0) : les mains Tripo restent des « mitaines »; le centre des doigts repliés est au-dessus de la paume, le manche passait
 // sous la main. On déplace la prise vers la paume (paume) et vers le poignet (av < 0), en largeurs de main.
-const PRISE_MAIN = { defaut: { av: -.15, paume: .45 } };
+const PRISE_MAIN = { defaut: { av: 0, paume: 0 } }; // petit décalage du manche dans le poing (en largeur de main), au besoin
+// angles des phalanges repliées (radians) : doigts 1-2-3, pouce 1-2-3; penche = mélange de l'axe du pouce (0 : il se rabat le long des doigts)
+const POING = { doigts: [1.2, 1.5, 1.1], pouce: [-.6, -.5, -.4], penche: 0 };
+const larg0 = L => L('Index1').distanceTo(L('Pinky1'));
+function cerclePoing(pts, x, y, z) { // cercle des moindres carrés (Kasa) dans le plan (x, z); renvoie le centre 3D et le rayon
+  let s = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], t = [0, 0, 0], my = 0;
+  for (const p of pts) { const u = p.dot(x), v = p.dot(z), w = -(u * u + v * v), r = [u, v, 1]; my += p.dot(y);
+    for (let i = 0; i < 3; i++) { t[i] += r[i] * w; for (let j = 0; j < 3; j++) s[i][j] += r[i] * r[j]; } }
+  const M = new THREE.Matrix3().set(...s[0], ...s[1], ...s[2]).invert(), e = M.elements; // colonne par colonne
+  const D = e[0] * t[0] + e[3] * t[1] + e[6] * t[2], E = e[1] * t[0] + e[4] * t[1] + e[7] * t[2], F = e[2] * t[0] + e[5] * t[1] + e[8] * t[2];
+  const uc = -D / 2, vc = -E / 2;
+  return { p: x.clone().multiplyScalar(uc).addScaledVector(z, vc).addScaledVector(y, my / pts.length), rayon: Math.sqrt(Math.max(0, uc * uc + vc * vc - F)) };
+}
 // garde sans bouclier, par modèle : écart du bras vers l'extérieur et du coude (radians), pour les tenues plus larges (le bras passait dans le ventre)
 const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroine2: { ecart: .2, tourne: .45, coude: .35 },
   Chevalier3: { ecart: .25, tourne: .55, coude: .4 }, Chevalier4: { ecart: .3, tourne: .6, coude: .4 }, Heroine3: { ecart: .2, tourne: .45, coude: .35 }, Heroine4: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
@@ -1928,11 +1940,35 @@ function preparerTripo(nomModele) {
   })();
   const arm = sc.getObjectByName('Armature'); // le jeu tourne la racine : on règle taille et direction sur l'armature
   arm.scale.setScalar(ech); arm.rotation.y = ROT_HEROINE; g.ech = ech;
-  // poing : pose fixe des doigts repliés (rotation autour de l'axe X local de chaque phalange), gardée dans toutes les animations
-  const V = THREE.Vector3, poingQ = {};
-  for (const cote of ['Right', 'Left']) for (const [d, k, angle] of [...['Index', 'Middle', 'Ring', 'Pinky'].flatMap(d => [1, 2, 3].map(k => [d, k, k === 1 ? POING_HEROINE * .8 : POING_HEROINE])), ...[1, 2, 3].map(k => ['Thumb', k, .6])]) {
-    const os = sc.getObjectByName('mixamorig' + cote + 'Hand' + d + k); if (!os) continue;
-    poingQ[os.name] = os.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V(1, 0, 0), angle));
+  // poing : pose fixe des doigts repliés, gardée dans toutes les animations (0.47.0).
+  // Avant : rotation autour de l'axe X local de chaque phalange. Chez Tripo, cet axe est la normale de la paume : les doigts pivotaient
+  // de côté, dans le plan de la main, au lieu de se replier (doigts tordus, main ouverte). Maintenant : axe de flexion mesuré dans la pose de repos,
+  // perpendiculaire au doigt et à la normale de la paume (côté du pouce), le même pour les 3 phalanges d'un doigt.
+  const V = THREE.Vector3, poingQ = {}, AN = window.__poing || POING;
+  {
+    const P = o => o.getWorldPosition(new V()), avant = {};
+    sc.traverse(o => { if (o.isBone && /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(o.name)) avant[o.name] = o.quaternion.clone(); });
+    sc.updateMatrixWorld(true);
+    for (const cote of ['Right', 'Left']) {
+      const B = n => sc.getObjectByName('mixamorig' + cote + 'Hand' + n), main = sc.getObjectByName('mixamorig' + cote + 'Hand');
+      if (!main || !B('Middle1') || !B('Index1') || !B('Pinky1')) continue;
+      const n = new V().crossVectors(P(B('Middle1')).sub(P(main)), P(B('Index1')).sub(P(B('Pinky1')))).normalize();
+      if (B('Thumb2') && P(B('Thumb2')).sub(P(main)).dot(n) < 0) n.negate(); // la paume est du côté du pouce
+      for (const d of ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb']) {
+        if (!B(d + 1) || !B(d + 2)) continue;
+        const dir = P(B(d + 2)).sub(P(B(d + 1))).normalize(), axe = new V().crossVectors(dir, n).normalize(); // +angle : le doigt va vers la paume
+        if (d === 'Thumb') axe.copy(P(B('Middle1')).sub(P(main)).normalize()).multiplyScalar(cote === 'Right' ? 1 : -1).lerp(axe, AN.penche || 0).normalize(); // le pouce se rabat par-dessus les doigts
+        for (let k = 1; k <= 3; k++) {
+          const o = B(d + k); if (!o) continue;
+          const ang = d === 'Thumb' ? AN.pouce[k - 1] : AN.doigts[k - 1] * (AN.facteur && AN.facteur[d] || 1);
+          const qm = o.getWorldQuaternion(new THREE.Quaternion()).invert();
+          o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axe.clone().applyQuaternion(qm).normalize(), ang));
+          o.updateMatrixWorld(true); poingQ[o.name] = o.quaternion.clone();
+        }
+      }
+    }
+    for (const nom in avant) sc.getObjectByName(nom).quaternion.copy(avant[nom]);
+    sc.updateMatrixWorld(true);
   }
   // fentes. Mains : repère « anatomique » calculé dans le poing fermé, comme celui des héros KayKit :
   //   Y traverse le poing du petit doigt vers l'index (le manche), X pointe vers le bout des doigts (l'avant de l'arbalète, le tranchant), Z = X × Y.
@@ -1945,15 +1981,15 @@ function preparerTripo(nomModele) {
     const o = sc.getObjectByName(os), cote = os === 'mixamorigRightHand' ? 'Right' : os === 'mixamorigLeftHand' ? 'Left' : null;
     if (cote) {
       const L = n => o.worldToLocal(sc.getObjectByName('mixamorig' + cote + 'Hand' + n).getWorldPosition(new V()));
-      const centre = new V(); let nb = 0;
-      for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) for (const k of [1, 2, 3, 4]) if (sc.getObjectByName('mixamorig' + cote + 'Hand' + d + k)) { centre.add(L(d + k)); nb++; }
-      centre.divideScalar(nb);
       const y = L('Index1').sub(L('Pinky1')).normalize();
       const x = L('Middle1').normalize(); x.addScaledVector(y, -x.dot(y)).normalize();
       const z = new V().crossVectors(x, y);
+      // centre du poing = centre du cercle qui passe le mieux par les articulations des doigts repliés, vues dans l'axe du manche (y)
+      const pts = []; for (const d of ['Index', 'Middle', 'Ring', 'Pinky']) for (const k of [1, 2, 3, 4]) if (sc.getObjectByName('mixamorig' + cote + 'Hand' + d + k)) pts.push(L(d + k));
+      const centre = cerclePoing(pts, x, y, z); g.poing = g.poing || {}; g.poing[cote] = { rayon: centre.rayon / larg0(L), larg: larg0(L) };
       f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-      const PM = (window.__prise && window.__prise[nomModele]) || PRISE_MAIN[nomModele] || PRISE_MAIN.defaut, larg = L('Index1').distanceTo(L('Pinky1'));
-      f.position.copy(centre).add(new V(...pos)).addScaledVector(x, PM.av * larg).addScaledVector(z, PM.paume * larg * (cote === 'Left' ? -1 : 1));
+      const PM = (window.__prise && window.__prise[nomModele]) || PRISE_MAIN[nomModele] || PRISE_MAIN.defaut, larg = larg0(L);
+      f.position.copy(centre.p).add(new V(...pos)).addScaledVector(x, PM.av * larg).addScaledVector(z, PM.paume * larg * (cote === 'Left' ? -1 : 1));
     } else {
       const r = ref.getObjectByName(nom); f.position.fromArray(pos);
       if (r) f.quaternion.copy(o.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(r.getWorldQuaternion(new THREE.Quaternion())));
@@ -2021,8 +2057,31 @@ function preparerArmes() {
     geo.translate(0, -(bb.min.y + manche * h), 0); geo.scale(ech, ech, ech); geo.translate(0, MANCHE_KAYKIT[R.ref] || 0, 0);
     const m = src.material; m.metalnessMap = null; m.metalness = 0; m.roughness = .7; m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.needsUpdate = true; // peinture mate, comme les héros
     const k = garderobe[R.ref], mesh = new THREE.Mesh(geo, m); mesh.name = n; mesh.position.copy(k.position); mesh.quaternion.copy(k.quaternion);
-    garderobe[n] = mesh;
+    garderobe[n] = mesh; affinerManche(n);
   }
+}
+// Manches amincis (0.47.0) : les mains des héros Tripo sont petites (style chibi). Un poing fermé laisse un trou d'environ 0,017 unité
+// (rayon, dans le monde) alors que les manches KayKit faisaient 0,032 et l'épée Tripo 0,040 : le manche traversait les doigts.
+// Dans la zone du poing seulement (repère de la fente : manche selon Y, poing à l'origine), on ramène le manche au rayon R_MANCHE,
+// avec une transition douce vers la garde et le pommeau, qui gardent leur taille.
+const R_MANCHE = .024, ZONE_POING = .09, FONDU_POING = .05; // unités de la fente (× 0,72 dans le monde)
+const AFFINER = ['1H_Sword', '1H_Axe', '2H_Staff'];
+function affinerManche(nom) {
+  const k = garderobe[nom]; if (!k || !k.isMesh || k.userData.affine) return;
+  const g = k.geometry.clone(), p = g.attributes.position, M = new THREE.Matrix4().compose(k.position, k.quaternion, k.scale), Mi = M.clone().invert(), v = new THREE.Vector3();
+  let rMax = 0;
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); const r = Math.hypot(v.x, v.z); if (Math.abs(v.y) < ZONE_POING && r < .15) rMax = Math.max(rMax, r); }
+  if (rMax <= R_MANCHE) return;
+  const s = R_MANCHE / rMax;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(M); const r = Math.hypot(v.x, v.z), a = Math.abs(v.y);
+    if (r > rMax * 1.05 || a > ZONE_POING + FONDU_POING) continue;
+    const t = a <= ZONE_POING ? 1 : 1 - (a - ZONE_POING) / FONDU_POING, w = t * t * (3 - 2 * t), f = 1 - w * (1 - s);
+    v.x *= f; v.z *= f; v.applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  p.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere();
+  const n = new THREE.Mesh(g, k.material); n.name = k.name; n.position.copy(k.position); n.quaternion.copy(k.quaternion); n.scale.copy(k.scale); n.userData.affine = true;
+  garderobe[nom] = n;
 }
 function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
   const o = obj(id), liste = MODELES_ARMES[id];
@@ -2037,7 +2096,7 @@ function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour c
   const m = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); return o; };
   // Torche : manche de bois, tête enroulée, flamme
   const t = new THREE.Group();
-  t.add(m(new THREE.CylinderGeometry(.045, .035, .62, 8), std(0x7a4a26), 0, .16, 0));
+  t.add(m(new THREE.CylinderGeometry(.03, .022, .62, 8), std(0x7a4a26), 0, .16, 0)); // manche mince : il tient dans le poing (0.47.0)
   t.add(m(new THREE.CylinderGeometry(.085, .06, .15, 10), std(0x3c2a1c), 0, .5, 0));
   t.add(m(new THREE.ConeGeometry(.095, .3, 10), std(0xff8a20, { emissive: 0xff5a10, emissiveIntensity: 2.2 }), 0, .71, 0));
   t.add(m(new THREE.ConeGeometry(.05, .2, 8), std(0xfff0a0, { emissive: 0xffe060, emissiveIntensity: 2.6 }), 0, .66, .01));
@@ -2067,7 +2126,9 @@ function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour c
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; l.add(m(new THREE.CylinderGeometry(.01, .01, .3, 4), cadre, Math.cos(a) * .115, .2, Math.sin(a) * .115)); }
   l.add(m(new THREE.CylinderGeometry(.105, .115, .3, 6, 1, true), verre(0xfff2c0, .28), 0, .2, 0));
   l.add(m(new THREE.SphereGeometry(.06, 12, 10), std(0xfff0b0, { emissive: 0xffd060, emissiveIntensity: 3 }), 0, .2, 0));
-  const anneau = m(new THREE.TorusGeometry(.05, .01, 6, 14), cadre, 0, .5, 0); l.add(anneau);
+  l.add(m(new THREE.CylinderGeometry(.022, .022, .2, 8), cadre, 0, .56, 0)); // poignée : la main la tient, la lanterne pend dessous (0.47.0)
+  const anneau = m(new THREE.TorusGeometry(.04, .01, 6, 14), cadre, 0, .7, 0); l.add(anneau);
+  for (const c of l.children) c.position.y -= .56;
   garderobe.Lanterne = l;
   // Anneaux : anneau doré et sa pierre précieuse
   for (const id of ANNEAUX) {
@@ -2079,6 +2140,7 @@ function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour c
     garderobe[id] = a;
   }
 })();
+AFFINER.forEach(affinerManche); // avant preparerArmes : les modèles Tripo prennent le repère (position, rotation) de l'arme KayKit
 preparerArmes();
 
 function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
@@ -5765,7 +5827,7 @@ majPuceProfil();
 afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
-window.__jeu = { get garderobe() { return garderobe; }, MODELES_ARMES, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+window.__jeu = { get garderobe() { return garderobe; }, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
