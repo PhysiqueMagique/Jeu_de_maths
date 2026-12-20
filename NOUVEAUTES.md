@@ -9,6 +9,8 @@ Combat de maths : nouvelle épée d'apprenti, peinte dans le même style que les
 
 Les mains des héros tiennent enfin bien leurs objets : les doigts se replient vraiment en poing autour du manche, et les manches sont amincis là où la main les tient. La lanterne pend maintenant sous la main.
 
+Tour des défis : quand on réussit un étage, les améliorations montrées sont celles du héros lui-même (PV, blocage, effets élémentaires), sans compter l'équipement porté ni le héros joué en dernier.
+
 ## 0.46.1
 
 Combat de maths : la chouette de l'Enchanteresse vole maintenant devant la magicienne, un peu au-dessus de sa tête. Elle n'est plus cachée quand la magicienne porte un casque.

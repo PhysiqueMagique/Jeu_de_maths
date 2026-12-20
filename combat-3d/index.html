@@ -4769,8 +4769,8 @@ const anneauDebloque = id => rangHeros(id) >= 1;
 const MODELES_RANG = { Knight: ['Chevalier', 'Chevalier2', 'Chevalier3', 'Chevalier4'], Mage: ['Heroine', 'Heroine2', 'Heroine3', 'Heroine4'] };
 const modeleRang = (id, r) => { const l = MODELES_RANG[id] || [id]; for (let k = Math.min(r, l.length - 1); k >= 0; k--) if (modeles[l[k]]) return l[k]; return id; };
 const modeleHeros = id => modeleRang(id, rangHeros(id));
-function bonusDefis(k) { // ajouté dans stats()
-  const id = choix.heros, T = TUTEURS[id]; if (!T) return 0;
+function bonusDefis(k, id = choix.heros) { // ajouté dans stats()
+  const T = TUTEURS[id]; if (!T) return 0;
   const n = nbDefis(id);
   if (k === 'pv') return n * BONUS_DEFI.pv;
   return k === T.cle ? n * BONUS_DEFI.pct : 0;
@@ -5535,7 +5535,9 @@ function finirDefi(ok) {
   if (D.gain) { lancerVictoire(); return; }
   changerEtape('fin');
 }
-function statsDe(id) { const h = etat.heros; etat.heros = id; try { return stats(); } finally { etat.heros = h; } }
+// Stats du héros lui-même (classe + étages de la tour), sans l'équipement, les talents ni les bonus d'aventure (0.47.0, demande de JF) :
+// la page de victoire montre ce que l'entraînement a amélioré, quel que soit le héros joué en dernier.
+function statsDe(id) { const C = CLASSES[id]; return { pvMax: C.pv + bonusDefis('pv', id), bloc: bonusDefis('bloc', id), elemChance: (C.elem || 0) + bonusDefis('elem', id) }; }
 function pageVictoire(E) {
   const id = D.tuteur, T = TUTEURS[id], g = D.gain; if (!g) return;
   const P = elt('div', 'plateau victoire');
