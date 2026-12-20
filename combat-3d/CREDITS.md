@@ -10,7 +10,7 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
   - Character Pack: Skeletons 1.0 — squelettes et leurs armes
   - Dungeon Remastered 1.0 — coffre et pièce
 - **Ultimate Monsters**, par Quaternius (https://quaternius.com) — monstres des régions (fichiers `q_*.json`)
-- **Les héros** (la magicienne, `Heroine.json`, et le chevalier, `Chevalier.json`; leurs tenues : Apprentie, Enchanteresse et Archimage, `Heroine2.json` à `Heroine4.json`; Écuyer, Chevalier aguerri et Paladin légendaire, `Chevalier2.json` à `Chevalier4.json`) et les monstres **Crapaud chevalier** (`Crapaud.json`) et **Yéti des cimes** (`Yeti.json`) : modèles créés par Jean-François Désilets avec **Tripo AI** (https://www.tripo3d.ai),
+- **Les héros** (la magicienne, `Heroine.json`, et le chevalier, `Chevalier.json`; leurs tenues : Apprentie, Enchanteresse et Archimage, `Heroine2.json` à `Heroine4.json`; Écuyer, Chevalier aguerri et Paladin légendaire, `Chevalier2.json` à `Chevalier4.json`) les monstres **Crapaud chevalier** (`Crapaud.json`) et **Yéti des cimes** (`Yeti.json`), et les nouvelles armes (Épée d'apprenti, `Epee1.json`) : modèles créés par Jean-François Désilets avec **Tripo AI** (https://www.tripo3d.ai),
   forfait gratuit : modèle public sous licence **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), pour un usage non commercial.
   Modifié pour le jeu : animations ajoutées et reciblées, mains fermées, conversion en glTF JSON (voir `modeles/source/heroine/`).
   Animations « Sword And Shield Slash », « Sword And Shield Idle », « Sword And Shield Death », « Gunplay », « Victory », « Header Soccerball » et « Dying » : **Mixamo** (Adobe, https://www.mixamo.com).

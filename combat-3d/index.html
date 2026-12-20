@@ -1857,8 +1857,17 @@ function chargerModele(n) {
     return (modeles[n] = g);
   })());
 }
+// ================= Modèles des armes par palier de forge (0.47.0) =================
+// Chaque arme peut avoir un modèle par palier (rangs 0–2, 3–5, 6–8, 9). Le modèle suit le niveau UTILISÉ (rang, donc le niveau choisi au vestiaire),
+// pas le niveau maximal forgé. Palier sans modèle : on garde le dernier modèle prêt, sinon le modèle KayKit.
+const PALIERS_ARMES = [0, 3, 6, 9];
+const MODELES_ARMES = { '1H_Sword': ['Epee1'] };
+// Modèles Tripo (arme debout, de 0 à 1 en hauteur) : manche = milieu du manche (fraction de la hauteur depuis le bas), taille = longueur finale
+// (unités de l'arme KayKit de référence, dont on reprend le repère : la main tient le même point).
+const REGLAGE_ARMES = { Epee1: { ref: '1H_Sword', manche: .17, taille: 1.6 } };
+const MANCHE_KAYKIT = { '1H_Sword': -.04 }; // milieu du manche des armes KayKit (y local)
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...Object.keys(REGLAGE_ARMES), 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2002,6 +2011,26 @@ for (const n of Object.keys(CLASSES)) modeles[n].scene.traverse(o => {
   if (o.isMesh && !o.isSkinnedMesh && o.parent && OS_EQUIP.has(o.parent.name) && !garderobe[o.name]) garderobe[o.name] = o;
 });
 for (const n of ['Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff']) garderobe[n] = modeles[n].scene;
+function preparerArmes() {
+  for (const [n, R] of Object.entries(REGLAGE_ARMES)) {
+    if (!modeles[n] || garderobe[n] || !garderobe[R.ref]) continue;
+    let src = null; modeles[n].scene.updateMatrixWorld(true); modeles[n].scene.traverse(o => { if (o.isMesh && !src) src = o; });
+    const geo = src.geometry.clone().applyMatrix4(src.matrixWorld); geo.computeBoundingBox();
+    const bb = geo.boundingBox, h = bb.max.y - bb.min.y, ech = ((window.__armes && window.__armes[n]) || R).taille / h;
+    const manche = ((window.__armes && window.__armes[n]) || R).manche;
+    geo.translate(0, -(bb.min.y + manche * h), 0); geo.scale(ech, ech, ech); geo.translate(0, MANCHE_KAYKIT[R.ref] || 0, 0);
+    const m = src.material; m.metalnessMap = null; m.metalness = 0; m.roughness = .7; m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.needsUpdate = true; // peinture mate, comme les héros
+    const k = garderobe[R.ref], mesh = new THREE.Mesh(geo, m); mesh.name = n; mesh.position.copy(k.position); mesh.quaternion.copy(k.quaternion);
+    garderobe[n] = mesh;
+  }
+}
+function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
+  const o = obj(id), liste = MODELES_ARMES[id];
+  if (!liste || o.base) return o.base || id;
+  const r = rang(id); let p = 0; while (p + 1 < PALIERS_ARMES.length && r >= PALIERS_ARMES[p + 1]) p++;
+  for (let k = Math.min(p, liste.length - 1); k >= 0; k--) if (liste[k] && garderobe[liste[k]]) return liste[k];
+  return id;
+}
 (function construireObjetsMain() {
   const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .65 }, o));
   const verre = (c, op = .35) => new THREE.MeshStandardMaterial({ color: c, roughness: .05, metalness: .1, transparent: true, opacity: op, depthWrite: false });
@@ -2050,6 +2079,7 @@ for (const n of ['Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'S
     garderobe[id] = a;
   }
 })();
+preparerArmes();
 
 function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
 function materiauxPropres(racine) {
@@ -2070,7 +2100,7 @@ function creerActeur(nom) {
 function porter(ac, emplacement, os, id) {
   if (ac.pieces[emplacement]) { ac.pieces[emplacement].removeFromParent(); delete ac.pieces[emplacement]; }
   if (!id) return;
-  const o = obj(id), p = garderobe[o.base || id].clone(true); materiauxPropres(p);
+  const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
   if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
@@ -4084,7 +4114,7 @@ function iconeObjet(id) {
   return icones[cle] = rendIcone.r.domElement.toDataURL('image/png');
 }
 function pieceSeule(id) { // une arme posée, avec son enchantement
-  const o = obj(id), p = garderobe[o.base || id].clone(true); materiauxPropres(p);
+  const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) { x.material.color.lerp(new THREE.Color(o.teinte), .55); x.material.emissive = new THREE.Color(o.teinte); x.material.emissiveIntensity = o.lueur * .35; memoriserLueur(x); } });
   if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
@@ -5735,7 +5765,7 @@ majPuceProfil();
 afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
-window.__jeu = { chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+window.__jeu = { get garderobe() { return garderobe; }, MODELES_ARMES, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
   setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);

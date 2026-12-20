@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.47.0
+
+Combat de maths : nouvelle épée d'apprenti, peinte dans le même style que les héros, avec un manche de cuir et un pommeau doré. C'est la première des nouvelles armes : chaque arme aura un modèle différent aux rangs Base, +3, +6 et +9. Le modèle suit le niveau choisi au vestiaire : une épée +7 ramenée à +1 reprend le modèle de base.
+
 ## 0.46.1
 
 Combat de maths : la chouette de l'Enchanteresse vole maintenant devant la magicienne, un peu au-dessus de sa tête. Elle n'est plus cachée quand la magicienne porte un casque.

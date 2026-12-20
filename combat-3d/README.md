@@ -216,3 +216,11 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - `POS_CHOUETTE` : la chouette vole devant la magicienne et au-dessus de sa tête (un casque la cachait).
 - `etat.rangChoisi[id]` : niveau choisi au vestiaire (case Main droite) parmi les niveaux forgés. `rangMax` = niveau forgé (`etat.enchant`),
   `rang` = niveau utilisé (calculs, dégâts, apparence). À la forge (`rangForge`), on voit et on améliore le niveau maximal; une amélioration efface le choix.
+
+## 0.47.0 — modèles d'armes par palier
+
+- `MODELES_ARMES[id]` : un modèle par palier de forge (`PALIERS_ARMES = [0, 3, 6, 9]`). `visuelArme(id)` choisit la pièce de la garde-robe selon `rang(id)`,
+  c'est-à-dire le niveau **utilisé** (celui choisi au vestiaire), et prend le dernier modèle prêt si un palier n'en a pas encore. À la forge, le niveau maximal.
+- `REGLAGE_ARMES[nom]` : modèle Tripo debout (hauteur 0 à 1), `manche` = milieu du manche (fraction de la hauteur), `taille` = longueur finale; `preparerArmes`
+  reprend le repère de l'arme KayKit (`ref`, `MANCHE_KAYKIT`) pour que la main tienne le même point, et peint le modèle mat comme les héros.
+- `Epee1.json` (Épée d'apprenti) : fait avec `modeles/source/armes/arme_vers_json.py` (texture 512, sans carte de normales; environ 220 ko).
