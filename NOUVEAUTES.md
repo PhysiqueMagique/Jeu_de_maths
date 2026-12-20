@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.50.0
+
+Combat de maths : les trois capes ont un nouveau modèle peint, comme les héros : la cape à poches en vert forêt, la cape de la sagesse en violet et la cape du chercheur en bleu, avec leur bordure dorée.
+
 ## 0.49.0
 
 Combat de maths : toutes les armes ont leurs nouveaux modèles peints, un par palier de forge!

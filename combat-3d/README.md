@@ -255,3 +255,9 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   (comme les armes KayKit) pour que les angles de prise de l'héroïne (`ROT_ARME_HEROINE`) penchent du bon côté. `affinerManche` amincit en x et en z séparément.
 - Chargement : le 1er modèle de chaque arme au départ (`ARMES_DEPART`), les 12 autres juste après (`chargerArmesTard`, avant les tenues); icônes refaites.
 - `teinterArme` : les armes Tripo gardent leur peinture (voile de 12 %, lueur colorée modérée); les armes KayKit prennent la teinte comme avant.
+
+## 0.50.0 — cape Tripo
+
+- Un seul modèle (`Cape1.json`, crème et or) pour les 3 capes : `textureCape` recolore le crème (peu saturé) et garde l'or (`COULEURS_CAPE`).
+- `preparerCape` : le modèle de Tripo avait un pan devant le corps (forme de tabard) : les triangles devant (z < `coupeZ`) et sous les épaules
+  (y < `coupeY`) sont retirés. Repère des capes KayKit dans la fente `chest` (dos vers −Z) : `REGLAGE_CAPE` (échelle, position). Double face (l'intérieur se voit).

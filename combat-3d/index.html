@@ -1885,7 +1885,7 @@ const REGLAGE_ARMES = {
 };
 const ARMES_DEPART = Object.values(MODELES_ARMES).map(l => l[0]); // le 1er modèle de chaque arme est chargé au départ, les autres juste après
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2122,6 +2122,44 @@ function teinterArme(x, o) {
   else { x.material.color.lerp(c, .55); x.material.emissive = c; x.material.emissiveIntensity = o.lueur * .35; }
   memoriserLueur(x);
 }
+// ================= Cape Tripo (0.50.0) =================
+// Un seul modèle (Cape1, peint crème et or) sert aux 3 capes : la texture est recolorée pour chacune (le crème prend la couleur, l'or reste).
+// Le modèle de Tripo a aussi un pan de tissu devant le corps (forme de tabard) : on le retire (triangles devant et sous les épaules).
+// Repère : celui des capes KayKit dans la fente « chest » (dos vers −Z, haut du col vers y = 0,26).
+const REGLAGE_CAPE = { coupeZ: -.04, coupeY: .8, ech: 1.22, pos: [0, .34, -.2] }; // coupeZ/coupeY : dans le modèle Tripo (devant = −Z, hauteur 0 à 1)
+const COULEURS_CAPE = { Rogue_Cape: [70, 112, 66], Mage_Cape: [108, 76, 168], Knight_Cape: [54, 92, 168] }; // poches : vert forêt; sagesse : violet; chercheur : bleu
+function textureCape(img, [r0, g0, b0]) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+    const w = Math.max(0, Math.min(1, (.42 - sat) / .12)); if (!w) continue; // le crème (peu saturé) prend la couleur; l'or (saturé) reste
+    const L = Math.min(1.25, (.3 * r + .59 * g + .11 * b) / 228);
+    p[i] = r + (Math.min(255, r0 * L) - r) * w; p[i + 1] = g + (Math.min(255, g0 * L) - g) * w; p[i + 2] = b + (Math.min(255, b0 * L) - b) * w;
+  }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t;
+}
+function preparerCape() {
+  if (!modeles.Cape1 || garderobe.Cape1) return;
+  const R = Object.assign({}, REGLAGE_CAPE, window.__cape || {});
+  let src = null; modeles.Cape1.scene.updateMatrixWorld(true); modeles.Cape1.scene.traverse(o => { if (o.isMesh && !src) src = o; });
+  const geo = src.geometry.clone().applyMatrix4(src.matrixWorld), pos = geo.attributes.position, ind = geo.index.array, garde = [];
+  for (let t = 0; t < ind.length; t += 3) { // on retire le pan de devant
+    let devant = true; for (let k = 0; k < 3; k++) { const v = ind[t + k]; if (pos.getZ(v) > R.coupeZ || pos.getY(v) > R.coupeY) devant = false; }
+    if (!devant) garde.push(ind[t], ind[t + 1], ind[t + 2]);
+  }
+  geo.setIndex(garde); geo.computeBoundingBox();
+  const bb = geo.boundingBox; geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y, 0); // haut du col à y = 0, centré en x
+  geo.rotateY(Math.PI); geo.scale(R.ech, R.ech, R.ech); geo.translate(...R.pos); // le dos vers −Z (comme les capes KayKit)
+  garderobe.Cape1 = new THREE.Mesh(geo, src.material); garderobe.Cape1.userData.tripo = true;
+  for (const [id, coul] of Object.entries(COULEURS_CAPE)) {
+    const m = src.material.clone(); m.map = textureCape(src.material.map.image, coul); m.metalnessMap = null; m.metalness = 0; m.roughness = .85;
+    m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.side = THREE.DoubleSide; m.needsUpdate = true; // peinture mate; l'intérieur se voit
+    const mesh = new THREE.Mesh(geo, m); mesh.name = id; mesh.userData.tripo = true;
+    if (garderobe[id]) garderobe['KayKit_' + id] = garderobe[id];
+    garderobe[id] = mesh;
+  }
+}
 function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
   const o = obj(id), liste = MODELES_ARMES[id];
   if (!liste || o.base) return o.base || id;
@@ -2181,6 +2219,7 @@ function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour c
 })();
 AFFINER.forEach(affinerManche);
 preparerArmes();
+preparerCape();
 
 function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
 function materiauxPropres(racine) {
