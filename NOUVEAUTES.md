@@ -3,6 +3,12 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.51.0
+
+Combat de maths : talents de fin de partie, pour que l'expérience redevienne utile. Ils se débloquent avec le niveau d'aventure atteint et coûtent cher (de 10 000 à 80 000 XP par rang) :
+- Niveau 8 : 🍃 Cueilleur (2 % à 10 % de chance d'un ingrédient de plus) et ✨ Affinité élémentaire (+2 % à +10 % de chance d'effet élémentaire, avec toutes les armes).
+- Niveau 9 : ⚔️ Écho (2 % à 10 % de chance de frapper une deuxième fois), 💗 Vol de vie (2 % à 10 % des dégâts reviennent en PV) et 🛡️ Série protégée (2 rangs, 120 000 et 250 000 XP : 1 ou 2 erreurs par combat ne cassent pas la série).
+
 ## 0.50.0
 
 Combat de maths : les trois capes ont un nouveau modèle peint, comme les héros : la cape à poches en vert forêt, la cape de la sagesse en violet et la cape du chercheur en bleu, avec leur bordure dorée.

@@ -264,3 +264,9 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - Chapeau de mage (`ChapeauMage.json`) : `preparerChapeau` en fait 4 versions (`ChapeauMage0-3`, texture recolorée par `textureChapeau` : seul le violet
   change, l'or reste). `visuelArme('Mage_Hat')` choisit selon `rangHeros(choix.heros)` (beige, mauve, bleu nuit, blanc : les tenues de la magicienne).
   Repère du chapeau KayKit dans la fente `head` (`REGLAGE_CHAPEAU` : échelle, position, inclinaison). Mélusine garde son chapeau KayKit.
+
+## 0.51.0 — talents de fin de partie
+
+- `TALENTS` : 5 talents avec `niveau` (niveau d'aventure atteint, `niveauMax()`); cartes grisées et verrouillées avant (`.talent.ferme`), titre « Talents de fin de partie ».
+- Effets : `matPct` et `elemTout` (déjà utilisés par l'équipement), `echo` (`coupEcho` après l'impact : deuxième coup sans critique), `volVie` (soin = dégâts × taux,
+  avec le bonus `vampire`), `gardeSerie` (`gardesTalent`, remis à 0 à chaque combat; après le casque à cornes).

@@ -288,6 +288,8 @@
   .t-effet { color: var(--doux); font-size: .85rem; min-height: 2.4em; }
   .t-achat { margin-top: auto; font-size: .82rem; text-align: left; background: #2d3250; border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
   .talent.max .t-achat { color: var(--or); font-weight: 900; text-align: center; }
+  .talent.ferme { opacity: .55; filter: saturate(.5); }
+  .titre-talents-fin { grid-column: 1 / -1; margin: 14px 0 2px; color: var(--or); font-size: 1.1rem; }
   @media (max-width: 600px) { .armes-forge { grid-template-columns: 1fr; } .bulle-forge { max-width: 80%; } }
   /* ---------- Vestiaire simplifié, magasin, panneaux sous la scène ---------- */
   .classes-grandes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
@@ -1132,6 +1134,13 @@ const TALENTS = [
   { id: 'sagesse', nom: 'Sagesse', icone: '📘', texte: r => 'Expérience +' + 10 * r + ' %', effet: { xpPct: .1 }, couts: [80, 240, 720, 2200, 6500], couleur: 0x6fa8ff },
   { id: 'source', nom: 'Source pure', icone: '⛲', texte: r => 'Fontaine +' + 15 * r + ' % de soin', effet: { soinPct: .15 }, couts: [100, 350, 1200], couleur: 0x7ad8ff },
   { id: 'precision', nom: 'Précision', icone: '🎯', texte: r => r ? 'Coup critique 1 bonne réponse plus tôt' : 'Coup critique 1 bonne réponse plus tôt', effet: { critMoins: 1 }, couts: [5000], couleur: 0xfff2a0 },
+  // Talents de fin de partie (0.51.0, demande de JF : l'XP en trop redevient utile). Débloqués par le niveau d'aventure atteint (niveau), très chers.
+  // À la fin d'une aventure de niveau 9 ou 10, on gagne environ 15 000 à 30 000 XP : un talent complet ≈ 8 à 12 aventures.
+  { id: 'cueilleur', niveau: 8, nom: 'Cueilleur', icone: '🍃', texte: r => 2 * r + ' % de chance d’un ingrédient de plus', effet: { matPct: .02 }, couts: [10000, 20000, 35000, 55000, 80000], couleur: 0x7ad87a },
+  { id: 'affinite', niveau: 8, nom: 'Affinité élémentaire', icone: '✨', texte: r => 'Effets élémentaires : +' + 2 * r + ' % de chance, avec toutes les armes', effet: { elemTout: .02 }, couts: [10000, 20000, 35000, 55000, 80000], couleur: 0xb070ff },
+  { id: 'echo', niveau: 9, nom: 'Écho', icone: '⚔️', texte: r => 2 * r + ' % de chance de frapper une deuxième fois', effet: { echo: .02 }, couts: [10000, 20000, 35000, 55000, 80000], couleur: 0x8ad0ff },
+  { id: 'volVie', niveau: 9, nom: 'Vol de vie', icone: '💗', texte: r => 'Tu récupères ' + 2 * r + ' % des dégâts que tu fais en PV', effet: { volVie: .02 }, couts: [10000, 20000, 35000, 55000, 80000], couleur: 0xff8ab0 },
+  { id: 'gardeSerie', niveau: 9, nom: 'Série protégée', icone: '🛡️', texte: r => r + ' erreur' + (r > 1 ? 's' : '') + ' par combat ne casse' + (r > 1 ? 'nt' : '') + ' pas ta série', effet: { gardeSerie: 1 }, couts: [120000, 250000], couleur: 0xffd34a },
 ];
 const rangTalent = id => (etat.talents && etat.talents[id]) || 0;
 const talent = k => TALENTS.reduce((s, t) => s + (t.effet[k] || 0) * rangTalent(t.id), 0);
@@ -1169,10 +1178,10 @@ function stats() {
     magie, tir: !!arme.tir,
     armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure') + talent('armure')),
     temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc') + bonusDefis('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
-    riposte: somme('riposte'), vampire: sommeBonus('vampire'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct') + somme('orPct'),
-    regen: talent('regen') + somme('regen'), xpPct: talent('xpPct') + somme('xpPct'), soinPct: talent('soinPct'), matPct: somme('matPct'),
+    riposte: somme('riposte'), vampire: sommeBonus('vampire'), echo: talent('echo'), volVie: talent('volVie'), gardeSerie: talent('gardeSerie'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct') + somme('orPct'),
+    regen: talent('regen') + somme('regen'), xpPct: talent('xpPct') + somme('xpPct'), soinPct: talent('soinPct'), matPct: somme('matPct') + talent('matPct'),
     critPlus: (arme.critPlus || 0) + somme('critPct'), pardon: objs.some(o => o.pardon), double: arme.double || 0, tourbillon: arme.tourbillon || 0,
-    elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0) + bonusDefis('elem') + somme('elemTout'), elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')), // C.elem : la magicienne, avec toutes les armes
+    elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0) + bonusDefis('elem') + somme('elemTout') + talent('elemTout'), elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')), // C.elem : la magicienne, avec toutes les armes
     feuChance: somme('feuChance'), glaceChance: somme('glaceChance'), fiole: somme('fiole'), forceObj: 1 + somme('elemPct'),
     critA: Math.max(2, (C.critA || 4) - sommeBonus('critMoins') - talent('critMoins')),
   };
@@ -3044,7 +3053,7 @@ const ecart = () => 1.35 + (monstre.rayon - 1) * .9;
 // Les attaques ne mettent jamais le temps en pause : chaque bonne réponse relance l'attaque du héros (sans marcher),
 // et le monstre attaque dès que son temps est écoulé, sur place lui aussi.
 const VIT_HEROS = 1.6, VIT_MONSTRE = 1.4;
-let jetonHeros = 0, herosAttaque = false, pardonUtilise = false;
+let jetonHeros = 0, herosAttaque = false, pardonUtilise = false, gardesTalent = 0; // gardesTalent : erreurs déjà pardonnées par le talent dans ce combat
 const TEX_CROISSANT = (() => {
   const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');
   g.shadowColor = '#fff'; g.shadowBlur = 10; g.fillStyle = '#fff';
@@ -3070,6 +3079,15 @@ function verifierVictoire() {
   }
   victoire();
 }
+function coupEcho(cible, s) { // talent Écho : un deuxième coup, comme un reflet du premier
+  if (fini || !enCours || !cible || !cible.vivant) return;
+  const d2 = Math.max(1, Math.round(s.degats * (.9 + Math.random() * .2))), p = torse(cible);
+  son('coup'); blesserMonstre(cible, d2); toucher(cible, 0xc8e8ff);
+  etincelles(p, [0xffffff, 0x8ad0ff, 0xc8a0ff], 18, 3.2); onde(p.clone().setY(.05), 0x8ad0ff, 1.4);
+  texte(p.clone().add(new THREE.Vector3(0, 1.3, 0)), 'Écho! ' + d2, '#8ad0ff');
+  if (s.volVie && pvH > 0) pvH = Math.min(s.pvMax, pvH + Math.max(1, Math.round(d2 * s.volVie)));
+  majBarres(); verifierVictoire();
+}
 async function attaqueHeros(multCrit = 2) {
   const id = ++jetonHeros; herosAttaque = true;
   const mo = monstre, parti = () => monstre !== mo || !enCours || fini;
@@ -3081,7 +3099,8 @@ async function attaqueHeros(multCrit = 2) {
   const impact = () => {
     if (parti()) return;
     pvM -= deg; toucher(monstre, 0xffffff);
-    if (s.vampire && pvH > 0) { pvH = Math.min(s.pvMax, pvH + s.vampire); texte(torse(heros).add(new THREE.Vector3(0, .7, 0)), '+' + s.vampire, '#8affb8'); }
+    const soin = (s.vampire || 0) + (s.volVie ? Math.max(1, Math.round(deg * s.volVie)) : 0); // vampire (bonus) et vol de vie (talent)
+    if (soin && pvH > 0) { pvH = Math.min(s.pvMax, pvH + soin); texte(torse(heros).add(new THREE.Vector3(0, .7, 0)), '+' + soin, '#8affb8'); }
     majBarres();
     const p = torse(monstre); etincelles(p, crit ? [0xfff3a0, 0xffc83a, 0xff8a2e] : [0xffffff, 0xffe9a8], crit ? 30 : 16, crit ? 4 : 3);
     texte(p.clone().add(new THREE.Vector3(0, .6, 0)), (extreme ? 'EXTRÊME! ' : crit ? 'CRITIQUE! ' : '') + deg, extreme ? '#ff7ad8' : crit ? '#ffd84a' : '#ffffff', crit);
@@ -3094,6 +3113,7 @@ async function attaqueHeros(multCrit = 2) {
     if (pvM > 0 && !mo.occupe) jouer(mo, mo.P.touche, { une: true, fondu: .05, vitesse: 1.4 }).then(() => { if (mo.vivant && !mo.occupe && !fini) jouer(mo, poseRepos(mo)); });
     if (crit && pouvoir('etoiles')) pluieEtoiles(deg); // Archimage
     verifierVictoire();
+    if (s.echo && Math.random() < s.echo) { const cible = monstre; setTimeout(() => coupEcho(cible, s), 320); } // talent Écho
   };
   const auRepos = anim => Promise.resolve(anim).then(() => { if (dernier() && !parti()) { herosAttaque = false; jouer(heros, poseRepos(heros), { fondu: .15 }); } });
   if (s.magie) {
@@ -3684,7 +3704,7 @@ function montrerMessage(html, boutons) {
 function cacherMessage() { $('message').style.display = 'none'; }
 function lancerCombat({ arrivee = 0 } = {}) {
   cacherMessage();
-  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; bouclierDispo = true; tempsCombat = 0; serie = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
+  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; bouclierDispo = true; tempsCombat = 0; serie = 0; gardesTalent = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
   if (arrivee) { // ils attendent plus loin : la marche les amène à leur place
     fini = true; phase = 'marche';
     for (const ac of groupe) { ac.racine.position.x += arrivee; if (ac.aura) ac.aura.position.x += arrivee; }
@@ -3868,9 +3888,10 @@ function valider() {
     serie++; aide(q.extreme ? 'COUP CRITIQUE EXTRÊME!' : serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
     attaqueHeros(q.extreme ? EXTREME[niveauCalcul()].mult : 2).then(majBarres);
   } else {
-    const garde = serie > 0 && stats().pardon && !pardonUtilise; // casque à cornes : une erreur pardonnée par série
-    if (garde) pardonUtilise = true; else { serie = 0; pardonUtilise = false; }
-    aide((q.extreme ? 'Calcul extrême raté! ' : 'Presque! ') + q.texte + ' = ' + q.reponse + (garde ? '. Ton casque à cornes garde ta série!' : '. Lâche pas!'), 'non'); majBarres(); son('erreur');
+    const st = stats(), garde = serie > 0 && st.pardon && !pardonUtilise; // casque à cornes : une erreur pardonnée par série
+    const garde2 = !garde && serie > 0 && gardesTalent < (st.gardeSerie || 0); // talent Série protégée : 1 ou 2 erreurs par combat
+    if (garde) pardonUtilise = true; else if (garde2) gardesTalent++; else { serie = 0; pardonUtilise = false; }
+    aide((q.extreme ? 'Calcul extrême raté! ' : 'Presque! ') + q.texte + ' = ' + q.reponse + (garde ? '. Ton casque à cornes garde ta série!' : garde2 ? '. 🛡️ Ta série est protégée!' : '. Lâche pas!'), 'non'); majBarres(); son('erreur');
   }
   nouvelleQuestion();
 }
@@ -4442,15 +4463,18 @@ function afficherTalents() {
   $('infoNiveau').textContent = prochain > NIVEAUX_AV ? 'Tous les niveaux sont débloqués!' : 'Pour débloquer le niveau ' + prochain + ', bats le dernier boss du niveau ' + (prochain - 1) + '.';
   // les talents
   const box = $('listeTalents'); box.innerHTML = '';
+  let titreFin = false;
   for (const t of TALENTS) {
-    const r = rangTalent(t.id), max = t.couts.length, carte = document.createElement('div');
+    if (t.niveau && !titreFin) { titreFin = true; box.appendChild(elt('h3', 'titre-talents-fin', '🌟 Talents de fin de partie')); }
+    const r = rangTalent(t.id), max = t.couts.length, carte = document.createElement('div'), ferme = t.niveau && niveauMax() < t.niveau;
     carte.className = 'talent' + (r ? ' acquis' : '') + (r >= max ? ' max' : ''); carte.style.setProperty('--c', new THREE.Color(t.couleur).getStyle());
     carte.innerHTML = '<div class="t-tete"><span class="t-icone"></span><b></b></div><div class="t-effet"></div><div class="rangs"></div><button class="t-achat"></button>';
     carte.querySelector('.t-icone').textContent = t.icone; carte.querySelector('b').textContent = t.nom;
     carte.querySelector('.t-effet').textContent = r ? 'Maintenant : ' + t.texte(r) : t.texte(1);
     carte.querySelector('.rangs').innerHTML = Array.from({ length: max }, (_, i) => '<i' + (i < r ? ' class="ok"' : '') + '></i>').join('');
     const bt = carte.querySelector('.t-achat');
-    if (r >= max) { bt.disabled = true; bt.textContent = 'Maximum!'; }
+    if (ferme) { carte.classList.add('ferme'); bt.disabled = true; bt.textContent = '🔒 Débloque le niveau ' + t.niveau + ' de l’aventure'; }
+    else if (r >= max) { bt.disabled = true; bt.textContent = 'Maximum!'; }
     else {
       const c = t.couts[r], conf = talentAConfirmer === t.id;
       bt.textContent = conf ? 'Apprendre pour ' + c + ' XP ?' : (r ? 'Niveau ' + (r + 1) + ' : ' + t.texte(r + 1) + ' — ' : 'Apprendre — ') + c + ' XP';
@@ -6123,7 +6147,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 window.__jeu = { get garderobe() { return garderobe; }, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
-  setSerie: v => serie = v, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
+  setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
     construireAudio(ctx); busSons.gain.value = VOL_SONS; SONS[n](.01, ...a);
