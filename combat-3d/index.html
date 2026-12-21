@@ -165,6 +165,12 @@
   .suivi div { background: var(--carte2); border-radius: 10px; padding: 6px; }
   .suivi b { display:block; font-size: 1.5rem; color: var(--or); }
   .suivi span { font-size: .8rem; color: var(--doux); }
+  .etage-donjon { position: absolute; left: 50%; top: 2.5%; transform: translateX(-50%); z-index: 6; padding: .3em .9em; border-radius: 999px; background: #141623d9; border: 2px solid #b58cff88;
+    font-weight: 800; color: #e8dcff; display: flex; align-items: baseline; gap: .6em; pointer-events: none; }
+  .etage-donjon b { font-size: 1.3em; color: #fff; } .etage-donjon small { color: var(--doux); font-weight: 700; }
+  .etage-donjon[hidden] { display: none; }
+  .niv.donjon { grid-column: 1 / -1; border-color: #b58cff99; background: linear-gradient(135deg, #2a2148, #1c1f33); }
+  .niv.donjon .recs { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .85rem; } .niv.donjon .rec i { font-style: normal; margin-right: .25em; }
   .bourse { position:absolute; left: 2%; bottom: 4%; display:flex; align-items:center; gap: .35em; background:#141623d9; border: 2px solid #f5c54255;
             border-radius: 99px; padding: .25em .8em .25em .35em; font-weight: 900; font-size: clamp(14px, 2.6vw, 24px); color: var(--or); }
   .bourse svg { width: 1.8em; height: 1.8em; display:block; }
@@ -298,6 +304,55 @@
   .talent.max .t-achat { color: var(--or); font-weight: 900; text-align: center; }
   .talent.ferme { opacity: .55; filter: saturate(.5); }
   .titre-talents-fin { grid-column: 1 / -1; margin: 14px 0 2px; color: var(--or); font-size: 1.1rem; }
+  /* ---------- Grimoire (0.54.0) ---------- */
+  .xp-total.gloire { color: #ffe9a8; } .xp-total.gloire > span { color: #ffd84a; }
+  .onglets-grimoire { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .onglets-grimoire button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: .82rem; background: #2d3250; border: 2px solid transparent; }
+  .onglets-grimoire button.actif { border-color: #ffd84a; background: #3a3350; color: #fff; }
+  .g-region { margin: 14px 0 6px; font-size: 1rem; color: #d8c2ff; }
+  .g-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .g-bete { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 7px; border-radius: 12px; background: #1d2033; border: 2px solid #ffffff14; text-align: center; }
+  .g-bete b { font-size: .76rem; line-height: 1.15; } .g-bete small { font-size: .72rem; color: var(--doux); }
+  .g-portrait { width: 72px; height: 72px; border-radius: 10px; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3a3f63, #1a1c2c); overflow: hidden; }
+  .g-portrait img { width: 100%; height: 100%; object-fit: contain; }
+  .g-portrait span { font-size: 2rem; font-weight: 900; color: #ffffff30; }
+  .g-bete:not(.vu) .g-portrait img { filter: brightness(0) opacity(.6); }
+  .g-bete:not(.vu) b { color: #ffffff60; }
+  .g-bete.boss { border-color: #ff8a5a55; } .g-bete.boss .g-portrait { background: radial-gradient(circle at 50% 40%, #5a3a3a, #241a1c); }
+  .g-bete.m1 { border-color: #c98a4a99; } .g-bete.m2 { border-color: #cfd8e6aa; } .g-bete.m3 { border-color: #ffd84a; box-shadow: 0 0 12px #ffd84a55; }
+  .g-trophees, .g-recompenses { display: grid; gap: 8px; }
+  .g-recompenses { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .g-trophee { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; background: #1d2033; border: 2px solid #ffffff12; }
+  .g-trophee.ok { border-color: #ffd84a88; background: linear-gradient(90deg, #3a3320, #1d2033 60%); }
+  .g-trophee:not(.ok) .g-ic { filter: grayscale(1) opacity(.55); }
+  .g-ic { font-size: 1.7rem; width: 1.6em; text-align: center; flex: none; }
+  .g-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .g-txt b { font-size: .95rem; } .g-txt small { color: var(--doux); font-size: .78rem; } .g-txt em { font-style: normal; font-size: .72rem; color: #ffffffa0; }
+  .g-barre { height: 6px; border-radius: 3px; background: #ffffff14; overflow: hidden; margin-top: 2px; } .g-barre i { display: block; height: 100%; background: linear-gradient(90deg, #b58cff, #ffd84a); }
+  .g-trophee.ok .g-barre i { background: #ffd84a; }
+  .g-et { flex: none; font-weight: 900; font-size: .85rem; color: #ffd84a; } .g-trophee:not(.ok) .g-et { color: #ffd84a80; }
+  .g-trophee.secret b { color: #ffffff70; }
+  .g-recomp { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 12px; background: #1d2033; border: 2px solid #ffffff12; text-align: center; }
+  .g-recomp b { font-size: .9rem; } .g-recomp small { color: var(--doux); font-size: .74rem; min-height: 1em; }
+  .g-recomp button { width: 100%; margin-top: auto; font-size: .8rem; padding: 6px 4px; background: #2d3250; border: 1px solid #ffd84a88; }
+  .g-recomp button.cher { opacity: .55; } .g-recomp button.confirmer { background: linear-gradient(#ffe27a, #e0a51e); color: #3a2204; }
+  .g-recomp.porte { border-color: #ffd84a; box-shadow: 0 0 14px #ffd84a44; } .g-recomp.porte button { background: #4a4020; }
+  .g-recomp.achete:not(.porte) button { border-color: #7ef08a88; }
+  .g-recomp.ferme { opacity: .6; }
+  .g-apercu { font-size: 1.8rem; height: 56px; display: grid; place-items: center; }
+  .g-apercu .embleme { width: 46px; height: 46px; font-size: 22px; --c: #f5c542; }
+  .titre-gloire { display: block; font-size: .72em; font-weight: 700; color: #ffd84a; font-style: italic; }
+  .profil .titre-gloire { font-size: .78rem; margin-top: -2px; }
+  /* cadres de profil : autour de l'emblème */
+  .cadre-bois .embleme { border: 5px solid #9a6a35; box-shadow: 0 0 0 3px #5e3a17, 0 4px 0 #0006; }
+  .cadre-argent .embleme { border: 5px solid #e8eef6; box-shadow: 0 0 0 3px #8b97a8, 0 0 14px #dfe6f099, 0 4px 0 #0006; }
+  .cadre-or .embleme { border: 5px solid #ffd84a; box-shadow: 0 0 0 3px #b07a10, 0 0 20px #ffd84acc, 0 4px 0 #0006; }
+  .cadre-cristal .embleme { border: 5px solid #aef4ff; box-shadow: 0 0 0 3px #6a7aff, 0 0 24px #9ff0ffdd, 0 4px 0 #0006; animation: cristal 2.4s ease-in-out infinite; }
+  @keyframes cristal { 50% { box-shadow: 0 0 0 3px #c08aff, 0 0 34px #c8f6ff, 0 4px 0 #0006; border-color: #e8fbff; } }
+  .bandeau-gloire { position: fixed; left: 50%; top: 72px; z-index: 200; transform: translate(-50%, -140%); transition: transform .4s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none;
+    display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-radius: 999px; background: linear-gradient(#2a2440, #1b1d2e); border: 2px solid #ffd84a; box-shadow: 0 6px 24px #0009, 0 0 22px #ffd84a55; }
+  .bandeau-gloire.visible { transform: translate(-50%, 0); }
+  .bandeau-gloire b { color: #fff; font-size: 1.05rem; } .bandeau-gloire span { color: #ffd84a; font-weight: 800; }
   @media (max-width: 600px) { .armes-forge { grid-template-columns: 1fr; } .bulle-forge { max-width: 80%; } }
   /* ---------- Vestiaire simplifié, magasin, panneaux sous la scène ---------- */
   .classes-grandes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
@@ -643,7 +698,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -651,7 +706,7 @@
     <div class="chargement" id="chargement">Chargement des modèles…</div>
     <div class="hud" id="hud">
       <div class="bloc g">
-        <div class="nom"><span id="nomHeros">Chevalier</span><span id="txtPvH"></span></div>
+        <div class="nom"><span><span id="nomHeros">Chevalier</span><small class="titre-gloire" id="titreGloireHud"></small></span><span id="txtPvH"></span></div>
         <div class="pv"><i id="pvH"></i></div>
         <div class="petit" id="combo">&nbsp;</div>
       </div>
@@ -668,6 +723,7 @@
       <div class="titre-victoire boss" id="titreBoss">Boss!</div>
       <div class="titre-victoire region" id="titreRegion"></div>
       <div class="fondu" id="fondu"></div>
+      <div class="etage-donjon" id="etageDonjon" hidden></div>
       <div class="bourse" id="bourse" aria-label="Pièces d’or">
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 9c2-3 10-3 12 0l-3 3h-6z" fill="#8a5a2b"/><path d="M15 12h10c8 6 11 13 9 19-2 5-7 6-14 6s-12-1-14-6c-2-6 1-13 9-19z" fill="#b57a3c" stroke="#5e3a17" stroke-width="2"/><path d="M14 12h12" stroke="#5e3a17" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="5" fill="#ffd34a" stroke="#a86d08" stroke-width="1.5"/></svg>
         <span class="monnaie" id="monnaie"></span>
@@ -777,6 +833,15 @@
     </div>
   </section>
 
+  <section class="vue" id="vueGrimoire" hidden>
+    <div id="cadreGrimoire" class="cadre-page">
+      <div class="carte panneau-xp panneau-grimoire encadre">
+        <div class="xp-total gloire"><span>⭐</span><b id="etoilesDispo">0</b> étoiles de gloire<small id="etoilesInfo"></small>
+          <div class="onglets-grimoire" id="ongletsGrimoire"></div></div>
+        <div id="contenuGrimoire"></div>
+      </div>
+    </div>
+  </section>
   <section class="vue" id="vueTalents" hidden>
     <div id="cadreTalents" class="cadre-page">
       <div class="carte panneau-xp encadre">
@@ -1091,6 +1156,10 @@ if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les 
   }
   banque.version = 8; enregistrerBanque();
 }
+// Grimoire (0.54.0) : ce que le jeu compte, et ce que le grimoire garde
+const STATS_NEUVES = () => ({ vaincus: {}, bonnes: 0, extremes: 0, serieMax: 0, sansFaute: 0, boss: {}, regions: {}, ingredients: {}, echosMax: 0, sansDegats: 0, bossIntact: 0, bossPeuPv: 0, chouette3: 0, angeBoss: 0, etoilesAchevent: 0, records: 0 });
+const GRIMOIRE_NEUF = () => ({ trophees: {}, achats: {}, depense: 0, potions: 0, titre: '', aura: '', cadre: '' });
+var grimoirePret = false; // devient vrai à la fin du chargement : avant, sauver() ne vérifie pas les trophées
 const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {} });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
@@ -1100,6 +1169,9 @@ function chargerEtat(d) {
   etat.possede = etat.possede.filter(id => !(OBJETS[id] && OBJETS[id].retire)); // filet de sécurité : jamais d'objet retiré dans le sac
   if (!etat.enchant || typeof etat.enchant !== 'object') etat.enchant = {};
   if (!etat.rangChoisi || typeof etat.rangChoisi !== 'object') etat.rangChoisi = {};
+  if (!etat.donjon || typeof etat.donjon !== 'object') etat.donjon = { record: 0, parties: 0 };
+  etat.stats = Object.assign(STATS_NEUVES(), etat.stats && typeof etat.stats === 'object' ? etat.stats : {});
+  etat.grimoire = Object.assign(GRIMOIRE_NEUF(), etat.grimoire && typeof etat.grimoire === 'object' ? etat.grimoire : {});
   if (!etat.talents || typeof etat.talents !== 'object') etat.talents = {};
   if (!etat.materiaux || typeof etat.materiaux !== 'object') etat.materiaux = {};
   if (!etat.amelio || typeof etat.amelio !== 'object') etat.amelio = {};
@@ -1114,7 +1186,7 @@ function chargerEtat(d) {
   if (etat.niveauAventure > niveauMax()) etat.niveauAventure = niveauMax();
 }
 const joueur = () => banque.joueurs[banque.courant] || null;
-const sauver = () => { const j = joueur(); if (j) { j.jeu = JSON.parse(JSON.stringify(etat)); enregistrerBanque(); } };
+const sauver = () => { verifierGrimoire(); const j = joueur(); if (j) { j.jeu = JSON.parse(JSON.stringify(etat)); enregistrerBanque(); } };
 // « choix » = l'équipement de la classe choisie
 const choix = new Proxy({}, {
   get: (t, k) => k === 'heros' ? etat.heros : etat.equip[etat.heros][k],
@@ -1323,6 +1395,16 @@ const mondeDe = L => L >= 10 ? 3 : L >= 5 ? 2 : 1;
 const NIV_COUL = [0, 0, 0x9fe0ff, 0x6ee07a, 0xffd34a, 0xffa040, 0xff6a4a, 0xff3a6a, 0xd04aff, 0x8a5aff, 0xffe680];
 const NIV_NOM = ['', '', 'robuste', 'féroce', 'redoutable', 'terrible', 'sauvage', 'implacable', 'indomptable', 'légendaire', 'mythique'];
 let regionId = 'foret', kRegion = 1, chemin = ['foret'], tourFinal = 0;
+// ================= Donjon sans fin (0.54.0) =================
+// Un étage = un combat. Chaque bloc de 5 étages se passe dans une région (dans l'ordre des mondes) et finit par un groupe de 3 monstres,
+// puis la fontaine. Tous les 10 étages : le boss de la région, puis un coffre de palier, un bonus et la fontaine. Force : niveau d'aventure 1 à l'étage 1, 10 vers l'étage 20,
+// puis +6 % de PV et +4 % de dégâts par étage. Le record (étage atteint) est gardé par profil (etat.donjon).
+let donjon = null, donjonDemande = false;
+const ORDRE_DONJON = ['foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines', 'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone'];
+const etageVersNiveau = e => Math.min(10, Math.ceil(e / 2));
+const multDonjon = () => { const e = donjon ? Math.max(0, donjon.etage - 20) : 0; return { pv: 1 + .06 * e, deg: 1 + .04 * e }; };
+const multXpDonjon = () => donjon ? 1.25 * (1 + .02 * Math.max(0, donjon.etage - 20)) : 1;
+const regionDuBloc = b => { const l = ORDRE_DONJON.filter(id => REGIONS[id]); return l[b % l.length]; };
 let niveauAv = 1;
 // 0.35.0 (jeu trop difficile pour les enfants) : délai d'attaque allongé et coups adoucis, surtout aux premiers niveaux
 const BONUS_DELAI = [2, 1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.1, 1, 1];          // secondes ajoutées au délai des monstres, par niveau d'aventure
@@ -1331,18 +1413,18 @@ const DOUCEUR_DEG = [.7, .72, .75, .78, .8, .82, .84, .86, .88, .9];       // mu
 // avec les armes fortes, ils tombaient souvent sans avoir frappé une seule fois
 const VITESSE_MONSTRES = [1, 1, 1, 1, 1, .8, .75, .7, .67, .64];
 function statsMonstre(m, n, boss = false) {
-  const v = VITESSE_MONSTRES[niveauAv - 1] || 1, r = statsMonstreBase(m, n, boss);
-  return v === 1 ? r : { ...r, delai: r.delai * v, degats: Math.max(1, Math.round(r.degats * v)) };
+  const v = VITESSE_MONSTRES[niveauAv - 1] || 1, r = statsMonstreBase(m, n, boss), k = multDonjon();
+  return { ...r, delai: r.delai * v, pv: Math.round(r.pv * k.pv), degats: Math.max(1, Math.round(r.degats * v * k.deg)) };
 }
 function statsMonstreBase(m, n, boss = false) {
   const L = niveauAv - 1, f = (1 + .07 * (n - 1)) * MULT_PV[L], fd = (1 + .06 * (n - 1)) * MULT_DEG[L] * DOUCEUR_DEG[L], bd = BONUS_DELAI[L];
   const nom = m.nom + (niveauAv > 1 ? ' ' + NIV_NOM[niveauAv] : '');
-  if (boss) return { ...m, nom, boss: true, echelle: 1.45 * (1 + .035 * L) * (m.grand || 1), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
-  return { ...m, nom, echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
+  if (boss) return { ...m, nom, base: m.nom, boss: true, echelle: 1.45 * (1 + .035 * L) * (m.grand || 1), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
+  return { ...m, nom, base: m.nom, echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
 }
 function monstreDuCombat(n) {
   const R = REGIONS[regionId];
-  if (kRegion === COMBATS_PAR_REGION) {
+  if (donjon ? donjon.etage % 10 === 0 : kRegion === COMBATS_PAR_REGION) { // donjon : un boss tous les 10 étages
     const b = R.boss.length > 1 && R.enfants.length === 0 ? R.boss[Math.floor(Math.random() * R.boss.length)] : R.boss[0];
     return statsMonstre(b, n, true);
   }
@@ -1366,7 +1448,7 @@ function groupeDuCombat(n) {
     const larbin = { ...l, nom: l.nom, larbin: true, echelle: l.echelle * .7, pv: Math.round(l.pv * .3), degats: Math.max(1, Math.round(l.degats * .4)), delai: l.delai * 3 };
     return [{ ...larbin, pos: POS_LARBINS[0] }, { ...larbin, pos: POS_LARBINS[1] }, boss];
   }
-  const nb = GROUPES[kRegion] || 1;
+  const nb = donjon ? (donjon.etage % 5 === 0 ? 3 : 1) : GROUPES[kRegion] || 1; // donjon : un groupe de 3 tous les 5 étages
   if (nb === 1) return [chef];
   return Array.from({ length: nb }, (_, i) => {
     const m = statsMonstre(R.monstres[(kRegion - 1 + i) % R.monstres.length], n);
@@ -1403,7 +1485,7 @@ compo.addPass(new UnrealBloomPass(new THREE.Vector2(960, 540), .5, .4, .95));
 compo.addPass(new OutputPass());
 // Pages (vestiaire, magasin, forge…) sur grand écran : l'encadré cache la droite de la scène. On décale l'image vers la gauche
 // (setViewOffset, sans déformer) pour que le personnage soit au milieu de la partie visible.
-const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'defis'];
+const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'grimoire', 'defis'];
 const mqLarge = matchMedia('(min-width: 900px)');
 let pageCourante = 'vestiaire'; // copie de « mode » (déclaré plus loin), utilisable dès le début
 const pageLarge = () => mqLarge.matches && PAGES_ENC.includes(pageCourante);
@@ -2432,7 +2514,7 @@ function retirerMonstre() {
 }
 // Un monstre du groupe tombe (pas le dernier) : il disparaît, laisse son ingrédient, et le héros vise le suivant
 function mortMembre(ac) {
-  ac.vivant = false; ac.pv = 0; vaincus++; if (vaincus > etat.record) etat.record = vaincus;
+  ac.vivant = false; ac.pv = 0; vaincus++; if (vaincus > etat.record) etat.record = vaincus; noterVaincu(ac);
   if (ac.barre) ac.barre.style.display = 'none';
   if (ac.aura) ac.aura.visible = false;
   const mid = MATERIAU_REGION[regionId];
@@ -2855,6 +2937,7 @@ async function rapetisser() {
   if (!peutRapetisser()) return;
   chouetteRegion = regionId; majPouvoirs();
   const cibles = vivants(), o = chouette.g, p0 = o.position.clone(), centre = new THREE.Vector3();
+  if (cibles.length >= 3 && etat.stats) etat.stats.chouette3++;
   for (const ac of cibles) centre.add(ac.racine.position); centre.divideScalar(cibles.length).add(new THREE.Vector3(0, 2.6, 0));
   son('enchante'); chouette.vole = true;
   await tween(.55, p => o.position.lerpVectors(p0, centre, lisse(p)));
@@ -2896,7 +2979,7 @@ async function pluieEtoiles(deg) {
     const p = torse(ac); etincelles(p, [0xffffff, 0xffe680, 0x7ad8ff], 22, 3); etoile(p, 2, 0xfff2c0);
     const d = Math.max(2.2, ac.m.delai + stats().temps); ac.t = Math.max(-1, ac.t - d * ETOILES_RECUL); // la barre d'attaque recule
     texte(p.clone().add(new THREE.Vector3(.3, .9, 0)), '★ ' + degE, '#fff2a0');
-    if (!fini) blesserMonstre(ac, degE);
+    if (!fini) { sourceCoup = 'etoiles'; blesserMonstre(ac, degE); sourceCoup = ''; }
   }
   majBarres(); son('foudreImpact');
 }
@@ -3045,7 +3128,7 @@ function majBarres() {
     $('nomMonstre').textContent = mCourant.nom + (mCourant.boss ? ' — BOSS' : '') + (autres > 0 ? ' (+' + autres + (autres > 1 ? ' autres)' : ' autre)') : '');
     const bn = $('nivMonstre'); bn.textContent = 'Niv. ' + niveauAv; bn.hidden = niveauAv < 2; bn.style.setProperty('--c', '#' + new THREE.Color(NIV_COUL[niveauAv] || 0xffffff).getHexString());
   }
-  $('nomHeros').textContent = nomClasse(choix.heros);
+  $('nomHeros').textContent = nomClasse(choix.heros); $('titreGloireHud').textContent = titreGloire();
   $('combo').textContent = serie ? 'Série : ' + serie + (serie >= s.critA ? ' — critique!' : '') : ' ';
   $('nCombat').textContent = combat; $('nVaincus').textContent = vaincus; $('nRecord').textContent = etat.record; $('nNiveau').textContent = niveauAv;
 }
@@ -3090,7 +3173,7 @@ function verifierVictoire() {
 }
 function coupEcho(cible, s) { // talent Écho : un deuxième coup, comme un reflet du premier
   if (fini || !enCours || !cible || !cible.vivant) return;
-  const d2 = Math.max(1, Math.round(s.degats * (.9 + Math.random() * .2))), p = torse(cible);
+  const d2 = Math.max(1, Math.round(s.degats * (.9 + Math.random() * .2))), p = torse(cible); echosCombat++;
   son('coup'); blesserMonstre(cible, d2); toucher(cible, 0xc8e8ff);
   etincelles(p, [0xffffff, 0x8ad0ff, 0xc8a0ff], 18, 3.2); onde(p.clone().setY(.05), 0x8ad0ff, 1.4);
   texte(p.clone().add(new THREE.Vector3(0, 1.3, 0)), 'Écho! ' + d2, '#8ad0ff');
@@ -3226,7 +3309,7 @@ async function attaqueMonstre(mo) {
       if (s.riposte) { blesserMonstre(mo, s.riposte); majBarres(); toucher(mo, 0xffffff); texte(torse(mo).add(new THREE.Vector3(0, .6, 0)), 'Riposte ' + s.riposte, '#ffffff'); }
       return;
     }
-    pvH -= deg; toucher(heros, 0xff3030); secousse = Math.max(secousse, .12); son('frappeMonstre'); fioleSiBesoin(s);
+    pvH -= deg; degatsCombat += deg; toucher(heros, 0xff3030); secousse = Math.max(secousse, .12); son('frappeMonstre'); fioleSiBesoin(s); potionSiBesoin();
     if (s.epines) { blesserMonstre(mo, s.epines); toucher(mo, 0xffffff); texte(torse(mo).add(new THREE.Vector3(0, .6, 0)), 'Épines ' + s.epines, '#ffd0a0'); }
     majBarres();
     texte(haut, '-' + deg, '#ff7070');
@@ -3269,6 +3352,7 @@ async function attaqueMonstre(mo) {
     const ange = bonusActifs.find(b => b.ange && !b.utilise), angeClasse = !ange && pouvoir('ange') && !angeClasseUtilise;
     if (!ange && !angeClasse) { herosAttaque = false; await defaite(); return; }
     if (ange) ange.utilise = true; else angeClasseUtilise = true; // l'ange gardien du Paladin : une fois par aventure
+    if (combatDeBoss() && etat.stats) etat.stats.angeBoss++;
     pvH = Math.round(stats().pvMax / 2); majBarres(); afficherBonusActifs();
     if (heros.armesTombees) habiller(); // l'arme revient dans la main
     const p = torse(heros); eclairLumineux(p, 0xfff6d0, 40, 8, 1); flashEcran(.25);
@@ -3283,8 +3367,9 @@ async function victoire() {
   fini = true; vaincus++; monstre.vivant = false; if (monstre.barre) monstre.barre.style.display = 'none';
   const bossC = combatDeBoss();
   if (vaincus > etat.record) etat.record = vaincus;
+  noterVaincu(monstre); noterVictoire(bossC);
   { // expérience
-    const s = stats(), gainXp = Math.round((2 + combat) * (bossC ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct));
+    const s = stats(), gainXp = Math.round((2 + combat) * (bossC ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct) * multXpDonjon());
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
     const ph = torse(heros).add(new THREE.Vector3(0, .9, 0));
     pause(.5).then(() => { texte(ph, '+' + milliers(gainXp) + ' XP', '#c9a8ff', bossC); afficherXp(); });
@@ -3308,7 +3393,7 @@ async function victoire() {
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
   const s = stats(), base = bossC ? 40 + 5 * combat : 10 + 1.5 * combat;
-  if (attenteSuite) coffre(Math.round(base * MULT_OR[niveauAv - 1] * (1 + s.orPct)));
+  if (attenteSuite) coffre(Math.round(base * MULT_OR[niveauAv - 1] * (1 + s.orPct) * (donjon ? 1.25 : 1)));
 }
 
 // ---------- Coffre au trésor et pièces d'or ----------
@@ -3405,7 +3490,7 @@ function son(type, ...args) {
 }
 // --- Musique ---
 const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere'].map(n => [n, 'musique/' + n + '.ogg']));
-const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', sorciere: 'sorciere', defis: 'vestiaire' };
+const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', grimoire: 'talents', sorciere: 'sorciere', defis: 'vestiaire' };
 const tampons = {};
 function tampon(nom) {
   if (!tampons[nom] && initAudio()) tampons[nom] = fetch(MUSIQUES[nom]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
@@ -3509,6 +3594,7 @@ async function continuer() {
   attenteSuite = false; nettoyerCoffre();
   const apresBoss = combatDeBoss();
   combat++;
+  if (donjon) { etageSuivant(); return; }
   if (!apresBoss) { kRegion++; if (peintActif()) marcheVersCombat(); else lancerCombat(); return; }
   const R = REGIONS[regionId];
   if (R.enfants.length === 0) { victoireFinale(); return; } // le dernier boss est vaincu : l'aventure est terminée
@@ -3520,6 +3606,66 @@ async function continuer() {
   montrerChemins(R.enfants);
 }
 zone.addEventListener('click', e => { if (attenteSuite && !e.target.closest('.choix-chemin')) continuer(); });
+
+// ---------- Donjon : d'un étage à l'autre ----------
+function preparerEtage() {
+  niveauAv = etageVersNiveau(donjon.etage); combat = Math.min(20, donjon.etage);
+  if (donjon.etage > (etat.donjon.record || 0)) { // nouveau record (étage atteint)
+    etat.donjon.record = donjon.etage; etat.donjon.recordHeros = choix.heros; etat.donjon.recordLe = Date.now(); sauver();
+    if (donjon.recordAvant > 0 && !donjon.nouveauRecord && heros) { donjon.nouveauRecord = true; etat.stats.records++; fanfare('victoire'); texte(torse(heros).add(new THREE.Vector3(0, 1.2, 0)), '🏆 Nouveau record!', '#ffd84a', true); }
+  }
+  majEtage();
+}
+function majEtage() {
+  const el = $('etageDonjon'); el.hidden = !donjon;
+  if (donjon) el.innerHTML = '🏰 Étage <b>' + donjon.etage + '</b><small>record : ' + (etat.donjon.record || 0) + '</small>';
+}
+async function etageSuivant() {
+  if (donjon.etage % 5 !== 0) { donjon.etage++; preparerEtage(); kRegion++; if (peintActif()) marcheVersCombat(); else lancerCombat(); return; }
+  retirerMonstre();
+  const fait = donjon.etage;
+  if (fait % 10 === 0) {
+    await coffrePalier(fait); if (!enCours) return;
+    if (BONUS.some(b => !bonusActifs.some(a => a.id === b.id))) { await choisirBonus(); if (!enCours) return; }
+  }
+  await fontaine(); if (!enCours) return;
+  donjon.etage++; preparerEtage();
+  allerVers(regionDuBloc(Math.floor(fait / 5)));
+}
+function coffrePalier(fait) { // tous les 10 étages : ingrédients des mondes 2 et 3, clous d'or et gouttes d'étoile
+  fini = true; phase = 'pause';
+  const p = fait / 10, gains = {}, ids = Object.keys(MATERIAUX).slice(8), lignes = [];
+  for (let i = 0; i < 3; i++) { const id = choisir(ids); gains[id] = (gains[id] || 0) + 2 + p; }
+  for (const [id, n] of Object.entries(gains)) { etat.materiaux[id] = (etat.materiaux[id] || 0) + n; matAventure[id] = (matAventure[id] || 0) + n; lignes.push(n + ' ' + MATERIAUX[id].icone + ' ' + MATERIAUX[id].nom); }
+  const res = 1 + Math.floor(p / 2);
+  for (const r of ['clou', 'goutte']) etat.ressources[r] = (etat.ressources[r] || 0) + res;
+  sauver(); son('coffre'); fanfare('victoire');
+  const pt = torse(heros); etincelles(pt, [0xffd84a, 0xfff4a0, 0xffffff], 30, 4); eclairLumineux(pt, 0xffd060, 30, 6, .8);
+  return new Promise(r => montrerMessage('<b>🎁 Coffre du palier ' + fait + '!</b><br>' + lignes.join(' · ') + '<br>' + htmlRessource('clou', '+' + res) + ' ' + htmlRessource('goutte', '+' + res),
+    [['Continuer', r, true]]));
+}
+async function nouveauDonjon() {
+  if (pvH <= 0 || !enCours) installerHeros();
+  bonusActifs = []; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
+  donjon = { etage: 1, recordAvant: etat.donjon.record || 0, nouveauRecord: false, potion: false }; etat.donjon.parties = (etat.donjon.parties || 0) + 1; erreursAv = 0;
+  if (etat.grimoire.potions > 0) { etat.grimoire.potions--; donjon.potion = true; } // une potion du grimoire par partie
+  enCours = true; vaincus = 0; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
+  preparerEtage(); pvH = stats().pvMax;
+  const dep = regionDuBloc(0); regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
+  fini = true; try { await assurer(modelesRegion(dep)); await chargerPeint(REGIONS[dep].theme); } catch {}
+  if (!enCours || mode !== 'aventure') return;
+  decor(REGIONS[dep].theme, true);
+  const t = $('titreRegion'); t.textContent = '🏰 Donjon sans fin\n' + REGIONS[dep].nom; t.classList.add('visible', 'monde'); pause(2.4).then(() => t.classList.remove('visible', 'monde'));
+  if (peintActif()) {
+    heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros), { fondu: 0 });
+    musique('combat'); volumeMusique(1); marcheVersCombat();
+  } else lancerCombat();
+}
+// Tableau des records : le meilleur étage de chaque profil
+function recordsDonjon() {
+  return Object.entries(banque.joueurs).map(([id, j]) => { const d = (id === banque.courant ? etat : j.jeu || {}).donjon || {}; return { nom: j.nom, couleur: j.couleur, record: d.record || 0, heros: d.recordHeros }; })
+    .filter(r => r.record > 0).sort((a, b) => b.record - a.record);
+}
 
 // ---------- Bonus de la tentative ----------
 let bonusProposes = null, finBonus = null;
@@ -3579,13 +3725,28 @@ function construireFontaine() {
 }
 function fontaine() {
   phase = 'fontaine'; fini = true; essais = 0;
-  zone.classList.add('fontaine');
   fontaineObj = construireFontaine(); fontaineObj.position.set(1.2, 0, 0); scene.add(fontaineObj);
   fontaineObj.userData.lum = prendreLumiere(0x7ad8ff, 6); fontaineObj.userData.lum.position.set(1.2, 2.2, .5); fontaineObj.userData.lum.intensity = 8;
+  if (pvH >= stats().pvMax) { fontainePleine(); return new Promise(r => finFontaine = r); } // demande de JF (0.54.0) : rien à soigner, pas de question
+  zone.classList.add('fontaine');
   q = genererEnigme(NIV_ENIGME[niveauCalcul()] || 8); saisie = ''; afficherQ();
   majFontaine();
   aide('');
   return new Promise(r => finFontaine = r);
+}
+async function fontainePleine() { // les PV sont déjà au maximum : un petit bonus d'expérience à la place de la question
+  phase = 'pause';
+  const s = stats(), gain = Math.max(1, Math.round((2 + combat) * MULT_XP[niveauAv - 1] * (1 + s.xpPct) * multXpDonjon()));
+  etat.xp = (etat.xp || 0) + gain; etat.xpTotal = (etat.xpTotal || 0) + gain; xpAventure += gain; sauver(); afficherXp();
+  zone.classList.add('fontaine'); aide('');
+  $('infoFontaine').textContent = 'Fontaine de guérison';
+  $('qSuivant').textContent = ''; $('question').className = 'question';
+  $('question').innerHTML = 'Tu as déjà tous tes PV! ❤️<span class="rep-ligne">La fontaine te donne +' + milliers(gain) + ' XP à la place ✨</span>';
+  const p = torse(heros);
+  etincelles(p, [0xe0c8ff, 0xb58cff, 0xffffff], 24, 3); eclairLumineux(p, 0xc9a8ff, 20, 5, .7);
+  texte(p.clone().add(new THREE.Vector3(0, .7, 0)), '+' + milliers(gain) + ' XP', '#c9a8ff', true); son('enchante');
+  jouer(heros, 'Cheer', { une: true }).then(() => jouer(heros, poseRepos(heros)));
+  await pause(2.4); terminerFontaine();
 }
 function majFontaine() {
   const soin = Math.round(stats().pvMax * SOINS[essais] * (1 + stats().soinPct));
@@ -3672,16 +3833,26 @@ async function defaite() {
   pause(1.1).then(() => lacherArmes(heros)); // la main s'ouvre : l'arme et l'objet tombent par terre
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
+  if (donjon) { finDonjon(); return; }
   montrerMessage('<b>Beau travail, héros!</b><br>Les monstres ont gagné cette fois-ci, mais tu t’es bien battu.' +
     '<br>Retourne à la base pour améliorer tes talents et ton équipement, puis reviens plus fort! 💪<br>' +
     '<br>Monstres vaincus : ' + vaincus + (vaincus && vaincus >= etat.record ? ' — nouveau record!' : ' (record : ' + etat.record + ')') +
     '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre),
     [['Retour à la base', () => afficherVue('vestiaire'), true], ['Recommencer', nouvelleAventure]]);
 }
+function finDonjon() {
+  const e = donjon.etage, rec = etat.donjon.record || 0, nouveau = donjon.nouveauRecord || (donjon.recordAvant === 0 && e > 0);
+  sauver(); majEtage();
+  montrerMessage('<b>🏰 Le donjon t’a arrêté à l’étage ' + e + '!</b>' + (nouveau ? '<br><b>🏆 Nouveau record!</b>' : '<br>Ton record : étage ' + rec) +
+    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() +
+    '<br>Améliore tes talents et ton équipement, puis reviens monter plus haut! 💪',
+    [['Retour à la base', () => afficherVue('vestiaire'), true], ['Recommencer le donjon', nouveauDonjon]]);
+}
 const texteIngredients = () => { const l = Object.entries(matAventure).map(([id, n]) => n + ' ' + MATERIAUX[id].icone); return l.length ? '<br>Ingrédients pour la sorcière : ' + l.join(' · ') : ''; };
 function victoireFinale() {
   journal.push('victoireFinale ' + combat);
   fini = true; enCours = false; phase = 'pause';
+  if (erreursAv === 0 && etat.stats) { etat.stats.sansFaute++; sauver(); }
   musique(null, .6); fanfare('victoire'); son('enchante');
   const p = torse(heros);
   for (let k = 0; k < 4; k++) setTimeout(() => { etincelles(p.clone().add(new THREE.Vector3((Math.random() - .5) * 3, 1 + Math.random(), 0)), [0xfff3a0, 0xffd84a, 0xffffff, 0x7ad8ff], 30, 4); }, k * 350);
@@ -3713,7 +3884,7 @@ function montrerMessage(html, boutons) {
 function cacherMessage() { $('message').style.display = 'none'; }
 function lancerCombat({ arrivee = 0 } = {}) {
   cacherMessage();
-  installerGroupe(groupeDuCombat(combat)); fioleUtilisee = false; bouclierDispo = true; tempsCombat = 0; serie = 0; gardesTalent = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
+  installerGroupe(groupeDuCombat(combat)); degatsCombat = 0; echosCombat = 0; pause(1.6).then(() => { for (const ac of groupe) capturerPortrait(ac); }); fioleUtilisee = false; bouclierDispo = true; tempsCombat = 0; serie = 0; gardesTalent = 0; fini = false; occupe = false; herosAttaque = false; enAttente = false; phase = 'combat';
   if (arrivee) { // ils attendent plus loin : la marche les amène à leur place
     fini = true; phase = 'marche';
     for (const ac of groupe) { ac.racine.position.x += arrivee; if (ac.aura) ac.aura.position.x += arrivee; }
@@ -3735,9 +3906,11 @@ async function arriveeBoss() { // le boss tombe du ciel
   if (enCours && groupe.includes(b)) fini = false;
 }
 async function nouvelleAventure() {
+  if (donjonDemande) { donjonDemande = false; return nouveauDonjon(); }
+  donjon = null; majEtage();
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
-  enCours = true; combat = 1; vaincus = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
+  enCours = true; combat = 1; vaincus = 0; erreursAv = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
   if (M_ > 1) { fini = true; try { await assurer(modelesRegion(dep)); } catch {} if (!enCours || mode !== 'aventure') return; }
@@ -3902,12 +4075,13 @@ function valider() {
   enAttente = false;
   if (+saisie === q.reponse) {
     envolerQuestion();
-    serie++; aide(q.extreme ? 'COUP CRITIQUE EXTRÊME!' : serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
+    serie++; noterReponse(true, q.extreme); aide(q.extreme ? 'COUP CRITIQUE EXTRÊME!' : serie >= stats().critA ? 'Coup critique!' : 'Bravo!', 'ok'); majBarres();
     attaqueHeros(q.extreme ? EXTREME[niveauCalcul()].mult : 2).then(majBarres);
   } else {
     const st = stats(), garde = serie > 0 && st.pardon && !pardonUtilise; // casque à cornes : une erreur pardonnée par série
     const garde2 = !garde && serie > 0 && gardesTalent < (st.gardeSerie || 0); // talent Série protégée : 1 ou 2 erreurs par combat
     if (garde) pardonUtilise = true; else if (garde2) gardesTalent++; else { serie = 0; pardonUtilise = false; }
+    noterReponse(false);
     aide((q.extreme ? 'Calcul extrême raté! ' : 'Presque! ') + q.texte + ' = ' + q.reponse + (garde ? '. Ton casque à cornes garde ta série!' : garde2 ? '. 🛡️ Ta série est protégée!' : '. Lâche pas!'), 'non'); majBarres(); son('erreur');
   }
   nouvelleQuestion();
@@ -4121,6 +4295,10 @@ function afficherProfils() {
       carte.querySelector('.embleme').textContent = j.nom.trim().charAt(0).toUpperCase() || '?';
       carte.querySelector('.nom').textContent = j.nom;
       carte.querySelector('.cl').textContent = cl.nom + (jeu.record ? ' · record ' + jeu.record : '');
+      if (jeu.grimoire) { // 0.54.0 : cadre et titre achetés dans le grimoire
+        if (jeu.grimoire.cadre) carte.classList.add(jeu.grimoire.cadre.replace('_', '-'));
+        const t = titreGloire(jeu); if (t) carte.querySelector('.nom').insertAdjacentElement('afterend', elt('small', 'titre-gloire', '« ' + t.replace(/</g, '') + ' »'));
+      }
       carte.querySelector('.monnaie').innerHTML = htmlPrix(jeu.cuivre || 0) || '<span class="pc cuivre"><i></i>0</span>';
       carte.querySelector('.choisir').onclick = () => activerProfil(id);
       carte.querySelector('.poubelle').onclick = () => { profilASupprimer = id; afficherProfils(); };
@@ -4158,7 +4336,7 @@ function afficherProfils() {
 }
 function activerProfil(id) {
   banque.courant = id; enregistrerBanque();
-  chargerEtat(joueur().jeu); bonusActifs = []; afficherBonusActifs();
+  chargerEtat(joueur().jeu); verifierGrimoire(true); bonusActifs = []; afficherBonusActifs();
   if (heros) { scene.remove(heros.racine); heros = null; }
   majPuceProfil();
   afficherVue('vestiaire');
@@ -4660,6 +4838,7 @@ function quitterAventure() {
   $('choixChemin').classList.remove('visible'); cheminsProposes = null;
   $('choixBonus').classList.remove('visible'); bonusProposes = null; if (finBonus) { const r = finBonus; finBonus = null; r(); }
   if (phase === 'fontaine' || fontaineObj) terminerFontaine(); phase = 'combat';
+  if (donjon) { donjon = null; majEtage(); }
 }
 // ================= La hutte de Mélusine (sorcière : améliore l'équipement avec les ingrédients des régions) =================
 VUES.sorciere = { pos: new THREE.Vector3(-.2, 2.55, 7.4), cible: new THREE.Vector3(.1, 1.45, 0) };
@@ -5936,16 +6115,16 @@ function afficherVue(v) {
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure'); document.body.classList.toggle('mode-page', PAGES_ENC.includes(v));
-  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
+  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletGrimoire', 'grimoire'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis';
+  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire';
   if (v !== 'defis') quitterDefis();
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
   if (v !== 'sorciere') quitterHutte();
-  if (v !== 'talents' && cercle) scene.remove(cercle);
+  if (v !== 'talents' && v !== 'grimoire' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
-  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', defis: 'cadreDefis', aventure: 'cadreAv' }[v]).appendChild(zone);
+  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', grimoire: 'cadreGrimoire', defis: 'cadreDefis', aventure: 'cadreAv' }[v]).appendChild(zone);
   partEncadre = .43; cacherProche = false; zone.classList.remove('en-defi', 'tour', 'ascension');
   zone.classList.toggle('vestiaire', PAGES_ENC.includes(v)); zone.classList.toggle('plein', plein);
   zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere', 'defis'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere'].includes(v));
@@ -5977,6 +6156,11 @@ function afficherVue(v) {
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true; heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .3; jouer(heros, poseRepos(heros));
       scene.add(construireCercle()); vueCam = vuePage('talents'); talentAConfirmer = null; niveauAConfirmer = false; afficherTalents();
+    } else if (v === 'grimoire') {
+      quitterAventure(); decor('etoiles', true);
+      if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
+      heros.racine.visible = true; heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .3; jouer(heros, poseRepos(heros));
+      scene.add(construireCercle()); vueCam = vuePage('talents'); gloireAConfirmer = null; afficherGrimoire();
     } else if (v === 'defis') {
       quitterAventure(); decor('foret', true); if (heros) heros.racine.visible = false;
       entrerDefis(); vueCam = vuePage('defis');
@@ -6006,15 +6190,23 @@ function choisirAventure() {
   const fx = x => String(+x.toFixed(1)).replace('.', ',');
   for (let n = 1; n <= max; n++) {
     const M = mondeDe(n), dep = MONDES[M].depart, conseil = ARME_CONSEIL[n - 1];
-    const bt = document.createElement('button'); bt.className = 'niv' + (n === etat.niveauAventure ? ' actif' : '');
+    const bt = document.createElement('button'); bt.className = 'niv' + (n === etat.niveauAventure && !etat.dernierDonjon ? ' actif' : '');
     bt.innerHTML = '<span class="num"></span><b></b><small class="lieu"></small><span class="ing"></span>';
     bt.querySelector('.num').textContent = n;
     bt.querySelector('b').textContent = MONDES[M].nom + (n > 1 ? ' · monstres ×' + fx(MULT_PV[n - 1]) : '');
     bt.querySelector('.lieu').textContent = 'Départ : ' + REGIONS[dep].nom + ' · arme conseillée : niveau ' + conseil;
     if (niveauCalcul() < conseil) bt.querySelector('.lieu').classList.add('faible');
     const ing = bt.querySelector('.ing'); ing.textContent = ingredientsDuMonde(M); ing.title = 'Ingrédients de ce monde';
-    bt.onclick = () => { $('choixAventure').classList.remove('visible'); etat.niveauAventure = n; sauver(); afficherVue('aventure'); };
+    bt.onclick = () => { $('choixAventure').classList.remove('visible'); etat.niveauAventure = n; etat.dernierDonjon = false; sauver(); afficherVue('aventure'); };
     g.appendChild(bt);
+  }
+  if ((etat.niveauDebloque || 1) >= 11) { // le niveau 10 est vaincu : le donjon sans fin s'ouvre
+    const bt = document.createElement('button'); bt.className = 'niv donjon';
+    const recs = recordsDonjon().slice(0, 5).map((r, i) => '<span class="rec"><i>' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + '</i><b></b> étage ' + r.record + ' ' + (r.heros === 'Mage' ? '🔮' : '⚔️') + '</span>');
+    bt.innerHTML = '<span class="num">🏰</span><b>Donjon sans fin</b><small class="lieu">Monte le plus haut possible! Ton record : étage ' + (etat.donjon.record || 0) + '</small><span class="recs">' + recs.join('') + '</span>';
+    recordsDonjon().slice(0, 5).forEach((r, i) => { const b = bt.querySelectorAll('.rec b')[i]; b.textContent = r.nom; b.style.color = r.couleur || '#fff'; });
+    bt.onclick = () => { $('choixAventure').classList.remove('visible'); donjonDemande = true; etat.dernierDonjon = true; sauver(); afficherVue('aventure'); };
+    g.prepend(bt); if (etat.dernierDonjon) { g.querySelector('.actif') && g.querySelector('.actif').classList.remove('actif'); bt.classList.add('actif'); }
   }
   $('choixAventure').classList.add('visible');
   (g.querySelector('.actif') || g.lastChild).focus();
@@ -6024,10 +6216,306 @@ $('choixAventure').onclick = e => { if (e.target.id === 'choixAventure') $('choi
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('choixAventure').classList.contains('visible')) { $('choixAventure').classList.remove('visible'); e.stopPropagation(); } }, true);
 $('partir').onclick = choisirAventure;
 
+// ================= Grimoire : bestiaire, trophées et étoiles de gloire (0.54.0) =================
+// etat.stats compte ce qui se passe en jeu; les trophées et les médailles du bestiaire donnent des étoiles de gloire,
+// qui achètent des récompenses (titres, auras, cadres de profil, petits objets). Les étoiles gagnées se recalculent
+// toujours à partir des trophées et des médailles : seule la dépense est gardée.
+let ongletGrimoire = 'bestiaire', gloireAConfirmer = null, sourceCoup = '', degatsCombat = 0, echosCombat = 0, erreursAv = 0;
+const MEDAILLES = [{ n: 10, nom: 'bronze', icone: '🥉', etoiles: 1 }, { n: 50, nom: 'argent', icone: '🥈', etoiles: 2 }, { n: 150, nom: 'or', icone: '🥇', etoiles: 3 }];
+const BESTIAIRE = (() => { // une carte par nom de monstre, dans l'ordre des régions
+  const l = [], vus = new Set();
+  for (const [rid, R] of Object.entries(REGIONS)) for (const [m, boss] of [...R.monstres.map(m => [m, false]), ...R.boss.map(m => [m, true])])
+    if (!vus.has(m.nom)) { vus.add(m.nom); l.push({ nom: m.nom, region: rid, boss }); }
+  return l;
+})();
+const TOUS_BOSS = BESTIAIRE.filter(b => b.boss).map(b => b.nom);
+const totalVaincus = () => Object.values(etat.stats.vaincus).reduce((a, b) => a + b, 0);
+const niveauMedaille = nom => MEDAILLES.filter(m => (etat.stats.vaincus[nom] || 0) >= m.n).length;
+const Tr = (id, famille, icone, nom, texte, etoiles, but, secret = false) => ({ id, famille, icone, nom, texte, etoiles, but, secret });
+const TROPHEES = [
+  Tr('premier', 'Combat', '⚔️', 'Premier monstre', 'Vaincre un monstre', 1, s => [totalVaincus(), 1]),
+  Tr('cent', 'Combat', '⚔️', 'Cent monstres', 'Vaincre 100 monstres', 2, s => [totalVaincus(), 100]),
+  Tr('mille', 'Combat', '🗡️', 'Mille monstres', 'Vaincre 1 000 monstres', 4, s => [totalVaincus(), 1000]),
+  Tr('cinqMille', 'Combat', '👑', 'Une armée vaincue', 'Vaincre 5 000 monstres', 8, s => [totalVaincus(), 5000]),
+  Tr('sansDegats', 'Combat', '🛡️', 'Sans une égratignure', 'Gagner 25 combats sans perdre de PV', 3, s => [s.sansDegats, 25]),
+  Tr('bossIntact', 'Combat', '✨', 'Intouchable', 'Vaincre un boss sans perdre un seul PV', 4, s => [s.bossIntact, 1]),
+  Tr('justesse', 'Combat', '😅', 'De justesse!', 'Vaincre un boss avec moins de 10 PV', 3, s => [s.bossPeuPv, 1]),
+  Tr('serie10', 'Calcul', '🔥', 'Série de 10', '10 bonnes réponses de suite', 1, s => [s.serieMax, 10]),
+  Tr('serie25', 'Calcul', '🔥', 'Série de 25', '25 bonnes réponses de suite', 2, s => [s.serieMax, 25]),
+  Tr('serie50', 'Calcul', '☄️', 'Série de 50', '50 bonnes réponses de suite', 4, s => [s.serieMax, 50]),
+  Tr('extremes', 'Calcul', '⚡', 'Calculs extrêmes', 'Réussir 50 calculs extrêmes', 3, s => [s.extremes, 50]),
+  Tr('bonnes1000', 'Calcul', '🧮', 'Mille bonnes réponses', 'Donner 1 000 bonnes réponses', 3, s => [s.bonnes, 1000]),
+  Tr('bonnes10000', 'Calcul', '🧠', 'Génie des maths', 'Donner 10 000 bonnes réponses', 8, s => [s.bonnes, 10000]),
+  Tr('sansFaute', 'Calcul', '💯', 'Sans faute', 'Finir une aventure sans une seule erreur', 5, s => [s.sansFaute, 1]),
+  Tr('tousBoss', 'Boss', '🐉', 'Chasseur de boss', 'Vaincre chacun des ' + TOUS_BOSS.length + ' boss', 6, s => [TOUS_BOSS.filter(b => s.boss[b]).length, TOUS_BOSS.length]),
+  Tr('bossDeuxHeros', 'Boss', '🤝', 'Duo légendaire', 'Vaincre chaque boss avec les deux héros', 10, s => [TOUS_BOSS.filter(b => s.boss[b] && s.boss[b].Knight && s.boss[b].Mage).length, TOUS_BOSS.length]),
+  Tr('regions', 'Exploration', '🗺️', 'Grand voyageur', 'Gagner un combat dans les ' + Object.keys(REGIONS).length + ' régions', 4, s => [Object.keys(s.regions).length, Object.keys(REGIONS).length]),
+  Tr('ingredients', 'Exploration', '🌿', 'Herboriste', 'Trouver les ' + Object.keys(MATERIAUX).length + ' sortes d’ingrédients', 4, s => [Object.keys(s.ingredients).filter(k => MATERIAUX[k]).length, Object.keys(MATERIAUX).length]),
+  Tr('bestiaire', 'Exploration', '📖', 'Bestiaire complet', 'Vaincre chaque sorte de monstre', 8, s => [BESTIAIRE.filter(b => s.vaincus[b.nom]).length, BESTIAIRE.length]),
+  Tr('arme9', 'Forge et sorcière', '🔨', 'Arme légendaire', 'Une arme +9 à la forge', 4, s => [Math.max(0, ...ARMES.map(rangMax)), RANG_MAX]),
+  Tr('arsenal', 'Forge et sorcière', '⚒️', 'Arsenal', 'Les 4 armes au moins +3', 3, s => [ARMES.filter(a => rangMax(a) >= 3).length, 4]),
+  Tr('etoile10', 'Forge et sorcière', '🧪', 'Chef-d’œuvre', 'Un objet ★10 chez Mélusine', 4, s => [Math.max(0, ...Object.values(etat.amelio || {})), 10]),
+  Tr('eleveGrognak', 'Tour des défis', '🏰', 'Élève de Grognak', 'Réussir les 10 défis de Grognak', 4, s => [nbDefis('Knight'), 10]),
+  Tr('eleveMelusine', 'Tour des défis', '🔮', 'Élève de Mélusine', 'Réussir les 10 défis de Mélusine', 4, s => [nbDefis('Mage'), 10]),
+  Tr('tenues', 'Tour des défis', '👑', 'Tenues légendaires', 'Les deux héros en tenue légendaire', 6, s => [['Knight', 'Mage'].filter(h => rangHeros(h) >= PALIERS_TENUES.length).length, 2]),
+  Tr('donjon10', 'Donjon', '🏰', 'Étage 10', 'Atteindre l’étage 10 du donjon sans fin', 2, s => [etat.donjon.record || 0, 10]),
+  Tr('donjon25', 'Donjon', '🏰', 'Étage 25', 'Atteindre l’étage 25 du donjon sans fin', 4, s => [etat.donjon.record || 0, 25]),
+  Tr('donjon50', 'Donjon', '🗼', 'Étage 50', 'Atteindre l’étage 50 du donjon sans fin', 7, s => [etat.donjon.record || 0, 50]),
+  Tr('donjon100', 'Donjon', '🌌', 'Étage 100', 'Atteindre l’étage 100 du donjon sans fin', 12, s => [etat.donjon.record || 0, 100]),
+  Tr('records', 'Donjon', '📈', 'Toujours plus haut', 'Battre ton record du donjon 5 fois', 3, s => [s.records, 5]),
+  Tr('echo3', 'Pouvoirs', '🔊', 'Écho, écho, écho', '3 Échos dans un même combat', 2, s => [s.echosMax, 3], true),
+  Tr('chouette3', 'Pouvoirs', '🦉', 'Mini-monstres', 'La chouette rapetisse un groupe de 3 monstres', 2, s => [s.chouette3, 1], true),
+  Tr('ange', 'Pouvoirs', '😇', 'Sauvé par un ange', 'Un Ange gardien te sauve pendant un combat de boss', 2, s => [s.angeBoss, 1], true),
+  Tr('etoileFilante', 'Pouvoirs', '🌠', 'Étoile filante', 'La Pluie d’étoiles achève un monstre', 2, s => [s.etoilesAchevent, 1], true),
+];
+const aTrophee = id => !!etat.grimoire.trophees[id];
+const RECOMPENSES = [
+  { id: 'titre_chasseur', type: 'titre', nom: 'Chasseur de monstres', cout: 3 },
+  { id: 'titre_calculs', type: 'titre', nom: 'Petit génie', cout: 3 },
+  { id: 'titre_yetis', type: 'titre', nom: 'Chasseur de yétis', cout: 5, req: () => niveauMedaille('Petit yéti') >= 1, reqTexte: 'médaille de bronze du Petit yéti' },
+  { id: 'titre_as', type: 'titre', nom: 'As du calcul', cout: 6, req: () => aTrophee('serie25'), reqTexte: 'trophée « Série de 25 »' },
+  { id: 'titre_murailles', type: 'titre', nom: 'Maître des murailles', cout: 8, req: () => aTrophee('eleveGrognak'), reqTexte: 'trophée « Élève de Grognak »' },
+  { id: 'titre_fractions', type: 'titre', nom: 'Maître des fractions', cout: 8, req: () => aTrophee('eleveMelusine'), reqTexte: 'trophée « Élève de Mélusine »' },
+  { id: 'titre_boss', type: 'titre', nom: 'Tueur de boss', cout: 10, req: () => aTrophee('tousBoss'), reqTexte: 'trophée « Chasseur de boss »' },
+  { id: 'titre_donjon', type: 'titre', nom: 'Légende du donjon', cout: 15, req: () => aTrophee('donjon50'), reqTexte: 'trophée « Étage 50 »' },
+  { id: 'aura_lucioles', type: 'aura', icone: '✨', nom: 'Lucioles', cout: 8 },
+  { id: 'aura_flocons', type: 'aura', icone: '❄️', nom: 'Flocons', cout: 10 },
+  { id: 'aura_flammes', type: 'aura', icone: '🔥', nom: 'Flammes douces', cout: 14 },
+  { id: 'aura_etoiles', type: 'aura', icone: '⭐', nom: 'Étoiles', cout: 18 },
+  { id: 'cadre_bois', type: 'cadre', nom: 'Cadre de bois', cout: 3 },
+  { id: 'cadre_argent', type: 'cadre', nom: 'Cadre d’argent', cout: 8 },
+  { id: 'cadre_or', type: 'cadre', nom: 'Cadre d’or', cout: 15 },
+  { id: 'cadre_cristal', type: 'cadre', nom: 'Cadre de cristal', cout: 25 },
+  { id: 'sac', type: 'objet', icone: '🎒', nom: 'Sac d’ingrédients', texte: '6 ingrédients au hasard pour la sorcière', cout: 4 },
+  { id: 'potion', type: 'objet', icone: '🧪', nom: 'Potion du donjon', texte: 'Ta prochaine partie du donjon : sous 30 % de PV, elle te soigne de la moitié (une fois)', cout: 5 },
+];
+const TYPES_RECOMPENSES = { titre: '🏷️ Titres (sous le nom du héros)', aura: '✨ Auras (autour du héros)', cadre: '🖼️ Cadres de profil (dans « Qui joue? »)', objet: '🎁 Petits objets' };
+function etoilesGagnees(g = etat) {
+  let n = 0;
+  for (const t of TROPHEES) if (g.grimoire.trophees[t.id]) n += t.etoiles;
+  for (const b of BESTIAIRE) for (const m of MEDAILLES) if ((g.stats.vaincus[b.nom] || 0) >= m.n) n += m.etoiles;
+  return n;
+}
+const etoilesDispo = () => Math.max(0, etoilesGagnees() - (etat.grimoire.depense || 0));
+const titreGloire = (g = etat) => { const r = RECOMPENSES.find(x => x.id === (g.grimoire && g.grimoire.titre)); return r ? r.nom : ''; };
+// Les trophées se vérifient à chaque sauvegarde. Silencieux au chargement : ce qui était déjà fait avant 0.54.0 est rattrapé sans bruit.
+function verifierGrimoire(silencieux = false) {
+  if (!grimoirePret || !etat.stats || !etat.grimoire) return;
+  const s = etat.stats; let nouveaux = 0;
+  for (const [k, n] of Object.entries(etat.materiaux || {})) if (n > 0) s.ingredients[k] = 1;
+  for (const t of TROPHEES) {
+    if (etat.grimoire.trophees[t.id]) continue;
+    const [v, but] = t.but(s); if (v < but) continue;
+    etat.grimoire.trophees[t.id] = Date.now(); nouveaux++;
+    if (!silencieux) annoncerGloire(t.icone + ' Trophée : ' + t.nom, '+' + t.etoiles + ' ⭐');
+  }
+  if (silencieux && nouveaux && !etat.grimoire.annonce) { etat.grimoire.annonce = true; annoncerGloire('📖 Le Grimoire s’ouvre!', 'Tu as déjà ' + nouveaux + ' trophée' + (nouveaux > 1 ? 's' : '') + '!'); }
+  else if (!silencieux) etat.grimoire.annonce = true;
+}
+// Petit bandeau en haut de l'écran (trophées, médailles), un à la fois
+const fileGloire = []; let gloireEnCours = false;
+function annoncerGloire(titre, detail) { fileGloire.push([titre, detail]); if (!gloireEnCours) suiteGloire(); }
+async function suiteGloire() {
+  const el = $('bandeauGloire'), x = fileGloire.shift();
+  if (!x) { gloireEnCours = false; return; }
+  gloireEnCours = true; el.innerHTML = '<b></b><span></span>'; el.querySelector('b').textContent = x[0]; el.querySelector('span').textContent = x[1];
+  el.classList.add('visible'); son('enchante');
+  await new Promise(r => setTimeout(r, 3200)); el.classList.remove('visible');
+  await new Promise(r => setTimeout(r, 450)); suiteGloire();
+}
+// ---------- ce que le jeu compte ----------
+function noterVaincu(ac) {
+  const nom = ac && ac.m && ac.m.base; if (!nom || !etat.stats) return;
+  const s = etat.stats, avant = s.vaincus[nom] || 0; s.vaincus[nom] = avant + 1;
+  const m = MEDAILLES.find(x => x.n === avant + 1);
+  if (m) annoncerGloire(m.icone + ' Médaille ' + m.nom + ' : ' + nom, '+' + m.etoiles + ' ⭐');
+  if (ac.m.boss) { s.boss[nom] = s.boss[nom] || {}; s.boss[nom][choix.heros] = 1; }
+  if (sourceCoup === 'etoiles') s.etoilesAchevent++;
+}
+function noterVictoire(bossC) { // à la fin d'un combat gagné
+  const s = etat.stats; if (!s) return;
+  s.regions[regionId] = 1;
+  if (degatsCombat === 0) { s.sansDegats++; if (bossC) s.bossIntact++; }
+  if (bossC && pvH < 10) s.bossPeuPv++;
+  s.echosMax = Math.max(s.echosMax, echosCombat);
+}
+function noterReponse(bonne, extreme) {
+  const s = etat.stats; if (!s) return;
+  if (bonne) { s.bonnes++; if (extreme) s.extremes++; s.serieMax = Math.max(s.serieMax, serie); }
+  else erreursAv++;
+}
+function potionSiBesoin() { // potion du donjon, achetée dans le grimoire
+  if (!donjon || !donjon.potion || pvH <= 0 || pvH >= stats().pvMax * .3) return;
+  donjon.potion = false; const soin = Math.round(stats().pvMax * .5); pvH = Math.min(stats().pvMax, pvH + soin);
+  texte(torse(heros).add(new THREE.Vector3(0, 1, 0)), 'Potion du donjon! +' + soin, '#7ef08a', true); son('potion');
+  etincelles(torse(heros), [0x7ef08a, 0xffffff, 0xb58cff], 22, 3); majBarres();
+}
+// ---------- portraitsBetes du bestiaire : pris pendant le combat, gardés pour tous les profils ----------
+const CLE_PORTRAITS = 'combat3d-portraitsBetes';
+let portraitsBetes = {}; try { portraitsBetes = JSON.parse(localStorage.getItem(CLE_PORTRAITS) || '{}') || {}; } catch { portraitsBetes = {}; }
+function capturerPortrait(ac) {
+  const nom = ac && ac.m && ac.m.base; if (!nom || portraitsBetes[nom] || !ac.racine || !ac.racine.parent || !ac.vivant) return;
+  const r = ac.racine, parent = r.parent, p0 = r.position.clone(), q0 = r.quaternion.clone(), s0 = r.scale.clone();
+  try {
+    initRendIcone();
+    r.position.set(0, 0, 0); r.rotation.set(0, -.35, 0); r.scale.setScalar(1); r.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(r, true), t = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    if (!(t.y > 0)) throw new Error('portrait vide');
+    const pivot = new THREE.Group(); pivot.add(r); r.position.sub(c); pivot.scale.setScalar(3 / Math.max(t.x, t.y, t.z));
+    rendIcone.s.add(pivot); rendIcone.r.render(rendIcone.s, rendIcone.c); rendIcone.s.remove(pivot); pivot.remove(r);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 112; cv.getContext('2d').drawImage(rendIcone.r.domElement, 0, 0, 112, 112);
+    portraitsBetes[nom] = cv.toDataURL('image/webp', .8);
+    try { localStorage.setItem(CLE_PORTRAITS, JSON.stringify(portraitsBetes)); } catch {}
+  } catch (e) { console.warn('portrait', nom, e); }
+  if (r.parent !== parent) parent.add(r);
+  r.position.copy(p0); r.quaternion.copy(q0); r.scale.copy(s0); r.updateMatrixWorld(true);
+}
+// ---------- auras autour du héros ----------
+const AURAS = {
+  aura_lucioles: { n: 34, taille: .34, forme: 'rond', couleurs: [0xd8ff7a, 0xfff07a, 0xaaff9a] },
+  aura_flocons: { n: 44, taille: .3, forme: 'flocon', couleurs: [0xffffff, 0xd8f0ff, 0xbfe4ff] },
+  aura_flammes: { n: 60, taille: .42, forme: 'rond', couleurs: [0xffd27a, 0xff9a3a, 0xff7a2a] },
+  aura_etoiles: { n: 26, taille: .46, forme: 'etoile', couleurs: [0xfff2a0, 0xffffff, 0xffd84a] },
+};
+let auraHeros = null; const texAuras = {};
+function texturePoint(forme) { // une lueur ronde, un flocon à 6 branches ou une étoile à 4 branches
+  if (texAuras[forme]) return texAuras[forme];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), d = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(forme === 'rond' ? .3 : .12, 'rgba(255,255,255,.8)'); d.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = d; g.globalAlpha = forme === 'rond' ? 1 : .55; g.fillRect(0, 0, 64, 64); g.globalAlpha = 1;
+  if (forme !== 'rond') {
+    g.translate(32, 32); g.strokeStyle = '#fff'; g.lineCap = 'round';
+    const n = forme === 'flocon' ? 6 : 4;
+    for (let i = 0; i < n; i++) {
+      g.save(); g.rotate(i * Math.PI * 2 / n);
+      if (forme === 'flocon') { g.lineWidth = 3.2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -26); g.moveTo(0, -14); g.lineTo(-7, -21); g.moveTo(0, -14); g.lineTo(7, -21); g.stroke(); }
+      else { const f = g.createLinearGradient(0, 0, 0, -31); f.addColorStop(0, '#fff'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.beginPath(); g.moveTo(-4.5, 0); g.lineTo(0, -31); g.lineTo(4.5, 0); g.fill(); }
+      g.restore();
+    }
+  }
+  const t = texAuras[forme] = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function animerAura(dt) {
+  const id = (etat.grimoire && etat.grimoire.aura) || '';
+  if (auraHeros && auraHeros.id !== id) { scene.remove(auraHeros.pts); auraHeros.pts.geometry.dispose(); auraHeros.pts.material.dispose(); auraHeros = null; }
+  if (id && !auraHeros && AURAS[id]) {
+    const A = AURAS[id], n = A.n, geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: A.taille, map: texturePoint(A.forme), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts);
+    const p = Array.from({ length: n }, (_, i) => ({ a: Math.random() * 6.283, r: .45 + Math.random() * .45, h: Math.random() * 1.8, v: .5 + Math.random(), ph: Math.random() * 6.283, c: new THREE.Color(A.couleurs[i % A.couleurs.length]) }));
+    auraHeros = { id, pts, p, t: 0 };
+  }
+  if (!auraHeros) return;
+  const vis = !!(heros && heros.racine.visible && heros.racine.parent === scene && mode !== 'defis' && !(mode === 'aventure' && pvH <= 0));
+  auraHeros.pts.visible = vis; if (!vis) return;
+  const A = auraHeros, t = A.t += dt, o = heros.racine.position, k = heros.racine.scale.y || 1, pos = A.pts.geometry.attributes.position, col = A.pts.geometry.attributes.color;
+  A.p.forEach((q, i) => {
+    let x, y, z, b = 1, c = q.c;
+    if (A.id === 'aura_lucioles') { q.a += dt * .35 * q.v; x = Math.cos(q.a) * q.r; z = Math.sin(q.a) * q.r * .8; y = .25 + 1.45 * (.5 + .5 * Math.sin(t * .45 * q.v + q.ph)); b = .35 + .65 * Math.max(0, Math.sin(t * 2.6 * q.v + q.ph)); }
+    else if (A.id === 'aura_flocons') { q.h -= dt * .32 * q.v; if (q.h < 0) { q.h = 2.1; q.a = Math.random() * 6.283; } x = Math.cos(q.a) * q.r + Math.sin(t * .9 + q.ph) * .1; z = Math.sin(q.a) * q.r * .8; y = q.h; b = Math.min(1, q.h / .35, (2.1 - q.h) / .3); }
+    else if (A.id === 'aura_flammes') { q.h += dt * .75 * q.v; if (q.h > 1.5) { q.h = 0; q.a = Math.random() * 6.283; } const rr = q.r * (1 - q.h / 1.9); x = Math.cos(q.a) * rr; z = Math.sin(q.a) * rr * .8; y = q.h * .9 + .05; b = Math.max(0, 1 - q.h / 1.5); c = _coulAura.copy(q.c).lerp(_rougeAura, q.h / 1.5); }
+    else { q.a += dt * .8 * (q.v > 1 ? 1 : -1); x = Math.cos(q.a) * .75; z = Math.sin(q.a) * .6; y = .2 + q.h * .85 + .2 * Math.sin(t * q.v + q.ph); b = .3 + .7 * Math.abs(Math.sin(t * 2.2 * q.v + q.ph)); }
+    pos.setXYZ(i, o.x + x * k, o.y + y * k, o.z + z * k); col.setXYZ(i, c.r * b, c.g * b, c.b * b);
+  });
+  pos.needsUpdate = true; col.needsUpdate = true; A.pts.material.size = AURAS[A.id].taille * k;
+}
+const _coulAura = new THREE.Color(), _rougeAura = new THREE.Color(0xff3a1a);
+// ---------- la page du Grimoire ----------
+function afficherGrimoire() {
+  verifierGrimoire();
+  const g = etat.grimoire, s = etat.stats, gagnees = etoilesGagnees();
+  $('etoilesDispo').textContent = milliers(etoilesDispo());
+  $('etoilesInfo').textContent = '(' + milliers(gagnees) + ' gagnées en tout' + (titreGloire() ? ' · ' + nomClasse(choix.heros) + ' « ' + titreGloire() + ' »' : '') + ')';
+  const nbVus = BESTIAIRE.filter(b => s.vaincus[b.nom]).length, nbTr = TROPHEES.filter(t => g.trophees[t.id]).length;
+  const ong = $('ongletsGrimoire'); ong.innerHTML = '';
+  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['recompenses', '🎁 Récompenses']]) {
+    const b = elt('button', id === ongletGrimoire ? 'actif' : '', txt); b.onclick = () => { ongletGrimoire = id; gloireAConfirmer = null; afficherGrimoire(); $('contenuGrimoire').closest('.encadre').scrollTop = 0; }; ong.appendChild(b);
+  }
+  const box = $('contenuGrimoire'); box.innerHTML = '';
+  if (ongletGrimoire === 'bestiaire') {
+    box.appendChild(elt('p', 'expl', 'Chaque sorte de monstre vaincue s’ajoute ici. Médailles à 10, 50 et 150 victoires : 🥉 +1 ⭐, 🥈 +2 ⭐, 🥇 +3 ⭐.'));
+    let region = '';
+    for (const b of BESTIAIRE) {
+      if (b.region !== region) { region = b.region; box.appendChild(elt('h3', 'g-region', REGIONS[region].nom)); box.appendChild(elt('div', 'g-grille')); }
+      const n = s.vaincus[b.nom] || 0, med = niveauMedaille(b.nom), c = elt('div', 'g-bete' + (n ? ' vu' : '') + (b.boss ? ' boss' : '') + (med ? ' m' + med : ''));
+      const img = portraitsBetes[b.nom];
+      c.innerHTML = '<div class="g-portrait">' + (img ? '<img alt="">' : '<span>?</span>') + '</div><b></b><small></small>';
+      if (img) c.querySelector('img').src = img;
+      c.querySelector('b').textContent = n ? b.nom : '???';
+      c.querySelector('small').textContent = n ? '× ' + milliers(n) + ' ' + (MEDAILLES.slice(0, med).map(m => m.icone).join('') || '') : (b.boss ? 'Boss' : '');
+      c.title = n ? b.nom + ' — vaincu ' + n + ' fois' + (med < 3 ? ' (prochaine médaille à ' + MEDAILLES[med].n + ')' : '') : 'Pas encore vaincu';
+      box.lastChild.appendChild(c);
+    }
+  } else if (ongletGrimoire === 'trophees') {
+    let fam = '';
+    for (const t of TROPHEES) {
+      if (t.famille !== fam) { fam = t.famille; box.appendChild(elt('h3', 'g-region', fam)); box.appendChild(elt('div', 'g-trophees')); }
+      const ok = g.trophees[t.id], cache = t.secret && !ok, [v, but] = t.but(s), c = elt('div', 'g-trophee' + (ok ? ' ok' : '') + (cache ? ' secret' : ''));
+      c.innerHTML = '<span class="g-ic"></span><div class="g-txt"><b></b><small></small><div class="g-barre"><i></i></div><em></em></div><span class="g-et"></span>';
+      c.querySelector('.g-ic').textContent = cache ? '❔' : t.icone;
+      c.querySelector('b').textContent = cache ? '???' : t.nom;
+      c.querySelector('small').textContent = cache ? 'Trophée secret : un pouvoir fait quelque chose de spécial…' : t.texte;
+      c.querySelector('.g-barre i').style.width = (ok ? 100 : Math.min(100, v / but * 100)) + '%';
+      c.querySelector('em').textContent = ok ? 'Obtenu le ' + new Date(ok).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }) : cache ? '' : milliers(Math.min(v, but)) + ' / ' + milliers(but);
+      c.querySelector('.g-et').textContent = '+' + t.etoiles + ' ⭐';
+      box.lastChild.appendChild(c);
+    }
+  } else {
+    box.appendChild(elt('p', 'expl', 'Les étoiles de gloire viennent des trophées et des médailles du bestiaire. Clique sur une récompense achetée pour la porter ou l’enlever.'));
+    let type = '';
+    for (const r of RECOMPENSES) {
+      if (r.type !== type) { type = r.type; box.appendChild(elt('h3', 'g-region', TYPES_RECOMPENSES[type])); box.appendChild(elt('div', 'g-recompenses')); }
+      const achete = !!g.achats[r.id], porte = r.type !== 'objet' && g[r.type] === r.id, ferme = !achete && r.req && !r.req(), conf = gloireAConfirmer === r.id;
+      const c = elt('div', 'g-recomp ' + r.type + ' ' + r.id + (achete ? ' achete' : '') + (porte ? ' porte' : '') + (ferme ? ' ferme' : ''));
+      c.innerHTML = '<div class="g-apercu"></div><b></b><small></small><button></button>';
+      const ap = c.querySelector('.g-apercu');
+      if (r.type === 'cadre') ap.innerHTML = '<span class="embleme"></span>', ap.querySelector('.embleme').textContent = (joueur() ? joueur().nom.trim().charAt(0).toUpperCase() : '?');
+      else if (r.type === 'titre') ap.textContent = '🏷️';
+      else ap.textContent = r.icone;
+      c.querySelector('b').textContent = r.nom;
+      c.querySelector('small').textContent = ferme ? '🔒 Il faut le ' + r.reqTexte : r.type === 'objet' ? r.texte + (r.id === 'potion' && g.potions ? ' — tu en as ' + g.potions : '') : '';
+      const bt = c.querySelector('button');
+      if (ferme) { bt.disabled = true; bt.textContent = r.cout + ' ⭐'; }
+      else if (achete && r.type !== 'objet') { bt.textContent = porte ? '✓ Porté — enlever' : 'Porter'; bt.onclick = () => { g[r.type] = porte ? '' : r.id; sauver(); afficherGrimoire(); majPuceProfil(); if (!porte) effetGloire(r); }; }
+      else {
+        bt.textContent = conf ? 'Acheter pour ' + r.cout + ' ⭐ ?' : 'Acheter — ' + r.cout + ' ⭐';
+        if (etoilesDispo() < r.cout) bt.classList.add('cher'); if (conf) bt.classList.add('confirmer');
+        bt.onclick = () => {
+          if (etoilesDispo() < r.cout) { son('erreur'); return; }
+          if (!conf) { gloireAConfirmer = r.id; afficherGrimoire(); return; }
+          gloireAConfirmer = null; g.depense = (g.depense || 0) + r.cout; acheterGloire(r); sauver(); afficherGrimoire(); majPuceProfil();
+        };
+      }
+      box.lastChild.appendChild(c);
+    }
+  }
+}
+function acheterGloire(r) {
+  const g = etat.grimoire;
+  if (r.type !== 'objet') { g.achats[r.id] = Date.now(); g[r.type] = r.id; effetGloire(r); return; }
+  if (r.id === 'potion') { g.potions = (g.potions || 0) + 1; annoncerGloire('🧪 Potion du donjon', 'Elle t’attend pour ta prochaine partie du donjon'); }
+  if (r.id === 'sac') {
+    const ids = Object.keys(MATERIAUX), gains = {};
+    for (let i = 0; i < 6; i++) { const id = choisir(ids); gains[id] = (gains[id] || 0) + 1; etat.materiaux[id] = (etat.materiaux[id] || 0) + 1; }
+    annoncerGloire('🎒 Sac d’ingrédients', Object.entries(gains).map(([id, n]) => n + ' ' + MATERIAUX[id].icone).join(' · '));
+  }
+  effetGloire(r);
+}
+function effetGloire(r) { // la joie du héros quand il reçoit sa récompense
+  if (!heros || mode !== 'grimoire') return;
+  const p = torse(heros); son('enchante');
+  etincelles(p, [0xfff2a0, 0xffd84a, 0xffffff], 30, 3.5); eclairLumineux(p, 0xffe08a, 25, 6, .8);
+  if (r.type === 'titre') texte(p.clone().add(new THREE.Vector3(0, 1.1, 0)), '« ' + r.nom + ' »', '#ffd84a', true);
+  jouer(heros, 'Cheer', { une: true }).then(() => { if (mode === 'grimoire') jouer(heros, poseRepos(heros)); });
+}
+$('ongletGrimoire').onclick = () => afficherVue('grimoire');
+
 // ================= Boucle =================
 const horloge = new THREE.Clock();
 function boucle() {
   const dt = Math.min(.05, horloge.getDelta()) * (performance.now() < ralentiJusqua ? .3 : 1) * vitesseTest; maintenant += dt; dtCourant = dt;
+  animerAura(dt);
   for (let i = taches.length - 1; i >= 0; i--) { const k = taches[i], p = Math.min(1, (maintenant - k.t0) / k.dur); k.f(p); if (p >= 1) { taches.splice(i, 1); k.r(); } }
   if (mode === 'aventure' && phase === 'fontaine' && enAttente) validerFontaine();
   const qVisible = mode === 'aventure' && (zone.classList.contains('fontaine') || (phase === 'combat' && !fini));
@@ -6163,7 +6651,8 @@ majPuceProfil();
 afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
-window.__jeu = { get garderobe() { return garderobe; }, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, setPvH: v => pvH = v,
+grimoirePret = true; verifierGrimoire(true);
+window.__jeu = { get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
@@ -6175,6 +6664,7 @@ window.__jeu = { get garderobe() { return garderobe; }, DEFIS, MODELES_ARMES, TH
   }, initAudio, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
 }
 </script>
+<div class="bandeau-gloire" id="bandeauGloire" role="status" aria-live="polite"></div>
 <div class="choix-aventure" id="choixAventure" role="dialog" aria-modal="true" aria-labelledby="titreChoixAv">
   <div class="panneau-av">
     <h2 id="titreChoixAv">Choisis ton aventure</h2>

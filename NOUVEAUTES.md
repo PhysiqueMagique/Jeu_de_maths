@@ -3,6 +3,13 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.54.0
+
+Combat de maths : la suite après le niveau 10!
+- 🏰 Le Donjon sans fin s'ouvre quand le niveau 10 est vaincu (en haut de la fenêtre « Choisis ton aventure »). Chaque étage est un combat, et le héros garde ses PV d'un étage à l'autre. Tous les 5 étages : un groupe de 3 monstres, puis la fontaine, et on change de région. Tous les 10 étages : un boss, un coffre de palier (ingrédients, clous et gouttes), un bonus et la fontaine. Les monstres deviennent plus forts à chaque étage, sans limite. Chaque profil garde son record, et le tableau des records montre ceux de toute la famille.
+- 📖 Nouvelle page Grimoire : le Bestiaire (chaque sorte de monstre vaincue, avec son portrait et des médailles à 10, 50 et 150 victoires), 34 trophées (dont 4 secrets) et des étoiles de gloire pour acheter des récompenses : titres sous le nom du héros, auras autour du héros, cadres de profil, sacs d'ingrédients et potions du donjon. Ce qui était déjà fait avant cette version (forge, tour des défis…) compte tout de suite.
+- ⛲ La fontaine ne pose plus de question quand les PV sont déjà pleins : elle donne un peu d'expérience à la place (en aventure et dans le donjon).
+
 ## 0.53.0
 
 Combat de maths : sur la page Talents, la bande de l'expérience à dépenser reste en haut quand on descend dans la liste. Les grands nombres d'expérience ont une petite espace entre les milliers (164 250 XP), sur la page Talents, en aventure et dans les récompenses.

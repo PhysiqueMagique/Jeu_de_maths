@@ -275,3 +275,22 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 
 - `button .pc` : prix sur une pastille sombre (pièce d'or jaune sur bouton jaune).
 - `envolerQuestion` (bonne réponse) : copie du calcul (`.question.envol`, réponse en vert) qui monte et s'efface (0,9 s); le calcul suivant s'affiche sans attendre.
+
+## 0.54.0 — donjon sans fin, grimoire, fontaine
+
+- Fontaine : si `pvH >= stats().pvMax`, pas d'énigme : `fontainePleine()` donne l'XP d'un monstre du combat en cours (× talents, × donjon) et ferme la fontaine après 2,4 s.
+- Donjon (`donjon = { etage, recordAvant, nouveauRecord, potion }`, `nouveauDonjon`, `etageSuivant`, `preparerEtage`) : `niveauAv = min(10, ceil(étage / 2))`, `combat = min(20, étage)`,
+  puis `multDonjon()` (+6 % de PV et +4 % de dégâts par étage après le 20e) et `multXpDonjon()` (XP × 1,25, +2 % par étage après le 20e; or × 1,25).
+  Une région par bloc de 5 étages (`ORDRE_DONJON`, les 18 régions dans l'ordre des mondes). Étage multiple de 5 : groupe de 3 (`groupeDuCombat`), puis fontaine et région suivante.
+  Multiple de 10 : boss de la région (`monstreDuCombat`), `coffrePalier`, `choisirBonus` (s'il en reste), fontaine. Défaite : `finDonjon()`. Record dans `etat.donjon.record` (étage atteint);
+  `recordsDonjon()` lit tous les profils de `banque.joueurs`. Badge `#etageDonjon`. Carte `.niv.donjon` dans `choisirAventure()` quand `niveauDebloque >= 11`.
+- Grimoire (page `grimoire`, `afficherGrimoire`) : `etat.stats` (`STATS_NEUVES`) et `etat.grimoire` (`GRIMOIRE_NEUF` : trophées obtenus avec leur date, achats, étoiles dépensées, titre, aura, cadre, potions).
+  Les étoiles gagnées se recalculent (`etoilesGagnees`) à partir des `TROPHEES` et des `MEDAILLES` du `BESTIAIRE` (un nom de monstre = une carte; `m.base` garde le nom sans le niveau).
+  `verifierGrimoire()` est appelé par `sauver()`; silencieux au chargement d'un profil (rattrape l'avant-0.54.0). Bandeau `#bandeauGloire` pour les trophées et médailles.
+- Compteurs : `noterVaincu` (`mortMembre`, `victoire`), `noterVictoire` (régions, combats sans dégâts, boss de justesse, échos), `noterReponse` (`valider`), `degatsCombat`, `echosCombat`,
+  `erreursAv`, `sourceCoup = 'etoiles'` (pluie d'étoiles qui achève), chouette sur 3 monstres, ange gardien pendant un boss, records battus.
+- Portraits du bestiaire : `capturerPortrait(ac)` 1,6 s après le début d'un combat, dans le moteur des icônes (`rendIcone`), en webp 112 px, gardés dans `localStorage['combat3d-portraits']`
+  pour tous les profils. Monstre jamais vaincu : silhouette noire (ou « ? » s'il n'a jamais été vu).
+- Récompenses (`RECOMPENSES`) : titres (`#titreGloireHud`, cartes de profil), auras (`AURAS`, `animerAura` dans la boucle : points additifs autour du héros, formes rond/flocon/étoile),
+  cadres (`.cadre-bois/argent/or/cristal .embleme`), sac de 6 ingrédients, potion du donjon (`potionSiBesoin` : sous 30 % de PV, +50 %, une fois par partie).
+
