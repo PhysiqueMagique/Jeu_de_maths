@@ -294,3 +294,6 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - Récompenses (`RECOMPENSES`) : titres (`#titreGloireHud`, cartes de profil), auras (`AURAS`, `animerAura` dans la boucle : points additifs autour du héros, formes rond/flocon/étoile),
   cadres (`.cadre-bois/argent/or/cristal .embleme`), sac de 6 ingrédients, potion du donjon (`potionSiBesoin` : sous 30 % de PV, +50 %, une fois par partie).
 
+## 0.54.1
+
+- `.bandeau-gloire` : caché avec `visibility` + `opacity`, et remonté de sa hauteur + 90 px (avec `top: 72px`, l'ancien -140 % le laissait par-dessus les onglets).

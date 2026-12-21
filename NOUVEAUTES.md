@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.54.1
+
+Combat de maths : le bandeau des trophées et des médailles disparaît maintenant complètement après 3 secondes. Il restait affiché par-dessus les onglets, en haut de l'écran.
+
 ## 0.54.0
 
 Combat de maths : la suite après le niveau 10!

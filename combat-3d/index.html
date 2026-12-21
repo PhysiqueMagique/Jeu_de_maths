@@ -349,9 +349,9 @@
   .cadre-or .embleme { border: 5px solid #ffd84a; box-shadow: 0 0 0 3px #b07a10, 0 0 20px #ffd84acc, 0 4px 0 #0006; }
   .cadre-cristal .embleme { border: 5px solid #aef4ff; box-shadow: 0 0 0 3px #6a7aff, 0 0 24px #9ff0ffdd, 0 4px 0 #0006; animation: cristal 2.4s ease-in-out infinite; }
   @keyframes cristal { 50% { box-shadow: 0 0 0 3px #c08aff, 0 0 34px #c8f6ff, 0 4px 0 #0006; border-color: #e8fbff; } }
-  .bandeau-gloire { position: fixed; left: 50%; top: 72px; z-index: 200; transform: translate(-50%, -140%); transition: transform .4s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none;
+  .bandeau-gloire { position: fixed; left: 50%; top: 72px; z-index: 200; transform: translate(-50%, calc(-100% - 90px)); opacity: 0; visibility: hidden; transition: transform .4s cubic-bezier(.2, 1.4, .4, 1), opacity .3s, visibility 0s .4s; pointer-events: none;
     display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-radius: 999px; background: linear-gradient(#2a2440, #1b1d2e); border: 2px solid #ffd84a; box-shadow: 0 6px 24px #0009, 0 0 22px #ffd84a55; }
-  .bandeau-gloire.visible { transform: translate(-50%, 0); }
+  .bandeau-gloire.visible { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition-delay: 0s; }
   .bandeau-gloire b { color: #fff; font-size: 1.05rem; } .bandeau-gloire span { color: #ffd84a; font-weight: 800; }
   @media (max-width: 600px) { .armes-forge { grid-template-columns: 1fr; } .bulle-forge { max-width: 80%; } }
   /* ---------- Vestiaire simplifié, magasin, panneaux sous la scène ---------- */
