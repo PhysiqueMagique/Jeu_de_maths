@@ -6,6 +6,9 @@ Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/t
 ## 0.55.0
 
 Combat de maths :
+- 🏘️ Nouvelle page Village! Les monstres ont détruit le village, et toute la famille le reconstruit avec ses pièces d'or. Il est commun à tous les profils : chacun peut donner ce qu'il veut à la caisse d'un chantier. Il y a 6 bâtiments (taverne, école, marché, jardin, forge, tour de guet) à 5 niveaux (5, 10, 20, 40, puis 80 or). Chaque niveau change le village et donne un petit bonus à tous les héros : PV, expérience, pièces, ingrédients, dégâts ou armure.
+- 🧱 Le maçon pose un problème d'argent : une bonne réponse donne 10 % de rabais sur le niveau (5 % au deuxième essai).
+- 🗿 Quand tout est au niveau 5, le village construit la statue des héros, qui grandit sans limite. Quatre nouveaux trophées au Grimoire.
 - ✨ Quand un héros gagne une nouvelle tenue dans la tour des défis, une ligne de lumière monte de ses pieds à sa tête et transforme l'ancienne tenue en nouvelle. Avant, la nouvelle tenue apparaissait dès le début de la scène.
 - Le bandeau des trophées et des médailles disparaît maintenant complètement après 3 secondes. Il restait affiché par-dessus les onglets, en haut de l'écran.
 

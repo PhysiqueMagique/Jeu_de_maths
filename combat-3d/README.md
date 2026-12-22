@@ -300,3 +300,11 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - Changement de tenue (`lancerAscension`) : `cine.tenue` empêche `scenePour` de refaire la scène avec la nouvelle tenue au début (cause du défaut : `changerEtape('ascension')` voyait que le rang avait changé).
   `ligneDeLumiere` : deux acteurs au même endroit et dans la même pose, coupés par un plan horizontal (`couperTenue` : `clippingPlanes` + bord lumineux ajouté au shader, `uLigne`, `uEclat`), avec un trait, un anneau et des étincelles.
   À la fin, le plan reste à y = 50 pour ne pas recompiler les matériaux. Attention au flou lumineux (bloom) : des valeurs un peu trop fortes font un personnage tout blanc.
+- **Village** (page `village`, section « Le village à reconstruire ») : `banque.village = { bat: { id: { n, pot, rabais, essais } }, statue: { n, pot }, donateurs: { profil: { nom, total } } }`, commun à tous les profils
+  (gardé à côté de `joueurs`). `BATIMENTS` (bonus par niveau), `COUTS_BAT`, `bonusVillage(k)` ajouté dans `stats()` (pvPct, xpPct, orPct, matPct, degatsPct, armure).
+  Statue ouverte quand les 6 bâtiments sont au niveau 5 : `coutStatue(n)` = 20 or × 1,2^n; pierre (1-3), bronze (4-7), or (8 et plus).
+- Scène : décor peint `village` (`decors/village-*.webp`, `PLANS_THEME` baisse l'avant-plan), images de `village/` debout à z = -1,75 (`imageV`, 0,0072 unité par pixel, même échelle pour tous), un site tous les 7,6.
+  Le héros reste sur place et `defil` fait glisser le chemin (`allerSite`). Image 1 = niveaux 0-1, 2 = niveaux 2-3, 3 = niveaux 4-5; `OBJETS_NIVEAU` ajoute les objets.
+- `donner` → `finirChantier` → `construire` : poussière, ligne de lumière (`couperTenue`, comme les tenues), éclair, titre. L'état est sauvegardé avant l'animation : on peut quitter la page n'importe quand.
+- `questionMacon(niv)` : manque et somme (1), multiplication et monnaie sur 1 or (2), or + argent et partage (3), 10 % et 50 % (4), prix après rabais (5).
+- Images : `scripts/decouper-village.py` (retire le magenta, sépare les pièces, corrige les halos des lanternes). Trophées de la famille « Village » : `stats.dons`, `stats.chantiers`, `stats.macon`.

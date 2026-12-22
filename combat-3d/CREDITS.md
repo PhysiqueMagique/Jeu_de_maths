@@ -31,3 +31,4 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 ## Police
 
 - **Cinzel Decorative**, par Natanael Gama (titres), licence SIL Open Font License 1.1 : voir [polices/OFL-Cinzel-Decorative.txt](polices/OFL-Cinzel-Decorative.txt).
+- **Village** (0.55.0) : images des bâtiments, de la statue, des objets et du fond générées par JF avec une IA d'images, découpées pour le jeu.
