@@ -313,3 +313,10 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 
 - `chercherMiseAJour(forcer)` : au démarrage, dans `afficherVue('accueil' | 'profils')` (au plus une fois par 30 s) et avec le bouton `#btnVerifMaj` (`#verifMaj`, seulement dans l'application). Répond `nouvelle`, `ajour` ou `erreur`.
   Rien n'est vérifié pendant un téléchargement (`majEnCours`). Le bouton laisse sa place au bandeau quand une version est disponible.
+
+## 0.55.2 — joie des héros, nouvelle école
+
+- **`brasOuverts(sc, clip)`** (appelé par `preparerTripo` pour `Cheer` et `Jump`, héros seulement) : le clip Mixamo « victoire » levait les bras à 60°, devant le visage. À 30 images/s, quand la main monte (−45° à 25°), l'épaule, le bras, l'avant-bras et la main glissent vers une pose ouverte calculée à partir de la pose de repos : bras à 4°, avant-bras à 14°, un peu vers l'avant (12°), pouce vers le haut, arme penchée de 12° vers l'extérieur. `JOIE.bat` garde un quart du mouvement d'origine. `window.__joie` : réglage à l'essai. Environ 10 ms par clip.
+- `ROT_ARME_HEROINE[…].joie` : angle de l'arme dans la main pendant `Cheer`/`Jump` (bâton).
+- `joieHeros` et `joieV` ne cachent plus les armes. `RECUL_TUTEUR` : à la tour, le tuteur recule pendant la joie (l'arme levée touchait le chapeau de Mélusine).
+- **École** : nouvelle image (`village/ecole-1..3.webp`), sans cheminée, donc sans fumée.

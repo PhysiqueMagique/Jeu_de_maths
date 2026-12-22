@@ -3,7 +3,7 @@ U='/mnt/user-data/uploads/'; S='/home/claude/jeu_de_maths/combat-3d/village/'; o
 HALOS={'6dfa9b63':[(2000,505,2245,690)],'cf54a164':[(1780,930,1895,1110),(2300,930,2430,1110)],'43a8f4dc':[(620,720,980,1020)],'e46eadb5':[(1725,760,1800,870),(2440,760,2520,960)],'08e4ac00':[(1715,570,1785,680),(2450,570,2520,680)]}
 ROUGES={'7f8b0031':[(2390,800,2460,875)],'dfe6e544':[(2390,800,2460,875)],'08e4ac00':[(1805,705,1870,775),(2380,705,2440,775)]}
 def cle(f):
-    im=cv2.imread(U+f).astype(np.float32); bg=np.median(im[:60].reshape(-1,3),axis=0); b,g,r=im[...,0],im[...,1],im[...,2]
+    im=cv2.imread(f if f[0]=='/' else U+f).astype(np.float32); bg=np.median(im[:60].reshape(-1,3),axis=0); b,g,r=im[...,0],im[...,1],im[...,2]
     d=np.linalg.norm(im-bg,axis=2)
     sombre=(r>95)&(g<.42*r)&((b-g)>.17*r)&(b<.8*r)
     sombre=cv2.morphologyEx(sombre.astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2)))>0
@@ -43,8 +43,9 @@ def pieces(F,A,n,noms,ech,commun=True,rang=False):
         ecrire(nom,F[y0:y1,x0:x1],Ai[y0:y1,x0:x1],ech)
 E=.68
 if __name__=='__main__':
-    for nom,f in dict(taverne='7f8b0031',ecole='dfe6e544',jardin='e46eadb5',forge='17deb605',marche='08e4ac00',tour='6dfa9b63').items():
+    for nom,f in dict(taverne='7f8b0031',jardin='e46eadb5',forge='17deb605',marche='08e4ac00',tour='6dfa9b63').items():
         pieces(*cle(f+'-image.jpg'),3,[f'{nom}-{i}' for i in(1,2,3)],E)
+    pieces(*cle('/home/claude/village/zip/Gemini_Generated_Image_7fe4fda1be2ea735.jpeg'),3,[f'ecole-{i}' for i in(1,2,3)],E) # nouvelle ecole en pierre (0.55.2)
     pieces(*cle('cf54a164-image.jpg'),3,[f'statue-{i}' for i in(1,2,3)],.5)
     pieces(*cle('43a8f4dc-image.jpg'),10,['echafaudage','planches','pierres','brouette','caisse','fanions','lanterne','bac','tonneau','banniere'],.45,rang=True)
     D='/home/claude/jeu_de_maths/combat-3d/decors/'

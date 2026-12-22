@@ -2099,13 +2099,64 @@ const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroin
   Chevalier3: { ecart: .25, tourne: .55, coude: .4 }, Chevalier4: { ecart: .3, tourne: .6, coude: .4 }, Heroine3: { ecart: .2, tourne: .45, coude: .35 }, Heroine4: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
 // orientation de l'arme dans la main selon le geste (repos = garde, tir = tous les autres gestes : attaque, tir, sort) : arbalète pointée vers l'avant, bâton loin de la tête
-const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .7], tir: [0, 0, .9] } }; // en plus de la prise du poing (radians) : le bâton penche vers le monstre, loin du visage
+const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .7], tir: [0, 0, .9], joie: [0, 0, 0] } }; // en plus de la prise du poing (radians) : le bâton penche vers le monstre, loin du visage
 const FENTES_HEROINE = { // os, position (unités de l'os), rotation, échelle des pièces
   handslotr: ['mixamorigRightHand', [0, 0, 0], [0, 0, 0], .72], // mains : repère calculé à partir du poing (voir preparerTripo)
   handslotl: ['mixamorigLeftHand', [0, 0, 0], [0, Math.PI, 0], .72], // main gauche : repère miroir, on le retourne pour que le bouclier montre sa face
   head: ['mixamorigHead', [0, 0, 0], [0, 0, 0], 0], // échelle 0 : mesurée sur la tête du modèle (largeur, cheveux compris) / tête du chevalier KayKit
   chest: ['mixamorigSpine2', [0, 0, 0], [0, 0, 0], .8],
 };
+// Joie du héros (0.55.2) : le clip « victoire » levait les bras à 60°, devant le visage; avec nos grosses têtes, les mains et les armes passaient
+// à travers. Quand les bras montent, ils s'ouvrent maintenant sur les côtés, à peine plus haut qu'une pose en T, le poing et l'arme vers le haut
+// et penchés vers l'extérieur. Angles en degrés; bat : ce qu'il reste du mouvement de haut en bas d'origine.
+const JOIE = { bras: 4, avantBras: 14, devant: 12, penche: { Left: 0, Right: 12 }, bat: .25 };
+function brasOuverts(sc, clip) {
+  const V = THREE.Vector3, Q = THREE.Quaternion, D = Math.PI / 180, J = Object.assign({}, JOIE, window.__joie);
+  const qm = o => o.getWorldQuaternion(new Q()), pm = o => o.getWorldPosition(new V()), haut = new V(0, 1, 0);
+  const repos = []; sc.traverse(o => { if (o.isBone) repos.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); });
+  sc.updateMatrixWorld(true);
+  const buste = sc.getObjectByName('mixamorigSpine2'), buste0 = qm(buste).invert();
+  const cotes = ['Left', 'Right'].map(c => {
+    const o = n => sc.getObjectByName('mixamorig' + c + n), os = [o('Arm'), o('ForeArm'), o('Hand')], P = os.map(pm);
+    const dBras = P[1].clone().sub(P[0]).normalize(), dAv = P[2].clone().sub(P[1]).normalize();
+    return { c, epaule: o('Shoulder'), epaule0: o('Shoulder').quaternion.clone(), os, q0: os.map(qm), d0: [dBras, dAv, dAv], s: Math.sign(P[1].x - P[0].x),
+      pouce: pm(o('HandIndex1')).sub(pm(o('HandPinky1'))).normalize(), noms: [o('Shoulder'), ...os].map(x => x.name + '.quaternion') };
+  });
+  // orientation voulue d'un os (repère du monde) : pose de repos amenée dans la bonne direction, puis tournée pour mettre le pouce vers le haut
+  // (un peu à l'épaule, plus à l'avant-bras, au complet au poignet : la manche ne se tord pas)
+  const cible = (k, i, plus) => {
+    const e = ((i ? J.avantBras : J.bras) + plus) * D, a = J.devant * D, d = new V(k.s * Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
+    const R = new Q().setFromUnitVectors(k.d0[i], d), u = k.pouce.clone().applyQuaternion(R), h = haut.clone();
+    u.addScaledVector(d, -u.dot(d)).normalize(); h.addScaledVector(d, -h.dot(d)).normalize();
+    const angle = Math.atan2(new V().crossVectors(u, h).dot(d), u.dot(h));
+    R.premultiply(new Q().setFromAxisAngle(d, angle * [.25, .6, 1][i]));
+    if (i === 2) R.premultiply(new Q().setFromAxisAngle(new V(0, 0, 1), -k.s * (J.penche[k.c] + J.avantBras) * D));
+    return R.multiply(k.q0[i]);
+  };
+  const mix = new THREE.AnimationMixer(sc); mix.clipAction(clip).play();
+  const N = Math.ceil(clip.duration * 30), temps = [], val = {};
+  for (let n = 0; n <= N; n++) {
+    const t = Math.min(n / 30, clip.duration); temps.push(t); mix.setTime(Math.min(t, clip.duration - 1e-4)); sc.updateMatrixWorld(true);
+    const av = new V(0, 0, 1).applyQuaternion(qm(buste).multiply(buste0)), tourne = new Q().setFromAxisAngle(haut, Math.atan2(av.x, av.z)); // les bras suivent le buste
+    for (const k of cotes) {
+      const d = pm(k.os[2]).sub(pm(k.os[0])), e = Math.atan2(d.y, Math.hypot(d.x, d.z)) / D, w = THREE.MathUtils.smoothstep(e, -45, 25);
+      const org = k.os.map(qm), plus = J.bat * THREE.MathUtils.clamp(e - 55, -20, 12);
+      k.epaule.quaternion.slerp(k.epaule0, w * .85); k.epaule.updateMatrixWorld(true);
+      k.os.forEach((o, i) => {
+        o.quaternion.copy(qm(o.parent).invert().multiply(org[i].slerp(tourne.clone().multiply(cible(k, i, plus)), w))); o.updateMatrixWorld(true);
+      });
+      [k.epaule, ...k.os].forEach((o, i) => {
+        const l = val[k.noms[i]] = val[k.noms[i]] || [], q = o.quaternion.toArray(), m = l.length;
+        if (m && q[0] * l[m - 4] + q[1] * l[m - 3] + q[2] * l[m - 2] + q[3] * l[m - 1] < 0) for (let j = 0; j < 4; j++) q[j] = -q[j];
+        l.push(...q);
+      });
+    }
+  }
+  mix.stopAllAction(); mix.uncacheRoot(sc);
+  for (const [o, p, q, s] of repos) { o.position.copy(p); o.quaternion.copy(q); o.scale.copy(s); }
+  sc.updateMatrixWorld(true);
+  clip.tracks = clip.tracks.filter(t => !val[t.name]).concat(Object.entries(val).map(([n, v]) => new THREE.QuaternionKeyframeTrack(n, temps, v)));
+}
 function preparerTripo(nomModele) {
   const g = modeles[nomModele]; if (!g || g.pret) return; g.pret = true; g.tripo = true;
   const sc = g.scene, b = new THREE.Box3().setFromObject(sc), ech = H_HEROS * ((MONSTRES_TRIPO[nomModele] || {}).hauteur || .9) / (b.max.y - b.min.y);
@@ -2192,6 +2243,7 @@ function preparerTripo(nomModele) {
   const nomsPoing = new Set(poing.map(t => t.name));
   for (const c of g.animations) c.tracks = c.tracks.filter(t => !nomsPoing.has(t.name)).concat(poing.map(t => t.clone()));
   g.animations = Object.entries({ ...ALIAS_HEROINE, ...(ALIAS_TRIPO[nomModele] || {}) }).filter(([, [s]]) => src[s]).map(([nom, [s, de = 0, a = 99, vit = 1]]) => sous(src[s], nom, de, a, vit));
+  if (!MONSTRES_TRIPO[nomModele]) for (const c of g.animations) if (c.name === 'Cheer' || c.name === 'Jump') brasOuverts(sc, c);
   // garde sans bouclier (livre, lanterne, torche…) : le bras gauche est baissé (BAISSE_BRAS_HEROINE) pour tenir l'objet à la taille,
   // au lieu de le lever devant le visage comme un bouclier; la main garde son orientation pour que l'objet reste droit
   if (src.garde) {
@@ -2442,7 +2494,7 @@ function porter(ac, emplacement, os, id) {
 }
 function majPrise(ac, nom) { // héroïne : l'arme change d'angle dans la main selon le geste
   const p = ac.pieces.droite, r = p && p.userData.prise; if (!r) return;
-  const q0 = p.quaternion.clone(), q1 = p.userData.q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...(/Idle|GardeLibre/.test(nom) ? r.repos : r.tir))));
+  const q0 = p.quaternion.clone(), q1 = p.userData.q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...(/Idle|GardeLibre/.test(nom) ? r.repos : /Cheer|Jump/.test(nom) ? r.joie || r.repos : r.tir))));
   tween(.12, t => p.quaternion.slerpQuaternions(q0, q1, t));
 }
 function jouer(ac, nom, { une = false, fondu = .18, vitesse = 1 } = {}) {
@@ -5675,7 +5727,7 @@ function construireTerrain() {
 // ---------- les tours d'ascension (10 étages : le défi 1 en bas, le défi 10 au sommet) ----------
 // 0.43.0 : chaque tour a sa propre scène (tour, tuteur, héros à entraîner), avec son paysage peint
 const H_ETAGE = .78, R_TOUR = [1.0, .8];
-const POS_TOUR = new THREE.Vector3(.2, 0, -1.0), POS_TUTEUR_T = new THREE.Vector3(-2.75, 0, -.5), POS_HEROS_T = new THREE.Vector3(-1.6, 0, .25), ECH_SCENE_TOUR = 1.25;
+const POS_TOUR = new THREE.Vector3(.2, 0, -1.0), POS_TUTEUR_T = new THREE.Vector3(-2.75, 0, -.5), POS_HEROS_T = new THREE.Vector3(-1.6, 0, .25), ECH_SCENE_TOUR = 1.25, RECUL_TUTEUR = new THREE.Vector3(-1, 0, -.9);
 const DECOR_TOUR = { Knight: 'volcan', Mage: 'champignons' };
 const rayonEtage = i => R_TOUR[0] + (R_TOUR[1] - R_TOUR[0]) * i / 9; // i : 0 (étage 1) à 9 (étage 10)
 function plaqueEtage(n, etatE, palier) { // texture du numéro de l'étage : réussi (or), ouvert (blanc), fermé (gris, cadenas)
@@ -5839,10 +5891,9 @@ function geste(id, nom) { // le tuteur réagit, puis revient au repos
   const ac = D.st && D.st.g.parent && D.st.id === id ? D.st.tut : terrain && terrain.acteur(id); if (!ac || !ac.actions[nom]) return;
   jouer(ac, nom, { une: true }).then(() => jouer(ac, 'Idle'));
 }
-function joieHeros() { // les bras en l'air : on range les armes (elles passaient dans la tête), puis on les reprend
+function joieHeros() { // les bras ouverts, l'arme en main (brasOuverts)
   const h = D.st && D.st.heros; if (!h) return;
-  const armes = ['droite', 'gauche'].map(k => h.pieces[k]).filter(Boolean); armes.forEach(a => a.visible = false);
-  jouer(h, 'Cheer', { une: true }).then(() => { armes.forEach(a => a.visible = true); if (D.st && D.st.heros === h) jouer(h, h.repos); });
+  jouer(h, 'Cheer', { une: true }).then(() => { if (D.st && D.st.heros === h) jouer(h, h.repos); });
 }
 function parler(id, t) { $('nomPnj').textContent = id ? TUTEURS[id].nom : 'Grognak et Mélusine'; dire(t); }
 function changerEtape(e) {
@@ -5853,6 +5904,8 @@ function changerEtape(e) {
     if (avecTour()) { const st = scenePour(D.tuteur); scene.remove(terrain.g); scene.add(st.g); if (D.decor !== DECOR_TOUR[D.tuteur]) { D.decor = DECOR_TOUR[D.tuteur]; decor(D.decor, true); } }
     else { if (D.st) scene.remove(D.st.g); scene.add(terrain.g); if (D.decor !== 'foret') { D.decor = 'foret'; decor('foret', true); } }
   }
+  // pendant la joie du héros, le tuteur recule d'un pas : l'arme levée sur le côté touchait son chapeau
+  if (D.st) D.st.tut.racine.position.copy(POS_TUTEUR_T).add(e === 'ascension' || e === 'victoire' ? RECUL_TUTEUR : new THREE.Vector3());
   cacherProche = avecTour();
   const defi = ['exemple', 'question', 'correction', 'fin'].includes(e);
   partEncadre = e === 'ascension' ? 0 : defi ? .74 : .43;
@@ -6687,7 +6740,7 @@ const fumeeEn = (...l) => l;
 const imageNiveau = n => n < 2 ? 1 : n < 4 ? 2 : 3;
 const SITES = [ // dans l'ordre du chemin; la statue est au milieu; fumee : [x, y] de la cheminée dans l'image 2 puis 3 (0-1)
   { id: 'taverne', verbe: 'La taverne', fumee: fumeeEn([.75, 1], [.735, .92]) },
-  { id: 'ecole', verbe: 'L’école', fumee: fumeeEn([.745, .85], [.735, .8]) },
+  { id: 'ecole', verbe: 'L’école' }, // nouvelle école en pierre (0.55.2), sans cheminée
   { id: 'marche', verbe: 'Le marché' },
   { id: 'statue', verbe: 'La statue des héros' },
   { id: 'jardin', verbe: 'Le jardin' },
@@ -6786,9 +6839,9 @@ function animerVillage(dt) {
     if (beau && Math.random() < .3) flamme(new THREE.Vector3(x + (Math.random() - .5) * c.userData.l, .4 + Math.random() * c.userData.h * .85, Z_VILLAGE + .3), { v: new THREE.Vector3(0, .15, 0), monte: .2, taille: .1 + Math.random() * .1, vie: 1.1, couleurs: [0xffffff, 0xfff2a0, 0xffc850] });
   });
 }
-function joieV() { // les bras en l'air, sans les armes (elles passaient devant le visage)
-  const h = heros, armes = ['droite', 'gauche'].map(k => h.pieces[k]).filter(Boolean); armes.forEach(a => a.visible = false);
-  jouer(h, 'Cheer', { une: true }).then(() => { armes.forEach(a => a.visible = true); if (heros === h && mode === 'village') jouer(h, poseRepos(h)); });
+function joieV() { // les bras ouverts, l'arme en main (brasOuverts)
+  const h = heros;
+  jouer(h, 'Cheer', { une: true }).then(() => { if (heros === h && mode === 'village') jouer(h, poseRepos(h)); });
 }
 // ---------- la construction : poussière et marteaux, puis la ligne de lumière qui transforme l'ancien en nouveau ----------
 async function construire(i, avant, apres) {

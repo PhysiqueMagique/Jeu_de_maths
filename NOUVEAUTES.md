@@ -3,6 +3,13 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.55.2
+
+Combat de maths :
+
+- **La joie des héros** : ils ouvrent maintenant les bras sur les côtés, à peine plus haut que les épaules. Les mains et les armes ne passent plus à travers leur grosse tête, et ils gardent leur arme en main pour fêter, même au village et à la tour des défis.
+- **Une toute nouvelle école au village** : un grand bâtiment en pierre avec une tour à horloge, des colonnes en crayons et un boulier géant.
+
 ## 0.55.1
 
 Combat de maths : plus besoin de fermer le jeu pour recevoir une mise à jour! Un bouton « Vérifier les mises à jour » est dans le coin en haut à gauche de l'écran d'accueil, avec le numéro de la version. Le jeu vérifie aussi tout seul à chaque retour à l'écran d'accueil ou au choix du joueur.
