@@ -294,6 +294,9 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - Récompenses (`RECOMPENSES`) : titres (`#titreGloireHud`, cartes de profil), auras (`AURAS`, `animerAura` dans la boucle : points additifs autour du héros, formes rond/flocon/étoile),
   cadres (`.cadre-bois/argent/or/cristal .embleme`), sac de 6 ingrédients, potion du donjon (`potionSiBesoin` : sous 30 % de PV, +50 %, une fois par partie).
 
-## 0.54.1
+## 0.55.0
 
 - `.bandeau-gloire` : caché avec `visibility` + `opacity`, et remonté de sa hauteur + 90 px (avec `top: 72px`, l'ancien -140 % le laissait par-dessus les onglets).
+- Changement de tenue (`lancerAscension`) : `cine.tenue` empêche `scenePour` de refaire la scène avec la nouvelle tenue au début (cause du défaut : `changerEtape('ascension')` voyait que le rang avait changé).
+  `ligneDeLumiere` : deux acteurs au même endroit et dans la même pose, coupés par un plan horizontal (`couperTenue` : `clippingPlanes` + bord lumineux ajouté au shader, `uLigne`, `uEclat`), avec un trait, un anneau et des étincelles.
+  À la fin, le plan reste à y = 50 pour ne pas recompiler les matériaux. Attention au flou lumineux (bloom) : des valeurs un peu trop fortes font un personnage tout blanc.

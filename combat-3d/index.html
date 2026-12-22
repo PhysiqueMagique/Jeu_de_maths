@@ -5661,6 +5661,7 @@ function construireSceneTour(id) {
   return { id, g, tour, tut, heros: her, modele: her.nom };
 }
 function scenePour(id) { // la scène de la tour (refaite si la tenue du héros a changé)
+  if (D.st && D.st.id === id && D.cine && D.cine.tenue) return D.st; // pendant le changement de tenue, le héros garde l'ancienne jusqu'au passage de la ligne
   if (D.st && (D.st.id !== id || D.st.modele !== modeleHeros(id))) { scene.remove(D.st.g); D.st = null; }
   if (!D.st) D.st = construireSceneTour(id);
   return D.st;
@@ -5722,7 +5723,8 @@ function vueDefis() {
   if (!avecTour()) return VUES.defis;
   const grand = mqLarge.matches, t = D.st ? D.st.tut.racine.position : POS_TUTEUR_T, h = D.st ? D.st.heros.racine.position : POS_HEROS_T;
   if (D.etape === 'tour') return { pos: new THREE.Vector3(POS_TOUR.x - .1, 4.75, POS_TOUR.z + 17.8), cible: new THREE.Vector3(POS_TOUR.x - .1, 4.55, POS_TOUR.z) };
-  if (D.etape === 'ascension' || D.etape === 'victoire') return { pos: new THREE.Vector3(h.x + .2, 1.45, h.z + 4.9), cible: new THREE.Vector3(h.x, 1.25, h.z) };
+  if (D.etape === 'ascension') return { pos: new THREE.Vector3(h.x + .2, 1.6, h.z + 6.5), cible: new THREE.Vector3(h.x, 1.4, h.z) }; // un peu plus loin : les pieds, et de la place pour le titre
+  if (D.etape === 'victoire') return { pos: new THREE.Vector3(h.x + .2, 1.45, h.z + 4.9), cible: new THREE.Vector3(h.x, 1.25, h.z) };
   // pendant un défi : le tuteur dans le coin en bas à gauche (la tour derrière), l'encadré prend presque toute la place
   return grand ? { pos: new THREE.Vector3(t.x, 1.9, t.z + (D.tuteur === 'Mage' ? 7.6 : 8.4)), cible: new THREE.Vector3(t.x, 1.85, t.z) } : { pos: new THREE.Vector3(t.x + .4, 1.8, t.z + 5.2), cible: new THREE.Vector3(t.x, 1.1, t.z) };
 }
@@ -5741,7 +5743,7 @@ function animerDefis(dt) {
     if (Math.random() < dt * 6) { const a = Math.random() * 6.3, rr = Math.random() * C.r * .7; flamme(new THREE.Vector3(C.x + Math.cos(a) * rr, C.y + .02, C.z + Math.sin(a) * rr), { v: new THREE.Vector3(0, .3 + Math.random() * .3, 0), taille: .05 + Math.random() * .05, vie: .6, couleurs: [0xc0ffc8, 0x6aff7a, 0x2a8a3a] }); }
   }
   if (D.st && D.st.g.parent) {
-    D.st.tut.mixer.update(dt); D.st.heros.mixer.update(dt);
+    D.st.tut.mixer.update(dt); D.st.heros.mixer.update(dt); if (D.st.neuf) D.st.neuf.mixer.update(dt);
     const g = D.st.tour;
     for (const e of g.userData.etages) e.plaque.material.emissiveIntensity = e.prochain ? .35 + .3 * Math.sin(maintenant * 4) : e.etat === 'fait' ? .25 : 0;
     if (g.userData.etoile) g.userData.etoile.rotation.y += dt * 1.5;
@@ -5844,12 +5846,12 @@ function pluieDeLumiere(cine, h, duree, force = 1) { // colonne dorée et lumiè
   const vivant = () => !cine.fini;
   const fin = tween(duree, p => {
     if (!vivant()) return;
-    col.material.opacity = .13 * force * Math.min(1, p * 3); sol.material.opacity = .45 * Math.min(1, p * 3); cine.lum.intensity = 12 * force * Math.min(1, p * 2);
+    col.material.opacity = .13 * force * Math.min(1, p * 3); sol.material.opacity = .45 * Math.min(1, force * 1.7) * Math.min(1, p * 3); cine.lum.intensity = 12 * force * Math.min(1, p * 2);
     for (let k = 0; k < 3; k++) flamme(new THREE.Vector3(h.x + (Math.random() - .5) * 1.9, 3.4 + Math.random() * 1.2, h.z + (Math.random() - .5) * 1.4),
       { v: new THREE.Vector3(0, -1.2, 0), monte: -7, taille: .08 + Math.random() * .1, vie: 1.3, couleurs: [0xffffff, 0xfff2a0, 0xffc040] });
     if (Math.random() < .25) etincelles(new THREE.Vector3(h.x + (Math.random() - .5) * 1.2, .4 + Math.random() * 1.6, h.z + .2), [0xffffff, 0xffe680], 4, 1.5);
   });
-  return { col, sol, fin, eteindre: d => tween(d, p => { if (vivant()) { col.material.opacity = .13 * force * (1 - p); sol.material.opacity = .45 * (1 - p); if (cine.lum) cine.lum.intensity = 12 * force * (1 - p); } }) };
+  return { col, sol, fin, eteindre: d => tween(d, p => { if (vivant()) { col.material.opacity = .13 * force * (1 - p); sol.material.opacity = .45 * Math.min(1, force * 1.7) * (1 - p); if (cine.lum) cine.lum.intensity = 12 * force * (1 - p); } }) };
 }
 function nouvelleCine() {
   if (D.cine) D.cine.arreter();
@@ -5862,6 +5864,69 @@ function nouvelleCine() {
   };
   return cine;
 }
+// La ligne de lumière (0.55.0) : l'ancienne tenue au-dessus, la nouvelle en dessous. Deux acteurs au même endroit, dans la même pose,
+// coupés par un plan horizontal; le bord coupé brille (ajouté dans les shaders de leurs matériaux).
+function couperTenue(ac, ligne, dessus) {
+  const plan = new THREE.Plane(new THREE.Vector3(0, dessus ? 1 : -1, 0), 0);
+  const cle = 'ligne-' + (dessus ? 'haut' : 'bas');
+  ac.racine.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) {
+      m.clippingPlanes = [plan]; m.clipShadows = true;
+      m.onBeforeCompile = sh => {
+        sh.uniforms.uLigne = ligne.y; sh.uniforms.uEclat = ligne.eclat;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vYMonde;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvYMonde = (modelMatrix * vec4(transformed, 1.)).y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYMonde; uniform float uLigne; uniform float uEclat;')
+          .replace('#include <opaque_fragment>', 'float dL = abs(vYMonde - uLigne);\noutgoingLight += uEclat * (vec3(.95, .8, .45) * exp(-dL * 55.) + vec3(1., .66, .2) * ' + (dessus ? '.1 * exp(-dL * 14.)' : '.3 * exp(-dL * 7.)') + ');\n#include <opaque_fragment>');
+      };
+      m.customProgramCacheKey = () => cle; m.needsUpdate = true;
+    }
+  });
+  return y => { plan.constant = dessus ? -y : y; };
+}
+function textureTrait() { // un trait de lumière horizontal, fin et brillant, qui s'efface vers les bouts
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'), im = g.createImageData(256, 64);
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 256; x++) {
+    const u = Math.abs(x - 127.5) / 127.5, v = Math.abs(y - 31.5) / 31.5, bout = Math.pow(Math.max(0, 1 - u * u), 1.6);
+    const a = Math.min(1, Math.exp(-v * v * 260 / (.25 + bout)) + .33 * Math.exp(-v * v * 14)) * bout * Math.min(1, (1 - v) * 4), i = (y * 256 + x) * 4;
+    im.data[i] = im.data[i + 1] = im.data[i + 2] = 255; im.data[i + 3] = a * 255;
+  }
+  g.putImageData(im, 0, 0); return new THREE.CanvasTexture(c);
+}
+async function ligneDeLumiere(cine, st, neuf, h, vivant) {
+  const ligne = { y: { value: -1 }, eclat: { value: 0 } }, vieux = st.heros;
+  rendu.localClippingEnabled = true;
+  const couperV = couperTenue(vieux, ligne, true), couperN = couperTenue(neuf, ligne, false);
+  const placer = y => { ligne.y.value = y; couperV(y); couperN(y); };
+  const b = new THREE.Box3().setFromObject(vieux.racine, true).union(new THREE.Box3().setFromObject(neuf.racine, true)), haut = b.max.y + .06;
+  placer(-.05); st.g.add(neuf.racine); st.neuf = neuf;
+  const lum = (geo, couleur, tex) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: couleur, map: tex || null, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); st.g.add(m); cine.morceaux.push(m); return m; };
+  const trait = lum(new THREE.PlaneGeometry(3.4, .55), 0xfff0c0, textureTrait()), anneau = lum(new THREE.TorusGeometry(.78, .012, 6, 64), 0xffe9a8), anneau2 = lum(new THREE.RingGeometry(.3, .8, 48), 0xffc850);
+  anneau.rotation.x = anneau2.rotation.x = -Math.PI / 2;
+  const poser = (y, f) => {
+    trait.position.set(h.x, y, h.z + .55); anneau.position.set(h.x, y, h.z); anneau2.position.set(h.x, y, h.z);
+    trait.material.opacity = f; anneau.material.opacity = .9 * f; anneau2.material.opacity = .07 * f;
+    if (cine.lum) { cine.lum.position.set(h.x, y, h.z + 2.2); cine.lum.intensity = 2.5 + 1.5 * f; }
+  };
+  son('colonne');
+  await tween(.45, p => { if (!vivant()) return; const k = lisse(p); trait.scale.x = anneau.scale.x = anneau.scale.y = .15 + .85 * k; ligne.eclat.value = k; poser(.03, k); });
+  if (!vivant()) return;
+  let prec = 0;
+  await tween(2.6, p => {
+    if (!vivant()) return;
+    const y = -.05 + (haut + .05) * (.65 * lisse(p) + .35 * p); placer(y); poser(Math.max(.03, y), 1 + .12 * Math.sin(p * 60));
+    trait.scale.y = 1 + .25 * Math.sin(p * 47);
+    if (p - prec > .02) { // des étincelles qui jaillissent de la ligne et retombent devant la nouvelle tenue
+      prec = p; const a = Math.random() * 6.283;
+      etincelles(new THREE.Vector3(h.x + Math.cos(a) * .7, y, h.z + Math.sin(a) * .5), [0xffffff, 0xffe680, 0xffc040], 3, 1.3);
+    }
+  });
+  if (!vivant()) return;
+  placer(50); // la nouvelle tenue est complète : le plan reste, bien au-dessus (rien à recompiler)
+  ligne.eclat.value = 0; st.g.remove(vieux.racine); st.heros = neuf; st.neuf = null; st.modele = neuf.nom;
+  tween(.35, p => { if (vivant()) { trait.scale.set(1 + p * 1.5, 1 + p * 2, 1); trait.material.opacity = 1 - p; anneau.scale.setScalar(1 + p); anneau.material.opacity = .9 * (1 - p); anneau2.material.opacity = 0; } });
+}
 async function lancerAscension(id, palier) {
   const T = TUTEURS[id], [art, titre] = T.titres[palier];
   const avant = modeleRang(id, palier), apres = modeleRang(id, palier + 1);
@@ -5870,6 +5935,7 @@ async function lancerAscension(id, palier) {
     const v = st.heros, ac = acteurHerosDefi(id, nom); ac.racine.position.copy(v.racine.position); ac.racine.rotation.y = .05; ac.racine.scale.copy(v.racine.scale);
     st.g.remove(v.racine); st.g.add(ac.racine); st.heros = ac; st.modele = nom; return ac;
   };
+  cine.tenue = true; // sans ça, changerEtape refaisait la scène avec la nouvelle tenue avant l'éclair (corrigé en 0.55.0)
   placer(avant);
   changerEtape('ascension');
   musique(null, .6);
@@ -5878,12 +5944,18 @@ async function lancerAscension(id, palier) {
   titreEl.querySelector('span').textContent = '♛ ' + titre + ' ♛';
   await pause(1.2); if (!vivant()) return;
   son('lumiere');
-  const h = st.heros.racine.position.clone(), pl = pluieDeLumiere(cine, h, 2.8);
+  const h = st.heros.racine.position.clone(), pl = pluieDeLumiere(cine, h, 1.6, .22);
   await pl.fin; if (!vivant()) return;
-  // éclair blanc : le nouveau costume
-  son('colonne'); flash.style.transition = 'none'; flash.style.opacity = '1';
-  await pause(.12); if (!vivant()) return;
-  const ac = placer(apres);
+  // l'ancienne tenue et la nouvelle, au même endroit et dans la même pose
+  const neuf = acteurHerosDefi(id, apres), v = st.heros;
+  neuf.racine.position.copy(v.racine.position); neuf.racine.rotation.copy(v.racine.rotation); neuf.racine.scale.copy(v.racine.scale);
+  if (neuf.courante && v.courante) neuf.courante.time = v.courante.time;
+  neuf.mixer.update(0); neuf.racine.updateMatrixWorld(true);
+  await ligneDeLumiere(cine, st, neuf, h, vivant); if (!vivant()) return;
+  cine.tenue = false;
+  // l'éclair final
+  son('lumiere'); flash.style.transition = 'none'; flash.style.opacity = '.85';
+  await pause(.1); if (!vivant()) return;
   etincelles(h.clone().add(new THREE.Vector3(0, 1.1, .2)), [0xffffff, 0xffd84a, 0xfff2a0, new THREE.Color(T.couleur).getHex()], 70, 5);
   etoile(h.clone().add(new THREE.Vector3(0, 1.2, .3)), 3.5, 0xfff2c0);
   flash.style.transition = 'opacity .9s'; flash.style.opacity = '0';
