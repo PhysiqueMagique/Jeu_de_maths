@@ -485,7 +485,11 @@
   .coin-app { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
   .coin-app button { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.2rem; background: #141623b3; border: 1px solid #ffffff44; backdrop-filter: blur(4px); }
   .coin-app button[hidden] { display: none; }
-  .bandeau-maj { position: absolute; top: 12px; left: 12px; width: min(380px, calc(100% - 130px)); display: flex; flex-direction: column; gap: 8px; text-align: left;
+  .verif-maj { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; } .verif-maj[hidden] { display: none; }
+  .verif-maj button { min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: .95rem; font-weight: 700; background: #141623b3; border: 1px solid #ffffff44; backdrop-filter: blur(4px); } .verif-maj button:disabled { opacity: 1; }
+  .verif-maj button.ok { border-color: #7ef08a; color: #b9ffc2; } .verif-maj button.rate { border-color: #ffb27a; color: #ffd9bd; }
+  .verif-maj small { padding-left: 16px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  .bandeau-maj { position: absolute; z-index: 2; top: 12px; left: 12px; width: min(clamp(270px, 24vw, 380px), calc(100% - 130px)); display: flex; flex-direction: column; gap: 8px; text-align: left;
     background: #141623e6; border: 2px solid var(--vert); border-radius: 12px; padding: 10px 12px; font-size: .9rem; box-shadow: 0 8px 24px #0009; }
   .bandeau-maj[hidden] { display: none; }
   .bandeau-maj .notes { color: var(--doux); font-size: .82rem; margin-top: 3px; max-height: 7.5em; overflow: auto; white-space: pre-line; }
@@ -789,6 +793,7 @@
     <div class="voile"></div>
     <div class="ecran-titre" id="ecranTitre">
       <div class="coin-app"><button id="btnMusiqueT" class="icone-son" title="Musique" aria-label="Musique">🎵</button><button id="btnSonsT" class="icone-son" title="Effets sonores" aria-label="Effets sonores">🔊</button><button id="pleinEcran" title="Plein écran (F11)" aria-label="Plein écran">⛶</button><button id="quitter" title="Quitter le jeu" aria-label="Quitter le jeu" hidden>✕</button></div>
+      <div class="verif-maj" id="verifMaj" hidden><button id="btnVerifMaj">🔄 Vérifier les mises à jour</button><small id="versionJeu"></small></div>
       <div class="bandeau-maj" id="bandeauMaj" hidden>
         <div><b>🎁 Nouvelle version disponible!</b> <span id="majVersion"></span><div class="notes" id="majNotes"></div></div>
         <button class="principal" id="btnMaj">Mettre à jour</button>
@@ -4413,18 +4418,42 @@ async function basculerPleinEcran() {
 $('pleinEcran').onclick = basculerPleinEcran;
 addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); basculerPleinEcran(); } });
 if (APP && TAURI.window) { $('quitter').hidden = false; $('quitter').onclick = async () => { await fileEcriture; TAURI.window.getCurrentWindow().close(); }; }
-let miseAJour = null;
-async function chercherMiseAJour() {
-  if (!APP || !TAURI.updater) return;
-  try { miseAJour = await TAURI.updater.check(); } catch (e) { console.warn('Vérification des mises à jour impossible', e); return; }
-  if (!miseAJour) return;
-  $('majVersion').textContent = '(version ' + miseAJour.version + ')';
-  $('majNotes').textContent = miseAJour.body || '';
-  $('bandeauMaj').hidden = false;
+let miseAJour = null, majEnCours = false, verifLe = 0, verifPromesse = null;
+// Vérifiée au démarrage, à chaque retour à l'écran d'accueil ou de profils (au plus une fois par 30 s), et avec le bouton (0.55.1).
+// Répond 'nouvelle', 'ajour' ou 'erreur' (rien si le jeu n'est pas dans l'application).
+function chercherMiseAJour(forcer = false) {
+  if (!APP || !TAURI.updater || majEnCours) return Promise.resolve(null);
+  if (verifPromesse) return verifPromesse;
+  if (!forcer && performance.now() - verifLe < 30000 && verifLe) return Promise.resolve(null);
+  return verifPromesse = (async () => {
+    let m;
+    try { m = await TAURI.updater.check(); } catch (e) { console.warn('Vérification des mises à jour impossible', e); return 'erreur'; }
+    finally { verifLe = performance.now(); verifPromesse = null; }
+    if (majEnCours) return null;
+    if (!m) return miseAJour ? 'nouvelle' : 'ajour';
+    miseAJour = m;
+    $('majVersion').textContent = '(version ' + m.version + ')';
+    $('majNotes').textContent = m.body || '';
+    $('bandeauMaj').hidden = false; $('verifMaj').hidden = true;
+    return 'nouvelle';
+  })();
+}
+if (APP && TAURI.updater) {
+  $('verifMaj').hidden = false;
+  if (TAURI.app) TAURI.app.getVersion().then(v => { $('versionJeu').textContent = 'version ' + v; }).catch(() => {});
+  const b = $('btnVerifMaj'), repos = b.textContent;
+  b.onclick = async () => {
+    b.disabled = true; b.className = ''; b.textContent = '⏳ Vérification…';
+    const r = await chercherMiseAJour(true); b.disabled = false;
+    if (r === 'ajour') { b.textContent = '✅ Le jeu est à jour!'; b.className = 'ok'; }
+    else if (r === 'erreur') { b.textContent = '⚠️ Vérification impossible. Internet est-il branché?'; b.className = 'rate'; }
+    else { b.textContent = repos; return; }
+    clearTimeout(b.t); b.t = setTimeout(() => { if (!b.disabled) { b.textContent = repos; b.className = ''; } }, 4000);
+  };
 }
 $('btnMaj').onclick = async () => {
   if (!miseAJour) return;
-  const b = $('btnMaj'); b.disabled = true; b.textContent = 'Téléchargement…';
+  const b = $('btnMaj'); b.disabled = true; majEnCours = true; b.textContent = 'Téléchargement…';
   try {
     await fileEcriture; // la sauvegarde d'abord
     let total = 0, recu = 0;
@@ -4434,7 +4463,7 @@ $('btnMaj').onclick = async () => {
     });
     await TAURI.process.relaunch();
   } catch (e) {
-    b.disabled = false; b.textContent = 'Réessayer';
+    b.disabled = false; majEnCours = false; b.textContent = 'Réessayer';
     $('majNotes').textContent = 'La mise à jour n’a pas fonctionné. Vérifie la connexion Internet et réessaie.';
   }
 };
@@ -6236,6 +6265,7 @@ function afficherVue(v) {
     return;
   }
   mode = v; pageCourante = v; cacherMessage();
+  if (v === 'accueil' || v === 'profils') chercherMiseAJour(); // une mise à jour sortie pendant qu'on jouait
   { const etaitForge = rangForge; rangForge = v === 'forge'; if (etaitForge && !rangForge && heros && !enCours) habiller(); } // en sortant de la forge, l'arme reprend le niveau choisi
   if (heros && !enCours && heros.nom !== modeleHeros(choix.heros)) installerHeros(); // nouvelle tenue après un changement de classe
   if (heros && heros.armesTombees) habiller(); // l'arme tombée pendant la défaite revient dans la main

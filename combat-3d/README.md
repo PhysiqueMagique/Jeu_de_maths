@@ -308,3 +308,8 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - `donner` → `finirChantier` → `construire` : poussière, ligne de lumière (`couperTenue`, comme les tenues), éclair, titre. L'état est sauvegardé avant l'animation : on peut quitter la page n'importe quand.
 - `questionMacon(niv)` : manque et somme (1), multiplication et monnaie sur 1 or (2), or + argent et partage (3), 10 % et 50 % (4), prix après rabais (5).
 - Images : `scripts/decouper-village.py` (retire le magenta, sépare les pièces, corrige les halos des lanternes). Trophées de la famille « Village » : `stats.dons`, `stats.chantiers`, `stats.macon`.
+
+## 0.55.1
+
+- `chercherMiseAJour(forcer)` : au démarrage, dans `afficherVue('accueil' | 'profils')` (au plus une fois par 30 s) et avec le bouton `#btnVerifMaj` (`#verifMaj`, seulement dans l'application). Répond `nouvelle`, `ajour` ou `erreur`.
+  Rien n'est vérifié pendant un téléchargement (`majEnCours`). Le bouton laisse sa place au bandeau quand une version est disponible.
