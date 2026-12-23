@@ -32,3 +32,4 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 
 - **Cinzel Decorative**, par Natanael Gama (titres), licence SIL Open Font License 1.1 : voir [polices/OFL-Cinzel-Decorative.txt](polices/OFL-Cinzel-Decorative.txt).
 - **Village** (0.55.0) : images des bâtiments, de la statue, des objets et du fond générées par JF avec une IA d'images, découpées pour le jeu.
+- **Intérieurs du village** (0.56.0) et nouvelle école (0.55.2) : images générées avec Gemini (compte de JF).

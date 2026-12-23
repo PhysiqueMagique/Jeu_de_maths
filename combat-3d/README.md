@@ -320,3 +320,11 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - `ROT_ARME_HEROINE[…].joie` : angle de l'arme dans la main pendant `Cheer`/`Jump` (bâton).
 - `joieHeros` et `joieV` ne cachent plus les armes. `RECUL_TUTEUR` : à la tour, le tuteur recule pendant la joie (l'arme levée touchait le chapeau de Mélusine).
 - **École** : nouvelle image (`village/ecole-1..3.webp`), sans cheminée, donc sans fumée.
+
+## 0.56.0 — entrer dans les bâtiments du village
+
+- **Images** : `village/interieurs/<id>-1..3.webp` (1920 × 1080, ruine, réparé, magnifique), chargées à l'entrée et libérées à la sortie. Même pièce et même caméra dans les 3 états.
+- **`PIECES`** : pour chaque bâtiment, `sol` (polygone où l'on peut marcher, en fractions de l'image), `depart` et `arrivee` du héros, `porte` (décalage sur la façade), `feux`, `lueurs`, `musique` et `mots` (une phrase par état). La statue n'a pas d'intérieur.
+- **Perspective** : caméra droite à hauteur d'yeux (`YEUX_PIECE`), horizon au milieu de l'image. `solPiece(u, v)` donne la position dans le monde d'un point du plancher, `uvPiece` fait l'inverse; le héros rapetisse donc en s'éloignant. `borneSol` le garde devant les meubles et dans le cadre.
+- **Déroulement** : `entrerBatiment()` (iris sur la porte, `monterPiece`, le héros entre), `transformerPiece()` si `etat.visites[id]` est plus petit que l'état actuel (ligne de lumière), `animerVisite(dt)` (marche, feu, poussière, étincelles), `sortirBatiment()`; `demonterPiece()` remet le village en place, aussi quand on change d'onglet. `etat.visites` est propre à chaque joueur.
+- **Commandes** : bouton « Entrer », clic sur le bâtiment, ↑ ou Entrée; dans la pièce, flèches ou clic sur le plancher, « Sortir » ou Échap.

@@ -3,6 +3,13 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.56.0
+
+Combat de maths :
+
+- **On peut entrer dans les bâtiments du village!** Clique sur « 🚪 Entrer » (ou directement sur le bâtiment) pour visiter la taverne, l'école, le marché, le jardin, la forge et la tour de guet. Ton héros se promène dans la pièce avec les flèches ou d'un clic sur le plancher.
+- **Chaque pièce change avec le village** : en ruine, réparée, puis magnifique. Quand un bâtiment a été amélioré depuis ta dernière visite, une ligne de lumière transforme la pièce sous tes yeux.
+
 ## 0.55.2
 
 Combat de maths :

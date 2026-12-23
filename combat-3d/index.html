@@ -312,6 +312,19 @@
   .ui-village b { min-width: 11em; text-align: center; padding: .4em 1em; border-radius: 999px; background: #141623d9; border: 2px solid #ffd84a88; color: #fff; font-size: 1.1rem; }
   .ui-village button { font-size: 1.2rem; padding: .3em .8em; background: #141623d9; border: 2px solid #ffffff44; } .ui-village button:disabled { opacity: .3; }
   @media (max-width: 899px) { .scene.au-village .ui-village { width: 97%; bottom: 2%; gap: 6px; } .ui-village b { min-width: 8em; font-size: .9rem; } .ui-village button { font-size: .95rem; } }
+  .ui-village button#btnEntrer { font-size: 1.05rem; background: #ffd84a; color: #2a1c00; border-color: #fff2b0; } #btnEntrer[hidden] { display: none; }
+  /* la visite d'un bâtiment (0.56.0) */
+  .ui-visite { display: none; }
+  .scene.en-visite .ui-village { display: none; }
+  .scene.en-visite .ui-visite { position: absolute; inset: 0; z-index: 7; display: block; pointer-events: none; }
+  .scene.en-visite, .scene.batiment-dessous { cursor: pointer; }
+  .ui-visite #btnSortir { position: absolute; left: 1.6%; top: 2.8%; pointer-events: auto; font-size: 1.1rem; padding: .45em 1em; background: #141623e6; border: 2px solid #ffffff55; }
+  .v-lieu { position: absolute; left: 50%; top: 2.8%; transform: translateX(-50%); width: max-content; max-width: 62%; text-align: center; }
+  .v-lieu b { display: inline-block; padding: .4em 1.2em; border-radius: 999px; background: #141623e6; border: 2px solid #ffd84a88; color: #fff; font-size: 1.1rem; }
+  .v-lieu p { margin: .5em auto 0; padding: .6em 1.1em; border-radius: 14px; background: #141623e6; color: #fff; font-size: 1.1rem; line-height: 1.35; text-wrap: balance; transition: opacity .6s; } .v-lieu p.efface { opacity: 0; }
+  #aidePiece { position: absolute; left: 50%; bottom: 2.5%; transform: translateX(-50%); padding: .35em 1em; border-radius: 999px; background: #141623c0; color: #fff; font-size: .95rem; white-space: nowrap; transition: opacity .5s; } #aidePiece.efface { opacity: 0; }
+  .iris { position: absolute; z-index: 9; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 4000px #0b0c16; pointer-events: none; } .iris[hidden] { display: none; }
+  @media (max-width: 899px) { .ui-visite #btnSortir, .v-lieu b { font-size: .85rem; } .v-lieu p { font-size: .85rem; } .v-lieu { max-width: 58%; } #aidePiece { font-size: .75rem; } }
   #encVillage.cache { display: none; }
   .titre-classe.titre-village { top: 3.5%; font-size: clamp(30px, 5vw, 64px); }
   .titre-village em { display: block; font: 800 .36em system-ui, sans-serif; font-style: normal; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px #000; margin-top: .3em; }
@@ -758,7 +771,9 @@
       <div class="titre-victoire region" id="titreRegion"></div>
       <div class="fondu" id="fondu"></div>
       <div class="etage-donjon" id="etageDonjon" hidden></div>
-      <div class="ui-village" id="uiVillage"><button id="siteAvant" aria-label="Bâtiment précédent">◀</button><b id="nomSite"></b><button id="siteApres" aria-label="Bâtiment suivant">▶</button></div>
+      <div class="ui-village" id="uiVillage"><button id="siteAvant" aria-label="Bâtiment précédent">◀</button><b id="nomSite"></b><button id="siteApres" aria-label="Bâtiment suivant">▶</button><button id="btnEntrer" class="principal">🚪 Entrer</button></div>
+      <div class="ui-visite" id="uiVisite"><button id="btnSortir">⬅ Sortir</button><div class="v-lieu"><b id="nomPiece"></b><p id="motPiece" aria-live="polite"></p></div><small id="aidePiece">Clique sur le plancher ou utilise les flèches pour te promener</small></div>
+      <div class="iris" id="iris" hidden></div>
       <div class="bourse" id="bourse" aria-label="Pièces d’or">
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 9c2-3 10-3 12 0l-3 3h-6z" fill="#8a5a2b"/><path d="M15 12h10c8 6 11 13 9 19-2 5-7 6-14 6s-12-1-14-6c-2-6 1-13 9-19z" fill="#b57a3c" stroke="#5e3a17" stroke-width="2"/><path d="M14 12h12" stroke="#5e3a17" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="5" fill="#ffd34a" stroke="#a86d08" stroke-width="1.5"/></svg>
         <span class="monnaie" id="monnaie"></span>
@@ -1203,7 +1218,7 @@ if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les 
 const STATS_NEUVES = () => ({ vaincus: {}, bonnes: 0, extremes: 0, serieMax: 0, sansFaute: 0, boss: {}, regions: {}, ingredients: {}, echosMax: 0, sansDegats: 0, bossIntact: 0, bossPeuPv: 0, chouette3: 0, angeBoss: 0, etoilesAchevent: 0, records: 0, dons: 0, chantiers: 0, macon: 0 });
 const GRIMOIRE_NEUF = () => ({ trophees: {}, achats: {}, depense: 0, potions: 0, titre: '', aura: '', cadre: '' });
 var grimoirePret = false; // devient vrai à la fin du chargement : avant, sauver() ne vérifie pas les trophées
-const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {} });
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, visites: {} });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
   for (const k of Object.keys(etat)) delete etat[k];
@@ -1218,7 +1233,7 @@ function chargerEtat(d) {
   if (!etat.talents || typeof etat.talents !== 'object') etat.talents = {};
   if (!etat.materiaux || typeof etat.materiaux !== 'object') etat.materiaux = {};
   if (!etat.amelio || typeof etat.amelio !== 'object') etat.amelio = {};
-  for (const k of ['defis', 'ressources']) if (!etat[k] || typeof etat[k] !== 'object') etat[k] = {};
+  for (const k of ['defis', 'ressources', 'visites']) if (!etat[k] || typeof etat[k] !== 'object') etat[k] = {};
   for (const id of ['Knight', 'Mage']) if (!etat.defis[id] || typeof etat.defis[id] !== 'object') etat.defis[id] = {};
   for (const [id, c] of Object.entries(CLASSES)) if (!c.verrou) {
     etat.equip[id] = Object.assign({}, c.base, etat.equip[id] || {});
@@ -3593,6 +3608,7 @@ const SONS = {
   bloque: t => { metal(t, 690, .15, .45, .3); bruit(t, .06, { f: 3000, gain: .5 }); },
   esquive: t => souffle(t, .22, 700, 2200, .6),
   chute: t => { boum(t, 1, .7, 70); bruit(t, .9, { type: 'lowpass', f: 500, f2: 80, gain: .5, rev: .4 }); },
+  porte: t => { ton(t, .42, { type: 'sawtooth', f: 95, f2: 165, gain: .07, filtre: 900 }); bruit(t, .35, { f: 420, f2: 900, q: 6, gain: .16, attaque: .12 }); ton(t + .4, .16, { f: 120, f2: 55, gain: .4 }); bruit(t + .4, .09, { type: 'lowpass', f: 900, gain: .3, rev: .3 }); },
   ange: t => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => ton(t + i * .08, 1.2, { f, gain: .06, rev: .9 })); },
   enchante: t => { for (let i = 0; i < 7; i++) ton(t + i * .06, .6, { f: [523.3, 659.3, 784, 1046.5, 1318.5, 1568, 2093][i], gain: .05, rev: .8 }); bruit(t, .8, { type: 'highpass', f: 5000, gain: .08, attaque: .3, rev: .6 }); },
 };
@@ -6797,7 +6813,7 @@ function poserSite(i, n) { // (re)construit un site à sa place sur le chemin
 }
 const placerVillage = () => { if (village) village.g.position.x = -(defil - village.d0); majDefilPeint(); };
 async function entrerVillage() {
-  const jeton = ++jetonV; travauxV = null; questionV = null;
+  demonterPiece(); fermerIris(); const jeton = ++jetonV; travauxV = null; questionV = null;
   $('encVillage').innerHTML = '<div class="tete-panneau"><h2>🏘️ Le village</h2></div><p class="expl">On prépare le chemin…</p>'; $('uiVillage').classList.add('attend');
   try { await Promise.all([chargerImagesVillage(), chargerPeint('village')]); } catch (e) { console.warn(e); }
   if (jeton !== jetonV || mode !== 'village') return;
@@ -6807,14 +6823,14 @@ async function entrerVillage() {
   defil = siteV * PAS_VILLAGE; placerVillage(); $('uiVillage').classList.remove('attend'); afficherVillage();
 }
 function quitterVillage() {
-  jetonV++; if (travauxV) travauxV.arreter(); travauxV = null; questionV = null;
+  jetonV++; if (travauxV) travauxV.arreter(); travauxV = null; questionV = null; demonterPiece(); fermerIris();
   if (village) { for (const s of village.sites) jeterGroupe(s); scene.remove(village.g); village = null; defil = 0; majDefilPeint(); }
   if (heros) for (const k of ['droite', 'gauche']) if (heros.pieces[k]) heros.pieces[k].visible = true;
   $('encVillage').classList.remove('cache'); zone.classList.remove('travaux');
 }
 async function allerSite(i) { // le héros court jusqu'au bâtiment
   i = Math.max(0, Math.min(SITES.length - 1, i));
-  if (!village || travauxV || i === siteV) return;
+  if (!village || travauxV || visiteV || i === siteV) return;
   const jeton = ++jetonV, d0 = defil, d1 = i * PAS_VILLAGE, dist = Math.abs(d1 - d0), sens = d1 > d0 ? 1 : -1, r0 = heros.racine.rotation.y;
   siteV = i; questionV = null; afficherVillage();
   jouer(heros, P_HEROS.course, { fondu: .2 });
@@ -6829,7 +6845,7 @@ function volute(p) { // petite fumée claire de cheminée
   const f = flammes[flammes.length - 1]; if (f) f.s.material.color.set(0xe6e0d8);
 }
 function animerVillage(dt) {
-  if (!village) return; village.t += dt;
+  if (!village || (visiteV && visiteV.g)) return; village.t += dt;
   if (village.t < .16) return; village.t = 0;
   village.sites.forEach((g, i) => {
     const x = g.position.x + village.g.position.x, c = g.userData.corps; if (Math.abs(x) > 9 || !c) return;
@@ -6903,7 +6919,7 @@ async function construire(i, avant, apres) {
 // ---------- les dons ----------
 const texteOr = c => c % 10000 === 0 ? milliers(c / 10000) + ' or' : texteArgent(c);
 function donner(id, montant) {
-  if (travauxV || !joueur()) return;
+  if (travauxV || visiteV || !joueur()) return;
   const i = SITES.findIndex(s => s.id === id), c = chantierDe(id), V = banque.village, cout = coutChantier(id);
   montant = Math.min(montant, cout - c.pot, etat.cuivre); if (montant <= 0 || i !== siteV) return;
   etat.cuivre -= montant; c.pot += montant; etat.stats.dons += montant;
@@ -6980,7 +6996,7 @@ function afficherVillage() {
   const dons = Object.entries(V.donateurs).map(([k, d]) => ({ nom: (banque.joueurs[k] || d).nom || 'Héros', couleur: (banque.joueurs[k] || {}).couleur || '#fff', total: d.total })).filter(d => d.total > 0).sort((a, b) => b.total - a.total);
   if (dons.length) { const L = elt('div', 'v-donateurs', '<small>💛 Merci aux bâtisseurs</small>'); for (const d of dons) { const s = elt('span', '', '<b></b> '); s.querySelector('b').textContent = d.nom; s.querySelector('b').style.color = d.couleur; s.append(texteOr(d.total)); L.appendChild(s); } E.appendChild(L); }
   E.scrollTop = haut;
-  $('nomSite').textContent = S.verbe; $('siteAvant').disabled = siteV === 0; $('siteApres').disabled = siteV === SITES.length - 1;
+  $('nomSite').textContent = S.verbe; $('siteAvant').disabled = siteV === 0; $('siteApres').disabled = siteV === SITES.length - 1; $('btnEntrer').hidden = !PIECES[id];
 }
 function panneauMacon(id, c) {
   const M = elt('div', 'v-macon'), Q = questionV, essais = c.essais || 0;
@@ -6998,13 +7014,210 @@ function panneauMacon(id, c) {
 }
 $('ongletVillage').onclick = () => afficherVue('village');
 $('siteAvant').onclick = () => allerSite(siteV - 1); $('siteApres').onclick = () => allerSite(siteV + 1);
-addEventListener('keydown', e => { if (mode !== 'village' || (e.target && e.target.tagName === 'INPUT')) return; if (e.key === 'ArrowRight') { e.preventDefault(); allerSite(siteV + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); allerSite(siteV - 1); } });
+addEventListener('keydown', e => { if (mode !== 'village' || visiteV || (e.target && e.target.tagName === 'INPUT')) return; if (e.key === 'ArrowUp' || (e.key === 'Enter' && document.activeElement === document.body)) { e.preventDefault(); entrerBatiment(); } if (e.key === 'ArrowRight') { e.preventDefault(); allerSite(siteV + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); allerSite(siteV - 1); } });
+
+// ================= Entrer dans les bâtiments du village (0.56.0) =================
+// Une image peinte par état (village/interieurs/<id>-1..3.webp, 16:9), derrière le héros en 3D. La caméra est droite, à hauteur d'yeux :
+// le milieu de l'image est l'horizon, donc un point du plancher (u, v en fractions de l'image) donne une position dans le monde (solPiece).
+// sol : la zone libre où marcher (devant les meubles); depart : par où le héros entre et sort; feux : flammes à animer [u, v, taille];
+// porte : décalage de la porte sur la façade; lueurs : objets magiques de l'image 3; mots : ce qu'on voit dans chaque état.
+const PIECES = {
+  taverne: { musique: 'accueil', porte: .4, sol: [[.04, .93], [.05, .92], [.27, .885], [.37, .775], [.42, .755], [.8, .755], [.86, .85], [.95, .9], [.95, .93]], depart: [.845, .725], arrivee: [.66, .85], feux: [[.5, .625, .5]],
+    mots: ['Le toit est percé et le feu est éteint. Avec quelques dons, on pourra rallumer la cheminée!', 'Le feu crépite et la soupe mijote. Ça sent déjà bon!', 'Un lustre, des guirlandes et un grand festin : tout le village vient manger ici!'] },
+  ecole: { sol: [[.05, .93], [.09, .91], [.2, .86], [.46, .855], [.5, .785], [.8, .785], [.85, .85], [.95, .89], [.95, .93]],
+    mots: ['Le tableau est tombé et la pluie entre par le toit. Pas facile d’étudier ici!', 'Le tableau est bien droit et les livres sont rangés. Les élèves peuvent revenir!', 'Des vitraux, des planètes et un boulier en or : la plus belle classe du royaume!'] },
+  marche: { musique: 'magasin', sol: [[.04, .93], [.04, .82], [.73, .815], [.77, .77], [.9, .77], [.96, .84], [.96, .93]],
+    mots: ['Les étals sont brisés et les toiles sont déchirées. Presque tous les marchands sont partis.', 'Des pommes, du pain et du fromage : les marchands sont de retour!', 'Des fruits, des tissus et des potions : on trouve de tout au grand marché!'] },
+  jardin: { sol: [[.05, .93], [.13, .92], [.23, .87], [.26, .8], [.78, .8], [.82, .845], [.9, .9], [.95, .93]],
+    mots: ['Les vitres sont cassées et les ronces ont tout envahi. Quel fouillis!', 'Les premières pousses sortent de terre. Un peu d’eau, un peu de soleil…', 'Une fontaine, des fleurs et des citrouilles géantes : quelle récolte!'] },
+  forge: { musique: 'forge', sol: [[.04, .93], [.06, .87], [.16, .89], [.31, .89], [.34, .8], [.85, .795], [.9, .83], [.96, .87], [.96, .93]], feux: [[.497, .555, .75]],
+    mots: ['Le four est froid et l’enclume est renversée. Le forgeron a besoin d’aide!', 'Le feu est rallumé! On entend de nouveau le marteau sur l’enclume.', 'Une enclume en or et des armures qui brillent : c’est la forge des légendes!'] },
+  tour: { sol: [[.05, .93], [.08, .92], [.18, .88], [.42, .865], [.56, .83], [.6, .79], [.74, .79], [.78, .85], [.86, .9], [.95, .93]], lueurs: [[.25, .6], [.63, .55]],
+    mots: ['Le télescope est par terre et le toit est percé. On ne voit plus venir les gelées!', 'Le télescope est réparé. Par beau temps, on voit toute la vallée!', 'Une carte magique montre des îles volantes… Qui sait ce qu’on y trouvera?'] },
+};
+const LUM_PIECE = [null, { ciel: [0xc8d4e0, 0x5a5650, 1.35], soleil: [0xdfe8ee, 1.3] }, { ciel: [0xfff0da, 0x8a6a48, 1.6], soleil: [0xffe8c4, 1.9] }, { ciel: [0xffecc8, 0x9a6c3c, 1.75], soleil: [0xffe0a8, 2.2] }];
+const YEUX_PIECE = .8, VIT_PIECE = 2.3; // hauteur de la caméra (en hauteurs de héros) : plus petit = héros plus grand; vitesse de marche
+let visiteV = null;
+const touchesV = new Set();
+// ---------- le plancher ----------
+const tanFov = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+const echPiece = () => Math.max(1, camera.aspect / (16 / 9)); // l'image couvre toujours toute la scène (coupée en haut et en bas, ou sur les côtés)
+function solPiece(u, v) { const V = visiteV, s = 2 * tanFov() * echPiece(), D = V.h / (s * (v - .5)); return new THREE.Vector3((u - .5) * s * 16 / 9 * D, 0, V.zCam - D); }
+function uvPiece(x, z) { const V = visiteV, s = 2 * tanFov() * echPiece(), D = V.zCam - z; return [.5 + x / (s * 16 / 9 * D), .5 + V.h / (s * D)]; }
+function dansSol(P, u, v) { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > v) !== (P[j][1] > v) && u < (P[j][0] - P[i][0]) * (v - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) d = !d; return d; }
+function borneSol(P, u, v) { // le point permis le plus proche (glisse le long des meubles)
+  const m = .5 - Math.min(.5, camera.aspect / (16 / 9) / echPiece() / 2) + .025 + .1 * Math.max(0, v - .5) / .43 * .75; u = Math.max(m, Math.min(1 - m, u)); // petite fenêtre : on reste dans la partie visible
+  if (dansSol(P, u, v)) return [u, v];
+  let mieux = [u, v], dm = Infinity;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [ax, ay] = P[j], [bx, by] = P[i], dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, k = l ? Math.max(0, Math.min(1, ((u - ax) * dx + (v - ay) * dy) / l)) : 0;
+    const x = ax + dx * k, y = ay + dy * k, d = (x - u) ** 2 + (y - v) ** 2; if (d < dm) { dm = d; mieux = [x, y]; }
+  }
+  return mieux;
+}
+// ---------- l'iris : un rond noir qui se ferme sur la porte, puis s'ouvre ailleurs ----------
+function fermerIris() { $('iris').hidden = true; }
+function iris(x, y, ouvre) {
+  const e = $('iris'), R = Math.hypot(zone.clientWidth, zone.clientHeight) * 2.1; e.hidden = false; e.style.left = x + '%'; e.style.top = y + '%';
+  return tween(.55, p => { const k = lisse(ouvre ? p : 1 - p), d = Math.max(0, R * k * k); e.style.width = e.style.height = d + 'px'; }).then(() => { if (ouvre) e.hidden = true; });
+}
+// ---------- la pièce ----------
+const chargerPiece = (id, k) => chargeurTex.loadAsync('village/interieurs/' + id + '-' + k + '.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; });
+function planPiece(tex, ordre) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, color: 0xebebeb, transparent: true, depthWrite: false, fog: false })); m.renderOrder = ordre; m.frustumCulled = false; return m; }
+function placerPiece() { // les images suivent la caméra, comme les décors peints; neuf : montré jusqu'à la hauteur « ligne » (0-1)
+  const V = visiteV; if (!V || !V.g) return;
+  const H = 2 * tanFov() * 60 * echPiece(), L = H * 16 / 9;
+  V.fond.scale.set(L, H, 1); V.fond.position.set(0, 0, -60);
+  if (V.neuf) { const f = Math.max(.0001, V.ligne); V.neuf.scale.set(L, H * f, 1); V.neuf.position.set(0, (f - 1) / 2 * H, -60); V.neuf.material.map.repeat.y = f; }
+  if (V.trait) { V.trait.scale.set(L * 1.15, H * .13, 1); V.trait.position.set(0, (V.ligne - .5) * H, -59.5); }
+}
+function lumierePiece(k) { const L = LUM_PIECE[k]; lumCiel.color.set(L.ciel[0]); lumCiel.groundColor.set(L.ciel[1]); lumCiel.intensity = L.ciel[2]; soleil.color.set(L.soleil[0]); soleil.intensity = L.soleil[1]; }
+function poussierePiece(k) { // ruine : poussière dans les rayons de lumière; magnifique : petites étincelles dorées
+  const V = visiteV; if (V.poussiere) { V.poussiere.removeFromParent(); V.poussiere.geometry.dispose(); V.poussiere.material.dispose(); V.poussiere = null; }
+  if (k === 2) return;
+  const n = k === 1 ? 70 : 46, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - .5) * 11; pos[i * 3 + 1] = Math.random() * 4.6; pos[i * 3 + 2] = -3 + Math.random() * 4; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  V.poussiere = new THREE.Points(g, new THREE.PointsMaterial({ color: k === 1 ? 0xfff4dc : 0xffd870, size: k === 1 ? .05 : .085, map: TEX_LUEUR, transparent: true, opacity: k === 1 ? .55 : .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); V.g.add(V.poussiere);
+}
+function monterPiece(V) {
+  const hh = H_HEROS * .9; V.h = YEUX_PIECE * hh; V.zCam = V.h / (2 * tanFov() * .35); // le plancher au milieu de la zone de marche est à z = 0
+  viderFlammes(); V.g = new THREE.Group(); scene.add(V.g); V.cam = new THREE.Group(); if (!camera.parent) scene.add(camera); camera.add(V.cam);
+  V.fond = planPiece(V.tex[V.montre], -30); V.cam.add(V.fond);
+  V.ombre = ombreV(1.25, 0, 0); V.g.add(V.ombre);
+  village.g.visible = false; if (peint) peint.groupe.visible = false; if (decorGroupe) decorGroupe.visible = false;
+  if (PIECES[V.id].feux) V.lum = prendreLumiere(0xffa050, 14);
+  V.pose = { pos: heros.racine.position.clone(), rot: heros.racine.rotation.y };
+  vueCam = { pos: new THREE.Vector3(0, V.h, V.zCam), cible: new THREE.Vector3(0, V.h, V.zCam - 10) }; camPos.copy(vueCam.pos); camCible.copy(vueCam.cible); camera.position.copy(camPos); camera.lookAt(camCible);
+  $('encVillage').classList.add('cache'); zone.classList.add('en-visite'); partEncadre = 0; ajuster(); camera.updateMatrixWorld(true);
+  lumierePiece(V.montre); poussierePiece(V.montre); placerPiece();
+  const n = niveauBat(V.id); $('nomPiece').textContent = SITES[siteV].verbe + ' · niveau ' + n + ' / ' + NIV_MAX_BAT; motPiece(''); $('aidePiece').classList.add('efface');
+  if (PIECES[V.id].musique) musique(PIECES[V.id].musique);
+}
+function demonterPiece() {
+  const V = visiteV; visiteV = null; touchesV.clear(); if (!V || !V.g) return;
+  viderFlammes(); jeterGroupe(V.g); if (V.poussiere) { V.poussiere.geometry.dispose(); V.poussiere.material.dispose(); } camera.remove(V.cam); jeterGroupe(V.cam); for (const t of Object.values(V.tex)) t.dispose(); if (V.lum) rendre(V.lum);
+  if (village) village.g.visible = true; if (peint) peint.groupe.visible = true; if (decorGroupe) decorGroupe.visible = true;
+  const R = THEMES.village; lumCiel.color.set(R.lum[0]); lumCiel.groundColor.set(R.lum[1]); lumCiel.intensity = R.lum[2]; soleil.color.set(R.soleil[0]); soleil.intensity = R.soleil[1];
+  if (heros) { heros.racine.position.copy(V.pose.pos); heros.racine.rotation.y = V.pose.rot; }
+  zone.classList.remove('en-visite'); $('encVillage').classList.remove('cache'); partEncadre = .43;
+}
+let jetonMot = 0;
+function motPiece(texte, duree = 0) { // la bulle sous le nom; duree : elle s'efface après ce temps
+  const e = $('motPiece'), j = ++jetonMot; if (!texte) { e.classList.add('efface'); return; }
+  e.textContent = texte; e.classList.remove('efface'); if (duree) pause(duree).then(() => { if (j === jetonMot) e.classList.add('efface'); });
+}
+const poserHeros = (u, v) => heros.racine.position.copy(solPiece(u, v));
+async function marcheVers(V, u, v, vivant) { // marche en ligne droite (entrée et sortie)
+  const a = heros.racine.position.clone(), b = solPiece(u, v), d = a.distanceTo(b); V.auto = true; V.but = null;
+  allurePiece(V, true); await tween(Math.max(.2, d / VIT_PIECE), p => { if (!vivant()) return; heros.racine.position.lerpVectors(a, b, p); tournerPiece(Math.atan2(b.x - a.x, b.z - a.z), .2); });
+  if (vivant()) allurePiece(V, false); V.auto = false;
+}
+function allurePiece(V, marche) { if (V.marche === marche) return; V.marche = marche; if (marche) jouer(heros, P_HEROS.course, { fondu: .15, vitesse: .8 }); else jouer(heros, poseRepos(heros), { fondu: .2 }); }
+function tournerPiece(cible, k) { let d = (cible - heros.racine.rotation.y) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; heros.racine.rotation.y += d * k; }
+const porteV = id => new THREE.Vector3(PIECES[id].porte || 0, 0, -.75);
+const viderFlammes = () => { for (const f of flammes) f.vie = 0; }; // la fumée du village ne suit pas le héros à l'intérieur, ni le feu dehors
+async function entrerBatiment() {
+  const id = SITES[siteV].id; if (mode !== 'village' || !village || travauxV || visiteV || !PIECES[id] || !heros) return;
+  const jeton = ++jetonV, P = PIECES[id], k = imageNiveau(niveauBat(id)), vu = etat.visites[id] || 1, V = visiteV = { id, k, montre: Math.min(vu, k), tex: {}, ligne: 1, libre: false };
+  const vivant = () => jeton === jetonV && visiteV === V && mode === 'village';
+  $('uiVillage').classList.add('attend');
+  const images = Promise.all([...new Set([V.montre, k])].map(n => chargerPiece(id, n).then(t => { V.tex[n] = t; })));
+  // vers la porte
+  const h = heros.racine, a = h.position.clone(), b = porteV(id), r0 = h.rotation.y;
+  jouer(heros, P_HEROS.course, { fondu: .15 }); son('porte');
+  await tween(.75, p => { if (vivant()) { h.position.lerpVectors(a, b, p); h.rotation.y = r0 + (2.0 - r0) * Math.min(1, p * 4); } }); if (!vivant()) return;
+  const [x, y] = versEcran(b.clone().add(new THREE.Vector3(0, .9, 0)));
+  await iris(x, y, false); if (!vivant()) return;
+  h.position.copy(a); h.rotation.y = r0; jouer(heros, poseRepos(heros), { fondu: 0 });
+  try { await images; } catch (e) { console.warn('intérieur', id, e); if (vivant()) { visiteV = null; $('uiVillage').classList.remove('attend'); iris(x, y, true); } return; }
+  if (!vivant()) return;
+  $('uiVillage').classList.remove('attend'); monterPiece(V); V.marche = false;
+  const D = P.depart || [1.06, .915], A = P.arrivee || [.66, .87];
+  poserHeros(...D); h.rotation.y = -1.2; allurePiece(V, true);
+  iris(50, 60, true); await marcheVers(V, ...A, vivant); if (!vivant()) return;
+  if (V.montre < k) await transformerPiece(V, vivant); if (!vivant()) return;
+  if (etat.visites[id] !== k) { etat.visites[id] = k; sauver(); }
+  motPiece(P.mots[k - 1], 9); V.libre = true; if (!etat.visites.aide) $('aidePiece').classList.remove('efface');
+}
+async function transformerPiece(V, vivant) { // la pièce a changé depuis la dernière visite : la ligne de lumière la transforme sous nos yeux
+  motPiece('Regarde bien : les travaux sont terminés!'); await pause(1.5); if (!vivant()) return;
+  V.ligne = 0; V.neuf = planPiece(V.tex[V.k], -29); V.cam.add(V.neuf);
+  V.trait = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xfff0c0, map: textureTrait(), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); V.trait.renderOrder = -28; V.trait.frustumCulled = false; V.cam.add(V.trait);
+  placerPiece(); son('colonne'); let prec = 0;
+  await tween(2.6, p => { if (!vivant()) return; V.ligne = .6 * lisse(p) + .4 * p; V.trait.material.opacity = Math.min(1, p * 8) * Math.min(1, (1 - p) * 12); placerPiece();
+    if (p - prec > .02) { prec = p; const v = new THREE.Vector3((Math.random() - .5) * 1.9, (V.ligne - .5) * 2, .97).unproject(camera), o = camera.position; etincelles(o.clone().add(v.sub(o).normalize().multiplyScalar(V.zCam + 1.6)), [0xffffff, 0xffe680, 0xffc040], 4, 1.4); } });
+  if (!vivant()) return;
+  V.fond.material.map = V.tex[V.k]; V.fond.material.needsUpdate = true; V.tex[V.k].repeat.y = 1; for (const m of [V.neuf, V.trait]) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } V.neuf = V.trait = null; V.montre = V.k;
+  lumierePiece(V.k); poussierePiece(V.k); son('lumiere'); son('enchante'); etoile(heros.racine.position.clone().add(new THREE.Vector3(0, 1.2, .4)), 4, 0xfff2c0);
+  heros.racine.rotation.y = .1; V.marche = null; await Promise.race([jouer(heros, 'Cheer', { une: true }), pause(2.6)]); if (vivant()) { V.marche = true; allurePiece(V, false); }
+}
+async function sortirBatiment() {
+  const V = visiteV; if (!V || !V.g || V.sort) return; V.sort = true; V.libre = false; V.but = null; touchesV.clear();
+  const jeton = jetonV, vivant = () => jeton === jetonV && visiteV === V, D = PIECES[V.id].depart || [1.06, .915];
+  motPiece(''); $('aidePiece').classList.add('efface'); son('porte'); V.marche = null;
+  const loin = heros.racine.position.distanceTo(solPiece(...D)) / VIT_PIECE, m = marcheVers(V, ...D, vivant);
+  await Promise.race([m, pause(Math.min(loin, .9))]); if (!vivant()) return; // on n'attend pas toute la traversée
+  const [x, y] = versEcran(heros.racine.position.clone().add(new THREE.Vector3(0, .8, 0)));
+  await iris(Math.max(4, Math.min(96, x)), y, false); if (jeton !== jetonV || visiteV !== V) return;
+  demonterPiece(); jetonV++; const j2 = jetonV;
+  vueCam = VUES.village; camPos.copy(vueCam.pos); camCible.copy(vueCam.cible); camera.position.copy(camPos); camera.lookAt(camCible); ajuster(); afficherVillage();
+  if (MUS_PAGE.village) musique(MUS_PAGE.village);
+  const h = heros.racine, b = h.position.clone(), a = porteV(V.id); h.position.copy(a); jouer(heros, P_HEROS.course, { fondu: 0 }); h.rotation.y = -1.1;
+  camera.updateMatrixWorld(true); const [x2, y2] = versEcran(a.clone().add(new THREE.Vector3(0, .9, 0))); iris(x2, y2, true);
+  await tween(.75, p => { if (j2 === jetonV && mode === 'village') h.position.lerpVectors(a, b, p); });
+  if (mode !== 'village' || !village) return; h.position.copy(b);
+  if (j2 !== jetonV) return; jouer(heros, poseRepos(heros), { fondu: .2 }); tween(.25, p => { if (j2 === jetonV) h.rotation.y = -1.1 + 1.55 * p; });
+}
+function animerVisite(dt) {
+  const V = visiteV; if (!V || !V.g || !heros) return;
+  const P = PIECES[V.id], h = heros.racine;
+  if (V.libre) {
+    let dx = (touchesV.has('ArrowRight') ? 1 : 0) - (touchesV.has('ArrowLeft') ? 1 : 0), dz = (touchesV.has('ArrowDown') ? 1 : 0) - (touchesV.has('ArrowUp') ? 1 : 0);
+    if (dx || dz) V.but = null;
+    else if (V.but) { dx = V.but.x - h.position.x; dz = V.but.z - h.position.z; }
+    const d = Math.hypot(dx, dz), pas = V.but ? Math.min(VIT_PIECE * dt, d) : VIT_PIECE * dt;
+    if (d > .02) {
+      const [u, v] = borneSol(P.sol, ...uvPiece(h.position.x + dx / d * pas, h.position.z + dz / d * pas)), q = solPiece(u, v), fait = q.distanceTo(h.position);
+      h.position.copy(q); tournerPiece(Math.atan2(dx, dz), 1 - Math.exp(-dt * 12));
+      if (fait < pas * .12) { V.bloque = (V.bloque || 0) + dt; if (V.bloque > .12) { V.but = null; allurePiece(V, false); } } else { V.bloque = 0; allurePiece(V, true); }
+      if (!etat.visites.aide) { etat.visites.aide = 1; $('aidePiece').classList.add('efface'); sauver(); }
+    } else { V.but = null; V.bloque = 0; if (V.marche) allurePiece(V, false); tournerPiece(.12, 1 - Math.exp(-dt * 5)); }
+  }
+  V.ombre.position.set(h.position.x, .012, h.position.z + .05);
+  if (V.poussiere) { const p = V.poussiere.geometry.attributes.position, haut = V.montre === 3; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * (haut ? .16 : -.07); if (y > 4.7) y = 0; if (y < 0) y = 4.7; p.setXYZ(i, p.getX(i) + Math.sin(maintenant * .7 + i) * dt * .12, y, p.getZ(i)); } p.needsUpdate = true; if (haut) V.poussiere.material.opacity = .55 + .25 * Math.sin(maintenant * 2.3); }
+  const enImage = (u, v, D) => { const s = 2 * tanFov() * echPiece() * D; return new THREE.Vector3((u - .5) * s * 16 / 9, V.h - (v - .5) * s, V.zCam - D); }, Dm = V.zCam + 3.2;
+  if (P.feux && V.montre > 1) for (const [u, v, l] of P.feux) {
+    if (Math.random() < dt * 16) flamme(enImage(u + (Math.random() - .5) * .035 * l * 1.6, v + .012, Dm), { taille: (.22 + Math.random() * .2) * l * 1.7, vie: .45 + Math.random() * .25, monte: .9, couleurs: [0xffc860, 0xff9a30, 0xe05018] });
+    if (Math.random() < dt * 2.2) flamme(enImage(u, v - .01, Dm), { v: new THREE.Vector3((Math.random() - .5) * .5, .7, .2), taille: .07, vie: 1.2, monte: .4, couleurs: [0xffe0a0, 0xffa040, 0xff6020] });
+    V.lum.position.copy(enImage(u, v, V.zCam + 4.2)); // derrière le héros, même quand il est tout près
+ { const d = V.lum.position.distanceTo(h.position) + .2; V.lum.intensity = Math.min(15, 1.3 * d * d) * (1 + .13 * Math.sin(maintenant * 11) + .1 * Math.sin(maintenant * 7.3)); } // jamais éblouissante
+  } else if (V.lum) V.lum.intensity = 0;
+  if (P.lueurs && V.montre === 3 && Math.random() < dt * 7) { const [u, v] = choisir(P.lueurs); flamme(enImage(u + (Math.random() - .5) * .06, v, Dm), { v: new THREE.Vector3(0, .25, 0), taille: .1 + Math.random() * .1, vie: 1.3, monte: .15, couleurs: [0xffffff, 0xfff2a0, 0xffc850] }); }
+  placerPiece();
+}
+$('btnEntrer').onclick = e => { e.currentTarget.blur(); entrerBatiment(); }; $('btnSortir').onclick = e => { e.currentTarget.blur(); sortirBatiment(); };
+addEventListener('keydown', e => { if (mode !== 'village' || !visiteV) return; if (e.key === 'Escape') { e.preventDefault(); sortirBatiment(); } else if (/^Arrow/.test(e.key)) { e.preventDefault(); touchesV.add(e.key); } });
+addEventListener('keyup', e => touchesV.delete(e.key)); addEventListener('blur', () => touchesV.clear());
+const pointZone = e => { const r = zone.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; };
+function surBatiment(e) { // la souris est-elle sur le bâtiment devant le héros?
+  const g = village && village.sites[siteV], c = g && g.userData.corps; if (!c || !PIECES[SITES[siteV].id] || visiteV || travauxV) return false;
+  const [x, y] = pointZone(e), X = g.position.x + village.g.position.x, a = versEcran(new THREE.Vector3(X - c.userData.l * .45, c.userData.h * .95, Z_VILLAGE)), b = versEcran(new THREE.Vector3(X + c.userData.l * .45, 0, Z_VILLAGE));
+  return x > a[0] && x < b[0] && y > a[1] && y < b[1];
+}
+zone.addEventListener('click', e => {
+  if (mode !== 'village' || e.target.closest('button, input')) return;
+  if (!visiteV) { if (surBatiment(e)) entrerBatiment(); return; }
+  if (!visiteV.libre) return;
+  const [x, y] = pointZone(e), s = echPiece(), as = camera.aspect / (16 / 9) / s; // écran -> image
+  const [u, v] = borneSol(PIECES[visiteV.id].sol, .5 + (x / 100 - .5) * as, Math.max(.56, .5 + (y / 100 - .5) / s)); visiteV.but = solPiece(u, v); visiteV.bloque = 0;
+});
+zone.addEventListener('mousemove', e => zone.classList.toggle('batiment-dessous', mode === 'village' && !visiteV && surBatiment(e)));
 
 // ================= Boucle =================
 const horloge = new THREE.Clock();
 function boucle() {
   const dt = Math.min(.05, horloge.getDelta()) * (performance.now() < ralentiJusqua ? .3 : 1) * vitesseTest; maintenant += dt; dtCourant = dt;
-  animerAura(dt); animerVillage(dt);
+  animerAura(dt); animerVillage(dt); animerVisite(dt);
   for (let i = taches.length - 1; i >= 0; i--) { const k = taches[i], p = Math.min(1, (maintenant - k.t0) / k.dur); k.f(p); if (p >= 1) { taches.splice(i, 1); k.r(); } }
   if (mode === 'aventure' && phase === 'fontaine' && enAttente) validerFontaine();
   const qVisible = mode === 'aventure' && (zone.classList.contains('fontaine') || (phase === 'combat' && !fini));
@@ -7141,7 +7354,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
