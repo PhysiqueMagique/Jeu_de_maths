@@ -3,6 +3,15 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.57.0
+
+Combat de maths :
+
+- **La dernière tenue arrive plus tôt** : on devient Archimage ou Paladin légendaire au défi 9 de la tour, au lieu du défi 10. Tu peux donc affronter le niveau 10 avec ta meilleure tenue. Tu as déjà réussi 9 défis? Une surprise t'attend au vestiaire!
+- **Un ascenseur dans le donjon sans fin!** Quand tu atteins l'étage 11, 21, 31…, tu peux débloquer cet arrêt avec quelques pièces d'or (5, 10, 15…). C'est payé une seule fois. Ensuite, tu choisis ton étage de départ.
+- **Des bonus de départ** : quand tu pars plus haut, tu choisis un bonus pour chaque tranche de 10 étages sautée.
+- Vestiaire : les fougères devant le héros ne sont plus coupées au retour d'une aventure.
+
 ## 0.56.0
 
 Combat de maths :

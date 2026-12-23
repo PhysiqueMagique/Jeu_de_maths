@@ -160,7 +160,7 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   `DEFIS_GROGNAK` et `DEFIS_MELUSINE` : 10 défis chacun; `gen(k)` fabrique la question n° k (plus difficile en avançant) avec son image SVG (grille, règle, rectangle, forme en L,
   fioles, droite numérique, objets à partager), sa réponse (`nombre`, `choix` ou `deux` nombres) et les étapes de l'explication.
   **Tours d'ascension** : chaque tuteur a sa tour de 10 étages (`construireTour`, `TOURS`; défi 1 en bas, défi 10 au sommet). Plaque de chaque étage : or et étoile (réussi), blanche et lumineuse (prochain), grise avec cadenas (fermé).
-  On clique un étage (boutons HTML posés sur les étages, `uiTour` / `placerUiTour`); les titres des rangs sont affichés à côté des étages 3, 6 et 10.
+  On clique un étage (boutons HTML posés sur les étages, `uiTour` / `placerUiTour`); les titres des rangs sont affichés à côté des étages 3, 6 et 9 (10 avant la 0.57.0).
   L'étage N s'ouvre quand l'aventure de niveau N est battue **et** que l'étage N − 1 est réussi (`defiDebloque`; battre le niveau 10 met `niveauDebloque` à 11).
   Déroulement (`D.etape`) : accueil → tour → exemple (« Montre-moi comment ») ou questions → correction → fin. Réussite : 4 bonnes réponses avant la 3e erreur.
   Pas de chrono; pavé numérique à l'écran et clavier (chiffres, virgule, Entrée, Tab entre deux réponses, 1-4 pour les choix). Le tuteur est dans le coin, avec ses encouragements dans la bulle.
@@ -328,3 +328,10 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **Perspective** : caméra droite à hauteur d'yeux (`YEUX_PIECE`), horizon au milieu de l'image. `solPiece(u, v)` donne la position dans le monde d'un point du plancher, `uvPiece` fait l'inverse; le héros rapetisse donc en s'éloignant. `borneSol` le garde devant les meubles et dans le cadre.
 - **Déroulement** : `entrerBatiment()` (iris sur la porte, `monterPiece`, le héros entre), `transformerPiece()` si `etat.visites[id]` est plus petit que l'état actuel (ligne de lumière), `animerVisite(dt)` (marche, feu, poussière, étincelles), `sortirBatiment()`; `demonterPiece()` remet le village en place, aussi quand on change d'onglet. `etat.visites` est propre à chaque joueur.
 - **Commandes** : bouton « Entrer », clic sur le bâtiment, ↑ ou Entrée; dans la pièce, flèches ou clic sur le plancher, « Sortir » ou Échap.
+
+## 0.57.0 — dernière tenue au défi 9, ascenseur du donjon
+
+- **`PALIERS_TENUES = [3, 6, 9]`** (avant : 3, 6, 10). `etat.rangFete[id]` garde le rang de tenue déjà fêté à la tour; il est créé dans `chargerEtat` avec les anciens paliers. Un joueur qui a déjà 9 étages reçoit donc l'annonce au vestiaire (`annoncerTenue`) et l'ascension (`feterTenue`). `modeleHeros` attend la fête pour montrer la tenue; les pouvoirs sont actifs tout de suite.
+- **Ascenseur** : `etat.donjon.ascenseur` = plus haut arrêt débloqué (11, 21, 31…), `etat.donjon.depart` = dernier départ choisi. `prixArret(e)` = `PRIX_ARRET` (5 or) × (e − 1) / 10. Un arrêt se débloque dans l'ordre, une seule fois, par joueur, si le record est d'au moins `e` (`debloquerArret`), dans la fenêtre `#choixAscenseur` ou au coffre du palier (`coffrePalier`).
+- **Départ** : `ouvrirAscenseur()` s'ouvre dès que le record est de 11; sinon le donjon commence à l'étage 1. `partirDonjon(e)` → `nouveauDonjon(depart)` : portes `#portesAsc` pendant le chargement (`monteeAscenseur`), PV pleins, un choix de bonus par tranche de 10 étages sautée. Rien d'autre n'est donné pour les étages sautés (ni XP, ni or, ni coffres).
+- **Avant-plan peint** : `PLANS_PEINTS.proche.dist` passe de 4 à 2,2. Le plan d'ombre du sol écrit la profondeur et coupait les fougères quand la caméra est proche (vestiaire). `placerPeint` ne copie plus les enfants de la caméra dans `camRef` (ils s'accumulaient).

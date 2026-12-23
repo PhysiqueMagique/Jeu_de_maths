@@ -55,14 +55,14 @@
   .degat { position:absolute; transform: translate(-50%,-50%); font-weight: 900; font-size: clamp(16px, 3.4vw, 30px); color:#fff;
            -webkit-text-stroke: 2px #1a1020; paint-order: stroke fill; white-space: nowrap; }
   .eclair { position:absolute; inset:0; background:#fff6d8; opacity:0; pointer-events:none; }
-  .message { position:absolute; left:50%; top:47%; transform:translate(-50%,-50%); width: min(90%, 30em); background:#141623f2; border:2px solid var(--or); border-radius: 12px;
+  .message { position:absolute; z-index: 30; left:50%; top:47%; transform:translate(-50%,-50%); width: min(90%, 30em); background:#141623f2; border:2px solid var(--or); border-radius: 12px;
              padding: .8em 1.1em; text-align:center; font-size: clamp(13px, 2.3vw, 19px); display:none; pointer-events:auto; }
   .message b { color: var(--or); }
   .message .boutons { display:flex; flex-wrap: wrap; justify-content:center; gap: 8px; margin-top: .7em; }
   /* Choix du niveau au départ de l'aventure */
   .choix-aventure { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: #05060bcc; padding: 14px; }
   .choix-aventure.visible { display: grid; }
-  .choix-aventure .panneau-av { width: min(100%, 860px); max-height: 100%; overflow: auto; background: #141623f7; border: 2px solid var(--or); border-radius: 14px; padding: 16px 18px; color: #f3f1ea; }
+  .choix-aventure .panneau-av { width: min(100%, 1110px); max-height: 100%; overflow: auto; background: #141623f7; border: 2px solid var(--or); border-radius: 14px; padding: 16px 18px; color: #f3f1ea; }
   .choix-aventure h2 { margin: 0 0 .2em; color: var(--or); font-size: clamp(20px, 3vw, 28px); text-align: center; }
   .choix-aventure .aide-av { text-align: center; color: var(--doux); font-size: .9rem; margin: 0 0 .8em; }
   .choix-aventure .niv-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; }
@@ -76,6 +76,23 @@
   .choix-aventure .niv .ing { font-size: 1.05rem; letter-spacing: .08em; }
   .choix-aventure .niv .faible { color: #ffb070; }
   .choix-aventure .bas-av { display: flex; justify-content: center; margin-top: 12px; }
+  /* L'ascenseur du donjon (0.57.0) : un panneau de boutons ronds, l'étage le plus haut en haut */
+  .choix-aventure .panneau-asc { width: min(100%, 680px); border-color: #b58cff; } .panneau-asc h2 { color: #d9c4ff; } .panneau-asc .pc { white-space: nowrap; }
+  .arrets { position: relative; display: grid; gap: 8px; padding: 10px; border-radius: 14px; background: linear-gradient(90deg, #4a3a22, #6d5630 30%, #57431f 75%, #3d2f1a); border: 2px solid #c9a04a; }
+  .arrets::before { content: ''; position: absolute; left: 45px; top: 26px; bottom: 26px; width: 6px; border-radius: 3px; background: #1a1408; }
+  .arret { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 7px 10px; border-radius: 11px; background: #14162399; }
+  .arret .rond { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; font-size: 1.35rem; font-weight: 900; color: #3a2204; background: radial-gradient(circle at 35% 30%, #fff6c8, #ffd84a 55%, #c98a1c); border: 3px solid #fff2b0; box-shadow: 0 0 14px #ffd84a88; }
+  .arret b { display: block; color: #fff; font-size: 1.05rem; } .arret small { color: #dfe2f5; font-size: .88rem; }
+  .arret button { min-height: 44px; font-weight: 800; } .arret button.payer { background: #ffd84a; color: #2a1c00; border-color: #fff2b0; } .arret button.payer:disabled { opacity: .55; }
+  .arret.ferme .rond { color: #c8c8d4; background: radial-gradient(circle at 35% 30%, #7a7a8a, #4a4a58 60%, #2c2c38); border-color: #8a8a9a; box-shadow: none; }
+  .arret.ferme b { color: #d4d6e4; } .arret .cadenas { color: #d4d6e4; font-size: .92rem; text-align: right; max-width: 15em; }
+  .arret.neuf { animation: arretNeuf 1.4s ease-out; } @keyframes arretNeuf { 0% { box-shadow: 0 0 0 3px #fff, 0 0 60px 20px #ffd84a; background: #ffe89a; } 100% { box-shadow: 0 0 0 0 #ffd84a00; } }
+  .portes-asc { --ouvert: 1; position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; } .portes-asc[hidden] { display: none; }
+  .portes-asc i { position: absolute; top: 0; bottom: 0; width: 50.2%; background: repeating-linear-gradient(90deg, #ffffff0a 0 2px, transparent 2px 9%), linear-gradient(180deg, #7a6236, #a88a4c 40%, #6a5228); box-shadow: inset 0 0 0 10px #4b391b, inset 0 0 0 14px #d8b45c, inset 0 0 90px #000a; }
+  .portes-asc i:nth-child(1) { left: 0; transform: translateX(calc(var(--ouvert) * -101%)); border-right: 3px solid #1a1408; } .portes-asc i:nth-child(2) { right: 0; transform: translateX(calc(var(--ouvert) * 101%)); border-left: 3px solid #1a1408; }
+  .portes-asc span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: calc(1 - var(--ouvert) * 2); display: grid; place-items: center; min-width: 5.2em; padding: .5em 1.1em .6em; border-radius: 18px; background: #0d0f18; border: 5px solid #d8b45c; box-shadow: 0 0 40px #000c, inset 0 0 26px #ff8a2a33; font-size: clamp(20px, 3vw, 40px); }
+  .portes-asc small { color: #ffb45c; font-size: .55em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; } .portes-asc b { color: #ffb02a; font-size: 2.1em; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px #ff8a2a; }
+  @media (max-width: 560px) { .arret { grid-template-columns: 56px minmax(0, 1fr); } .arret button, .arret .cadenas { grid-column: 1 / -1; max-width: none; text-align: center; } }
   .chargement { position:absolute; inset:0; display:grid; place-items:center; color:#1b2a3a; font-weight:700; font-size: clamp(14px,2.4vw,20px); background:#9fd0f2; }
   .carte { background: var(--carte); border-radius: 12px; padding: 12px; }
   h2 { font-size: 1.05rem; margin: 0 0 8px; }
@@ -774,6 +791,7 @@
       <div class="ui-village" id="uiVillage"><button id="siteAvant" aria-label="Bâtiment précédent">◀</button><b id="nomSite"></b><button id="siteApres" aria-label="Bâtiment suivant">▶</button><button id="btnEntrer" class="principal">🚪 Entrer</button></div>
       <div class="ui-visite" id="uiVisite"><button id="btnSortir">⬅ Sortir</button><div class="v-lieu"><b id="nomPiece"></b><p id="motPiece" aria-live="polite"></p></div><small id="aidePiece">Clique sur le plancher ou utilise les flèches pour te promener</small></div>
       <div class="iris" id="iris" hidden></div>
+      <div class="portes-asc" id="portesAsc" hidden><i></i><i></i><span><small>Étage</small><b>1</b></span></div>
       <div class="bourse" id="bourse" aria-label="Pièces d’or">
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 9c2-3 10-3 12 0l-3 3h-6z" fill="#8a5a2b"/><path d="M15 12h10c8 6 11 13 9 19-2 5-7 6-14 6s-12-1-14-6c-2-6 1-13 9-19z" fill="#b57a3c" stroke="#5e3a17" stroke-width="2"/><path d="M14 12h12" stroke="#5e3a17" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="5" fill="#ffd34a" stroke="#a86d08" stroke-width="1.5"/></svg>
         <span class="monnaie" id="monnaie"></span>
@@ -788,7 +806,7 @@
         <div class="aide" id="aide"></div>
       </div>
       <div class="choix-chemin" id="choixBonus"><div>
-        <h3>Choisis un bonus</h3>
+        <h3 id="titreBonus">Choisis un bonus</h3>
         <div class="fil">Il dure jusqu’à la fin de cette aventure</div>
         <div class="options" id="optionsBonus"></div>
         <div class="attente-chemin">Touche 1 ou 2, ou clique sur un bonus</div>
@@ -1242,6 +1260,9 @@ function chargerEtat(d) {
   }
   if (!CLASSES[etat.heros] || CLASSES[etat.heros].verrou) etat.heros = 'Knight';
   if (etat.niveauAventure > niveauMax()) etat.niveauAventure = niveauMax();
+  if (!etat.rangFete || typeof etat.rangFete !== 'object') { // tenues déjà fêtées à la tour, selon les paliers d'avant la 0.57.0 (3, 6 et 10 étages)
+    etat.rangFete = {}; for (const id of ['Knight', 'Mage']) { const n = Object.values(etat.defis[id]).filter(x => x > 0).length; etat.rangFete[id] = [3, 6, 10].filter(p => n >= p).length; }
+  }
 }
 const joueur = () => banque.joueurs[banque.courant] || null;
 const sauver = () => { verifierGrimoire(); const j = joueur(); if (j) { j.jeu = JSON.parse(JSON.stringify(etat)); enregistrerBanque(); } };
@@ -1469,7 +1490,12 @@ let regionId = 'foret', kRegion = 1, chemin = ['foret'], tourFinal = 0;
 // Un étage = un combat. Chaque bloc de 5 étages se passe dans une région (dans l'ordre des mondes) et finit par un groupe de 3 monstres,
 // puis la fontaine. Tous les 10 étages : le boss de la région, puis un coffre de palier, un bonus et la fontaine. Force : niveau d'aventure 1 à l'étage 1, 10 vers l'étage 20,
 // puis +6 % de PV et +4 % de dégâts par étage. Le record (étage atteint) est gardé par profil (etat.donjon).
-let donjon = null, donjonDemande = false;
+// L'ascenseur (0.57.0) : un arrêt tous les 10 étages (11, 21, 31…). Chaque joueur débloque ses arrêts une seule fois, dans l'ordre, avec de l'or, quand il a
+// atteint l'étage; etat.donjon.ascenseur = l'arrêt le plus haut. Au départ, il choisit son étage et prend un bonus par palier sauté.
+let donjon = null, donjonDemande = 0; // donjonDemande : l'étage de départ voulu (0 : aventure normale)
+const PRIX_ARRET = 5; // en or : 5 pour l'étage 11, 10 pour le 21, 15 pour le 31…
+const prixArret = e => Math.round((e - 1) / 10) * PRIX_ARRET * 10000;
+const arretMax = () => Math.max(1, etat.donjon.ascenseur || 1);
 const ORDRE_DONJON = ['foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines', 'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone'];
 const etageVersNiveau = e => Math.min(10, Math.ceil(e / 2));
 const multDonjon = () => { const e = donjon ? Math.max(0, donjon.etage - 20) : 0; return { pv: 1 + .06 * e, deg: 1 + .04 * e }; };
@@ -1822,7 +1848,7 @@ function animerAmbiance(dt) {
 const DECORS_PEINTS = new Set(['village', 'foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines',
   'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone']);
 // dist : distance devant la caméra; facteur : vitesse du plan par rapport au chemin; h, bas : en fraction de la hauteur de l'écran
-const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 4, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
+const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 2.2, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
 const SOL_P = { arriere: -1.9, avant: 9, tuile: 14, largeur: 90 };
 const MARCHE = { distance: 13, duree: 3.8 };
 const texPeintes = {}, chargeurTex = new THREE.TextureLoader();
@@ -1958,7 +1984,7 @@ function placerPeint() {
   if (!peint) return;
   if (peint.plans.proche) peint.plans.proche.visible = !cacherProche;
   // on place les plans pour la vue visée (même si la caméra glisse encore vers elle)
-  camRef.copy(camera); camRef.position.copy(vueCam.pos); camRef.lookAt(vueCam.cible); camRef.updateProjectionMatrix(); camRef.updateMatrixWorld();
+  camRef.copy(camera, false); camRef.position.copy(vueCam.pos); camRef.lookAt(vueCam.cible); camRef.updateProjectionMatrix(); camRef.updateMatrixWorld();
   const proj = v => v.project(camRef);
   peint.yArriere = (proj(new THREE.Vector3(0, 0, SOL_P.arriere)).y + 1) / 2;
   peint.unite = (proj(new THREE.Vector3(1, 0, 0)).x - proj(new THREE.Vector3(0, 0, 0)).x) / 2 * camera.aspect;
@@ -3608,6 +3634,8 @@ const SONS = {
   bloque: t => { metal(t, 690, .15, .45, .3); bruit(t, .06, { f: 3000, gain: .5 }); },
   esquive: t => souffle(t, .22, 700, 2200, .6),
   chute: t => { boum(t, 1, .7, 70); bruit(t, .9, { type: 'lowpass', f: 500, f2: 80, gain: .5, rev: .4 }); },
+  ding: t => { ton(t, 1.3, { f: 1318.5, gain: .16, attaque: .002, rev: .6 }); ton(t + .16, 1.6, { f: 1046.5, gain: .15, attaque: .002, rev: .6 }); },
+  ascenseur: t => { ton(t, 1.7, { type: 'triangle', f: 70, f2: 130, gain: .16, attaque: .25 }); bruit(t, 1.6, { type: 'lowpass', f: 260, gain: .12, attaque: .3 }); },
   porte: t => { ton(t, .42, { type: 'sawtooth', f: 95, f2: 165, gain: .07, filtre: 900 }); bruit(t, .35, { f: 420, f2: 900, q: 6, gain: .16, attaque: .12 }); ton(t + .4, .16, { f: 120, f2: 55, gain: .4 }); bruit(t + .4, .09, { type: 'lowpass', f: 900, gain: .3, rev: .3 }); },
   ange: t => { [523.3, 659.3, 784, 1046.5].forEach((f, i) => ton(t + i * .08, 1.2, { f, gain: .06, rev: .9 })); },
   enchante: t => { for (let i = 0; i < 7; i++) ton(t + i * .06, .6, { f: [523.3, 659.3, 784, 1046.5, 1318.5, 1568, 2093][i], gain: .05, rev: .8 }); bruit(t, .8, { type: 'highpass', f: 5000, gain: .08, attaque: .3, rev: .6 }); },
@@ -3769,25 +3797,80 @@ function coffrePalier(fait) { // tous les 10 étages : ingrédients des mondes 2
   for (const r of ['clou', 'goutte']) etat.ressources[r] = (etat.ressources[r] || 0) + res;
   sauver(); son('coffre'); fanfare('victoire');
   const pt = torse(heros); etincelles(pt, [0xffd84a, 0xfff4a0, 0xffffff], 30, 4); eclairLumineux(pt, 0xffd060, 30, 6, .8);
-  return new Promise(r => montrerMessage('<b>🎁 Coffre du palier ' + fait + '!</b><br>' + lignes.join(' · ') + '<br>' + htmlRessource('clou', '+' + res) + ' ' + htmlRessource('goutte', '+' + res),
-    [['Continuer', r, true]]));
+  return new Promise(r => {
+    const montrer = haut => { // l'ascenseur : l'arrêt suivant se débloque ici ou avant la prochaine partie
+      const e = arretMax() + 10, offert = e <= fait + 1, assez = etat.cuivre >= prixArret(e);
+      const note = !offert ? '' : '<br><br>🔼 L’ascenseur peut maintenant s’arrêter à l’<b>étage ' + e + '</b> : ' + (assez ? 'tu pourras repartir d’ici!' : 'il coûte ' + texteArgent(prixArret(e)) + '. Tu pourras le débloquer avant ta prochaine partie.');
+      montrerMessage(haut + note, [['Continuer', r, true], ...(offert && assez ? [['🔼 Débloquer l’étage ' + e + ' (' + texteArgent(prixArret(e)) + ')', () => { debloquerArret(e); afficherOr(false); montrer('<b>🔼 L’étage ' + e + ' est débloqué!</b><br>À ta prochaine partie, tu pourras partir d’ici.'); }]] : [])]);
+    };
+    montrer('<b>🎁 Coffre du palier ' + fait + '!</b><br>' + lignes.join(' · ') + '<br>' + htmlRessource('clou', '+' + res) + ' ' + htmlRessource('goutte', '+' + res));
+  });
 }
-async function nouveauDonjon() {
+function debloquerArret(e) { // vrai si l'arrêt a été payé
+  if (e !== arretMax() + 10 || etat.cuivre < prixArret(e)) return false;
+  etat.cuivre -= prixArret(e); etat.donjon.ascenseur = e; sauver(); son('colonne'); son('ding'); return true;
+}
+// Le choix de l'étage de départ (carte « Donjon sans fin » et fin de partie). annule : quoi faire si le joueur ferme sans choisir
+let annuleAsc = null, achatAsc = false;
+function ouvrirAscenseur(annule = null) { annuleAsc = annule; achatAsc = false; afficherArrets(); $('choixAscenseur').classList.add('visible'); const b = $('arretsAsc').querySelector('.choisi') || $('arretsAsc').querySelector('button.monter'); if (b) { b.focus(); b.scrollIntoView({ block: 'nearest' }); } }
+function fermerAscenseur(choisi) {
+  $('choixAscenseur').classList.remove('visible'); const f = annuleAsc; annuleAsc = null; if (choisi) return;
+  if (f) f(); else if (achatAsc && mode !== 'aventure') afficherVue(mode); // la bourse de la page a changé
+}
+function afficherArrets(neuf = 0) {
+  const g = $('arretsAsc'), max = arretMax(), rec = etat.donjon.record || 0, suivant = max + 10, haut = Math.max(suivant, Math.floor((rec - 1) / 10) * 10 + 1);
+  $('bourseAsc').innerHTML = 'Dans ta bourse : ' + (htmlPrix(etat.cuivre) || '0 pièce') + ' · Ton record : étage <b>' + rec + '</b>'; g.innerHTML = '';
+  for (let e = haut; e >= 1; e -= 10) {
+    const ouvert = e <= max, atteint = rec >= e, sautes = Math.min(BONUS.length, (e - 1) / 10), r = elt('div', 'arret' + (ouvert ? '' : ' ferme') + (e === neuf ? ' neuf' : ''));
+    r.innerHTML = '<span class="rond">' + e + '</span><div><b></b><small></small></div>';
+    r.querySelector('b').textContent = REGIONS[regionDuBloc((e - 1) / 5)].nom;
+    r.querySelector('small').textContent = 'Monstres de niveau ' + etageVersNiveau(e) + (e > 20 ? ' (+' + 6 * (e - 20) + ' % de PV)' : '') + (sautes ? ' · ' + sautes + ' bonus au départ' : '');
+    if (ouvert) { const b = bouton('▲ Partir d’ici', 'monter' + (e === (etat.donjon.depart || 1) ? ' choisi principal' : ''), () => partirDonjon(e)); r.appendChild(b); }
+    else if (e === suivant && atteint) {
+      const manque = prixArret(e) - etat.cuivre, b = bouton('🔓 Débloquer ' + htmlPrix(prixArret(e)), 'payer', () => { if (debloquerArret(e)) { achatAsc = true; afficherArrets(e); } });
+      b.disabled = manque > 0; r.appendChild(b); if (manque > 0) r.querySelector('small').textContent = 'Il te manque ' + texteArgent(manque);
+    } else r.appendChild(elt('span', 'cadenas', '🔒 ' + (atteint ? 'Débloque d’abord l’étage ' + suivant : 'Atteins l’étage ' + e + ' (' + htmlPrix(prixArret(e)) + ')')));
+    g.appendChild(r);
+  }
+}
+function partirDonjon(e) {
+  etat.donjon.depart = e; etat.dernierDonjon = true; sauver(); fermerAscenseur(true); $('choixAventure').classList.remove('visible');
+  if (mode === 'aventure') { cacherMessage(); nouveauDonjon(e); } else { donjonDemande = e; afficherVue('aventure'); }
+}
+// Les portes se ferment, le compteur monte jusqu'à l'étage choisi pendant que la région se charge, puis « ding! »
+async function monteeAscenseur(e, charge, pret, vivant) {
+  const el = $('portesAsc'), b = el.querySelector('b'), porte = k => el.style.setProperty('--ouvert', k);
+  b.textContent = '1'; porte(1); el.hidden = false; son('porte');
+  await tween(.45, p => porte(1 - lisse(p)));
+  let ch; const fini_ = charge.then(() => { ch = true; }), dur = Math.min(3, 1.1 + (e - 1) / 10 * .45); let n0 = 1; son('ascenseur');
+  await tween(dur, p => { const n = 1 + Math.round((e - 1) * lisse(p)); if (n !== n0) { if (Math.floor((n - 1) / 10) > Math.floor((n0 - 1) / 10)) son('piece'); n0 = n; b.textContent = n; } });
+  if (!ch) await fini_;
+  if (vivant()) { pret(); son('ding'); await pause(.35); son('porte'); await tween(.6, p => porte(lisse(p))); }
+  el.hidden = true;
+}
+async function nouveauDonjon(depart = etat.donjon.depart || 1) {
+  depart = Math.min(depart, arretMax());
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
-  donjon = { etage: 1, recordAvant: etat.donjon.record || 0, nouveauRecord: false, potion: false }; etat.donjon.parties = (etat.donjon.parties || 0) + 1; erreursAv = 0;
+  donjon = { etage: depart, recordAvant: etat.donjon.record || 0, nouveauRecord: false, potion: false }; etat.donjon.parties = (etat.donjon.parties || 0) + 1; erreursAv = 0;
   if (etat.grimoire.potions > 0) { etat.grimoire.potions--; donjon.potion = true; } // une potion du grimoire par partie
   enCours = true; vaincus = 0; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
+  const partie = donjon, vivant = () => enCours && mode === 'aventure' && donjon === partie;
   preparerEtage(); pvH = stats().pvMax;
-  const dep = regionDuBloc(0); regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
-  fini = true; try { await assurer(modelesRegion(dep)); await chargerPeint(REGIONS[dep].theme); } catch {}
-  if (!enCours || mode !== 'aventure') return;
-  decor(REGIONS[dep].theme, true);
-  const t = $('titreRegion'); t.textContent = '🏰 Donjon sans fin\n' + REGIONS[dep].nom; t.classList.add('visible', 'monde'); pause(2.4).then(() => t.classList.remove('visible', 'monde'));
-  if (peintActif()) {
-    heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros), { fondu: 0 });
-    musique('combat'); volumeMusique(1); marcheVersCombat();
-  } else lancerCombat();
+  const dep = regionDuBloc((depart - 1) / 5); regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
+  fini = true;
+  const charge = (async () => { try { await assurer(modelesRegion(dep)); await chargerPeint(REGIONS[dep].theme); } catch {} })();
+  const pret = () => {
+    retirerMonstre(); retirerCorps(); decor(REGIONS[dep].theme, true); // en recommençant après une défaite, le monstre gagnant était encore là
+    const t = $('titreRegion'); t.textContent = '🏰 Donjon sans fin\n' + REGIONS[dep].nom; t.classList.add('visible', 'monde'); pause(2.4).then(() => t.classList.remove('visible', 'monde'));
+    if (peintActif()) { heros.racine.position.set(X_HEROS, 0, 0); heros.racine.rotation.y = Math.PI / 2 - ANGLE; jouer(heros, poseRepos(heros), { fondu: 0 }); musique('combat'); volumeMusique(1); }
+  };
+  if (depart > 1) await monteeAscenseur(depart, charge, pret, vivant); else { await charge; if (vivant()) pret(); }
+  if (!vivant()) return;
+  const nb = Math.min(BONUS.length, (depart - 1) / 10); // un bonus par palier sauté : on n'est pas perdant de prendre l'ascenseur
+  if (nb) { majBarres(); await pause(1.2); if (!vivant()) return; }
+  for (let i = 1; i <= nb; i++) { $('titreBonus').textContent = nb > 1 ? 'Bonus de départ ' + i + ' / ' + nb : 'Ton bonus de départ'; await choisirBonus(); $('titreBonus').textContent = 'Choisis un bonus'; if (!vivant()) return; }
+  if (peintActif()) marcheVersCombat(); else lancerCombat();
 }
 // Tableau des records : le meilleur étage de chaque profil
 function recordsDonjon() {
@@ -3969,12 +4052,12 @@ async function defaite() {
     [['Retour à la base', () => afficherVue('vestiaire'), true], ['Recommencer', nouvelleAventure]]);
 }
 function finDonjon() {
-  const e = donjon.etage, rec = etat.donjon.record || 0, nouveau = donjon.nouveauRecord || (donjon.recordAvant === 0 && e > 0);
+  if (!donjon) return; const e = donjon.etage, rec = etat.donjon.record || 0, nouveau = donjon.nouveauRecord || (donjon.recordAvant === 0 && e > 0);
   sauver(); majEtage();
   montrerMessage('<b>🏰 Le donjon t’a arrêté à l’étage ' + e + '!</b>' + (nouveau ? '<br><b>🏆 Nouveau record!</b>' : '<br>Ton record : étage ' + rec) +
     '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() +
     '<br>Améliore tes talents et ton équipement, puis reviens monter plus haut! 💪',
-    [['Retour à la base', () => afficherVue('vestiaire'), true], ['Recommencer le donjon', nouveauDonjon]]);
+    [['Retour à la base', () => afficherVue('vestiaire'), true], rec >= 11 ? ['🔼 Recommencer le donjon', () => ouvrirAscenseur(finDonjon)] : ['Recommencer le donjon', () => nouveauDonjon(1)]]);
 }
 const texteIngredients = () => { const l = Object.entries(matAventure).map(([id, n]) => n + ' ' + MATERIAUX[id].icone); return l.length ? '<br>Ingrédients pour la sorcière : ' + l.join(' · ') : ''; };
 function victoireFinale() {
@@ -4034,7 +4117,7 @@ async function arriveeBoss() { // le boss tombe du ciel
   if (enCours && groupe.includes(b)) fini = false;
 }
 async function nouvelleAventure() {
-  if (donjonDemande) { donjonDemande = false; return nouveauDonjon(); }
+  if (donjonDemande) { const e = donjonDemande; donjonDemande = 0; return nouveauDonjon(e); }
   donjon = null; majEtage();
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
@@ -4464,7 +4547,7 @@ function afficherProfils() {
 }
 function activerProfil(id) {
   banque.courant = id; enregistrerBanque();
-  chargerEtat(joueur().jeu); verifierGrimoire(true); bonusActifs = []; afficherBonusActifs();
+  chargerEtat(joueur().jeu); tenueReportee = false; verifierGrimoire(true); bonusActifs = []; afficherBonusActifs();
   if (heros) { scene.remove(heros.racine); heros = null; }
   majPuceProfil();
   afficherVue('vestiaire');
@@ -5236,21 +5319,21 @@ const TUTEURS = {
     titres: [['une', 'Apprentie'], ['une', 'Enchanteresse'], ['une', 'Archimage']],
     pouvoirs: [['💍', 'Anneaux', 'Tu peux porter un anneau : achètes-en au magasin, puis équipe-le au vestiaire.'], ['🦉', 'Chouette', 'Dans chaque région, ta chouette rapetisse toute seule une équipe de monstres (pas les boss) : ils font beaucoup moins de dégâts.'], ['🌠', 'Pluie d’étoiles', 'À chaque coup critique, des étoiles filantes frappent tous les monstres et font reculer leur barre d’attaque.']] },
 };
-const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 10], ERREURS_PERMISES = 2;
+const BONUS_DEFI = { pv: 5, pct: .02 }, PALIERS_TENUES = [3, 6, 9], ERREURS_PERMISES = 2; // 0.57.0 : 9 au lieu de 10, pour affronter le niveau 10 avec la meilleure tenue
 const butDefi = n => n <= 3 ? 6 : n <= 6 ? 5 : 4; // étages 1-3 : 6 bonnes réponses, 4-6 : 5, 7-10 : 4
 const reussi = (id, n) => (((etat.defis || {})[id] || {})[n] || 0) > 0;
 const nbDefis = id => Object.values((etat.defis || {})[id] || {}).filter(x => x > 0).length;
 // La tour se monte dans l'ordre : l'étage N s'ouvre quand l'aventure de niveau N est battue ET que l'étage N − 1 est réussi
 const defiDebloque = (id, n) => (etat.niveauDebloque || 1) > n && (n === 1 || reussi(id, n - 1));
 const raisonVerrou = (id, n) => (etat.niveauDebloque || 1) <= n ? 'Bats le dernier boss de l’aventure de niveau ' + n + '.' : 'Réussis d’abord l’étage ' + (n - 1) + '.';
-// Rang du héros : 0 au départ, 1 après 3 étages (Écuyer / Apprentie), 2 après 6, 3 après 10
+// Rang du héros : 0 au départ, 1 après 3 étages (Écuyer / Apprentie), 2 après 6, 3 après 9
 const rangHeros = id => PALIERS_TENUES.filter(p => nbDefis(id) >= p).length;
 const nomClasse = id => { const r = rangHeros(id); return r && TUTEURS[id] ? TUTEURS[id].titres[r - 1][1] : CLASSES[id].nom; };
 const anneauDebloque = id => rangHeros(id) >= 1;
 // Modèles 3D de chaque rang (le rang 1 a sa tenue; les rangs 2 et 3 gardent la dernière tenue reçue en attendant les leurs)
 const MODELES_RANG = { Knight: ['Chevalier', 'Chevalier2', 'Chevalier3', 'Chevalier4'], Mage: ['Heroine', 'Heroine2', 'Heroine3', 'Heroine4'] };
 const modeleRang = (id, r) => { const l = MODELES_RANG[id] || [id]; for (let k = Math.min(r, l.length - 1); k >= 0; k--) if (modeles[l[k]]) return l[k]; return id; };
-const modeleHeros = id => modeleRang(id, rangHeros(id));
+const modeleHeros = id => modeleRang(id, Math.min(rangHeros(id), (etat.rangFete || {})[id] ?? 9)); // la tenue se met pendant la fête (lancerAscension), ses pouvoirs marchent déjà
 function bonusDefis(k, id = choix.heros) { // ajouté dans stats()
   const T = TUTEURS[id]; if (!T) return 0;
   const n = nbDefis(id);
@@ -5828,7 +5911,7 @@ function majTour(id) { // états des étages (plaques, fenêtres)
   });
 }
 const prochainEtage = id => { for (let n = 1; n <= 10; n++) if (!reussi(id, n)) return n; return 10; };
-// Boutons HTML posés sur les étages (cliquer un étage) et titres des rangs à droite des étages 3, 6 et 10
+// Boutons HTML posés sur les étages (cliquer un étage) et titres des rangs à droite des étages 3, 6 et 9
 function uiTour() {
   let box = $('uiTour');
   if (!box) { box = document.createElement('div'); box.id = 'uiTour'; box.className = 'ui-tour'; }
@@ -5948,7 +6031,7 @@ function pageAccueilDefis(E) {
   E.appendChild(elt('div', 'tete-panneau', '<h2>🏰 Les tours des défis</h2>'));
   const l = elt('div', 'tuteurs');
   for (const [id, T] of Object.entries(TUTEURS)) {
-    const n = nbDefis(id), b = bouton('', 'entrainer ' + T.classe, () => { D.tuteur = id; D.n = 0; parler(id, PAROLES_DEFI[id].liste); changerEtape('tour'); geste(id, id === 'Mage' ? 'Cheer' : 'Wave'); });
+    const n = nbDefis(id), b = bouton('', 'entrainer ' + T.classe, () => { if (tenueAFeter(id)) { feterTenue(id); return; } D.tuteur = id; D.n = 0; parler(id, PAROLES_DEFI[id].liste); changerEtape('tour'); geste(id, id === 'Mage' ? 'Cheer' : 'Wave'); });
     b.innerHTML = '<span class="portrait"></span><span class="txt"><b></b><small></small><span class="progres">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < n ? 'ok' : '') + '"></i>').join('') + '</span></span>';
     const src = portraitHeros(id); if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.querySelector('.portrait').appendChild(im); }
     b.querySelector('b').textContent = 'Entraîner ' + avecArticle(nomClasse(id));
@@ -5982,7 +6065,7 @@ function pageTour(E) {
   const g = gainDefi(id, D.n, fois > 0);
   E.appendChild(elt('div', 'gains-ligne', '<span title="bonnes réponses à trouver">' + '★'.repeat(butDefi(D.n)) + '</span><span title="erreurs permises">' + '❤️'.repeat(ERREURS_PERMISES) + '</span>' +
     '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain">✦ ' + g.xp + '</span>' + htmlRessource(T.ressource, '+' + g.res) +
-    (fois ? '' : '<span class="gain">❤ +5</span>') + (!fois && PALIERS_TENUES.includes(D.n) ? '<span class="gain">♛ ' + T.titres[PALIERS_TENUES.indexOf(D.n)][1] + '</span>' : '')));
+    (fois ? '' : '<span class="gain">❤ +5</span>') + (!fois && PALIERS_TENUES.includes(D.n) ? '<span class="gain">♛ ' + T.titres[PALIERS_TENUES.indexOf(D.n)][1] + '</span>' : '') + (!fois && D.n === 10 ? '<span class="gain">🏆 Élève de ' + T.nom + '</span>' : '')));
   const bt = elt('div', 'boutons-defi');
   bt.appendChild(bouton('📖 Montre-moi', '', () => { D.exemple = d.gen(0); parler(id, PAROLES_DEFI[id].exemple); changerEtape('exemple'); }));
   bt.appendChild(bouton('💪 Je sais déjà!', 'principal', commencerDefi));
@@ -6081,9 +6164,11 @@ async function ligneDeLumiere(cine, st, neuf, h, vivant) {
   tween(.35, p => { if (vivant()) { trait.scale.set(1 + p * 1.5, 1 + p * 2, 1); trait.material.opacity = 1 - p; anneau.scale.setScalar(1 + p); anneau.material.opacity = .9 * (1 - p); anneau2.material.opacity = 0; } });
 }
 async function lancerAscension(id, palier) {
+  etat.rangFete[id] = Math.max(etat.rangFete[id] || 0, palier + 1); sauver();
   const T = TUTEURS[id], [art, titre] = T.titres[palier];
   const avant = modeleRang(id, palier), apres = modeleRang(id, palier + 1);
   const st = scenePour(id), cine = nouvelleCine(), vivant = () => !cine.fini && D.cine === cine;
+  majTour(id);
   const placer = nom => { // remplace le héros de la tour par le modèle voulu, au même endroit
     const v = st.heros, ac = acteurHerosDefi(id, nom); ac.racine.position.copy(v.racine.position); ac.racine.rotation.y = .05; ac.racine.scale.copy(v.racine.scale);
     st.g.remove(v.racine); st.g.add(ac.racine); st.heros = ac; st.modele = nom; return ac;
@@ -6126,6 +6211,23 @@ async function lancerAscension(id, palier) {
       if (heros && choix.heros === id) { installerHeros(); heros.racine.visible = mode === 'vestiaire' || mode === 'talents'; }
       lancerVictoire(true);
     }, true]]);
+}
+// Une tenue gagnée sans fête : la 0.57.0 a baissé le dernier palier de 10 à 9 étages, donc un joueur rendu à 9 étages y a droit tout de suite
+const tenueAFeter = id => rangHeros(id) > ((etat.rangFete || {})[id] || 0);
+let tenueReportee = false;
+function annoncerTenue() {
+  const id = ['Knight', 'Mage'].find(tenueAFeter); if (!id || tenueReportee || enCours) return;
+  const T = TUTEURS[id], r = rangHeros(id);
+  montrerMessage('<b>🎁 ' + T.nom + ' a une surprise pour toi!</b><br>Tu as réussi ' + nbDefis(id) + ' étages de sa tour : c’est maintenant assez pour devenir <b>' + T.titres[r - 1][1] + '</b>!',
+    [['Voir ma nouvelle tenue', () => feterTenue(id), true], ['Plus tard', () => { tenueReportee = true; }]]);
+}
+async function feterTenue(id) {
+  const r = rangHeros(id), s = statsDe(id), l = MODELES_RANG[id] || [];
+  if (mode !== 'defis') afficherVue('defis');
+  if (l[r]) { try { await chargerModele(l[r]); } catch {} } if (mode !== 'defis') return;
+  D.tuteur = id; D.n = PALIERS_TENUES[r - 1];
+  D.gain = { or: 0, xp: 0, res: 0, cadeau: true, s0: s, s1: s, rang0: r > 1 ? TUTEURS[id].titres[r - 2][1] : CLASSES[id].nom, rang1: nomClasse(id), paliers: [r - 1] };
+  parler(id, PAROLES_DEFI[id].gagne); lancerAscension(id, r - 1);
 }
 // Étage réussi : le héros en grand, une pluie de lumière, et dans l'encadré ce qui a changé et ce qu'on a gagné
 async function lancerVictoire(apresAscension = false) {
@@ -6272,7 +6374,7 @@ function statsDe(id) { const C = CLASSES[id]; return { pvMax: C.pv + bonusDefis(
 function pageVictoire(E) {
   const id = D.tuteur, T = TUTEURS[id], g = D.gain; if (!g) return;
   const P = elt('div', 'plateau victoire');
-  P.appendChild(elt('div', 'titre-etage-ok', '★ Étage ' + D.n + ' réussi! ★'));
+  P.appendChild(elt('div', 'titre-etage-ok', g.cadeau ? '★ Nouvelle tenue! ★' : '★ Étage ' + D.n + ' réussi! ★'));
   const pc = x => Math.round(x * 100) + ' %', effet = s => id === 'Mage' ? s.elemChance : s.bloc;
   const lignes = [];
   if (g.rang0 !== g.rang1) lignes.push(['♛', 'Classe', g.rang0, g.rang1]);
@@ -6288,9 +6390,9 @@ function pageVictoire(E) {
     b.querySelector('.ic').textContent = T.pouvoirs[i][0]; b.querySelector('b').textContent = T.pouvoirs[i][1]; b.querySelector('p').textContent = T.pouvoirs[i][2];
     P.appendChild(b);
   }
-  P.appendChild(elt('div', 'gains', '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain xp">✦ +' + milliers(g.xp) + ' XP</span>' + htmlRessource(T.ressource, '+' + g.res)));
+  if (!g.cadeau) P.appendChild(elt('div', 'gains', '<span class="gain">' + htmlPrix(g.or) + '</span><span class="gain xp">✦ +' + milliers(g.xp) + ' XP</span>' + htmlRessource(T.ressource, '+' + g.res)));
   const bt = elt('div', 'boutons-defi');
-  bt.appendChild(bouton('🔁 Rejouer', '', commencerDefi));
+  if (!g.cadeau) bt.appendChild(bouton('🔁 Rejouer', '', commencerDefi));
   bt.appendChild(bouton(T.icTour + ' Retour à la tour', 'principal', () => changerEtape('tour')));
   P.appendChild(bt); E.appendChild(P);
 }
@@ -6333,7 +6435,7 @@ function afficherVue(v) {
     montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).', [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue(v); }]]);
     return;
   }
-  mode = v; pageCourante = v; cacherMessage();
+  mode = v; pageCourante = v; cacherMessage(); $('portesAsc').hidden = true;
   if (v === 'accueil' || v === 'profils') chercherMiseAJour(); // une mise à jour sortie pendant qu'on jouait
   { const etaitForge = rangForge; rangForge = v === 'forge'; if (etaitForge && !rangForge && heros && !enCours) habiller(); } // en sortant de la forge, l'arme reprend le niveau choisi
   if (heros && !enCours && heros.nom !== modeleHeros(choix.heros)) installerHeros(); // nouvelle tenue après un changement de classe
@@ -6368,7 +6470,7 @@ function afficherVue(v) {
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true;
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
-      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire();
+      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire(); annoncerTenue();
     } else if (v === 'magasin') {
       quitterAventure(); decor('marais', true); if (heros) heros.racine.visible = false; achatAConfirmer = null;
       vueCam = vuePage('magasin'); entrerMagasin();
@@ -6435,9 +6537,9 @@ function choisirAventure() {
   if ((etat.niveauDebloque || 1) >= 11) { // le niveau 10 est vaincu : le donjon sans fin s'ouvre
     const bt = document.createElement('button'); bt.className = 'niv donjon';
     const recs = recordsDonjon().slice(0, 5).map((r, i) => '<span class="rec"><i>' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + '</i><b></b> étage ' + r.record + ' ' + (r.heros === 'Mage' ? '🔮' : '⚔️') + '</span>');
-    bt.innerHTML = '<span class="num">🏰</span><b>Donjon sans fin</b><small class="lieu">Monte le plus haut possible! Ton record : étage ' + (etat.donjon.record || 0) + '</small><span class="recs">' + recs.join('') + '</span>';
+    bt.innerHTML = '<span class="num">🏰</span><b>Donjon sans fin</b><small class="lieu">Monte le plus haut possible! Ton record : étage ' + (etat.donjon.record || 0) + ' · 🔼 ' + (arretMax() > 1 ? 'Ascenseur jusqu’à l’étage ' + arretMax() : (etat.donjon.record || 0) >= 11 ? 'L’ascenseur est prêt à être débloqué!' : 'Atteins l’étage 11 pour débloquer l’ascenseur') + '</small><span class="recs">' + recs.join('') + '</span>';
     recordsDonjon().slice(0, 5).forEach((r, i) => { const b = bt.querySelectorAll('.rec b')[i]; b.textContent = r.nom; b.style.color = r.couleur || '#fff'; });
-    bt.onclick = () => { $('choixAventure').classList.remove('visible'); donjonDemande = true; etat.dernierDonjon = true; sauver(); afficherVue('aventure'); };
+    bt.onclick = () => { if ((etat.donjon.record || 0) >= 11) { $('choixAventure').classList.remove('visible'); ouvrirAscenseur(); } else partirDonjon(1); };
     g.prepend(bt); if (etat.dernierDonjon) { g.querySelector('.actif') && g.querySelector('.actif').classList.remove('actif'); bt.classList.add('actif'); }
   }
   $('choixAventure').classList.add('visible');
@@ -6446,6 +6548,9 @@ function choisirAventure() {
 $('annulerAv').onclick = () => $('choixAventure').classList.remove('visible');
 $('choixAventure').onclick = e => { if (e.target.id === 'choixAventure') $('choixAventure').classList.remove('visible'); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('choixAventure').classList.contains('visible')) { $('choixAventure').classList.remove('visible'); e.stopPropagation(); } }, true);
+$('annulerAsc').onclick = () => fermerAscenseur();
+$('choixAscenseur').onclick = e => { if (e.target.id === 'choixAscenseur') fermerAscenseur(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('choixAscenseur').classList.contains('visible')) { fermerAscenseur(); e.stopPropagation(); } }, true);
 $('partir').onclick = choisirAventure;
 
 // ================= Grimoire : bestiaire, trophées et étoiles de gloire (0.54.0) =================
@@ -7354,7 +7459,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
@@ -7373,6 +7478,14 @@ window.__jeu = { entrerBatiment, sortirBatiment, PIECES, get visiteV() { return 
     <p class="aide-av">Tu peux rejouer un niveau plus facile pour aller chercher les ingrédients de ses régions.</p>
     <div class="niv-grille" id="grilleNiveaux"></div>
     <div class="bas-av"><button id="annulerAv">Annuler</button></div>
+  </div>
+</div>
+<div class="choix-aventure" id="choixAscenseur" role="dialog" aria-modal="true" aria-labelledby="titreAsc">
+  <div class="panneau-av panneau-asc">
+    <h2 id="titreAsc">🔼 L’ascenseur du donjon</h2>
+    <p class="aide-av">À quel étage veux-tu commencer?<br><span id="bourseAsc"></span></p>
+    <div class="arrets" id="arretsAsc"></div>
+    <div class="bas-av"><button id="annulerAsc">Annuler</button></div>
   </div>
 </div>
 </body>
