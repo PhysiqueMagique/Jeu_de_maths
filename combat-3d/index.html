@@ -957,7 +957,7 @@
     </div>
   </section>
 
-  <p class="credits">Modèles 3D : KayKit Adventurers, Skeletons et Dungeon Remastered, par Kay Lousberg (kaylousberg.com), et Ultimate Monsters, par Quaternius (quaternius.com), licence CC0. Moteur 3D : Three.js (licence MIT). Décor fait de formes simples en attendant un vrai décor.</p>
+  <p class="credits">Modèles 3D : héros, armes et objets créés avec Tripo AI; KayKit Adventurers et Skeletons, par Kay Lousberg (kaylousberg.com), et Ultimate Monsters, par Quaternius (quaternius.com), licence CC0. Moteur 3D : Three.js (licence MIT). Décor fait de formes simples en attendant un vrai décor.</p>
 </div>
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
@@ -1574,7 +1574,7 @@ const VUES = {
 };
 let vueCam = VUES.vestiaire;
 const VUES_ENC = {
-  vestiaire: { pos: new THREE.Vector3(0.25, 1.45, 5.3), cible: new THREE.Vector3(0, 0.82, 0) },
+  vestiaire: { pos: new THREE.Vector3(0.25, 1.52, 5.45), cible: new THREE.Vector3(0, 0.96, 0) },
 }; // vues des pages sur grand écran (avec l'encadré à droite), quand elles diffèrent
 function vuePage(v) { return v === 'defis' ? vueDefis() : (pageLarge() && VUES_ENC[v]) || VUES[v]; }
 const camPos = vueCam.pos.clone(), camCible = vueCam.cible.clone();
@@ -2090,7 +2090,7 @@ const REGLAGE_ARMES = {
 };
 const ARMES_DEPART = Object.values(MODELES_ARMES).map(l => l[0]); // le 1er modèle de chaque arme est chargé au départ, les autres juste après
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'CasqueMetal', 'CasqueCornes', 'Bouclier', 'Livre', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2379,6 +2379,14 @@ function teinterArme(x, o) {
   else { x.material.color.lerp(c, .55); x.material.emissive = c; x.material.emissiveIntensity = o.lueur * .35; }
   memoriserLueur(x);
 }
+// Lueur d'un objet amélioré par la sorcière (★) : sur les objets peints (Tripo), elle s'ajoute à leur lumière propre (0.58.0; avant, elle la
+// remplaçait, et un objet ★1 devenait plus sombre qu'un objet ★0).
+function brillerObjet(x, o) {
+  const c = new THREE.Color(o.brille), m = x.material;
+  if (x.userData.tripo) { m.emissive = c.multiplyScalar(o.brilleI).add(new THREE.Color(.28, .28, .28)); m.emissiveIntensity = 1; }
+  else { m.emissive = c; m.emissiveIntensity = o.brilleI; }
+  memoriserLueur(x);
+}
 // ================= Cape Tripo (0.50.0) =================
 // Un seul modèle (Cape1, peint crème et or) sert aux 3 capes : la texture est recolorée pour chacune (le crème prend la couleur, l'or reste).
 // Le modèle de Tripo a aussi un pan de tissu devant le corps (forme de tabard) : on le retire (triangles devant et sous les épaules).
@@ -2447,7 +2455,71 @@ function preparerChapeau() {
     garderobe['ChapeauMage' + k] = mesh;
   });
 }
+// ================= Casques, bouclier, livre, coffre, pièce et carreau Tripo (0.58.0) =================
+// Chaque modèle est centré (x, z), posé à y = 0, tourné, mis à l'échelle puis placé dans le repère de la fente KayKit (tête ou main gauche).
+//  rot : redresse le modèle; ech : nombre ou [x, y, z]; pos : place dans la fente. window.__objets : réglage à l'essai.
+const REGLAGE_OBJETS = {
+  Knight_Helmet: { modele: 'CasqueMetal', rot: [0, 0, 0], ech: [1.86, 1.66, 1.7], pos: [0, -.25, -.09] },
+  Barbarian_Hat: { modele: 'CasqueCornes', rot: [.05, 0, 0], ech: [1.46, 1.4, 1.42], pos: [0, .13, -.02] },
+  Round_Shield: { modele: 'Bouclier', centre: true, rot: [0, 0, 0], ech: [.92, .92, .7], pos: [0, .017, .16] },
+  Spellbook_open: { modele: 'Livre', rot: [0, 0, 0], ech: .95, pos: [0, .03, 0] },
+};
+// Le cimier du casque (peint bleu) prend la couleur de la tenue du héros, selon son rang, comme le chapeau de mage; l'acier et l'or restent.
+// Chevalier : Novice bleu-gris, Écuyer rouille, Chevalier aguerri bleu roi, Paladin légendaire ivoire.
+const COULEURS_CIMIER = { Knight: [[104, 140, 168], [146, 84, 60], [52, 88, 168], [240, 230, 208]], Mage: COULEURS_CHAPEAU };
+function peindre(img, f) { // recolore une texture pixel par pixel : f(r, g, b, teinte, saturation, valeur) renvoie la nouvelle couleur, ou rien
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), e = mx - mn;
+    const h = !e ? 0 : (mx === r ? ((g - b) / e + 6) % 6 : mx === g ? (b - r) / e + 2 : (r - g) / e + 4) / 6, n = f(r, g, b, h, mx ? e / mx : 0, mx / 255);
+    if (n) { p[i] = Math.min(255, n[0]); p[i + 1] = Math.min(255, n[1]); p[i + 2] = Math.min(255, n[2]); }
+  }
+  x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t;
+}
+function matPeint(m, carte, rugosite = .8) { // peinture mate qui garde un peu de lumière propre, comme les héros et les armes
+  if (carte) m.map = carte; m.metalnessMap = null; m.metalness = 0; m.roughness = rugosite;
+  m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.needsUpdate = true; return m;
+}
+function mailleDe(nom) { let m = null; modeles[nom].scene.updateMatrixWorld(true); modeles[nom].scene.traverse(o => { if (o.isMesh && !m) m = o; }); return m; }
+function preparerObjets() {
+  for (const [id, R0] of Object.entries(REGLAGE_OBJETS)) {
+    if (!modeles[R0.modele]) continue;
+    const R = Object.assign({}, R0, (window.__objets || {})[id]), src = mailleDe(R.modele), geo = src.geometry.clone().applyMatrix4(src.matrixWorld);
+    geo.computeBoundingBox(); const b = geo.boundingBox, c = b.getCenter(new THREE.Vector3());
+    geo.translate(-c.x, R.centre ? -c.y : -b.min.y, -c.z); geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...R.rot)));
+    const e = Array.isArray(R.ech) ? R.ech : [R.ech, R.ech, R.ech]; geo.scale(...e); geo.translate(...R.pos);
+    const piece = (nom, carte) => { const m = matPeint(src.material.clone(), carte); m.side = THREE.DoubleSide; const o = new THREE.Mesh(geo, m); o.name = id; o.userData.tripo = true; garderobe[nom] = o; };
+    piece(id);
+    if (id === 'Knight_Helmet') for (const [h, l] of Object.entries(COULEURS_CIMIER)) l.forEach((k, i) => piece('Casque' + h + i,
+      peindre(src.material.map.image, (r, g, b, t, s, v) => t > .54 && t < .7 && s > .3 ? k.map(x => x * Math.min(1.25, v / .85)) : null)));
+  }
+  // carreau : centré, pointe vers −X (tirerFleche cherche l'axe le plus long); pièce : à plat (axe Y), rayon 0,18, comme les modèles KayKit remplacés
+  const recentrer = (nom, rot, taille) => {
+    const m = mailleDe(nom); m.geometry.applyMatrix4(m.matrixWorld); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1);
+    m.geometry.center(); m.geometry.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot))); m.geometry.computeBoundingBox();
+    const t = m.geometry.boundingBox.getSize(new THREE.Vector3()), e = taille / Math.max(t.x, t.y, t.z); m.geometry.scale(e, e, e); matPeint(m.material); return m;
+  };
+  recentrer('Fleche', [0, 0, 0], .72);
+  const piece = recentrer('Piece', [Math.PI / 2, 0, 0], .36), img = piece.material.map.image;
+  piece.material.roughness = .45;
+  const metal = (r0, g0, b0) => { const m = piece.material.clone(); return matPeint(m, peindre(img, (r, g, b) => { const L = Math.min(1.3, (.3 * r + .59 * g + .11 * b) / 165); return [r0 * L, g0 * L, b0 * L]; }), .45); };
+  MAT_PIECE.or = piece.material; MAT_PIECE.argent = metal(150, 160, 176); MAT_PIECE.cuivre = metal(160, 86, 50);
+  for (const k in MAT_PIECE) MAT_PIECE[k].emissiveIntensity = .16; // la lumière du coffre les éclaire déjà beaucoup
+  // coffre : peinture mate, et un tas de pièces d'or à l'intérieur (visible quand le couvercle s'ouvre)
+  const base = modeles.Coffre.scene.getObjectByName('chest_gold');
+  modeles.Coffre.scene.traverse(o => { if (o.isMesh) { if (o.material.map) matPeint(o.material); else o.material.side = THREE.DoubleSide; } });
+  const tas = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc98a1e, emissive: 0x7a4a08, emissiveIntensity: .5, roughness: .7 }));
+  tas.scale.set(.64, .3, .46); tas.position.set(0, .5, -.03); base.add(tas);
+  const rnd = (g => () => ((g = g * 16807 % 2147483647) - 1) / 2147483646)(41);
+  for (let i = 0; i < 18; i++) {
+    const a = i * 2.4, q = Math.sqrt((i + .5) / 18) * .88, x = Math.cos(a) * q, z = Math.sin(a) * q, o = new THREE.Mesh(piece.geometry, piece.material);
+    o.position.set(x * .56, .5 + .3 * Math.sqrt(1 - q * q) + .02, z * .38 - .03); o.rotation.set(z * .7 + (rnd() - .5) * .7, rnd() * 6, -x * .7 + (rnd() - .5) * .7); o.scale.setScalar(.8); base.add(o);
+  }
+}
+const MAT_PIECE = {}; // matériaux des pièces : or, argent, cuivre (partagés entre toutes les pièces)
 function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
+  if (id === 'Knight_Helmet' && garderobe.CasqueKnight0) return 'Casque' + (COULEURS_CIMIER[choix.heros] ? choix.heros : 'Knight') + Math.min(3, rangHeros(choix.heros)); // cimier de la couleur de la tenue
   if (id === 'Mage_Hat' && garderobe.ChapeauMage0) return 'ChapeauMage' + Math.min(3, rangHeros(choix.heros)); // couleur selon le rang du héros
   const o = obj(id), liste = MODELES_ARMES[id];
   if (!liste || o.base) return o.base || id;
@@ -2509,6 +2581,7 @@ AFFINER.forEach(affinerManche);
 preparerArmes();
 preparerCape();
 preparerChapeau();
+preparerObjets();
 
 function memoriserLueur(o) { if (o.material.emissive) { o.userData.em0 = o.material.emissive.clone(); o.userData.ei0 = o.material.emissiveIntensity; } }
 function materiauxPropres(racine) {
@@ -2532,7 +2605,7 @@ function porter(ac, emplacement, os, id) {
   const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) teinterArme(x, o); });
-  if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
+  if (o.brille) p.traverse(x => { if (x.isMesh) brillerObjet(x, o); });
   p.userData.prise = emplacement === 'droite' && estTripo(ac) ? ROT_ARME_HEROINE[o.base || id] : null;
   if (p.userData.prise) { p.userData.q0 = p.quaternion.clone(); p.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.userData.prise.repos))); }
   ac.racine.getObjectByName(os).add(p); ac.pieces[emplacement] = p;
@@ -2831,7 +2904,7 @@ async function tirerFleche(depart, arrivee, crit) {
   const g = modeles.Fleche;
   if (!g.axe) { const b = new THREE.Box3().setFromObject(g.scene), t = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
     g.axe = t.x >= t.y && t.x >= t.z ? new THREE.Vector3(1, 0, 0) : t.y >= t.z ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
-    g.pointeSigne = -1; } // la pointe de la flèche KayKit est du côté -Y (l'empennage, plus large, est du côté +Y)
+    g.pointeSigne = -1; } // la pointe du carreau est du côté −X, l'empennage du côté +X
   const f = g.scene.clone(true); materiauxPropres(f);
   const dir = arrivee.clone().sub(depart).normalize();
   f.quaternion.setFromUnitVectors(g.axe.clone().multiplyScalar(g.pointeSigne), dir);
@@ -3716,11 +3789,10 @@ async function coffre(gain) {
   const d = decomposer(gain), liste = [];
   for (const [type, val] of [['or', 10000], ['argent', 100], ['cuivre', 1]]) for (let i = 0; i < d[type]; i++) liste.push({ type, valeur: val });
   while (liste.length > 24) { const a = liste.pop(); liste[liste.length - 1].valeur += a.valeur; }
-  const TEINTES = { or: null, argent: 0xdfe5ee, cuivre: 0xc8763a };
   for (const pc of liste) {
     await pause(.06); if (jeton !== jetonCoffre) return;
-    const m = modeles.Piece.scene.clone(true); m.scale.setScalar(2.2); m.position.copy(haut);
-    if (TEINTES[pc.type]) { materiauxPropres(m); m.traverse(o => { if (o.isMesh) o.material.color.set(TEINTES[pc.type]); }); }
+    const m = modeles.Piece.scene.clone(true); m.scale.setScalar(1.6); m.position.copy(haut);
+    m.traverse(o => { if (o.isMesh) { o.material = MAT_PIECE[pc.type]; o.castShadow = true; } });
     scene.add(m);
     piecesVol.push({ m, v: new THREE.Vector3((Math.random() - .5) * 2.4, 4.5 + Math.random() * 2, 1 + Math.random() * 1.5), vie: .55 + Math.random() * .15, valeur: pc.valeur, type: pc.type, jeton });
   }
@@ -4716,7 +4788,7 @@ function construireForge() {
   return forge;
 }
 let rendIcone = null; const icones = {};
-const ROT_ICONE = { Knight_Helmet: [0, .3, 0], Barbarian_Hat: [0, .3, 0], Mage_Hat: [.3, .7, 0], Rogue_Cape: [0, .35, 0], Mage_Cape: [0, .35, 0], Knight_Cape: [0, .35, 0] };
+const ROT_ICONE = { Knight_Helmet: [.1, .6, 0], Barbarian_Hat: [.15, .45, 0], Round_Shield: [.1, .45, 0], Spellbook_open: [.85, 0, 0], Mage_Hat: [.3, .7, 0], Rogue_Cape: [0, .35, 0], Mage_Cape: [0, .35, 0], Knight_Cape: [0, .35, 0] };
 const ICONE_VIDE = { tete: '🪖', cape: '🧥', droite: '⚔️', gauche: '🛡️' };
 function initRendIcone() {
   if (rendIcone) return;
@@ -4744,7 +4816,7 @@ function pieceSeule(id) { // une arme posée, avec son enchantement
   const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
   if (o.echelle) p.scale.multiplyScalar(o.echelle);
   if (o.teinte) p.traverse(x => { if (x.isMesh) teinterArme(x, o); });
-  if (o.brille) p.traverse(x => { if (x.isMesh) { x.material.emissive = new THREE.Color(o.brille); x.material.emissiveIntensity = o.brilleI; memoriserLueur(x); } });
+  if (o.brille) p.traverse(x => { if (x.isMesh) brillerObjet(x, o); });
   const g = new THREE.Group(); g.add(p);
   const b = new THREE.Box3().setFromObject(p), c = b.getCenter(new THREE.Vector3()); p.position.sub(c); // centrée
   g.userData.taille = b.getSize(new THREE.Vector3()); return g;
@@ -7485,7 +7557,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { ouvrirIle, get ile() { return ile; }, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { ouvrirIle, get ile() { return ile; }, creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);

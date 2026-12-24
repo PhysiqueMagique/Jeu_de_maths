@@ -3,6 +3,15 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.58.0
+
+Combat de maths :
+
+- **De tout nouveaux objets!** Le casque, le casque à cornes, le bouclier rond et le livre de sorts ont été refaits dans le même style que les héros et leurs armes. Le casque à cornes a enfin de vraies cornes.
+- **Le casque suit ta tenue** : son cimier change de couleur quand ton héros gagne une nouvelle tenue à la tour des défis.
+- **Un nouveau coffre au trésor** : il s'ouvre sur un gros tas de pièces d'or. Les pièces d'or, d'argent et de cuivre ont maintenant une étoile, et l'arbalète tire un nouveau carreau.
+- Les objets améliorés par Mélusine (★) brillent mieux : les premières étoiles les rendaient plus sombres.
+
 ## 0.57.0
 
 Combat de maths :
