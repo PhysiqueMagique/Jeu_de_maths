@@ -1,5 +1,5 @@
 // L'île des dompteurs : le camp (équipe, calculs, sentiers) et la rencontre d'apprivoisement. Chargé seulement quand on y va (ouvrirIle dans index.html).
-import { FAMILLES, ESPECES, SORTES, FEMININS, especeDe, DEPARTS } from './creatures.js';
+import { FAMILLES, ESPECES, SORTES, FEMININS, LIEUX_FERMES, especeDe, DEPARTS } from './creatures.js';
 import { NOTIONS, texteReponse } from './calculs.js';
 import { creerRencontre, COLLECTION_NEUVE, rejoindre, membres, conclure, xpPour, NIVEAU_MAX } from './rencontre.js';
 import { outils3d } from './creature3d.js';
@@ -11,7 +11,7 @@ export function creerIle(M) {
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html !== undefined) x.innerHTML = html; return x; };
   const bt = (html, cls, f) => { const b = el('button', cls, html); b.type = 'button'; b.onclick = f; return b; };
   const VUE_CAMP = { pos: new THREE.Vector3(0, 1.95, 8.6), cible: new THREE.Vector3(0, .95, 0) }, VUE_R = { pos: new THREE.Vector3(0, 2.7, 9.9), cible: new THREE.Vector3(0, .35, 0) }, VUE_Q = { pos: new THREE.Vector3(0, 2.5, 12.2), cible: new THREE.Vector3(0, -.75, 0) };
-  let actif = false, equipe3d = [], sauvage = null, brume = null, E = null, choisie = null, sentier = 'feu', niveauS = 1, jeton = 0, occupe = false;
+  let actif = false, equipe3d = [], sauvage = null, brume = null, E = null, choisie = null, sentier = 'feu', niveauS = 1, jeton = 0, occupe = false, surCarte = false;
   const ui = () => $('dansIle'), enc = () => $('encIle');
 
   // ---------- entrée et sortie ----------
@@ -21,12 +21,12 @@ export function creerIle(M) {
     if (!membres(col()).length) pageDepart(); else pageCamp();
   }
   function vider() { equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; if (brume) brume.retirer(); brume = null; }
-  function quitter() { if (!actif) return; actif = false; jeton++; vider(); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
+  function quitter() { if (!actif) return; actif = false; surCarte = false; jeton++; vider(); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
   function scene(theme, vue, cadre) { M.decor(theme, true); M.vue(vue); M.cadre(cadre); enc().classList.toggle('cache', !cadre); M.zone.classList.toggle('en-rencontre', !cadre); }
 
   // ---------- premier ami ----------
   function pageDepart() {
-    scene('nuages', VUE_CAMP, .43); vider(); ui().innerHTML = '';
+    scene('plage', VUE_CAMP, .43); vider(); ui().innerHTML = '';
     DEPARTS.forEach((id, i) => { const c = O.creer(id, -1); c.racine.position.set(-1.75 + i * 1.75, 0, .2); equipe3d.push(c); }); M.heros(false);
     const P = enc(); P.innerHTML = ''; P.append(el('div', 'tete-panneau', '<h2>🏝️ L’île des élémentaires</h2>'), el('p', 'expl', 'Une brume étrange rend les créatures tristes. Choisis ton premier ami pour les aider!'));
     const l = el('div', 'departs');
@@ -40,7 +40,7 @@ export function creerIle(M) {
 
   // ---------- le camp ----------
   function pageCamp(fete) {
-    const C = col(); E = null; occupe = false; vider(); ui().innerHTML = ''; scene('nuages', VUE_CAMP, .43); M.heros(true, -2.15, -.55, .5); M.musique('vestiaire');
+    const C = col(); E = null; occupe = false; surCarte = false; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); M.heros(true, -2.15, -.55, .5); M.musique('vestiaire');
     if (!choisie || !C.creatures[choisie] || !C.creatures[choisie].libre) choisie = C.equipe[0];
     placerEquipe(); if (fete) { const c = equipe3d.find(x => x.id === fete); if (c) O.geste(c, 'joie'); }
     afficherCamp();
@@ -71,10 +71,30 @@ export function creerIle(M) {
     pal.append(moins, el('div', 'pal', '<small>Ses calculs : palier ' + c.palier + ' / ' + c.niveau + '</small><b>' + NOTIONS[e.famille][c.palier - 1] + '</b>'), plus); D.append(pal);
     const seul = dans && C.equipe.length === 1;
     const eq = bt(dans ? 'Laisser au camp' : C.equipe.length >= 3 ? 'Équipe pleine (3)' : 'Amener dans l’équipe', '', () => { if (dans) C.equipe = C.equipe.filter(x => x !== id); else C.equipe.push(id); M.sauver(); son('piece'); placerEquipe(); afficherCamp(); }); eq.disabled = seul || (!dans && C.equipe.length >= 3); D.append(eq); P.append(D);
-    const S = el('div', 'sentiers', '<h3>Où explorer?</h3>');
-    for (const [f, X] of Object.entries(FAMILLES)) { const b = bt('<span>' + X.icone + '</span><b>' + X.lieu + '</b>', 'sentier' + (f === sentier ? ' actif' : ''), () => { sentier = f; niveauS = Math.min(niveauS, C.sentier[f]); son('piece'); afficherCamp(); }); b.style.setProperty('--f', X.couleur); S.append(b); }
-    const bas = el('div', 'bas-sentier'), mx = C.sentier[sentier]; niveauS = Math.max(1, Math.min(mx, niveauS)); const n = el('div', 'palier'), a = bt('−', '', () => { niveauS--; afficherCamp(); }), z = bt('+', '', () => { niveauS++; afficherCamp(); }); a.disabled = niveauS <= 1; z.disabled = niveauS >= mx; a.setAttribute('aria-label', 'Sentier plus facile'); z.setAttribute('aria-label', 'Sentier plus difficile');
-    n.append(a, el('div', 'pal', '<small>Niveau</small><b>' + niveauS + ' <em>/ ' + mx + '</em>' + '</b>'), z); bas.append(n, bt('🧭 Partir explorer', 'principal partir', () => commencer())); S.append(bas); P.append(S); P.scrollTop = y;
+    P.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); P.scrollTop = y;
+  }
+
+  // ---------- la carte de l'île : on choisit un lieu, puis la difficulté ----------
+  function pageCarte() {
+    const j = ++jeton; vider(); scene('plage', VUE_CAMP, 0); M.heros(false); surCarte = true;
+    for (const F of Object.values(FAMILLES)) M.prechargerDecor(F.decor); // les décors arrivent pendant qu'on choisit
+    const U = ui(); U.innerHTML = ''; const Z = el('div', 'carte-ile'), I = el('div', 'carte-fond'); Z.append(I);
+    I.append(bt('⛺<span>Le camp</span>', 'point camp', () => { if (j === jeton) pageCamp(); })); I.lastChild.style.cssText = 'left:48.5%;top:75%';
+    for (const [f, F] of Object.entries(FAMILLES)) {
+      const l = Object.keys(ESPECES).filter(id => ESPECES[id].famille === f), n = l.filter(id => col().creatures[id] && col().creatures[id].libre).length;
+      const b = bt(F.icone + '<span>' + F.lieu + '</span><small>' + '💛'.repeat(n) + '🤍'.repeat(l.length - n) + '</small>', 'point', () => { son('piece'); sentier = f; afficherLieu(); }); b.dataset.f = f; b.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%;--f:' + F.couleur; I.append(b);
+    }
+    for (const L of LIEUX_FERMES) { const d = el('div', 'ferme', '<i></i><i></i><i></i><b>' + L.icone + ' ???</b>'); d.title = 'La brume est trop épaisse pour l’instant'; d.style.cssText = 'left:' + L.carte[0] + '%;top:' + L.carte[1] + '%'; I.append(d); }
+    Z.append(el('div', 'lieu', '')); U.append(Z); afficherLieu();
+  }
+  function afficherLieu() {
+    const F = FAMILLES[sentier], C = col(), D = dans('.lieu'), mx = C.sentier[sentier]; niveauS = Math.max(1, Math.min(mx, niveauS)); D.innerHTML = ''; D.style.setProperty('--f', F.couleur);
+    ui().querySelectorAll('.point').forEach(b => b.classList.toggle('actif', b.dataset.f === sentier));
+    const forts = membres(C).filter(m => FAMILLES[ESPECES[m.espece].famille].bat === sentier).map(m => ESPECES[m.espece].nom), g = el('div', 'l-qui');
+    for (const id of Object.keys(ESPECES).filter(k => ESPECES[k].famille === sentier)) { const c = C.creatures[id], vu = c && (c.libre || c.amitie), im = el('img', vu ? '' : 'inconnu'); im.alt = im.title = vu ? ESPECES[id].nom : '???'; im.src = O.portrait(id); g.append(im); }
+    const t = el('div', 'l-texte', '<b>' + F.icone + ' ' + F.lieu + '</b><small>' + (forts.length ? '✨ ' + forts.join(' et ') + (forts.length > 1 ? ' seront super efficaces' : ' sera super efficace') + ' ici' : '💡 Une créature ' + { feu: 'd’Eau', eau: 'de Plante', plante: 'de Feu' }[sentier] + ' serait super efficace ici') + '</small>');
+    const n = el('div', 'l-niv'), a = bt('−', '', () => { niveauS--; afficherLieu(); }), z = bt('+', '', () => { niveauS++; afficherLieu(); }); a.disabled = niveauS <= 1; z.disabled = niveauS >= mx; a.setAttribute('aria-label', 'Plus facile'); z.setAttribute('aria-label', 'Plus difficile'); n.append(a, el('div', '', '<small>Niveau</small><b>' + niveauS + ' / ' + mx + '</b>'), z);
+    D.append(g, t, n, bt('🧭 Partir!', 'principal partir', () => { surCarte = false; commencer(); }));
   }
   // Qui est au bout du sentier? D'abord ceux qui ne sont pas encore nos amis : le petit, puis le compagnon, puis le gardien
   function rencontrer(f) {
@@ -175,11 +195,12 @@ export function creerIle(M) {
   }
   // ---------- clavier ----------
   addEventListener('keydown', ev => {
+    if (actif && surCarte && M.mode() === 'ile' && ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); pageCamp(); return; }
     if (!actif || M.mode() !== 'ile' || !E || occupe || $('message').style.display === 'block' || (ev.target && ev.target.tagName === 'INPUT')) return; const k = ev.key === '.' ? ',' : ev.key, stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
     if (!Q) { if (/^[1-3]$/.test(k) && E.equipe[+k - 1]) { stop(); ouvrir(+k - 1); } return; }
     if (k === 'Escape') { stop(); fermerQ(true); cartes(); return; }
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return { entrer, quitter, animer: dt => { if (actif) O.animer(dt); }, commencer, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
+  return { entrer, quitter, animer: dt => { if (actif) O.animer(dt); }, commencer, pageCarte, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
 }

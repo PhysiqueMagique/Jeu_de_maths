@@ -10,8 +10,13 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 | `rencontre.js` | Règles d'une rencontre, expérience, amitié, collection (`etat.ile`, propre à chaque joueur). Aucun affichage. |
 | `creature3d.js` | Modèles, flammes qui ondulent, gestes faits par code, brume, attaques, portraits. |
 | `pattes.js` | Les créatures à quatre pattes : marche, regard, queue, bond, se dresser, faits par code sur le squelette de Tripo. |
-| `ile.js`, `ile.css` | Le choix du premier ami, le camp, la rencontre, le clavier. |
+| `ile.js`, `ile.css` | Le choix du premier ami, le camp, la carte de l'île, la rencontre, le clavier. |
+| `images/carte.webp` | La carte de l'île (16:9). Les points cliquables sont en % de l'image (`carte` dans `FAMILLES`, `LIEUX_FERMES`). |
 | `modeles/` | Un fichier par créature. Famille Feu : les vrais modèles 3D. Eau et Plante : des reliefs, en attendant. |
+
+## Les lieux
+Six décors peints en 3 plans, comme ceux de l'aventure (`decors/<nom>-loin|moyen|proche.webp`, thèmes dans `THEMES` de `index.html`) : `plage` (camp), `lanternes` (Feu), `recif` (Eau), `jardin` (Plante), `aurores` (Glace) et `observatoire` (Étoile). Les deux derniers sont prêts, mais cachés par la brume sur la carte.
+Les couleurs d'un lieu contrastent avec sa famille, et le violet est réservé à la brume du chaos. Images faites dans Gemini (prompts : `PROMPTS-ILE.md` du projet), fond uni retiré.
 
 ## Une rencontre
 La créature sauvage est prise dans la **brume du chaos**. On choisit une de nos 3 créatures et on fait **son** calcul (sans chrono). Bonne réponse : elle dissipe de la brume
@@ -36,4 +41,4 @@ GLB de Tripo de 8 000 à 20 000 faces → 340 à 1 150 Ko. Le nom du fichier est
 - **Reliefs provisoires** : `python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json haut` gonfle une image sur fond blanc comme un coussin.
 
 ## À faire
-Modèles 3D des familles Eau et Plante, familles Glace et Étoile (images prêtes, calculs à écrire), les 2 dompteurs, navire à réparer, carte de l'île et ses décors, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
+Modèles 3D des familles Eau et Plante, familles Glace et Étoile (images prêtes, calculs à écrire), les 2 dompteurs, navire à réparer, quartier des créatures au village, grimoire et trophées, sons propres à l'île.

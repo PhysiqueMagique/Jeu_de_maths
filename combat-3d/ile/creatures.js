@@ -1,10 +1,12 @@
 // Les familles et les créatures de l'île (données seulement). Les modèles sont dans ile/modeles/<modele>.json.
 // En attendant son modèle Tripo, une créature est un relief gonflé à partir de son image (scripts/ile/gonfler_image.py), dans le même fichier.
 export const FAMILLES = {
-  feu: { nom: 'Feu', icone: '🔥', notion: 'Fractions', bat: 'plante', couleur: '#ff8a2a', couleurs: [0xfff2b0, 0xff9a2a, 0xd8300a], decor: 'volcan', habitat: 'Nid de braise', lieu: 'Le sentier des braises' },
-  eau: { nom: 'Eau', icone: '💧', notion: 'Nombres décimaux', bat: 'feu', couleur: '#46b4ff', couleurs: [0xffffff, 0x7ad4ff, 0x2a78e0], decor: 'marais', habitat: 'Lagon', lieu: 'Le bord du lagon' },
-  plante: { nom: 'Plante', icone: '🌿', notion: 'Nombre manquant', bat: 'eau', couleur: '#7ed058', couleurs: [0xf4ffc0, 0x8ae05a, 0x2f8a3a], decor: 'jungle', habitat: 'Arbre-cabane', lieu: 'La clairière moussue' },
+  feu: { nom: 'Feu', icone: '🔥', notion: 'Fractions', bat: 'plante', couleur: '#ff8a2a', couleurs: [0xfff2b0, 0xff9a2a, 0xd8300a], decor: 'lanternes', habitat: 'Nid de braise', lieu: 'La vallée des lanternes', carte: [25.5, 60] },
+  eau: { nom: 'Eau', icone: '💧', notion: 'Nombres décimaux', bat: 'feu', couleur: '#46b4ff', couleurs: [0xffffff, 0x7ad4ff, 0x2a78e0], decor: 'recif', habitat: 'Lagon', lieu: 'Le récif des bulles', carte: [76.5, 60] },
+  plante: { nom: 'Plante', icone: '🌿', notion: 'Nombre manquant', bat: 'eau', couleur: '#7ed058', couleurs: [0xf4ffc0, 0x8ae05a, 0x2f8a3a], decor: 'jardin', habitat: 'Arbre-cabane', lieu: 'Le jardin géant', carte: [50.5, 49] },
 };
+// Les lieux pas encore ouverts : cachés par la brume sur la carte (leurs décors sont prêts : aurores, observatoire)
+export const LIEUX_FERMES = [{ nom: 'La baie des aurores', icone: '❄️', carte: [35.5, 31] }, { nom: 'L’observatoire des lunes', icone: '⭐', carte: [64, 30] }];
 // sorte : amitie = nombre de rencontres réussies avant qu'elle rejoigne le camp; brume : épaisseur de la brume; force : dégâts à la brume
 export const SORTES = {
   petit: { nom: 'Petit', amitie: 1, brume: 1, force: 1, coup: 1, taille: .62 },
