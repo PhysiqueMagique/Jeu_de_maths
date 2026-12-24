@@ -6587,6 +6587,9 @@ async function ouvrirIle() {
       $, THREE, scene, rendu, chargeur, versBlob, clonerSquelette, H_HEROS, etat, sauver, zone, tween, pause, lisse, son, musique, fanfare, decor, prechargerDecor: chargerPeint, montrerMessage,
       sprite, flamme, etincelles, eclairLumineux, onde, aleaDir, texte, TEX_LUEUR, TEX_FUMEE, dt: () => dtCourant, mode: () => mode, secouer: v => { secousse = Math.max(secousse, v); }, flash: flashEcran,
       vue: v => { vueCam = v; }, cadre: p => { partEncadre = p; ajuster(); },
+      batiments: () => Object.fromEntries(Object.keys(BATIMENTS).map(b => [b, niveauBat(b)])), // le village est commun : ses bâtiments aident aussi les dompteurs
+      defiler: (distance, duree, suivre) => { const d0 = defil; return tween(duree, p => { defil = d0 + distance * lisse(p); majDefilPeint(); if (suivre) suivre(defil - d0); }); },
+      coffre: () => { const c = modeles.Coffre.scene.clone(true); materiauxPropres(c); return c; },
       heros(visible, x = 0, z = 0, rot = 0) { heros.racine.visible = visible; if (!visible) return; heros.racine.position.set(x, 0, z); heros.racine.rotation.y = rot; jouer(heros, poseRepos(heros)); },
     });
   }

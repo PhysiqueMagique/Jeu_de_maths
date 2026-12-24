@@ -9,11 +9,11 @@ export const FAMILLES = {
 };
 // « amis » : nombre d'amis au camp pour que la brume se lève sur ce lieu (les trois premiers sont ouverts dès le début)
 export const ouvert = (col, f) => Object.values(col.creatures).filter(c => c.libre).length >= (FAMILLES[f].amis || 0) || Object.keys(ESPECES).some(id => ESPECES[id].famille === f && col.creatures[id]);
-// sorte : amitie = nombre de rencontres réussies avant qu'elle rejoigne le camp; brume : épaisseur de la brume; force : dégâts à la brume
+// sorte : amitie = nombre de rencontres réussies avant qu'elle rejoigne le camp (un gardien n'attend qu'aux niveaux 5 et 10 de son lieu); brume : épaisseur de la brume; force : dégâts à la brume
 export const SORTES = {
-  petit: { nom: 'Petit', amitie: 1, brume: 1, force: 1, coup: 1, taille: .62 },
-  compagnon: { nom: 'Compagnon', amitie: 2, brume: 1.35, force: 1.2, coup: 1.2, taille: .72 },
-  gardien: { nom: 'Gardien', amitie: 3, brume: 2.7, force: 1.45, coup: 1.1, taille: 1.12 },
+  petit: { nom: 'Petit', amitie: 2, brume: 1, force: 1, coup: 1, taille: .62 },
+  compagnon: { nom: 'Compagnon', amitie: 3, brume: 1.35, force: 1.2, coup: 1.2, taille: .72 },
+  gardien: { nom: 'Gardien', amitie: 1, brume: 2.7, force: 1.45, coup: 1.1, taille: 1.12 },
 };
 export const ESPECES = {
   braisille: { nom: 'Braisille', famille: 'feu', sorte: 'petit', modele: 'Braisille', mots: 'Un bébé flamme. Elle éternue des étincelles et s’excuse chaque fois.' },

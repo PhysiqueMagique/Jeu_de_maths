@@ -88,6 +88,9 @@ export function outils3d(M) {
     return tween(d, p => { const k = lisse(p), v = Math.sin(p * Math.PI); c.racine.position.x = x0 + (x - x0) * k; c.racine.position.z = z0 + (z - z0) * k; if (tour) c.tour = -c.cote * tour * Math.min(1, p * 4); if (pat) { c.marche = Math.min(1, v * 1.6) * Math.min(1, .35 + long); c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 5)))) * c.h * .025; } else c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 2.4)))) * c.h * .16; }).then(() => { c.saut = 0; c.marche = 0; });
   };
 
+  // Marcher sur place pendant que le décor défile
+  const surPlace = (c, d) => tween(d, p => { const v = Math.min(1, Math.sin(p * Math.PI) * 2.2); if (c.poser) { c.marche = v; c.saut = Math.abs(Math.sin(p * Math.PI * Math.round(d * 5))) * c.h * .025 * v; } else c.saut = Math.abs(Math.sin(p * Math.PI * Math.round(d * 2.4) + (c.phase ||= Math.random()))) * c.h * .16 * v; }).then(() => { c.saut = 0; c.marche = 0; });
+
   // ---------- attaques : un élan, un bond, puis l'élément file vers la brume ----------
   const geoFeuille = (() => { const s = new THREE.Shape(); s.moveTo(0, -.5); s.quadraticCurveTo(.42, -.1, 0, .5); s.quadraticCurveTo(-.42, -.1, 0, -.5); return new THREE.ShapeGeometry(s, 6); })();
   const geoGoutte = new THREE.SphereGeometry(.5, 12, 10);
@@ -161,5 +164,5 @@ export function outils3d(M) {
     for (let y = 0; y < T; y++) for (let i = 0; i < T; i++) { const a = ((T - 1 - y) * T + i) * 4, o = (y * T + i) * 4, A = px[a + 3] / 255 || 1; for (let k = 0; k < 3; k++) d.data[o + k] = g(Math.min(1, px[a + k] / 255 / A)); d.data[o + 3] = px[a + 3]; }
     x.putImageData(d, 0, 0); coin.s.remove(c.racine); c.mats.forEach(m => m.dispose()); return (portraits[id] = cv.toDataURL());
   }
-  return { assurer, creer, retirer, animer, geste, aller, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
+  return { assurer, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
 }

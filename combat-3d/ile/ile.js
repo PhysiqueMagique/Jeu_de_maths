@@ -1,138 +1,164 @@
-// L'île des dompteurs : le camp (équipe, calculs, sentiers) et la rencontre d'apprivoisement. Chargé seulement quand on y va (ouvrirIle dans index.html).
-import { FAMILLES, ESPECES, SORTES, FEMININS, ouvert, DOMPTEURS, especeDe, DEPARTS } from './creatures.js';
+// L'île des dompteurs : le camp, la carte, l'expédition en 6 étapes et la rencontre d'apprivoisement. Chargé seulement quand on y va (ouvrirIle dans index.html).
+import { FAMILLES, ESPECES, SORTES, FEMININS, ouvert, DOMPTEURS, DEPARTS } from './creatures.js';
 import { NOTIONS, texteReponse } from './calculs.js';
-import { creerRencontre, COLLECTION_NEUVE, rejoindre, membres, conclure, xpPour, NIVEAU_MAX } from './rencontre.js';
+import { membres } from './rencontre.js';
+import * as P from './progres.js';
+import * as X from './expedition.js';
+import { enigme, probleme, TITRES } from './enigmes.js';
+import { jouerEnigme } from './enigmes-vue.js';
+import { pagesCamp, prix, deM } from './camp.js';
 import { outils3d } from './creature3d.js';
 import { outilsDompteur } from './dompteur.js';
 
 export function creerIle(M) {
   const { $, THREE, son, tween, pause } = M, O = outils3d(M), D = outilsDompteur(M);
   if (!$('cssIle')) { const l = document.createElement('link'); l.id = 'cssIle'; l.rel = 'stylesheet'; l.href = './ile/ile.css'; document.head.appendChild(l); }
-  const col = () => { const e = M.etat; if (!e.ile || typeof e.ile !== 'object') e.ile = COLLECTION_NEUVE(); for (const [k, v] of Object.entries(COLLECTION_NEUVE())) if (e.ile[k] === undefined) e.ile[k] = v; for (const f in FAMILLES) e.ile.sentier[f] ||= 1; return e.ile; };
+  const col = () => { const e = M.etat; if (!e.ile || typeof e.ile !== 'object') e.ile = P.COLLECTION_NEUVE(); return P.completer(e.ile); }, village = () => M.batiments(), IMG = './ile/images/';
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html !== undefined) x.innerHTML = html; return x; };
   const bt = (html, cls, f) => { const b = el('button', cls, html); b.type = 'button'; b.onclick = f; return b; };
   const VUE_CAMP = { pos: new THREE.Vector3(0, 1.95, 8.6), cible: new THREE.Vector3(0, .95, 0) }, VUE_R = { pos: new THREE.Vector3(0, 2.7, 9.9), cible: new THREE.Vector3(0, .35, 0) }, VUE_Q = { pos: new THREE.Vector3(0, 2.5, 12.2), cible: new THREE.Vector3(0, -.75, 0) };
-  let actif = false, equipe3d = [], moi = null, duo = [], sauvage = null, brume = null, E = null, choisie = null, sentier = 'feu', niveauS = 1, jeton = 0, occupe = false, surCarte = false;
+  let actif = false, equipe3d = [], moi = null, duo = [], sauvage = null, brume = null, E = null, sentier = 'feu', niveauS = 1, jeton = 0, occupe = false, surCarte = false, auto = null, feu = null; // auto : ce que fait la touche Entrée; feu : le feu de camp
+  const scene3 = M.scene, perlesVol = []; let coffre = null, touchesE = null, enigmeX = null; // touchesE : le clavier de l'énigme ouverte
   const ui = () => $('dansIle'), enc = () => $('encIle');
 
   // ---------- entrée et sortie ----------
   async function entrer() {
     actif = true; const j = ++jeton; ui().innerHTML = ''; enc().innerHTML = '<p class="expl">Le navire approche de l’île…</p>'; enc().classList.remove('cache');
     M.heros(false); await Promise.all([O.assurer(Object.keys(ESPECES)), ...Object.keys(DOMPTEURS).map(D.charger)]); if (j !== jeton) return;
-    if (!DOMPTEURS[col().dompteur]) pageDompteur(); else if (!membres(col()).length) pageDepart(); else pageCamp();
+    if (!DOMPTEURS[col().dompteur]) pageDompteur(); else if (!membres(col(), 1).length) pageDepart(); else pageCamp();
   }
   // Le personnage du joueur : placé (ou caché) à chaque page
   function placerMoi(visible, x = 0, z = 0, rot = 0) { if (!visible) { D.retirer(moi); moi = null; return; } if (moi && moi.id !== col().dompteur) { D.retirer(moi); moi = null; } if (!moi) moi = D.creer(col().dompteur); moi.racine.position.set(x, 0, z); moi.racine.rotation.y = rot; moi.pasCible = 0; }
-  function vider() { duo.forEach(D.retirer); duo = []; equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; if (brume) brume.retirer(); brume = null; }
-  function quitter() { if (!actif) return; actif = false; surCarte = false; jeton++; vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
+  function vider() { duo.forEach(D.retirer); duo = []; equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; if (brume) brume.retirer(); brume = null; eteindre(); if (coffre) scene3.remove(coffre); coffre = null; for (const p of perlesVol.splice(0)) scene3.remove(p.m); }
+  function quitter() { if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
   function scene(theme, vue, cadre) { M.decor(theme, true); M.vue(vue); M.cadre(cadre); enc().classList.toggle('cache', !cadre); M.zone.classList.toggle('en-rencontre', !cadre); }
 
   // ---------- choisir son personnage ----------
   function pageDompteur() {
     scene('plage', VUE_CAMP, .43); vider(); placerMoi(false); ui().innerHTML = '';
     duo = Object.keys(DOMPTEURS).map((id, i) => { const d = D.creer(id); d.racine.position.set(-.95 + i * 1.9, 0, .5); d.racine.rotation.y = .22 - i * .44; return d; });
-    const P = enc(), deja = membres(col()).length; P.innerHTML = ''; P.append(el('div', 'tete-panneau', '<h2>🧭 Qui es-tu?</h2>'), el('p', 'expl', 'Choisis ton personnage pour explorer l’île des élémentaires.')); const l = el('div', 'departs');
+    const Z = enc(), deja = membres(col(), 1).length; Z.innerHTML = ''; Z.append(el('div', 'tete-panneau', '<h2>🧭 Qui es-tu?</h2>'), el('p', 'expl', 'Choisis ton personnage pour explorer l’île des élémentaires.')); const l = el('div', 'departs');
     Object.entries(DOMPTEURS).forEach(([id, X], i) => {
       const b = bt('<img alt=""><span><b>' + X.nom + '</b><small>' + X.mots + '</small></span>', 'depart dompteur', () => { son('enchante'); col().dompteur = id; M.sauver(); if (deja) pageCamp(); else pageDepart(); }); b.style.setProperty('--f', ['#f08a72', '#4aa8a8'][i]); b.querySelector('img').src = X.image; l.append(b);
       b.onmouseenter = b.onfocus = () => { const d = duo[i]; if (d && !d.fete) { d.fete = true; D.geste(d, 'joie').then(() => { d.fete = false; }); } };
-    }); P.append(l); if (deja) P.append(bt('← Retour au camp', '', () => pageCamp()));
+    }); Z.append(l); if (deja) Z.append(bt('← Retour au camp', '', () => pageCamp()));
   }
 
   // ---------- premier ami ----------
   function pageDepart() {
     scene('plage', VUE_CAMP, .43); vider(); ui().innerHTML = '';
     DEPARTS.forEach((id, i) => { const c = O.creer(id, -1); c.racine.position.set(-1.75 + i * 1.75, 0, .2); equipe3d.push(c); }); placerMoi(false);
-    const P = enc(); P.innerHTML = ''; P.append(el('div', 'tete-panneau', '<h2>🏝️ L’île des élémentaires</h2>'), el('p', 'expl', 'Une brume étrange rend les créatures tristes. Choisis ton premier ami pour les aider!'));
+    const Z = enc(); Z.innerHTML = ''; Z.append(el('div', 'tete-panneau', '<h2>🏝️ L’île des élémentaires</h2>'), el('p', 'expl', 'Une brume étrange rend les créatures tristes. Choisis ton premier ami pour les aider!'));
     const l = el('div', 'departs');
     for (const id of DEPARTS) {
-      const e = ESPECES[id], F = FAMILLES[e.famille], b = bt('', 'depart', () => { son('enchante'); rejoindre(col(), id, 1); M.sauver(); choisie = id; sentier = F.bat[0]; pageCamp(id); }); b.style.setProperty('--f', F.couleur);
+      const e = ESPECES[id], F = FAMILLES[e.famille], b = bt('', 'depart', () => { son('enchante'); P.rejoindre(col(), id, 3); M.sauver(); sentier = F.bat.find(f => ouvert(col(), f)) || 'feu'; pageCamp(id); }); b.style.setProperty('--f', F.couleur);
       b.innerHTML = '<img alt=""><span><b>' + e.nom + '</b><i>' + F.icone + ' ' + F.nom + ' · ' + F.notion + '</i><small>' + e.mots + '</small></span>'; b.querySelector('img').src = O.portrait(id); l.append(b);
       b.onmouseenter = b.onfocus = () => { const c = equipe3d[DEPARTS.indexOf(id)]; if (c && !c.fete) { c.fete = true; O.geste(c, 'joie').then(() => c.fete = false); } };
     }
-    P.append(l);
+    Z.append(l);
   }
 
-  // ---------- le camp ----------
+  // ---------- le camp (les pages sont dans camp.js) ----------
+  const camp = pagesCamp({ el, bt, son, col, sauver: () => M.sauver(), O, enc, changer: () => { son('piece'); pageDompteur(); }, placerEquipe: () => placerEquipe(), feter: id => { const c = equipe3d.find(x => x.id === id); if (c) O.geste(c, 'joie'); } });
   function pageCamp(fete) {
-    const C = col(); E = null; occupe = false; surCarte = false; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); M.musique('vestiaire');
-    if (!choisie || !C.creatures[choisie] || !C.creatures[choisie].libre) choisie = C.equipe[0];
+    const C = col(); jeton++; E = null; occupe = false; surCarte = false; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); M.musique('vestiaire');
     placerEquipe(); if (fete) { const c = equipe3d.find(x => x.id === fete); if (c) O.geste(c, 'joie'); D.geste(moi, 'joie'); }
-    afficherCamp();
+    camp.afficher({ image: DOMPTEURS[C.dompteur].image, choisie: fete || null, haut: true, bas: () => {
+      const R = C.expedition, Z = el('div', 'bas-camp'); if (R && R.fini) C.expedition = null;
+      if (R && !R.fini) Z.append(bt('🧭 Reprendre l’expédition<small>' + FAMILLES[R.lieu].lieu + ', niveau ' + R.niveau + ' · étape ' + (R.etape + 1) + ' sur 6</small>', 'principal explorer', () => { son('piece'); reprendre(); }), bt('Choisir une autre destination', 'autre', () => { son('piece'); pageCarte(); }));
+      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); return Z;
+    } });
   }
   function placerEquipe() {
-    equipe3d.forEach(O.retirer); equipe3d = ranger(membres(col()), { 1: [[.1, .2]], 2: [[.75, -.7], [-.6, .55]], 3: [[.4, -1.15], [-.85, .6], [1.3, .75]] }, (c, x, z) => c.racine.position.set(x, 0, z));
+    equipe3d.forEach(O.retirer); equipe3d = ranger(membres(col(), 1), { 1: [[.1, .2]], 2: [[.75, -.7], [-.6, .55]], 3: [[.4, -1.15], [-.85, .6], [1.3, .75]] }, (c, x, z) => c.racine.position.set(x, 0, z));
   }
   // Les places vont du fond vers l'avant : le plus gros derrière, les petits devant, pour voir tout le monde
   function ranger(l, places, poser) {
-    const gros = l.filter(m => ESPECES[m.espece].sorte === 'gardien').length, ordre = l.map((_, i) => i).sort((a, b) => SORTES[ESPECES[l[b].espece].sorte].taille - SORTES[ESPECES[l[a].espece].sorte].taille), P = places[l.length] || [];
-    return l.map((m, i) => { const c = O.creer(m.espece, -1, [1, 1, .82, .72][gros]), [x, z] = P[ordre.indexOf(i)]; poser(c, x, z); return c; });
-  }
-  function afficherCamp() {
-    const C = col(), P = enc(), y = P.scrollTop; P.innerHTML = '';
-    P.append(el('div', 'tete-panneau', '<h2>🏝️ Le camp des dompteurs</h2><small class="compte">' + Object.values(C.creatures).filter(c => c.libre).length + ' / ' + Object.keys(ESPECES).length + ' amis</small>')); P.lastChild.append(bt('<img alt="" src="' + DOMPTEURS[C.dompteur].image + '">', 'mon-perso', () => { son('piece'); pageDompteur(); })); P.lastChild.lastChild.setAttribute('aria-label', 'Changer de personnage'); P.lastChild.lastChild.title = 'Changer de personnage';
-    const g = el('div', 'amis');
-    for (const [id, e] of Object.entries(ESPECES)) {
-      const c = C.creatures[id], libre = c && c.libre, dans = C.equipe.includes(id), F = FAMILLES[e.famille];
-      const b = bt('', 'ami' + (libre ? '' : ' inconnu') + (id === choisie ? ' actif' : '') + (dans ? ' dans' : ''), () => { if (!libre) return; choisie = id; son('piece'); afficherCamp(); }); b.style.setProperty('--f', F.couleur); b.disabled = !libre;
-      const but = SORTES[e.sorte].amitie;
-      b.innerHTML = '<img alt=""><b></b>' + (libre ? '<small>niv. ' + c.niveau + '</small>' : '<small class="coeurs">' + '💛'.repeat(c ? c.amitie : 0) + '🤍'.repeat(but - (c ? c.amitie : 0)) + '</small>') + (dans ? '<i class="place">' + (C.equipe.indexOf(id) + 1) + '</i>' : '');
-      b.querySelector('img').src = O.portrait(id); b.querySelector('b').textContent = libre || (c && c.amitie) ? e.nom : '???'; b.setAttribute('aria-label', (libre ? e.nom + ', niveau ' + c.niveau : 'Créature à apprivoiser') + (dans ? ', dans l’équipe' : '')); g.append(b);
-    }
-    P.append(g);
-    const id = choisie, e = ESPECES[id], c = C.creatures[id], F = FAMILLES[e.famille], dans = C.equipe.includes(id), D = el('div', 'fiche'); D.style.setProperty('--f', F.couleur);
-    D.innerHTML = '<div class="f-tete"><b>' + e.nom + '</b><span>' + F.icone + ' ' + F.nom + ' · ' + SORTES[e.sorte].nom + ' · niveau ' + c.niveau + '</span></div><div class="xp" title="Expérience"><i style="width:' + (c.niveau >= NIVEAU_MAX ? 100 : c.xp / xpPour(c.niveau) * 100) + '%"></i></div><p>' + e.mots + '</p>';
-    const pal = el('div', 'palier'), moins = bt('−', '', () => { c.palier--; M.sauver(); afficherCamp(); }), plus = bt('+', '', () => { c.palier++; M.sauver(); afficherCamp(); }); moins.disabled = c.palier <= 1; plus.disabled = c.palier >= c.niveau; moins.setAttribute('aria-label', 'Calculs plus faciles'); plus.setAttribute('aria-label', 'Calculs plus difficiles');
-    pal.append(moins, el('div', 'pal', '<small>Ses calculs : palier ' + c.palier + ' / ' + c.niveau + '</small><b>' + NOTIONS[e.famille][c.palier - 1] + '</b>'), plus); D.append(pal);
-    const seul = dans && C.equipe.length === 1;
-    const eq = bt(dans ? 'Laisser au camp' : C.equipe.length >= 3 ? 'Équipe pleine (3)' : 'Amener dans l’équipe', '', () => { if (dans) C.equipe = C.equipe.filter(x => x !== id); else C.equipe.push(id); M.sauver(); son('piece'); placerEquipe(); afficherCamp(); }); eq.disabled = seul || (!dans && C.equipe.length >= 3); D.append(eq); P.append(D);
-    P.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); P.scrollTop = y;
+    const gros = l.filter(m => ESPECES[m.espece].sorte === 'gardien').length, ordre = l.map((_, i) => i).sort((a, b) => SORTES[ESPECES[l[b].espece].sorte].taille - SORTES[ESPECES[l[a].espece].sorte].taille), Pl = places[l.length] || [];
+    return l.map((m, i) => { const c = O.creer(m.espece, -1, [1, 1, .82, .72][gros]), [x, z] = Pl[ordre.indexOf(i)]; poser(c, x, z); return c; });
   }
 
-  // ---------- la carte de l'île : on choisit un lieu, puis la difficulté ----------
+  // ---------- la carte de l'île : on choisit un lieu et un niveau; le navire ouvre les cercles suivants ----------
   function pageCarte() {
-    const j = ++jeton; vider(); scene('plage', VUE_CAMP, 0); placerMoi(false); surCarte = true;
+    const j = ++jeton, C = col(); vider(); scene('plage', VUE_CAMP, 0); placerMoi(false); surCarte = true; auto = null;
     for (const F of Object.values(FAMILLES)) M.prechargerDecor(F.decor); // les décors arrivent pendant qu'on choisit
+    if (!ouvert(C, sentier)) sentier = 'feu'; niveauS = 99;
     const U = ui(); U.innerHTML = ''; const Z = el('div', 'carte-ile'), I = el('div', 'carte-fond'); Z.append(I);
     I.append(bt('⛺<span>Le camp</span>', 'point camp', () => { if (j === jeton) pageCamp(); })); I.lastChild.style.cssText = 'left:48.5%;top:75%';
     for (const [f, F] of Object.entries(FAMILLES)) {
-      if (!ouvert(col(), f)) { const d = el('div', 'ferme', '<i></i><i></i><i></i><b>' + F.icone + ' ???<small>' + F.amis + ' amis au camp</small></b>'); d.title = 'La brume se lèvera quand ' + F.amis + ' amis seront au camp'; d.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%'; I.append(d); continue; }
-      const l = Object.keys(ESPECES).filter(id => ESPECES[id].famille === f), n = l.filter(id => col().creatures[id] && col().creatures[id].libre).length;
-      const b = bt(F.icone + '<span>' + F.lieu + '</span><small>' + '💛'.repeat(n) + '🤍'.repeat(l.length - n) + '</small>', 'point', () => { son('piece'); sentier = f; afficherLieu(); }); b.dataset.f = f; b.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%;--f:' + F.couleur; I.append(b);
+      if (!ouvert(C, f)) { const d = el('div', 'ferme', '<i></i><i></i><i></i><b>' + F.icone + ' ???<small>' + F.amis + ' amis au camp</small></b>'); d.title = 'La brume se lèvera quand ' + F.amis + ' amis seront au camp'; d.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%'; I.append(d); continue; }
+      const mx = P.CERCLES[C.cercle].max, fini = C.sentier[f] > mx, b = bt(F.icone + '<span>' + F.lieu + '</span><small>' + (fini ? '✔ niveau ' + mx + ' réussi' : 'niveau ' + P.niveauOuvert(C, f)) + '</small>', 'point' + (fini ? ' fini' : ''), () => { son('piece'); sentier = f; niveauS = 99; afficherLieu(); }); b.dataset.f = f; b.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%;--f:' + F.couleur; I.append(b);
     }
+    const pret = P.navirePret(C), nav = bt('<img alt="" src="' + IMG + 'navire-' + C.cercle + '.webp"><b>Le navire</b>', 'navire' + (pret ? ' pret' : ''), () => { son('piece'); pageNavire(); }); nav.style.cssText = 'left:9.5%;top:33%'; I.append(nav);
     Z.append(el('div', 'lieu', '')); U.append(Z); afficherLieu();
   }
   function afficherLieu() {
-    const F = FAMILLES[sentier], C = col(), D = dans('.lieu'), mx = C.sentier[sentier]; niveauS = Math.max(1, Math.min(mx, niveauS)); D.innerHTML = ''; D.style.setProperty('--f', F.couleur);
+    const F = FAMILLES[sentier], C = col(), Z = dans('.lieu'), mx = P.niveauOuvert(C, sentier); niveauS = Math.max(1, Math.min(mx, niveauS)); Z.innerHTML = ''; Z.style.setProperty('--f', F.couleur);
     ui().querySelectorAll('.point').forEach(b => b.classList.toggle('actif', b.dataset.f === sentier));
-    const forts = membres(C).filter(m => FAMILLES[ESPECES[m.espece].famille].bat.includes(sentier)).map(m => ESPECES[m.espece].nom), g = el('div', 'l-qui');
-    for (const id of Object.keys(ESPECES).filter(k => ESPECES[k].famille === sentier)) { const c = C.creatures[id], vu = c && (c.libre || c.amitie), im = el('img', vu ? '' : 'inconnu'); im.alt = im.title = vu ? ESPECES[id].nom : '???'; im.src = O.portrait(id); g.append(im); }
-    const t = el('div', 'l-texte', '<b>' + F.icone + ' ' + F.lieu + '</b><small>' + (forts.length ? '✨ ' + forts.join(', ').replace(/, ([^,]*)$/, ' et $1') + (forts.length > 1 ? ' seront super efficaces' : ' sera super efficace') + ' ici' : '💡 Une créature ' + Object.values(FAMILLES).filter(X => X.bat.includes(sentier)).map(X => (/^[AEÉIOU]/.test(X.nom) ? 'd’' : 'de ') + X.nom).join(' ou ') + ' serait super efficace ici') + '</small>');
+    const forts = membres(C, 1).filter(m => FAMILLES[ESPECES[m.espece].famille].bat.includes(sentier)).map(m => ESPECES[m.espece].nom), g = el('div', 'l-qui'), gardien = niveauS % 5 === 0;
+    for (const id of Object.keys(ESPECES).filter(k => ESPECES[k].famille === sentier)) { const c = C.creatures[id], im = el('img', c ? '' : 'inconnu'); im.alt = im.title = c ? ESPECES[id].nom + (c.libre ? '' : ' (' + c.amitie + ' / ' + SORTES[ESPECES[id].sorte].amitie + ')') : '???'; im.src = O.portrait(id); if (!c || !c.libre) im.classList.add('pas-ami'); g.append(im); }
+    const t = el('div', 'l-texte', '<b>' + F.icone + ' ' + F.lieu + '</b><small>' + NOTIONS[sentier][niveauS - 1] + (gardien ? ' · <strong>👑 Le gardien t’attend!</strong>' : '') + '</small><small>' + (forts.length ? '✨ ' + forts.join(', ').replace(/, ([^,]*)$/, ' et $1') + (forts.length > 1 ? ' seront super efficaces' : ' sera super efficace') + ' ici' : '💡 Une créature ' + Object.values(FAMILLES).filter(Y => Y.bat.includes(sentier)).map(Y => (/^[AEÉIOU]/.test(Y.nom) ? 'd’' : 'de ') + Y.nom).join(' ou ') + ' serait super efficace ici') + '</small>');
     const n = el('div', 'l-niv'), a = bt('−', '', () => { niveauS--; afficherLieu(); }), z = bt('+', '', () => { niveauS++; afficherLieu(); }); a.disabled = niveauS <= 1; z.disabled = niveauS >= mx; a.setAttribute('aria-label', 'Plus facile'); z.setAttribute('aria-label', 'Plus difficile'); n.append(a, el('div', '', '<small>Niveau</small><b>' + niveauS + ' / ' + mx + '</b>'), z);
-    D.append(g, t, n, bt('🧭 Partir!', 'principal partir', () => { surCarte = false; commencer(); }));
+    Z.append(g, t, n, bt('🧭 Partir!', 'principal partir', () => { const R = C.expedition, go = () => { surCarte = false; X.creerExpedition(C, sentier, niveauS, { village: village() }); M.sauver(); reprendre(); }; if (R && !R.fini) M.montrerMessage('Tu as déjà une expédition commencée. Partir ailleurs? Tu gardes tout ce que tu as gagné.', [['Partir ailleurs', go, true], ['Reprendre l’autre', () => { surCarte = false; reprendre(); }]]); else go(); }));
   }
-  // Qui est au bout du sentier? D'abord ceux qui ne sont pas encore nos amis : le petit, puis le compagnon, puis le gardien
-  function rencontrer(f) {
-    const C = col(), l = ['petit', 'compagnon', 'gardien'].map(s => especeDe(f, s)), pas = l.find(id => !(C.creatures[id] && C.creatures[id].libre));
-    if (pas && (ESPECES[pas].sorte === 'petit' || Math.random() < .75)) return pas; const ouverts = pas ? l.slice(0, l.indexOf(pas)) : l; return ouverts[Math.floor(Math.random() * ouverts.length)];
+  // Le navire : réparé, il vole au-dessus de la brume et ouvre les niveaux suivants dans toute l'île
+  function pageNavire() {
+    const C = col(), c = C.cercle, B = el('div', 'bilan navire-p'), fermer = () => B.remove(); B.style.setProperty('--f', '#ffd98a');
+    if (c === 3) B.innerHTML = '<img alt="" src="' + IMG + 'navire-3.webp"><h2>Le navire est magnifique!</h2><p>Toute l’île est ouverte, jusqu’au niveau 10.</p>';
+    else {
+      const mx = P.CERCLES[c].max, n = P.lieuxFinis(C).length, cout = P.PRIX_NAVIRE[c]; B.innerHTML = '<img alt="" src="' + IMG + 'navire-' + c + '.webp"><h2>' + (c === 1 ? 'Un vieux navire volant' : 'Il vole! Mais la brume est encore haute') + '</h2><p>' + (c === 1 ? 'Réparé' : 'Magnifique') + ', il passera au-dessus de la brume et ouvrira les niveaux ' + (mx + 1) + ' à ' + P.CERCLES[c + 1].max + ' partout dans l’île.</p>' +
+        '<ul class="buts"><li class="' + (n >= 4 ? 'ok' : '') + '"><span>Niveau ' + mx + ' réussi dans 4 lieux</span> <b>' + Math.min(4, n) + ' / 4</b></li><li class="' + (C.perles >= cout ? 'ok' : '') + '"><span>Le bois et les voiles</span> ' + prix(cout) + '</li></ul><p class="tu-as">Tu as ' + prix(C.perles) + '</p>';
+    }
+    const s = el('div', 'boutons'); s.append(bt('Fermer', '', fermer)); if (c < 3) { const b = bt('🔨 Réparer le navire', 'principal', async () => { if (!P.reparerNavire(C)) return; M.sauver(); M.fanfare('victoire'); B.classList.add('repare'); B.querySelector('img').src = IMG + 'navire-' + C.cercle + '.webp'; B.querySelector('h2').textContent = C.cercle === 2 ? 'Le navire vole!' : 'Le navire est magnifique!'; B.querySelectorAll('ul, .tu-as').forEach(x => x.remove()); B.querySelector('p').innerHTML = 'La brume recule : <b>les niveaux ' + (P.CERCLES[C.cercle - 1].max + 1) + ' à ' + P.CERCLES[C.cercle].max + '</b> sont ouverts!'; s.innerHTML = ''; s.append(bt('Super!', 'principal', () => pageCarte())); }); b.disabled = !P.navirePret(C) || C.perles < P.PRIX_NAVIRE[c]; s.append(b); }
+    B.append(s); dans('.carte-ile').append(B);
+  }
+
+  // ---------- l'expédition ----------
+  const PLACES = { 1: [[-2.1, .1]], 2: [[-2.7, -.7], [-1.5, .7]], 3: [[-2.3, -1.25], [-3.25, .75], [-1.05, .75]] }, X_S = 2.5, X_MOI = -4.95;
+  const exp = () => col().expedition;
+  async function reprendre() {
+    const j = ++jeton, R = exp(), F = FAMILLES[R.lieu]; occupe = true; auto = null; vider(); ui().innerHTML = ''; scene(F.decor, VUE_R, 0); M.musique('combat'); interfaceX();
+    placerMoi(true, X_MOI - 3.5, -1, Math.PI / 2 - .1); D.aller(moi, X_MOI, -1, 1.5, Math.PI / 2 - .35);
+    equipe3d = ranger(membres(col(), R.niveau, R.equipe), PLACES, (c, x, z) => { c.racine.position.set(x - 5, 0, z); c.x = x; c.z = z; });
+    if (!R.etape && !R.bonnes && !R.erreurs) annonce(F.lieu + '<small>Niveau ' + R.niveau + ' · ' + NOTIONS[R.lieu][R.niveau - 1] + '</small>');
+    await Promise.all(equipe3d.map((c, i) => pause(i * .12).then(() => O.aller(c, c.x, c.z, 1)))); await pause(.7); if (j !== jeton) return; annonce(''); etape(j);
+  }
+  // Le sentier en haut : où on est rendu
+  const ICONES = { rencontre: '🐾', enigme: '🧩', camp: '🔥' };
+  function interfaceX() { const U = ui(); U.innerHTML = ''; U.append(el('div', 'sentier-x', ''), el('div', 'annonce', ''), bt('⛺ Rentrer', 'rentrer', rentrer), el('div', 'enigme', ''), el('div', 'question-ile', '')); majSentier(); }
+  function majSentier() { const R = exp(), Z = dans('.sentier-x'); if (!R || !Z) return; Z.innerHTML = R.etapes.map((e, i) => '<i class="' + (i < R.etape ? 'fait' : i === R.etape ? 'ici' : '') + (e.finale ? ' finale' : '') + '" title="' + X.NOMS_ETAPES[i] + '">' + (i < R.etape ? '✔' : e.finale ? (R.niveau % 5 ? '🎁' : '👑') : ICONES[e.type]) + '</i>').join(''); }
+  function rentrer() { if (occupe && !touchesE) return; M.montrerMessage('Rentrer au camp?<br>Ton expédition t’attendra ici, à l’étape ' + (exp().etape + 1) + '. Tu gardes tout ce que tu as gagné.', [['Continuer', () => {}, true], ['Rentrer', () => { jeton++; pageCamp(); }]]); }
+  function etape(j) {
+    const R = exp(), e = X.etapeDe(R); auto = null; majSentier();
+    if (e.type === 'rencontre') { if (!X.sauvageDe(R)) return pageChemins(j); return rencontre(j); } if (e.type === 'enigme') return pageEnigme(j); return pageFeu(j);
+  }
+  const eteindre = () => { if (feu) scene3.remove(feu.g); feu = null; };
+  // Marcher jusqu'à la prochaine étape : le décor défile, et ce qui nous attend arrive de la droite
+  async function marcher(j, dist = 6.5, suit = null) {
+    const d = 1.7, x0 = suit ? suit.map(o => o.position.x) : []; if (moi) moi.pasCible = 1; equipe3d.forEach(c => O.surPlace(c, d)); const f0 = feu && !suit ? feu.x : null; await M.defiler(dist, d, v => { if (f0 !== null && feu) feu.x = f0 - v; if (suit) suit.forEach((o, i) => { o.position.x = x0[i] - v; }); }); if (moi) moi.pasCible = 0; if (f0 !== null) eteindre(); return j === jeton;
+  }
+  function pageChemins(j) {
+    const R = exp(), e = X.etapeDe(R), C = col(), voir = P.bonusDe(C, village()).voir, B = el('div', 'chemins', '<h2>Quel chemin prends-tu?</h2>'), l = el('div', 'deux'); occupe = true;
+    e.choix.forEach((c, k) => {
+      const S = ESPECES[c.espece], F = FAMILLES[S.famille], ici = C.creatures[c.espece], ami = ici && ici.libre, forts = R.equipe.filter(id => FAMILLES[ESPECES[id].famille].bat.includes(S.famille)).length;
+      const b = bt('<kbd>' + (k + 1) + '</kbd><img alt="" class="' + (voir ? '' : 'ombre') + '"><b>' + (voir ? S.nom : 'Une créature ' + (/^[AEÉIOU]/.test(F.nom) ? 'd’' : 'de ') + F.nom) + '</b><span>' + F.icone + ' ' + F.notion + '</span><em>' + (c.bonus === 'essences' ? '<img alt="" src="' + IMG + 'essence-' + S.famille + '.webp">+2 essences' : c.bonus === 'perles' ? '<img alt="" src="' + IMG + 'perle-ecume.webp">Perles × 2' : ami ? '' : '✨ Pas encore ton amie') + '</em><small>' + (forts ? '⚔️ Ton équipe est forte contre elle' : '&nbsp;') + '</small>', 'chemin', () => { if (R.chemin !== null) return; R.chemin = k; M.sauver(); son('piece'); B.remove(); rencontre(j); }); b.style.setProperty('--f', F.couleur); b.querySelector('img').src = O.portrait(c.espece); l.append(b);
+    });
+    B.append(l); ui().append(B); auto = k => { const n = +k - 1; if (l.children[n]) { l.children[n].click(); return true; } return false; };
   }
 
   // ---------- la rencontre ----------
-  const PLACES = { 1: [[-2.1, .1]], 2: [[-2.7, -.7], [-1.5, .7]], 3: [[-2.3, -1.25], [-3.25, .75], [-1.05, .75]] }, X_S = 2.5;
-  async function commencer(id = rencontrer(sentier), niveau = niveauS) {
-    const j = ++jeton, F = FAMILLES[ESPECES[id].famille]; occupe = true; vider(); ui().innerHTML = ''; scene(F.decor, VUE_R, 0); placerMoi(true, -4.95 - 3.5, -1, Math.PI / 2 - .1); D.aller(moi, -4.95, -1, 1.5, Math.PI / 2 - .35); M.musique('combat');
-    const eq = membres(col()); E = creerRencontre(eq, { espece: id, niveau });
-    equipe3d = ranger(eq, PLACES, (c, x, z) => { c.racine.position.set(x - 5, 0, z); c.x = x; c.z = z; });
-    sauvage = O.creer(id, 1); sauvage.racine.position.set(X_S + 4, 0, 0); brume = O.creerBrume(sauvage); interfaceR(); majBarres();
-    await Promise.all([...equipe3d.map((c, i) => pause(i * .12).then(() => O.aller(c, c.x, c.z, 1))), pause(.3).then(() => O.aller(sauvage, X_S, 0, 1.1))]); if (j !== jeton) return;
-    brume.gronder(); son('ombreLance'); annonce(ESPECES[id].nom + ' est pris' + (accord(id) ? 'e' : '') + ' dans la brume du chaos!<small>Réussis des calculs pour la dissiper.</small>'); await pause(2.1); if (j !== jeton) return;
+  async function rencontre(j) {
+    const R = exp(), s = X.sauvageDe(R), id = s.espece; occupe = true; auto = null; E = X.rencontreDe(col(), R, { village: village() });
+    sauvage = O.creer(id, 1); sauvage.racine.position.set(X_S + 7, 0, 0); brume = O.creerBrume(sauvage); const g = feu && feu.g; if (!await marcher(j, 7, g ? [sauvage.racine, { position: { get x() { return feu ? feu.x : 0; }, set x(v) { if (feu) feu.x = v; } } }] : [sauvage.racine])) return; eteindre(); interfaceR(); majBarres();
+    brume.gronder(); son('ombreLance'); annonce(ESPECES[id].nom + ' est pris' + (accord(id) ? 'e' : '') + ' dans la brume du chaos!' + (R.etape ? X.etapeDe(R).finale && R.niveau % 5 === 0 ? '<small>C’est le gardien du lieu!</small>' : '' : '<small>Réussis des calculs pour la dissiper.</small>')); await pause(R.etape ? 1.3 : 2.1); if (j !== jeton) return;
     annonce(''); occupe = false; cartes();
   }
-  const accord = id => FEMININS.includes(id);
+  const accord = (id, e) => e ? FEMININS.includes(id) ? e : '' : FEMININS.includes(id);
   function interfaceR() {
-    const S = ESPECES[E.sauvage.espece], U = ui(); U.innerHTML = '';
-    U.append(el('div', 'barre courage', '<div class="n"><span>💛 Courage de l’équipe</span><b id="iTxtC"></b></div><div class="j"><i id="iC"></i></div><div class="serie" id="iSerie"></div>'),
-      el('div', 'barre brume', '<div class="n"><span>' + FAMILLES[S.famille].icone + ' ' + S.nom + ' <em>niv. ' + E.sauvage.niveau + '</em></span><b id="iTxtB"></b></div><div class="j"><i id="iB"></i></div><div class="intention" id="iInt"></div>'),
-      el('div', 'annonce', ''), el('div', 'cartes', ''), el('div', 'question-ile', ''), bt('Rentrer au camp', 'rentrer', () => { if (occupe) return; M.montrerMessage('Rentrer au camp? Cette rencontre sera perdue, mais tes créatures vont bien.', [['Rester', () => {}, true], ['Rentrer', () => { jeton++; pageCamp(); }]]); }));
+    const S = ESPECES[E.sauvage.espece], U = ui(); U.querySelectorAll('.barre, .cartes, .bilan').forEach(x => x.remove());
+    U.prepend(el('div', 'barre courage', '<div class="n"><span>💛 Courage</span><b id="iTxtC"></b></div><div class="j"><i id="iC"></i></div><div class="serie" id="iSerie"></div>'),
+      el('div', 'barre brume', '<div class="n"><span>' + FAMILLES[S.famille].icone + ' ' + S.nom + ' <em>niv. ' + P.niveauSauvage(E.sauvage.niveau) + '</em></span><b id="iTxtB"></b></div><div class="j"><i id="iB"></i></div><div class="intention" id="iInt"></div>'));
+    dans('.annonce').after(el('div', 'cartes', ''));
   }
   const dans = s => ui().querySelector(s);
   function annonce(h) { const a = dans('.annonce'); if (!a) return; a.innerHTML = h; a.classList.toggle('visible', !!h); }
@@ -146,20 +172,20 @@ export function creerIle(M) {
     const B = dans('.cartes'); B.innerHTML = ''; B.classList.add('visible'); E.choisi = -1;
     E.equipe.forEach((c, i) => {
       const e = ESPECES[c.espece], F = FAMILLES[e.famille], m = E.multiplicateur(i), b = bt('', 'carte-c' + (m.faible ? ' forte' : ''), () => ouvrir(i)); b.style.setProperty('--f', F.couleur);
-      b.innerHTML = '<img alt=""><div class="c-n"><b>' + e.nom + '</b><span>' + F.icone + ' ' + E.force(i) + '</span></div><div class="c-q">' + c.q.court + '</div><div class="c-b">' + (m.faible ? '<i class="x2">Super efficace ×2</i>' : '') + (m.elan ? '<i>Élan +' + m.elan * 25 + ' %</i>' : '') + '</div><kbd>' + (i + 1) + '</kbd>';
+      b.innerHTML = '<img alt=""><div class="c-n"><b>' + e.nom + '</b><span>' + F.icone + ' ' + E.force(i) + '</span></div><div class="c-q">' + c.q.court + '</div><div class="c-b">' + (m.faible ? '<i class="x2">Super efficace ×' + String(+E.B.efficace.toFixed(2)).replace('.', ',') + '</i>' : '') + (m.elan < 0 ? '<i class="souffle">😮‍💨 Essoufflé' + accord(c.espece, 'e') + '</i>' : m.elan ? '<i>Élan +' + Math.round(m.elan * E.B.elan * 100) + ' %</i>' : '') + '</div><kbd>' + (i + 1) + '</kbd>';
       b.querySelector('img').src = O.portrait(c.espece); b.onmouseenter = b.onfocus = () => { const x = equipe3d[i]; if (x) x.vif = 2.2; }; b.onmouseleave = b.onblur = () => { const x = equipe3d[i]; if (x) x.vif = 1; }; B.append(b);
     });
   }
   // ---------- la question ----------
-  let Q = null; // { i, q, saisie: [..], champ }
+  let Q = null; // { i, q, saisie: [..], champ } ou, au feu de camp, { q, saisie, champ, fin: juste => … }
   function ouvrir(i) {
     if (occupe || !E || E.fini) return; son('piece'); dans('.cartes').classList.remove('visible'); const c = equipe3d[i]; E.choisi = i; O.aller(c, c.x + .6, c.z + .1, .4); M.vue(VUE_Q);
     const q = E.equipe[i].q; Q = { i, q, saisie: q.rep.type === 'fraction' ? ['', ''] : [''], champ: 0 }; afficherQ();
   }
-  function fermerQ(retour) { const z = dans('.question-ile'); z.classList.remove('visible'); M.vue(VUE_R); if (Q && retour) { const c = equipe3d[Q.i]; O.aller(c, c.x, c.z, .35); } Q = null; }
+  function fermerQ(retour) { const z = dans('.question-ile'); z.classList.remove('visible'); M.vue(VUE_R); if (Q && retour) { const c = equipe3d[Q.i]; if (c) O.aller(c, c.x, c.z, .35); } Q = null; }
   function afficherQ(corr) {
-    const z = dans('.question-ile'), { q, saisie, champ, i } = Q, e = ESPECES[E.equipe[i].espece], F = FAMILLES[e.famille]; z.innerHTML = ''; z.className = 'question-ile visible' + (corr ? ' corr' : '') + (q.visuel ? ' avec-image' : ''); z.style.setProperty('--f', F.couleur);
-    const h = el('div', 'q-tete'); if (!corr) h.append(bt('← Un autre calcul', 'retour', () => { fermerQ(true); cartes(); })); h.append(el('span', '', F.icone + ' ' + e.nom + ' · ' + NOTIONS[q.famille][q.palier - 1])); z.append(h);
+    const z = dans('.question-ile'), { q, saisie, champ, i } = Q, e = Q.fin ? null : ESPECES[E.equipe[i].espece], F = e ? FAMILLES[e.famille] : { couleur: '#ffb45a', icone: '🔥' }; z.innerHTML = ''; z.className = 'question-ile visible' + (corr ? ' corr' : '') + (q.visuel ? ' avec-image' : ''); z.style.setProperty('--f', F.couleur);
+    const h = el('div', 'q-tete'); if (!corr && e) h.append(bt('← Un autre calcul', 'retour', () => { fermerQ(true); cartes(); })); h.append(el('span', '', F.icone + ' ' + (e ? e.nom + ' · ' + NOTIONS[q.famille][q.palier - 1] : 'Autour du feu de camp'))); z.append(h); z.classList.toggle('probleme', !e);
     const G = el('div', 'q-gauche'), D = el('div', 'q-droite'), image = corr && q.corrige || q.visuel; G.append(el('div', 'q-texte', q.texte)); if (image) G.append(el('div', 'q-image', image)); z.append(G, D);
     if (corr) { D.append(el('div', 'q-corr', '<b>La réponse : ' + texteReponse(q) + '</b>' + q.etapes.map(s => '<p>' + s + '</p>').join('')), bt('Compris! ➜', 'principal suite', () => corr())); setTimeout(() => { const s = z.querySelector('.suite'); if (s) s.focus({ preventScroll: true }); }, 30); return; }
     if (q.rep.type === 'choix') { const l = el('div', 'q-choix'); q.rep.options.forEach((o, k) => l.append(bt(o, '', () => repondre(k)))); D.append(l); return; }
@@ -175,7 +201,7 @@ export function creerIle(M) {
     if (!Q || occupe || Q.q.rep.type === 'choix') return; const v = Q.saisie.map(s => s === '' ? NaN : parseFloat(s.replace(',', '.').replace('−', '-'))), k = v.findIndex(isNaN); if (k >= 0) { Q.champ = k; afficherQ(); return; } repondre(Q.q.rep.type === 'fraction' ? v : [v[0]]);
   }
   async function repondre(v) {
-    if (occupe || !Q) return; occupe = true; const j = jeton, i = Q.i, r = E.repondre(i, v), c = equipe3d[i];
+    if (occupe || !Q) return; if (Q.fin) return Q.fin(v); occupe = true; const j = jeton, i = Q.i, r = E.repondre(i, v), c = equipe3d[i];
     if (r.bon) {
       son('piece'); const z = dans('.question-ile'); z.classList.add('bravo'); z.append(el('div', 'bravo-t', ['Bravo!', 'Super!', 'Génial!', 'Oui!'][Math.floor(Math.random() * 4)])); await pause(.55); if (j !== jeton) return; fermerQ(); await pause(.12);
       const g = Math.min(1, r.degats / 60 + (r.faible ? .3 : 0)); let touche = false; D.geste(moi, 'montre'); const vol = O.attaquer(c, sauvage, g).then(() => { touche = true; });
@@ -187,6 +213,7 @@ export function creerIle(M) {
     O.aller(c, c.x, c.z, .35); await pause(.35); if (j !== jeton) return;
     const p = r.riposte; if (p.coup > 0) { brume.gronder(); const coup = O.riposter(sauvage, equipe3d, p.type === 'rafale'); await pause(.75); if (j !== jeton) return; majBarres(); M.texte(O.centre(equipe3d[0], 1.15), '−' + p.coup + ' 💛', '#ffb0c0'); if (r.bon) M.texte(O.centre(c, 1.3), 'Bien protégé!', '#b8ffb0'); await coup; }
     else { if (p.type === 'charge') { brume.gronder(); son('charge', .8); } M.texte(O.centre(sauvage, 1.1), p.type === 'charge' ? '🌀' : '💤', '#d8b8ff', true); await pause(.6); }
+    if (r.releve) { M.texte(O.centre(equipe3d[0], 1.4), 'On se relève!', '#ffe27a', true); son('lumiereImpact'); }
     if (j !== jeton) return; majBarres(); if (r.fini === 'fuite') return repli(j); await pause(.35); if (j !== jeton) return; occupe = false; cartes();
   }
   // ---------- la fin ----------
@@ -194,27 +221,72 @@ export function creerIle(M) {
     $('iInt').textContent = '';
     brume.regler(0); brume.souffler(30, 4.5); son('lumiereImpact', true); M.flash(.25); const p = O.centre(sauvage, .5); M.etincelles(p, [0xffffff, ...FAMILLES[E.sauvage.famille].couleurs], 40, 5); M.onde(sauvage.racine.position, 0xffffff, 7); await pause(.9); if (j !== jeton) return;
     brume.retirer(); brume = null; M.fanfare('victoire'); O.geste(sauvage, 'joie'); D.geste(moi, 'joie'); equipe3d.forEach((c, i) => pause(.15 * i).then(() => O.geste(c, 'joie'))); for (let k = 0; k < 7; k++) pause(k * .16).then(() => { if (sauvage) M.texte(O.centre(sauvage, .8).add(new THREE.Vector3((Math.random() - .5) * 1.6, 0, 0)), '💛', '#ffd84a', true); });
-    const b = conclure(col(), E); M.sauver(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } bilan(b, true);
+    const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); majSentier(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } if (b.coffre) { await ouvrirCoffre(j, b); if (j !== jeton) return; } bilan(b, true, j);
   }
   async function repli(j) {
-    annonce('La brume est trop épaisse…'); D.geste(moi, 'triste'); equipe3d.forEach(c => O.aller(c, c.x - 6.5, c.z, 1.3)); await pause(1.3); if (j !== jeton) return; annonce(''); const b = conclure(col(), E); M.sauver(); bilan(b, false);
+    annonce('La brume est trop épaisse…'); D.geste(moi, 'triste'); equipe3d.forEach(c => O.aller(c, c.x - 6.5, c.z, 1.3)); await pause(1.3); if (j !== jeton) return; annonce(''); const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); bilan(b, false, j);
   }
-  function bilan(b, ok) {
-    const id = E.sauvage.espece, e = ESPECES[id], F = FAMILLES[e.famille], B = el('div', 'bilan'); B.style.setProperty('--f', F.couleur); dans('.cartes').classList.remove('visible');
-    B.innerHTML = (ok ? '<img alt=""><h2>' + (b.rejoint ? e.nom + ' veut devenir ton ami' + (accord(id) ? 'e' : '') + '!' : e.nom + ' est libre!') + '</h2>' + (b.rejoint ? '<p>' + e.mots + '</p>' : b.deja ? '<p>Merci pour ton aide!</p>' : '<p class="coeurs">' + '💛'.repeat(b.amitie) + '🤍'.repeat(b.but - b.amitie) + '</p><p>Encore ' + (b.but - b.amitie) + ' rencontre' + (b.but - b.amitie > 1 ? 's' : '') + ' et vous serez amis.</p>')
-      : '<h2>On se repose un peu</h2><p>Tes créatures ont eu besoin de rentrer. Elles ont quand même appris des choses! Tu peux choisir des calculs plus faciles au camp, ou un sentier plus facile.</p>');
-    const im = B.querySelector('img'); if (im) im.src = O.portrait(id);
-    const l = el('div', 'gains-ile', '<span>✔ ' + E.bonnes + ' bonne' + (E.bonnes > 1 ? 's' : '') + ' réponse' + (E.bonnes > 1 ? 's' : '') + '</span><span>✦ +' + b.xp + ' XP</span>'); for (const [k, n] of Object.entries(b.niveaux)) l.append(el('span', 'niv-plus', '⬆ ' + ESPECES[k].nom + ' : niveau ' + n)); for (const f of b.lieux) l.append(el('span', 'lieu-ouvert', '🌤️ La brume se lève : ' + FAMILLES[f].lieu.replace(/^L/, 'l') + '!')); B.append(l);
-    const s = el('div', 'boutons'), fin = bt('Retour au camp', '', () => pageCamp(b.rejoint ? id : null)), enc2 = bt(ok ? '🧭 Continuer le sentier' : '🧭 Réessayer', 'principal', () => commencer()); s.append(fin, enc2); B.append(s); ui().append(B); occupe = true; setTimeout(() => (b.rejoint ? fin : enc2).focus({ preventScroll: true }), 30);
+  // Le coffre de la fin : il tombe, s'ouvre, et des perles en jaillissent
+  const TEINTES = { ecume: 0xf2fbf6, lune: 0xa9c8ff, soleil: 0xffc93a }, geoPerle = new THREE.SphereGeometry(.13, 18, 14);
+  async function ouvrirCoffre(j, b) {
+    const c = coffre = M.coffre(), couv = c.getObjectByName('chest_gold_lid'); c.position.set(b.rejoint ? 2.5 : .5, 3.5, .9); c.rotation.y = -.3; c.scale.setScalar(1); scene3.add(c); await tween(.45, p => { const r = p < .75 ? 1 - (p / .75) ** 2 : Math.sin((p - .75) / .25 * Math.PI) * .12; c.position.y = r * 3.5; }); if (j !== jeton) return;
+    await tween(.35, p => { c.rotation.z = Math.sin(p * 40) * .04 * (1 - p); }); if (j !== jeton) return; son('coffre'); const haut = c.position.clone().add(new THREE.Vector3(0, .75, 0)); M.eclairLumineux(haut, 0xfff0c0, 28, 6, .8); tween(.35, p => { couv.rotation.x = -1.9 * M.lisse(p); });
+    const l = P.enPerles(b.coffre.perles).flatMap(p => Array(p.n).fill(p.id)); for (const id of l) { const m = new THREE.Mesh(geoPerle, new THREE.MeshStandardMaterial({ color: TEINTES[id], roughness: .18, metalness: .1, emissive: TEINTES[id], emissiveIntensity: .35 })); m.position.copy(haut); scene3.add(m); perlesVol.push({ m, v: new THREE.Vector3((Math.random() - .5) * 2.6, 4.4 + Math.random() * 1.8, .6 + Math.random() * 1.6) }); son('piece'); await pause(.07); if (j !== jeton) return; } await pause(.9);
+  }
+  function animerPerles(dt) { for (const p of perlesVol) { if (p.pose) continue; p.v.y -= 11 * dt; p.m.position.addScaledVector(p.v, dt); if (p.m.position.y < .13) { p.m.position.y = .13; p.v.y *= -.42; p.v.x *= .6; p.v.z *= .6; if (Math.abs(p.v.y) < .5) p.pose = true; } } }
+
+  // ---------- l'énigme du lieu et le feu de camp ----------
+  async function pageEnigme(j) {
+    const R = exp(), F = FAMILLES[R.lieu]; occupe = true; E = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); if (!await marcher(j)) return; son('enchante'); annonce('🧩 ' + TITRES[R.lieu] + '<small>Trois énigmes, prends ton temps!</small>'); await pause(1.5); if (j !== jeton) return; annonce(''); M.vue(VUE_Q);
+    const res = []; let avant = ''; for (let k = 0; k < 3; k++) { let q, cle, essai = 0; do { q = enigme(R.lieu, R.niveau); cle = q.texte + (q.pieces || q.nombres || q.cartes || ''); } while (cle === avant && essai++ < 20); avant = cle; enigmeX = q; const ok = await jouerEnigme({ el, bt, son, boite: dans('.enigme'), F, tween, clavier: f => { touchesE = f; } }, q, k, res); if (j !== jeton) return; res.push(ok); if (ok) equipe3d.forEach((c, i) => pause(i * .1).then(() => O.geste(c, 'joie'))); await pause(.35); if (j !== jeton) return; }
+    M.vue(VUE_R); const n = res.filter(Boolean).length, b = X.conclureEnigme(col(), R, n, { village: village() }); M.sauver(); majSentier(); if (n === 3) M.fanfare('victoire');
+    petitBilan(j, '🧩 ' + (n === 3 ? 'Trois étoiles!' : n ? 'Bien joué!' : 'Belle recherche!'), '<p class="coeurs">' + res.map(x => x ? '⭐' : '▫️').join(' ') + '</p>', b);
+  }
+  async function pageFeu(j) {
+    const R = exp(); occupe = true; E = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); feu = { x: 1.6 + 6.5, t: 0, g: buches() }; const x0 = feu.x; const ok = await marcher(j, 6.5, [{ position: { get x() { return feu ? feu.x : x0; }, set x(v) { if (feu) feu.x = v; } } }]); if (!ok) return;
+    annonce('🔥 Le feu de camp<small>L’équipe se repose et raconte des histoires.</small>'); await pause(1.7); if (j !== jeton) return; annonce(''); M.vue(VUE_Q);
+    const q = probleme(R.niveau), juste = await new Promise(ok => { Q = { q, saisie: [''], champ: 0, fin: v => { const bon = Math.abs(v[0] - q.rep.bonne) < 1e-9; Q.fin = () => {}; occupe = true; if (bon) { son('ding'); dans('.question-ile').append(el('div', 'bravo-t', 'Bravo!')); setTimeout(() => ok(true), 800); } else { son('erreur'); afficherQ(() => ok(false)); } } }; occupe = false; afficherQ(); }); if (j !== jeton) return;
+    occupe = true; fermerQ(); const b = X.conclureCamp(col(), R, juste, { village: village() }); M.sauver(); majSentier(); equipe3d.forEach((c, i) => { M.texte(O.centre(c, 1.1), '💛', '#ffd84a', true); pause(i * .12).then(() => O.geste(c, 'joie')); }); son('lumiere');
+    petitBilan(j, '🔥 L’équipe est reposée', '<p>+' + b.courage + ' de courage' + (juste ? ', grâce à ta bonne réponse!' : '.') + '</p><div class="j-courage"><i style="width:' + R.courage / R.courageMax * 100 + '%"></i></div><p class="petit">' + R.courage + ' / ' + R.courageMax + '</p>', b);
+  }
+  function buches() { // trois bûches croisées, avec des pierres autour
+    const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 1 }), pierre = new THREE.MeshStandardMaterial({ color: 0x8d8a92, roughness: 1 });
+    for (const [a, b] of [[.5, .12], [-.6, .16], [1.55, .2]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.085, .1, .95, 9), bois); m.rotation.set(Math.PI / 2 - .12, 0, a, 'ZXY'); m.position.y = b; m.castShadow = true; g.add(m); }
+    for (let i = 0; i < 9; i++) { const t = i / 9 * Math.PI * 2, m = new THREE.Mesh(new THREE.IcosahedronGeometry(.13 + (i % 3) * .02, 0), pierre); m.position.set(Math.cos(t) * .62, .07, Math.sin(t) * .42); m.rotation.set(i, i * 2, 0); m.castShadow = true; g.add(m); } g.position.set(20, 0, .9); scene3.add(g); return g;
+  }
+  function animerFeu(dt) { if (!feu) return; feu.g.position.x = feu.x; feu.t += dt; while (feu.t > .05) { feu.t -= .05; M.flamme(new THREE.Vector3(feu.x + (Math.random() - .5) * .5, .12, .9 + (Math.random() - .5) * .25), { v: new THREE.Vector3((Math.random() - .5) * .3, .7 + Math.random() * .8, 0), taille: .5, vie: .7, monte: 1.6 }); } }
+
+  // ---------- les bilans ----------
+  const accordE = id => accord(id) ? 'e' : '';
+  function gains(b, fin) {
+    const R = exp(), l = el('div', 'gains-ile'), G = fin && R ? { perles: R.gains.perles, essences: R.gains.essences } : { perles: b.perles + (b.coffre ? b.coffre.perles : 0), essences: b.essences };
+    if (G.perles) l.append(el('span', '', prix(G.perles))); for (const [f, n] of Object.entries(G.essences)) if (n) l.append(el('span', '', '<img alt="" src="' + IMG + 'essence-' + f + '.webp"> +' + n));
+    if (b.xp) l.append(el('span', '', '✦ +' + b.xp + ' XP')); const mont = Object.entries(b.niveaux).sort((x, y) => R.equipe.includes(y[0]) - R.equipe.includes(x[0])), vus = mont.slice(0, 4); for (const [k, n] of vus) l.append(el('span', 'niv-plus', '⬆ ' + ESPECES[k].nom + ' : niveau ' + n)); if (mont.length > 4) l.append(el('span', 'niv-plus', '⬆ et ' + (mont.length - 4) + ' autre' + (mont.length > 5 ? 's' : '')));
+    if (b.dompteur) { const n = col().niveau; l.append(el('span', 'niv-plus d', '🧭 Dompteur : niveau ' + n + (P.PLACES_JOUET.some(p => p <= n && p > n - b.dompteur) ? ' · une place pour un jouet!' : ' · un point de talent!'))); }
+    for (const [id, m] of b.medailles) l.append(el('span', 'medaille-g', '<img alt="" src="' + IMG + 'amitie-' + P.MEDAILLES[m].id + '.webp"> ' + ESPECES[id].nom + ' : amitié ' + deM(P.MEDAILLES[m]))); for (const f of b.lieux) l.append(el('span', 'lieu-ouvert', '🌤️ La brume se lève : ' + FAMILLES[f].lieu.replace(/^L/, 'l') + '!'));
+    if (b.coffre && b.coffre.ouvre) l.append(el('span', 'lieu-ouvert', '🔓 Niveau ' + b.coffre.ouvre + ' ouvert!')); return l;
+  }
+  function boite(couleur, html, l, boutons) { const B = el('div', 'bilan'); B.style.setProperty('--f', couleur); B.innerHTML = html; B.append(l); const s = el('div', 'boutons'); s.append(...boutons); B.append(s); ui().append(B); occupe = true; const pr = boutons.find(b => b.classList.contains('principal')); setTimeout(() => pr && pr.isConnected && pr.focus({ preventScroll: true }), 30); return B; }
+  function petitBilan(j, titre, html, b) { const F = FAMILLES[exp().lieu], B = boite(F.couleur, '<h2>' + titre + '</h2>' + html, gains(b), [bt('Continuer ➜', 'principal', () => { B.remove(); etape(j); })]); B.classList.add('petit-b'); }
+  function bilan(b, ok, j) {
+    const R = exp(), id = E.sauvage.espece, e = ESPECES[id], F = FAMILLES[e.famille], C = col(), fini = !!R.fini; dans('.cartes').classList.remove('visible');
+    let h = ok ? '<img alt="" class="portrait"><h2>' + (b.rejoint ? e.nom + ' veut devenir ton ami' + accordE(id) + '!' : fini ? 'Expédition réussie!' : e.nom + ' est libre!') + '</h2>' + (b.rejoint ? '<p>' + e.mots + '</p>' : b.deja ? fini ? '' : '<p>Merci pour ton aide!</p>' : '<p class="coeurs">' + '💛'.repeat(b.amitie) + '🤍'.repeat(b.but - b.amitie) + '</p>' + (b.but > b.amitie ? '<p>' + e.nom + ' : encore ' + (b.but - b.amitie) + ' rencontre' + (b.but - b.amitie > 1 ? 's' : '') + ' et vous serez amis.</p>' : ''))
+      : '<h2>On se repose un peu</h2><p>Tes créatures ont eu besoin de rentrer. Tu gardes tout ce que tu as gagné! Au camp, une friandise ou un niveau plus facile peuvent aider.</p>';
+    if (fini) h += '<p class="petit">' + F.icone + ' ' + FAMILLES[R.lieu].lieu + ', niveau ' + R.niveau + ' · ' + R.bonnes + ' bonne' + (R.bonnes > 1 ? 's' : '') + ' réponse' + (R.bonnes > 1 ? 's' : '') + '. Tu rapportes en tout :</p>';
+    const b2 = fini ? { ...b, xp: 0, niveaux: R.gains.niveaux, medailles: R.gains.medailles } : b, l = gains(b2, fini), encore = () => { const l = R.lieu; X.creerExpedition(C, l, ok ? P.niveauOuvert(C, l) : R.niveau, { village: village() }); M.sauver(); reprendre(); };
+    const bts = !fini ? [bt('⛺ Rentrer', '', () => pageCamp(b.rejoint ? id : null)), bt('Continuer ➜', 'principal', async () => { B.remove(); const j2 = jeton; if (b.rejoint) O.retirer(sauvage); else await O.aller(sauvage, X_S + 6, 0, .8); if (j2 !== jeton) return; if (!b.rejoint) O.retirer(sauvage); sauvage = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); etape(j2); })]
+      : [bt('⛺ Retour au camp', ok ? 'principal' : '', () => pageCamp(b.rejoint ? id : null)), bt(ok ? '🗺️ La carte' : '🧭 Réessayer', ok ? '' : 'principal', () => ok ? pageCarte() : encore())];
+    const B = boite(F.couleur, h, l, bts), im = B.querySelector('.portrait'); if (im) im.src = O.portrait(id); if (fini) M.sauver();
   }
   // ---------- clavier ----------
   addEventListener('keydown', ev => {
     if (actif && surCarte && M.mode() === 'ile' && ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); pageCamp(); return; }
-    if (!actif || M.mode() !== 'ile' || !E || occupe || $('message').style.display === 'block' || (ev.target && ev.target.tagName === 'INPUT')) return; const k = ev.key === '.' ? ',' : ev.key, stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+    if (!actif || M.mode() !== 'ile' || $('message').style.display === 'block') return; if (touchesE) { if (touchesE(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } return; } if (auto && auto(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    if ((!E && !Q) || occupe || $('message').style.display === 'block' || (ev.target && ev.target.tagName === 'INPUT')) return; const k = ev.key === '.' ? ',' : ev.key, stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
     if (!Q) { if (/^[1-3]$/.test(k) && E.equipe[+k - 1]) { stop(); ouvrir(+k - 1); } return; }
-    if (k === 'Escape') { stop(); fermerQ(true); cartes(); return; }
+    if (k === 'Escape') { stop(); if (!Q.fin) { fermerQ(true); cartes(); } return; }
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === '-' || k === '−') { stop(); taper('−'); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return { entrer, quitter, animer: dt => { if (actif) { O.animer(dt); D.animer(dt); } }, commencer, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
+  return { entrer, quitter, animer: dt => { if (actif) { O.animer(dt); D.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
 }
