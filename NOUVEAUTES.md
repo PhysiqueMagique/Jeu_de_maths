@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.59.1
+
+- L'espace parent est maintenant sur l'écran d'accueil, en bas à gauche.
+
 ## 0.59.0
 
 - **Une seule fenêtre à la fois** : si le jeu est déjà ouvert et qu'on le relance, la fenêtre ouverte revient à l'avant. Deux fenêtres pouvaient effacer les progrès l'une de l'autre.
