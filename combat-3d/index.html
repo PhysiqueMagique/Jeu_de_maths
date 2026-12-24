@@ -762,7 +762,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletVillage">Village</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletVillage">Village</button><button id="ongletIle" hidden>Île</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -790,6 +790,7 @@
       <div class="etage-donjon" id="etageDonjon" hidden></div>
       <div class="ui-village" id="uiVillage"><button id="siteAvant" aria-label="Bâtiment précédent">◀</button><b id="nomSite"></b><button id="siteApres" aria-label="Bâtiment suivant">▶</button><button id="btnEntrer" class="principal">🚪 Entrer</button></div>
       <div class="ui-visite" id="uiVisite"><button id="btnSortir">⬅ Sortir</button><div class="v-lieu"><b id="nomPiece"></b><p id="motPiece" aria-live="polite"></p></div><small id="aidePiece">Clique sur le plancher ou utilise les flèches pour te promener</small></div>
+      <div class="ui-ile" id="uiIle" hidden><div id="dansIle"></div></div>
       <div class="iris" id="iris" hidden></div>
       <div class="portes-asc" id="portesAsc" hidden><i></i><i></i><span><small>Étage</small><b>1</b></span></div>
       <div class="bourse" id="bourse" aria-label="Pièces d’or">
@@ -904,6 +905,9 @@
 
   <section class="vue" id="vueVillage" hidden>
     <div id="cadreVillage" class="cadre-page"><div class="carte encadre" id="encVillage"></div></div>
+  </section>
+  <section class="vue" id="vueIle" hidden>
+    <div id="cadreIle" class="cadre-page"><div class="carte encadre encadre-ile" id="encIle"></div></div>
   </section>
   <section class="vue" id="vueGrimoire" hidden>
     <div id="cadreGrimoire" class="cadre-page">
@@ -1581,7 +1585,7 @@ compo.addPass(new UnrealBloomPass(new THREE.Vector2(960, 540), .5, .4, .95));
 compo.addPass(new OutputPass());
 // Pages (vestiaire, magasin, forge…) sur grand écran : l'encadré cache la droite de la scène. On décale l'image vers la gauche
 // (setViewOffset, sans déformer) pour que le personnage soit au milieu de la partie visible.
-const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'grimoire', 'defis', 'village'];
+const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'grimoire', 'defis', 'village', 'ile'];
 const mqLarge = matchMedia('(min-width: 900px)');
 let pageCourante = 'vestiaire'; // copie de « mode » (déclaré plus loin), utilisable dès le début
 const pageLarge = () => mqLarge.matches && PAGES_ENC.includes(pageCourante);
@@ -6429,6 +6433,24 @@ addEventListener('keydown', e => {
   else if (k === 'Tab' && t === 'deux') { e.preventDefault(); e.stopImmediatePropagation(); D.champ = 1 - D.champ; afficherDefis(); }
 }, true);
 
+// ================= L'île des dompteurs (en construction, fichiers dans ile/) =================
+// Chargée seulement quand on y va. L'onglet reste caché tant que l'aventure n'est pas prête (essai : index.html?ile, ou __jeu.ouvrirIle()).
+let ile = null;
+async function ouvrirIle() {
+  if (!ile) {
+    const { creerIle } = await import('./ile/ile.js');
+    ile = creerIle({
+      $, THREE, scene, rendu, chargeur, versBlob, clonerSquelette, H_HEROS, etat, sauver, zone, tween, pause, lisse, son, musique, fanfare, decor, montrerMessage,
+      sprite, flamme, etincelles, eclairLumineux, onde, aleaDir, texte, TEX_LUEUR, TEX_FUMEE, dt: () => dtCourant, mode: () => mode, secouer: v => { secousse = Math.max(secousse, v); }, flash: flashEcran,
+      vue: v => { vueCam = v; }, cadre: p => { partEncadre = p; ajuster(); },
+      heros(visible, x = 0, z = 0, rot = 0) { heros.racine.visible = visible; if (!visible) return; heros.racine.position.set(x, 0, z); heros.racine.rotation.y = rot; jouer(heros, poseRepos(heros)); },
+    });
+  }
+  afficherVue('ile');
+}
+$('ongletIle').onclick = ouvrirIle;
+if (/[?&]ile\b/.test(location.search)) $('ongletIle').hidden = false;
+
 function afficherVue(v) {
   if (v !== 'aventure' && mode === 'aventure' && enCours) {
     const avant = fini; fini = true;
@@ -6443,17 +6465,18 @@ function afficherVue(v) {
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure'); document.body.classList.toggle('mode-page', PAGES_ENC.includes(v));
-  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletGrimoire', 'grimoire'], ['ongletVillage', 'village'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
+  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletGrimoire', 'grimoire'], ['ongletVillage', 'village'], ['ongletIle', 'ile'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire'; $('vueVillage').hidden = v !== 'village'; zone.classList.toggle('au-village', v === 'village');
+  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire'; $('vueVillage').hidden = v !== 'village'; $('vueIle').hidden = v !== 'ile'; $('uiIle').hidden = v !== 'ile'; zone.classList.toggle('au-village', v === 'village');
   if (v !== 'defis') quitterDefis();
   if (v !== 'village') quitterVillage();
+  if (v !== 'ile' && ile) ile.quitter();
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
   if (v !== 'sorciere') quitterHutte();
   if (v !== 'talents' && v !== 'grimoire' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
-  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', grimoire: 'cadreGrimoire', village: 'cadreVillage', defis: 'cadreDefis', aventure: 'cadreAv' }[v]).appendChild(zone);
+  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', grimoire: 'cadreGrimoire', village: 'cadreVillage', defis: 'cadreDefis', ile: 'cadreIle', aventure: 'cadreAv' }[v]).appendChild(zone);
   partEncadre = .43; cacherProche = false; zone.classList.remove('en-defi', 'tour', 'ascension');
   zone.classList.toggle('vestiaire', PAGES_ENC.includes(v)); zone.classList.toggle('plein', plein);
   zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere', 'defis'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere', 'village'].includes(v));
@@ -6495,6 +6518,9 @@ function afficherVue(v) {
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true; heros.racine.position.set(X_HEROS_V, 0, .35); heros.racine.rotation.y = .45; jouer(heros, poseRepos(heros));
       vueCam = VUES.village; entrerVillage();
+    } else if (v === 'ile') {
+      quitterAventure(); if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
+      ile.entrer();
     } else if (v === 'defis') {
       quitterAventure(); decor('foret', true); if (heros) heros.racine.visible = false;
       entrerDefis(); vueCam = vuePage('defis');
@@ -7322,7 +7348,7 @@ zone.addEventListener('mousemove', e => zone.classList.toggle('batiment-dessous'
 const horloge = new THREE.Clock();
 function boucle() {
   const dt = Math.min(.05, horloge.getDelta()) * (performance.now() < ralentiJusqua ? .3 : 1) * vitesseTest; maintenant += dt; dtCourant = dt;
-  animerAura(dt); animerVillage(dt); animerVisite(dt);
+  animerAura(dt); animerVillage(dt); animerVisite(dt); if (ile) ile.animer(dt);
   for (let i = taches.length - 1; i >= 0; i--) { const k = taches[i], p = Math.min(1, (maintenant - k.t0) / k.dur); k.f(p); if (p >= 1) { taches.splice(i, 1); k.r(); } }
   if (mode === 'aventure' && phase === 'fontaine' && enAttente) validerFontaine();
   const qVisible = mode === 'aventure' && (zone.classList.contains('fontaine') || (phase === 'combat' && !fini));
@@ -7459,7 +7485,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { ouvrirIle, get ile() { return ile; }, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
