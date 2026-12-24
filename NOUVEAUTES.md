@@ -3,6 +3,14 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.58.1
+
+Combat de maths :
+
+- **Un casque à la bonne taille** : le casque de métal est beaucoup plus petit et bien ajusté. Les cheveux se tassent dessous.
+- **Une vraie garde** : l'épée et la hache pointent maintenant vers le monstre, au lieu de passer devant le visage du héros.
+- Les armes ne traversent plus la tête : l'attaque commence par un moulinet, et l'arme reste devant le héros quand il reçoit un coup.
+
 ## 0.58.0
 
 Combat de maths :
