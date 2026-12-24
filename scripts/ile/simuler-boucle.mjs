@@ -1,4 +1,5 @@
-// Durée de la boucle proposée (PLAN-ILE-PROGRESSION.md du projet) : expéditions de 6 étapes, créatures 1 à 50, dompteur 1 à 30, perles, essences, achats. node scripts/ile/simuler-boucle.mjs
+// Durée de la boucle proposée (PLAN-ILE-PROGRESSION.md du projet) : expéditions de 6 étapes, créatures 1 à 50, dompteur 1 à 30, perles, essences, achats. node scripts/ile/simuler-boucle.mjs VIL=0 à 5 : niveau moyen des bâtiments du village.
+const V=+(process.env.VIL||0), BV={force:1+.01*V,cour:1+.01*V,xp:1+.02*V,perles:1+.02*V,ess:1+.02*V};
 const F=['feu','eau','plante','glace','etoile'], BAT={feu:['plante','glace'],eau:['feu','etoile'],plante:['eau','etoile'],glace:['eau','plante'],etoile:['feu','glace']};
 const S={petit:{b:1,f:1,c:1},compagnon:{b:1.35,f:1.2,c:1.2},gardien:{b:2.7,f:1.45,c:1.1}};
 const P={rejoue:+(process.env.REJ||.3),brume:+(process.env.BRUME||1.35),xpA:+(process.env.XPA||9),xpE:1.35,banc:.5,cour:+(process.env.COUR||1.9),repos:.4,perle:20,croit:+(process.env.CROIT||1.25),ess:6,drA:+(process.env.DRA||70),drE:1.12};
@@ -14,10 +15,10 @@ function partie(p){
     for(const [k,c] of Object.entries(C)){const need={petit:[15,12],compagnon:[25,20],gardien:[35,30]}[c.s]; if(c.libre&&!c.ev&&c.L>=need[0]&&J.ess>=need[1]){c.ev=true;J.ess-=need[1];eveils++;dates.push(J.exp);}}
     while(H.length&&J.ess>=H[0]){J.ess-=H.shift();habs++;dates.push(J.exp);} };
   let attend=false, fini=false;
-  let cercle=1; const max={1:3,2:6,3:10}, gx=(c,x)=>{c.xp+=x;while(c.L<50&&c.xp>=xpC(c.L)){c.xp-=xpC(c.L);c.L++;}}, dx=x=>{J.xp+=x;while(J.n<30&&J.xp>=xpD(J.n)){J.xp-=xpD(J.n);J.n++;}};
+  let cercle=1; const max={1:3,2:6,3:10}, gx=(c,x)=>{c.xp+=x*BV.xp;while(c.L<50&&c.xp>=xpC(c.L)){c.xp-=xpC(c.L);c.L++;}}, dx=x=>{J.xp+=x*BV.xp;while(J.n<30&&J.xp>=xpD(J.n)){J.xp-=xpD(J.n);J.n++;}};
   const rencontre=(E,f,s,n,cour,cm)=>{ // retourne courage restant, xp
     let b=62*P.brume*S[s].b*(1+.17*(n-1))*(1+.06*(n-1)), serie=0, q=0, el=E.map(()=>0), souf=1, it='souffle';
-    while(b>0&&cour>0){const deg=E.map((c,i)=>12*S[c.s].f*(1+.14*(eq(c.L)-1))*(1+.12*(Math.min(n,sent[c.f])-1))*(BAT[c.f].includes(f)?2:1)*(1+.25*Math.min(3,el[i]))*(1+.1*Math.min(5,serie)));
+    while(b>0&&cour>0){const deg=E.map((c,i)=>12*BV.force*S[c.s].f*(1+.14*(eq(c.L)-1))*(1+.12*(Math.min(n,sent[c.f])-1))*(BAT[c.f].includes(f)?2:1)*(1+.25*Math.min(3,el[i]))*(1+.1*Math.min(5,serie)));
       // un enfant choisit le plus fort 6 fois sur 10, sinon au hasard
       const i=Math.random()<.6?deg.indexOf(Math.max(...deg)):Math.floor(Math.random()*E.length), bon=Math.random()<p; q++; el=el.map((x,k)=>k===i?0:x+1);
       if(bon){b-=deg[i];serie++;}else serie=0; if(b<=0)break;
@@ -33,21 +34,21 @@ function partie(p){
     let f,N; if(!but.length||fini||attend||Math.random()<P.rejoue){f=al(L);N=Math.max(1,Math.min(10,sent[f]-(Math.random()<.5?1:0),max[cercle]));}
     else {const mn=Math.min(...but.map(f=>sent[f])); f=al(but.filter(f=>sent[f]<=mn+1));N=sent[f];}
     const E=amis().sort((a,b)=>(BAT[b.f].includes(f)*8+b.L*S[b.s].f)-(BAT[a.f].includes(f)*8+a.L*S[a.s].f)).slice(0,3);
-    const cm=(64+5*E.reduce((s,c)=>s+eq(c.L),0))*P.cour; let cour=cm, ok=true, q=0, xpT=0;
+    const cm=(64+5*E.reduce((s,c)=>s+eq(c.L),0))*P.cour*BV.cour; let cour=cm, ok=true, q=0, xpT=0;
     const wild=s=>{const v=[f+s,f+s+'2'].filter(k=>C[k]); return al(v);};
     const suite=[[N,'petit'],[N,Math.random()<.5?'petit':'compagnon'],'enigme','repos',[N,'compagnon'],[N,N%5===0?'gardien':'compagnon']];
     J.exp++;
     for(const e of suite){
       if(e==='repos'){cour=Math.min(cm,cour+cm*P.repos);q+=1;continue;}
-      if(e==='enigme'){q+=3;J.enig+=3;dx(3*(6+2*N));J.ess+=2;J.perles+=P.perle*P.croit**(N-1)*.2;continue;}
+      if(e==='enigme'){q+=3;J.enig+=3;dx(3*(6+2*N));J.ess+=2;J.perles+=BV.perles*P.perle*P.croit**(N-1)*.2;continue;}
       const autre=N>=4&&Math.random()<.35?al(F.filter(x=>x!==f&&ouvert(x))):f, k=autre===f?wild(e[1]):al([autre+'petit',autre+'compagnon']), w=C[k];
       const [c2,n,g]=rencontre(E,w.f,w.s,e[0],cour,cm); cour=c2;q+=n;
       const x=n*(4+2*N)*.6+(g?(8+5*N)*S[w.s].b:0); for(const c of E)gx(c,x); for(const c of amis())if(!E.includes(c))gx(c,x*P.banc); dx(n*(4+2*N)*.8);
       if(!g){ok=false;break;}
-      J.perles+=P.perle*P.croit**(N-1)*.12; J.ess+=1; w.am++; 
+      J.perles+=BV.perles*P.perle*P.croit**(N-1)*.12; J.ess+=BV.ess; w.am++; 
       const but={petit:2,compagnon:3,gardien:1}[w.s]; if(!w.libre&&w.am>=but){w.libre=true;w.L=Math.max(w.L,Math.round(N*4.2));}
     }
-    J.calc+=q; if(ok){J.perles+=P.perle*P.croit**(N-1)*.32;J.ess+=2;dx(20+10*N);sent[f]=Math.max(sent[f],Math.min(11,N+1));}else J.echec++; if(!attend)depenser(); if(amis().length>=15&&!log.a15)log.a15=J.exp; if(amis().length>=25&&!log.a25)log.a25=J.exp; if(J.n>=30&&!log.d30)log.d30=J.exp;
+    J.calc+=q; if(ok){J.perles+=BV.perles*P.perle*P.croit**(N-1)*.32;J.ess+=2*BV.ess;dx(20+10*N);sent[f]=Math.max(sent[f],Math.min(11,N+1));}else J.echec++; if(!attend)depenser(); if(amis().length>=15&&!log.a15)log.a15=J.exp; if(amis().length>=25&&!log.a25)log.a25=J.exp; if(J.n>=30&&!log.d30)log.d30=J.exp;
   }
   return {J,log,achats,eveils,habs,A:A.length,trou:Math.max(...dates.map((d,i)=>i?d-dates[i-1]:d)),nd:new Set(dates).size,am:amis().length,niv:med(amis().map(c=>c.L)),mx:Math.max(...amis().map(c=>c.L))};
 }
