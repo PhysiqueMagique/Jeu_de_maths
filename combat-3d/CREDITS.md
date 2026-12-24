@@ -2,16 +2,16 @@
 
 ## Modèles 3D
 
-Sauf les deux héros (voir plus bas), tous les modèles sont dans le domaine public (licence **CC0 1.0**, https://creativecommons.org/publicdomain/zero/1.0/).
+Sauf les modèles faits avec Tripo AI (voir plus bas), tous les modèles sont dans le domaine public (licence **CC0 1.0**, https://creativecommons.org/publicdomain/zero/1.0/).
 Ils ont été allégés (animations inutiles retirées, compression) et convertis en glTF JSON pour ce jeu.
 
 - **KayKit**, par Kay Lousberg (https://kaylousberg.com) :
-  - Character Pack: Adventurers 1.0 — héros, armes, armures, boucliers, flèche
+  - Character Pack: Adventurers 1.0 — Mélusine, pièces de costume et anciennes armes
   - Character Pack: Skeletons 1.0 — squelettes et leurs armes
-  - Dungeon Remastered 1.0 — coffre et pièce
 - **Ultimate Monsters**, par Quaternius (https://quaternius.com) — monstres des régions (fichiers `q_*.json`)
 - **Les héros** (la magicienne, `Heroine.json`, et le chevalier, `Chevalier.json`; leurs tenues : Apprentie, Enchanteresse et Archimage, `Heroine2.json` à `Heroine4.json`; Écuyer, Chevalier aguerri et Paladin légendaire, `Chevalier2.json` à `Chevalier4.json`) les monstres **Crapaud chevalier** (`Crapaud.json`) et **Yéti des cimes** (`Yeti.json`), et les nouvelles armes (4 modèles par arme : `Epee1-4.json`, `Hache1-4.json`, `Arbalete1-4.json`, `Baton1-4.json`) la cape (`Cape1.json`) et le chapeau de mage (`ChapeauMage.json`) : modèles créés par Jean-François Désilets avec **Tripo AI** (https://www.tripo3d.ai),
   forfait gratuit : modèle public sous licence **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), pour un usage non commercial.
+  Depuis 0.58.0, aussi créés par Jean-François Désilets avec Tripo AI (abonnement professeur, décembre 2026) : les casques (`CasqueMetal.json`, `CasqueCornes.json`), le bouclier (`Bouclier.json`), le livre de sorts (`Livre.json`), le coffre (`Coffre.json`), la pièce (`Piece.json`) et le carreau d'arbalète (`Fleche.json`).
   Modifié pour le jeu : animations ajoutées et reciblées, mains fermées, conversion en glTF JSON (voir `modeles/source/heroine/`).
   Animations « Sword And Shield Slash », « Sword And Shield Idle », « Sword And Shield Death », « Gunplay », « Victory », « Header Soccerball » et « Dying » : **Mixamo** (Adobe, https://www.mixamo.com).
 

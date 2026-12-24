@@ -139,7 +139,7 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
   ne tient pas de bouclier. `ROT_ARME_HEROINE` : angle en plus pour le bâton (garde / gestes); `majPrise` l'applique à chaque `jouer`.
 - À la défaite, l'arme et l'objet tombent par terre (`lacherArmes`), et reviennent avec `habiller()`.
 - Marche avant le premier combat (`nouvelleAventure` → `marcheVersCombat` quand le décor est peint).
-- Flèche : la pointe du modèle KayKit est du côté −Y (`tirerFleche`, corrigé en 0.38.0 : elle partait à l'envers).
+- Flèche : la pointe du modèle KayKit était du côté −Y (`tirerFleche`, corrigé en 0.38.0 : elle partait à l'envers); depuis 0.58.0, carreau Tripo, pointe vers −X.
 - 0.39.0 : **le chevalier** est aussi un héros Tripo (`Chevalier.json`, un petit garçon), `MODELE_CLASSE = { Knight: 'Chevalier', Mage: 'Heroine' }`,
   code commun `preparerTripo(nom)` / `estTripo(ac)`, différences d'animations dans `ALIAS_TRIPO`. Victoire (`Cheer`) = Mixamo *Victory* pour les deux;
   défaite du chevalier = Mixamo *Sword And Shield Death*. Les modèles KayKit Knight et Mage restent chargés (taille de référence `H_HEROS`, garde-robe, Mélusine).
@@ -335,3 +335,14 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **Ascenseur** : `etat.donjon.ascenseur` = plus haut arrêt débloqué (11, 21, 31…), `etat.donjon.depart` = dernier départ choisi. `prixArret(e)` = `PRIX_ARRET` (5 or) × (e − 1) / 10. Un arrêt se débloque dans l'ordre, une seule fois, par joueur, si le record est d'au moins `e` (`debloquerArret`), dans la fenêtre `#choixAscenseur` ou au coffre du palier (`coffrePalier`).
 - **Départ** : `ouvrirAscenseur()` s'ouvre dès que le record est de 11; sinon le donjon commence à l'étage 1. `partirDonjon(e)` → `nouveauDonjon(depart)` : portes `#portesAsc` pendant le chargement (`monteeAscenseur`), PV pleins, un choix de bonus par tranche de 10 étages sautée. Rien d'autre n'est donné pour les étages sautés (ni XP, ni or, ni coffres).
 - **Avant-plan peint** : `PLANS_PEINTS.proche.dist` passe de 4 à 2,2. Le plan d'ombre du sol écrit la profondeur et coupait les fougères quand la caméra est proche (vestiaire). `placerPeint` ne copie plus les enfants de la caméra dans `camRef` (ils s'accumulaient).
+
+## 0.58.0 — casques, bouclier, livre, coffre, pièce et carreau Tripo
+
+- **`REGLAGE_OBJETS`** et **`preparerObjets`** : `Knight_Helmet` (`CasqueMetal`), `Barbarian_Hat` (`CasqueCornes`), `Round_Shield` (`Bouclier`), `Spellbook_open` (`Livre`) remplacent les pièces KayKit dans `garderobe`, sous le même identifiant (sauvegardes inchangées). Modèle centré, posé à y = 0, tourné (`rot`), mis à l'échelle (`ech`, nombre ou [x, y, z]) puis placé dans le repère de la fente (`pos`). `window.__objets` : réglage à l'essai.
+- **Casques** : réglés sur la tête des 8 tenues. Dans le repère de `head`, cheveux compris : x ±0,55, z −0,53 à 0,45, haut à 0,9.
+- **Cimier** : `COULEURS_CIMIER` par héros et par rang (`CasqueKnight0-3`, `CasqueMage0-3`, choisis par `visuelArme`), comme le chapeau de mage. `peindre(img, f)` recolore une texture pixel par pixel; seul le bleu change.
+- **Coffre** : le modèle Tripo est une seule surface fermée. `modeles/source/objets/coffre_vers_json.py` la coupe à la rainure et ajoute le rebord, les parois et la voûte du couvercle. Mêmes noms de nœuds que KayKit (`chest_gold`, `chest_gold_lid`). Le tas de pièces est ajouté par `preparerObjets`.
+- **Pièces** : `MAT_PIECE` (or, argent, cuivre), 3 matériaux partagés, modèle allégé à 970 triangles; échelle en vol 1,6 (avant 2,2). **Carreau** : pointe vers −X.
+- **`brillerObjet`** : la lueur ★ s'ajoute à la lumière propre des objets peints; avant, elle la remplaçait, et un objet ★1 était plus sombre qu'un objet ★0.
+- Vestiaire : caméra un peu plus haute (les cornes touchaient le haut de l'image).
+- Encore KayKit : Mélusine et son chapeau, les squelettes et leurs armes. Encore faits par programme : torche, sablier, fiole, lanterne, anneaux.
