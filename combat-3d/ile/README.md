@@ -47,6 +47,14 @@ GLB de Tripo de 8 000 à 20 000 faces → 340 à 1 150 Ko. Le nom du fichier est
 - **Couleurs** : `LUMIERE` dans `creature3d.js` (part de la lumière du décor, part de lumière propre). Le Feu éclaire par lui-même, sinon le ciel du volcan le rend trop rouge.
 - **Reliefs provisoires** : `python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json haut` gonfle une image sur fond blanc comme un coussin.
 
+## Images prêtes, pas encore utilisées
+Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decouper_planches.py dossier_des_originaux` (prompts : `PROMPTS-ILE.md` du projet).
+- `decors/quartier-loin|moyen|proche.webp` : le décor du quartier des créatures (l'île à l'horizon). Thème à ajouter dans `THEMES` et `DECORS_PEINTS`.
+- `images/embleme-<famille>.webp` : `feu`, `eau`, `plante`, `glace`, `etoile`. `images/amitie-<rang>.webp` : `pierre`, `bronze`, `argent`, `or`, `cristal`.
+- `images/friandise-<famille>.webp` et `images/jouet-<nom>.webp` (`ballon`, `coussin`, `bol`, `brosse`, `cheval`) : pour la visite des habitats.
+- `images/album.webp` : l'album ouvert, fond de la page des créatures dans le grimoire.
+- À venir : `modeles/NavireRepare.json` et `modeles/NavireMagnifique.json` (GLB de Tripo exportés, sans squelette, `--onde aucune`).
+
 ## À faire
 Monnaie, talents et équipement du dompteur (rien de tout ça n'existe encore : une rencontre ne donne que de l'expérience aux créatures), navire à réparer, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
 
