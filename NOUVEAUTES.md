@@ -3,6 +3,12 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.58.2
+
+Combat de maths :
+
+- **Plus de pièces perdues!** Quand on appuyait sur Entrée (ou qu'on cliquait) tout de suite après « Victoire! », on passait au monstre suivant sans recevoir le trésor. Les pièces vont maintenant dans la bourse dès que le monstre est vaincu, en aventure comme dans le donjon sans fin. Tu peux donc continuer aussi vite que tu veux.
+
 ## 0.58.1
 
 Combat de maths :

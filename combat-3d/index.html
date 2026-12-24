@@ -3652,6 +3652,9 @@ async function victoire() {
   const bossC = combatDeBoss();
   if (vaincus > etat.record) etat.record = vaincus;
   noterVaincu(monstre); noterVictoire(bossC);
+  // les pièces vont dans la bourse dès la victoire (0.58.2) : le coffre n'est que l'animation, et Entrée peut la sauter
+  const base = bossC ? 40 + 5 * combat : 10 + 1.5 * combat, gainOr = Math.round(base * MULT_OR[niveauAv - 1] * (1 + stats().orPct) * (donjon ? 1.25 : 1));
+  etat.cuivre += gainOr; orCible = orAventure + gainOr; // sauver() suit, avec l'expérience
   { // expérience
     const s = stats(), gainXp = Math.round((2 + combat) * (bossC ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct) * multXpDonjon());
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
@@ -3676,8 +3679,7 @@ async function victoire() {
   $('titreVictoire').classList.add('visible');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
-  const s = stats(), base = bossC ? 40 + 5 * combat : 10 + 1.5 * combat;
-  if (attenteSuite) coffre(Math.round(base * MULT_OR[niveauAv - 1] * (1 + s.orPct) * (donjon ? 1.25 : 1)));
+  if (attenteSuite) coffre(gainOr);
 }
 
 // ---------- Coffre au trésor et pièces d'or ----------
@@ -3820,9 +3822,7 @@ majBoutonsSon();
 addEventListener('pointerdown', () => initAudio(), { once: true });
 addEventListener('keydown', () => initAudio(), { once: true });
 async function coffre(gain) {
-  const jeton = ++jetonCoffre;
-  orCible = orAventure + gain;
-  etat.cuivre += gain; sauver(); // les pièces vont tout de suite dans la bourse permanente
+  const jeton = ++jetonCoffre; // gain est déjà dans la bourse (voir victoire)
   const c = modeles.Coffre.scene.clone(true); materiauxPropres(c);
   const couvercle = c.getObjectByName('chest_gold_lid');
   const x = monstre ? monstre.xMaison : X_MONSTRE;

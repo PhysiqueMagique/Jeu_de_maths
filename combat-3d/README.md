@@ -353,3 +353,7 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **`ROT_ARME_HEROINE`** (les deux héros) : l'épée et la hache ont maintenant un angle de garde (`repos`), comme le bâton (0,7 → 0,8 : il touchait le bord du chapeau de mage). Nouveau : `touche`, pour `Hit_A` et `Block` (la main est près du menton, l'arme traversait la tête).
 - **`MOULINET`** : pendant les 29 premiers % d'un clip `…Melee_Attack…`, l'arme fait un tour complet par le bas et par derrière. `majPrise(ac, nom, vitesse)` suit la vitesse du clip; un jeton annule le mouvement si un autre geste commence.
 - Marges mesurées entre l'arme et la tête, le casque ou le bouclier, pour les 8 tenues et les armes des paliers 1 et 4 : positives en garde avec le casque de métal et le chapeau de mage. Reste : l'arbalète touche un peu la tête pendant la joie.
+
+## 0.58.2 — pièces données dès la victoire
+
+- `victoire()` ajoute les pièces à `etat.cuivre` et règle `orCible` en même temps que l'expérience, avant l'animation de la défaite du monstre. `coffre(gain)` n'est plus que l'animation. Avant, `attenteSuite` devenait vrai 0,6 s avant l'appel de `coffre()` : Entrée ou un clic pendant ce temps faisait perdre les pièces.
