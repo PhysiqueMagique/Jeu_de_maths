@@ -339,10 +339,17 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 ## 0.58.0 — casques, bouclier, livre, coffre, pièce et carreau Tripo
 
 - **`REGLAGE_OBJETS`** et **`preparerObjets`** : `Knight_Helmet` (`CasqueMetal`), `Barbarian_Hat` (`CasqueCornes`), `Round_Shield` (`Bouclier`), `Spellbook_open` (`Livre`) remplacent les pièces KayKit dans `garderobe`, sous le même identifiant (sauvegardes inchangées). Modèle centré, posé à y = 0, tourné (`rot`), mis à l'échelle (`ech`, nombre ou [x, y, z]) puis placé dans le repère de la fente (`pos`). `window.__objets` : réglage à l'essai.
-- **Casques** : réglés sur la tête des 8 tenues. Dans le repère de `head`, cheveux compris : x ±0,55, z −0,53 à 0,45, haut à 0,9.
+- **Casques** : réglés sur la tête des 8 tenues (le casque de métal a été réduit en 0.58.1). Dans le repère de `head`, cheveux compris : x ±0,55, z −0,53 à 0,45, haut à 0,9.
 - **Cimier** : `COULEURS_CIMIER` par héros et par rang (`CasqueKnight0-3`, `CasqueMage0-3`, choisis par `visuelArme`), comme le chapeau de mage. `peindre(img, f)` recolore une texture pixel par pixel; seul le bleu change.
 - **Coffre** : le modèle Tripo est une seule surface fermée. `modeles/source/objets/coffre_vers_json.py` la coupe à la rainure et ajoute le rebord, les parois et la voûte du couvercle. Mêmes noms de nœuds que KayKit (`chest_gold`, `chest_gold_lid`). Le tas de pièces est ajouté par `preparerObjets`.
 - **Pièces** : `MAT_PIECE` (or, argent, cuivre), 3 matériaux partagés, modèle allégé à 970 triangles; échelle en vol 1,6 (avant 2,2). **Carreau** : pointe vers −X.
 - **`brillerObjet`** : la lueur ★ s'ajoute à la lumière propre des objets peints; avant, elle la remplaçait, et un objet ★1 était plus sombre qu'un objet ★0.
 - Vestiaire : caméra un peu plus haute (les cornes touchaient le haut de l'image).
 - Encore KayKit : Mélusine et son chapeau, les squelettes et leurs armes. Encore faits par programme : torche, sablier, fiole, lanterne, anneaux.
+
+## 0.58.1 — casque ajusté, garde des armes
+
+- **Cheveux aplatis sous le casque** : `serre: true` dans `REGLAGE_OBJETS` (casque de métal seulement). `mesurerParoi` décrit la paroi intérieure du casque par une grille de rayons autour de `CENTRE_TETE`; `geometrieCasquee` ramène dessous les sommets de la tête qui dépassent (rien ne bouge devant l'ouverture du visage). Une géométrie par modèle, gardée dans `modeles[nom].casquees`, mise et enlevée par `ajusterCheveux` (appelée par `porter`). Le casque peut donc être à la taille de la tête : échelle 1,3 au lieu de 1,86.
+- **`ROT_ARME_HEROINE`** (les deux héros) : l'épée et la hache ont maintenant un angle de garde (`repos`), comme le bâton (0,7 → 0,8 : il touchait le bord du chapeau de mage). Nouveau : `touche`, pour `Hit_A` et `Block` (la main est près du menton, l'arme traversait la tête).
+- **`MOULINET`** : pendant les 29 premiers % d'un clip `…Melee_Attack…`, l'arme fait un tour complet par le bas et par derrière. `majPrise(ac, nom, vitesse)` suit la vitesse du clip; un jeton annule le mouvement si un autre geste commence.
+- Marges mesurées entre l'arme et la tête, le casque ou le bouclier, pour les 8 tenues et les armes des paliers 1 et 4 : positives en garde avec le casque de métal et le chapeau de mage. Reste : l'arbalète touche un peu la tête pendant la joie.

@@ -2140,7 +2140,14 @@ const GARDE_LIBRE = { Chevalier2: { ecart: .25, tourne: .55, coude: .4 }, Heroin
   Chevalier3: { ecart: .25, tourne: .55, coude: .4 }, Chevalier4: { ecart: .3, tourne: .6, coude: .4 }, Heroine3: { ecart: .2, tourne: .45, coude: .35 }, Heroine4: { ecart: .2, tourne: .45, coude: .35 } }; // ecart : autour de l'axe avant (Z); tourne et coude : autour de la verticale (Y)
 let ROT_HEROINE = 0; // le modèle Tripo regarde vers +Z, comme les héros KayKit
 // orientation de l'arme dans la main selon le geste (repos = garde, tir = tous les autres gestes : attaque, tir, sort) : arbalète pointée vers l'avant, bâton loin de la tête
-const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .7], tir: [0, 0, .9], joie: [0, 0, 0] } }; // en plus de la prise du poing (radians) : le bâton penche vers le monstre, loin du visage
+// en plus de la prise du poing (radians) : en garde, l'arme penche vers le monstre, loin du visage (épée et hache : 0.58.1). touche : coup reçu, la main est
+// près du menton, l'arme pointe vers le bas. moulinet : pendant l'élan d'une attaque, la lame passe par le bas et par derrière au lieu de traverser la tête.
+const ROT_ARME_HEROINE = { '2H_Staff': { repos: [0, 0, .8], tir: [0, 0, .9], joie: [0, 0, 0], touche: [.4, 0, 2] },
+  '1H_Sword': { repos: [-.1, 0, .8], tir: [0, 0, 0], joie: [0, 0, 0], touche: [.4, 0, 2], moulinet: true },
+  '1H_Axe': { repos: [-.1, 0, .7], tir: [0, 0, 0], joie: [0, 0, 0], touche: [.4, 0, 2], moulinet: true },
+  '1H_Crossbow': { repos: [0, 0, 0], tir: [0, 0, 0], joie: [0, 0, 0], touche: [0, 0, -1.5] } };
+// moulinet : [avancement du clip, x, z] ; z augmente toujours (un tour complet), donc la lame ne revient jamais par le visage
+const MOULINET = [[0, -.1, .8], [.13, .4, 4.68], [.2, .4, 4.68], [.29, 0, Math.PI * 2]];
 const FENTES_HEROINE = { // os, position (unités de l'os), rotation, échelle des pièces
   handslotr: ['mixamorigRightHand', [0, 0, 0], [0, 0, 0], .72], // mains : repère calculé à partir du poing (voir preparerTripo)
   handslotl: ['mixamorigLeftHand', [0, 0, 0], [0, Math.PI, 0], .72], // main gauche : repère miroir, on le retourne pour que le bouclier montre sa face
@@ -2455,7 +2462,7 @@ function preparerChapeau() {
 // Chaque modèle est centré (x, z), posé à y = 0, tourné, mis à l'échelle puis placé dans le repère de la fente KayKit (tête ou main gauche).
 //  rot : redresse le modèle; ech : nombre ou [x, y, z]; pos : place dans la fente. window.__objets : réglage à l'essai.
 const REGLAGE_OBJETS = {
-  Knight_Helmet: { modele: 'CasqueMetal', rot: [0, 0, 0], ech: [1.86, 1.66, 1.7], pos: [0, -.25, -.09] },
+  Knight_Helmet: { modele: 'CasqueMetal', rot: [0, 0, 0], ech: [1.3, 1.22, 1.27], pos: [0, -.22, -.01], serre: true },
   Barbarian_Hat: { modele: 'CasqueCornes', rot: [.05, 0, 0], ech: [1.46, 1.4, 1.42], pos: [0, .13, -.02] },
   Round_Shield: { modele: 'Bouclier', centre: true, rot: [0, 0, 0], ech: [.92, .92, .7], pos: [0, .017, .16] },
   Spellbook_open: { modele: 'Livre', rot: [0, 0, 0], ech: .95, pos: [0, .03, 0] },
@@ -2512,6 +2519,44 @@ function preparerObjets() {
     const a = i * 2.4, q = Math.sqrt((i + .5) / 18) * .88, x = Math.cos(a) * q, z = Math.sin(a) * q, o = new THREE.Mesh(piece.geometry, piece.material);
     o.position.set(x * .56, .5 + .3 * Math.sqrt(1 - q * q) + .02, z * .38 - .03); o.rotation.set(z * .7 + (rnd() - .5) * .7, rnd() * 6, -x * .7 + (rnd() - .5) * .7); o.scale.setScalar(.8); base.add(o);
   }
+}
+// ---- Cheveux aplatis sous le casque (0.58.1) ----
+// Un casque à la taille de la tête laissait passer les cheveux. Pour le garder ajusté, les sommets de la tête qui dépassent de la paroi intérieure
+// sont ramenés dessous. La paroi est décrite par une grille de rayons autour du centre de la tête (paroiCasque); là où le casque est ouvert (visage, cou),
+// rien ne bouge. Une version « casquée » de la géométrie est gardée par modèle; elle est mise et enlevée par porter.
+const CENTRE_TETE = [0, .32, -.03], NL = 96, NH = 48, MARGE_CASQUE = .025; // repère de la fente « head »
+const paroiCasque = {};
+function caseRayon(x, y, z, r) { return Math.min(NH - 1, Math.floor(Math.acos(Math.max(-1, Math.min(1, y / r))) / Math.PI * NH)) * NL + Math.floor((Math.atan2(z, x) / Math.PI + 1) / 2 * NL) % NL; }
+function mesurerParoi(id) {
+  if (paroiCasque[id]) return paroiCasque[id];
+  const g = garderobe[id].geometry, p = g.attributes.position, ind = g.index.array, G = new Float32Array(NL * NH).fill(Infinity), C = CENTRE_TETE, N = 14;
+  for (let t = 0; t < ind.length; t += 3) for (let i = 0; i <= N; i++) for (let j = 0; j <= N - i; j++) {
+    const a = i / N, b = j / N, c = 1 - a - b, [u, v, w] = [ind[t], ind[t + 1], ind[t + 2]];
+    const x = p.getX(u) * a + p.getX(v) * b + p.getX(w) * c - C[0], y = p.getY(u) * a + p.getY(v) * b + p.getY(w) * c - C[1], z = p.getZ(u) * a + p.getZ(v) * b + p.getZ(w) * c - C[2];
+    const r = Math.hypot(x, y, z), k = caseRayon(x, y, z, r); if (r < G[k]) G[k] = r;
+  }
+  return paroiCasque[id] = G;
+}
+function geometrieCasquee(nom, o0, id) { // o0 : maillage du modèle d'origine, en pose de repos
+  const g = modeles[nom], cle = o0.name + '|' + id; g.casquees = g.casquees || {};
+  if (g.casquees[cle]) return g.casquees[cle];
+  const G = mesurerParoi(id), sc = g.scene, tete = sc.getObjectByName('head'), C = CENTRE_TETE; sc.updateMatrixWorld(true);
+  const M = tete.matrixWorld.clone().invert().multiply(o0.matrixWorld), Mi = M.clone().invert(), v = new THREE.Vector3();
+  const geo = o0.geometry.clone(), p = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, os = new Set(o0.skeleton.bones.map((b, i) => /Head/.test(b.name) ? i : -1));
+  for (let i = 0; i < p.count; i++) {
+    let w = 0; for (let k = 0; k < 4; k++) if (os.has(si.getComponent(i, k))) w += sw.getComponent(i, k);
+    if (w < .5) continue; // seulement la tête
+    v.fromBufferAttribute(p, i).applyMatrix4(M); const x = v.x - C[0], y = v.y - C[1], z = v.z - C[2], r = Math.hypot(x, y, z), max = G[caseRayon(x, y, z, r)] - MARGE_CASQUE;
+    if (!(r > max)) continue;
+    const e = max / r; v.set(C[0] + x * e, C[1] + y * e, C[2] + z * e).applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z);
+  }
+  p.needsUpdate = true; return g.casquees[cle] = geo;
+}
+function ajusterCheveux(ac, id) {
+  const serre = id && REGLAGE_OBJETS[id] && REGLAGE_OBJETS[id].serre && garderobe[id].userData.tripo;
+  if (!serre && !ac.casque) return; ac.casque = serre ? id : null;
+  const origine = {}; modeles[ac.nom].scene.traverse(o => { if (o.isSkinnedMesh) origine[o.name] = o; });
+  ac.racine.traverse(o => { if (o.isSkinnedMesh && origine[o.name]) o.geometry = serre ? geometrieCasquee(ac.nom, origine[o.name], id) : origine[o.name].geometry; });
 }
 const MAT_PIECE = {}; // matériaux des pièces : or, argent, cuivre (partagés entre toutes les pièces)
 function visuelArme(id) { // nom de la pièce de la garde-robe à montrer pour cet objet
@@ -2596,6 +2641,7 @@ function creerActeur(nom) {
   return { nom, racine, mixer, actions, pieces: {}, courante: null, flash: 0, couleurFlash: new THREE.Color(), hTorse: 1.25, base: 0 };
 }
 function porter(ac, emplacement, os, id) {
+  if (emplacement === 'tete' && estTripo(ac)) ajusterCheveux(ac, id);
   if (ac.pieces[emplacement]) { ac.pieces[emplacement].removeFromParent(); delete ac.pieces[emplacement]; }
   if (!id) return;
   const o = obj(id), p = garderobe[visuelArme(id)].clone(true); materiauxPropres(p);
@@ -2606,14 +2652,26 @@ function porter(ac, emplacement, os, id) {
   if (p.userData.prise) { p.userData.q0 = p.quaternion.clone(); p.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.userData.prise.repos))); }
   ac.racine.getObjectByName(os).add(p); ac.pieces[emplacement] = p;
 }
-function majPrise(ac, nom) { // héroïne : l'arme change d'angle dans la main selon le geste
+function majPrise(ac, nom, vitesse = 1) { // héros Tripo : l'arme change d'angle dans la main selon le geste
   const p = ac.pieces.droite, r = p && p.userData.prise; if (!r) return;
-  const q0 = p.quaternion.clone(), q1 = p.userData.q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...(/Idle|GardeLibre/.test(nom) ? r.repos : /Cheer|Jump/.test(nom) ? r.joie || r.repos : r.tir))));
-  tween(.12, t => p.quaternion.slerpQuaternions(q0, q1, t));
+  const jeton = p.userData.jetonPrise = (p.userData.jetonPrise || 0) + 1, base = p.userData.q0, tourner = e => base.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...e)));
+  if (r.moulinet && /Melee_Attack/.test(nom) && ac.actions[nom]) {
+    const fin = MOULINET[MOULINET.length - 1][0];
+    tween(fin * duree(ac, nom) / Math.abs(vitesse || 1), t => {
+      if (p.userData.jetonPrise !== jeton) return;
+      const f = t * fin; let n = 1; while (n < MOULINET.length - 1 && f > MOULINET[n][0]) n++;
+      const [f0, x0, z0] = MOULINET[n - 1], [f1, x1, z1] = MOULINET[n], u = lisse(Math.min(1, (f - f0) / (f1 - f0)));
+      p.quaternion.copy(tourner([x0 + (x1 - x0) * u, 0, z0 + (z1 - z0) * u]));
+    });
+    return;
+  }
+  const geste = /Idle|GardeLibre/.test(nom) ? r.repos : /Cheer|Jump/.test(nom) ? r.joie || r.repos : /Hit|Block/.test(nom) ? r.touche || r.tir : r.tir;
+  const q0 = p.quaternion.clone(), q1 = tourner(geste);
+  tween(.12, t => { if (p.userData.jetonPrise === jeton) p.quaternion.slerpQuaternions(q0, q1, t); });
 }
 function jouer(ac, nom, { une = false, fondu = .18, vitesse = 1 } = {}) {
   const a = ac.actions[nom]; if (!a) return Promise.resolve();
-  if (estTripo(ac)) majPrise(ac, nom);
+  if (estTripo(ac)) majPrise(ac, nom, vitesse);
   a.reset(); a.setEffectiveTimeScale(vitesse); a.setEffectiveWeight(1);
   if (vitesse < 0) a.time = a.getClip().duration;
   a.setLoop(une ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = une;
