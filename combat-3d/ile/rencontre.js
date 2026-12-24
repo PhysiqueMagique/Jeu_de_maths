@@ -1,7 +1,7 @@
 // Règles d'une rencontre d'apprivoisement (aucun affichage : se teste avec Node, scripts/simuler-ile.mjs).
 // Une créature sauvage est prise dans la brume du chaos. Chaque bonne réponse dissipe la brume; quand il n'en reste plus, elle est libre.
 // Tour par tour, sans chrono : on choisit une de nos créatures, on fait SON calcul, puis la brume riposte sur le courage de l'équipe.
-import { FAMILLES, ESPECES, SORTES } from './creatures.js';
+import { FAMILLES, ESPECES, SORTES, ouvert } from './creatures.js';
 import { question, juste } from './calculs.js';
 export const NIVEAU_MAX = 10;
 export const REGLES = {
@@ -13,7 +13,7 @@ export const REGLES = {
   courageBase: 64, courageParNiveau: 5,
   coupBase: 15, coupParNiveau: .1, coupBon: .3,              // une bonne réponse protège l'équipe : la riposte ne fait que 30 %
 };
-const forte = (a, b) => FAMILLES[a].bat === b;               // la famille a est forte contre b
+const forte = (a, b) => FAMILLES[a].bat.includes(b);         // la famille a est forte contre b
 export const xpPour = n => Math.round(30 * n ** 1.45);       // XP pour passer du niveau n au suivant
 export function forceDe(c, contre, elan = 0, serie = 0) {
   const e = ESPECES[c.espece], R = REGLES;
@@ -54,7 +54,7 @@ export function creerRencontre(equipe, sauvage, rnd = Math.random) {
   return E;
 }
 // ---------- la collection d'un joueur : { creatures: { id: { niveau, xp, palier, amitie, libre } }, equipe: [ids] } ----------
-export const COLLECTION_NEUVE = () => ({ creatures: {}, equipe: [], sentier: { feu: 1, eau: 1, plante: 1 }, rencontres: 0 });
+export const COLLECTION_NEUVE = () => ({ creatures: {}, equipe: [], sentier: Object.fromEntries(Object.keys(FAMILLES).map(f => [f, 1])), rencontres: 0 });
 export function rejoindre(col, id, niveau = 1) {
   const c = col.creatures[id] = col.creatures[id] || { niveau: 1, xp: 0, palier: 1, amitie: 0 };
   c.niveau = Math.max(c.niveau, Math.max(1, Math.min(NIVEAU_MAX, niveau))); c.palier = Math.min(c.palier, c.niveau); c.libre = true;
@@ -68,15 +68,15 @@ export function gagnerXp(c, xp) { // retourne le nombre de niveaux gagnés; le n
 export const membres = col => col.equipe.filter(id => col.creatures[id] && col.creatures[id].libre).map(id => ({ espece: id, niveau: col.creatures[id].niveau, palier: col.creatures[id].palier }));
 // Fin d'une rencontre : expérience pour l'équipe, amitié pour la créature. Retourne le bilan pour l'écran de fin.
 export function conclure(col, E) {
-  const b = { niveaux: {}, xp: 0, rejoint: false, amitie: 0, but: SORTES[E.sauvage.sorte].amitie, deja: false }, libre = E.fini === 'libre';
+  const b = { niveaux: {}, xp: 0, rejoint: false, lieux: [], amitie: 0, but: SORTES[E.sauvage.sorte].amitie, deja: false }, libre = E.fini === 'libre';
   const partage = libre ? Math.round((8 + 5 * E.sauvage.niveau) * SORTES[E.sauvage.sorte].brume) : 0;
   for (const c of E.equipe) { const g = c.xp + partage, n = gagnerXp(col.creatures[c.espece], g); b.xp += g; if (n) b.niveaux[c.espece] = col.creatures[c.espece].niveau; }
   col.rencontres++;
   if (libre) {
     const id = E.sauvage.espece, s = col.creatures[id] = col.creatures[id] || { niveau: 1, xp: 0, palier: 1, amitie: 0 };
     b.deja = !!s.libre; s.amitie = Math.min(b.but, (s.amitie || 0) + 1); b.amitie = s.amitie;
-    if (!s.libre && s.amitie >= b.but) { rejoindre(col, id, E.sauvage.niveau); b.rejoint = true; }
-    const f = E.sauvage.famille; col.sentier[f] = Math.min(NIVEAU_MAX, Math.max(col.sentier[f], E.sauvage.niveau + 1));
+    if (!s.libre && s.amitie >= b.but) { const avant = Object.keys(FAMILLES).filter(f => !ouvert(col, f)); rejoindre(col, id, E.sauvage.niveau); b.rejoint = true; b.lieux = avant.filter(f => ouvert(col, f)); } // lieux : la brume vient de s'y lever
+    const f = E.sauvage.famille; col.sentier[f] = Math.min(NIVEAU_MAX, Math.max(col.sentier[f] || 1, E.sauvage.niveau + 1));
   }
   return b;
 }

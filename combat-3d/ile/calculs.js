@@ -1,11 +1,11 @@
-// Calculs de l'île des dompteurs : une notion par famille, 10 paliers de difficulté.
+// Calculs de l'île des dompteurs : une notion par famille (5 familles), 10 paliers de difficulté.
 // Fichier « pur » (aucun affichage) : il se teste avec Node (scripts/tester-ile.mjs).
 //   question(famille, palier, rnd) → { texte, court, visuel, rep, etapes, eq }
 //   rep : { type: 'nombre', bonne, unite } | { type: 'fraction', num, den } | { type: 'choix', options, bonne }
-//   court : le calcul en petit, sur la carte de la créature; eq : le même calcul en JavaScript (« ? » = la réponse), pour les tests.
+//   court : le calcul en petit, sur la carte de la créature; corrige (facultatif) : l'image de l'explication; eq : le même calcul en JavaScript (« ? » = la réponse), pour les tests.
 const ent = (r, a, b) => a + Math.floor(r() * (b - a + 1));
 const prendre = (r, l) => l[Math.floor(r() * l.length)];
-export const nbFr = x => String(+(+x).toFixed(3)).replace('.', ',');
+export const nbFr = x => String(+(+x).toFixed(3)).replace('.', ',').replace('-', '−');
 export const fra = (a, b) => '<span class="fr"><i>' + a + '</i><i>' + b + '</i></span>';
 const pgcd = (a, b) => b ? pgcd(b, a % b) : a;
 const N = (bonne, unite = '') => ({ type: 'nombre', bonne: +bonne.toFixed(4), unite });
@@ -44,6 +44,30 @@ function fiole(k) { // fiole graduée en dixièmes, remplie jusqu'à k
   for (let i = 0; i <= 10; i++) s += '<line x1="110" y1="' + y(i) + '" x2="' + (i % 5 ? 122 : 130) + '" y2="' + y(i) + '" stroke="#fff" stroke-width="' + (i % 5 ? 2.5 : 4) + '"/>' + (i % 10 ? '' : txt(146, y(i), i / 10, 22));
   return svg(166, 200, s);
 }
+// Thermomètre de « bas » à « haut »; la colonne monte (ou descend) jusqu'à k
+function thermo(k, bas = -8, haut = 6) {
+  const y0 = 14, H = 168, y = i => y0 + (haut - i) * H / (haut - bas), c = k < 0 ? '#3f9be8' : '#f0654a'; let s = '<rect x="24" y="3" width="44" height="' + (H + 32) + '" rx="22" fill="#f4fbff" stroke="#1b3a58" stroke-width="4"/><circle cx="46" cy="' + (y0 + H + 24) + '" r="26" fill="' + c + '" stroke="#1b3a58" stroke-width="4"/>' +
+    '<rect x="35" y="' + y(k) + '" width="22" height="' + (y0 + H + 14 - y(k)) + '" fill="' + c + '"/>';
+  for (let i = bas; i <= haut; i++) { const g = i % 5 === 0; s += '<line x1="70" y1="' + y(i) + '" x2="' + (g ? 98 : 86) + '" y2="' + y(i) + '" stroke="' + (i ? '#fff' : '#ffe27a') + '" stroke-width="' + (i ? g ? 4 : 3 : 6) + '"/>' + (g ? txt(122, y(i), nbFr(i), 24, i ? '#fff' : '#ffe27a') : ''); }
+  return svg(150, 236, s).replace('<svg', '<svg class="haut"');
+}
+// Droite des nombres : « noms » = les nombres écrits; pointe = la flèche « ? »; saut = un arc de a à b
+function droite(bas, haut, noms, { pointe = null, saut = null, points = [] } = {}) {
+  const L = 400, x = i => 24 + (i - bas) * (L - 48) / (haut - bas); let s = '<line x1="8" y1="66" x2="' + (L - 8) + '" y2="66" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  for (let i = bas; i <= haut; i++) { const n = noms.includes(i); s += '<line x1="' + x(i) + '" y1="' + (n ? 54 : 59) + '" x2="' + x(i) + '" y2="' + (n ? 78 : 73) + '" stroke="' + (i ? '#fff' : '#ffe27a') + '" stroke-width="' + (i ? 3 : 5) + '"/>' + (n ? txt(x(i), 95, nbFr(i), 20, i ? '#fff' : '#ffe27a') : ''); }
+  for (const p of points) s += '<circle cx="' + x(p) + '" cy="66" r="8" fill="#7fd0ff" stroke="#123a5a" stroke-width="3"/>';
+  if (saut) { const [a, b] = saut.map(x), m = (a + b) / 2, d = b > a ? 1 : -1; s += '<path d="M' + a + ' 54 Q' + m + ' 2 ' + (b - 3 * d) + ' 48" fill="none" stroke="#ffb35c" stroke-width="4"/><path d="M' + (b - 13 * d) + ' 45 L' + b + ' 54 L' + (b - d) + ' 38 Z" fill="#ffb35c"/>'; }
+  if (pointe !== null) s += '<path d="M' + x(pointe) + ' 50 l-9 -15 h18 Z" fill="#ffe27a"/>' + txt(x(pointe), 20, '?', 26, '#ffe27a');
+  return svg(L, 110, s);
+}
+// Un ciel de 100 cases (10 rangées de 10) : les k premières sont allumées
+function ciel(k) {
+  let s = '<rect x="2" y="2" width="206" height="206" rx="10" fill="#1d2150" stroke="#ffffff66" stroke-width="3"/>';
+  for (let i = 0; i < 100; i++) { const x = 5 + (i % 10) * 20 + (i % 10 > 4 ? 2 : -1), y = 5 + Math.floor(i / 10) * 20 + (i > 49 ? 2 : -1); s += i < k ? '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="18" height="18" rx="4" fill="#ffd75a"/>' : '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="16" height="16" rx="4" fill="#39407c"/>'; }
+  return svg(210, 210, s);
+}
+// Une barre de 0 % à 100 % sur laquelle on lit aussi la quantité; « parts » égales, dont n allumées
+const barrePc = (parts, n, tout) => { const L = 340; let s = ''; for (let i = 0; i < parts; i++) s += '<rect x="' + (14 + i * L / parts) + '" y="26" width="' + L / parts + '" height="42" fill="' + (i < n ? '#ffd75a' : '#39407c') + '" stroke="#14173c" stroke-width="3"/>'; return svg(368, 96, s + txt(18, 12, '0 %', 17) + txt(340, 12, '100 %', 17) + txt(14 + n * L / parts, 84, '?', 22, '#ffe27a') + (n < parts ? txt(348, 84, tout, 20) : '')); };
 // Schéma en barres : le tout en haut, la partie connue et la partie cherchée en bas
 function schema(tout, connu, cherche) {
   const L = 340, w = Math.max(70, Math.min(L - 70, L * (typeof connu === 'number' && typeof tout === 'number' ? connu / tout : .5)));
@@ -121,11 +145,48 @@ const plante = [
   r => { const a = ent(r, 2, 8), s = ent(r, 4, 12), b = ent(r, 1, s - 1), x = s - b; return T('(' + trou + ' + ' + b + ') × ' + a + ' = ' + s * a, x, ['On défait la multiplication : ' + s * a + ' ÷ ' + a + ' = ' + s, s + ' − ' + b + ' = ' + x], '(?+' + b + ')*' + a + '-' + s * a); },
 ];
 
-export const CALCULS = { feu, eau, plante };
+// ---------- ❄️ Glace : les nombres négatifs ----------
+const par = x => x < 0 ? '(' + x + ')' : '' + x, deg = x => nbFr(x) + ' °C', sg = n => n > 1 ? 's' : '';
+const corrige = (q, v) => { q.corrige = v; return q; }; // une autre image, montrée avec l'explication seulement (celle de la question ne doit pas donner la réponse)
+const G = (t, rep, et, eq, [v, vc] = ['', '']) => corrige(Q(t, 'Calcule :<br>' + t + ' =', N(rep), et, eq, v), vc);
+const CINQ = [-10, -5, 0, 5, 10], ligne = (a, b) => Math.min(a, b) >= -10 && Math.max(a, b) <= 10 ? [droite(-10, 10, CINQ, { points: [a] }), droite(-10, 10, CINQ, { saut: [a, b], points: [a] })] : ['', ''];
+// a, puis un saut de d (négatif : vers la gauche)
+const sauter = (a, d) => { const b = a + d, v = d < 0 ? 'On recule' : 'On avance', n = Math.abs(d); return a * b < 0 ? [v + ' de ' + Math.abs(a) + ' pour arriver à 0.', 'Il reste ' + n + ' − ' + Math.abs(a) + ' = ' + (n - Math.abs(a)) + ' à faire : on arrive à ' + nbFr(b) + '.'] : ['On part de ' + nbFr(a) + '. ' + v + ' de ' + n + ' sur la droite.', 'On arrive à ' + nbFr(b) + '.']; };
+const glace = [
+  r => { let k; do k = r() < .75 ? ent(r, -8, -1) : ent(r, 1, 6); while (k === -5); return Q('Lis le thermomètre', 'Quelle température fait-il?', N(k, '°C'), ['Chaque trait vaut 1 degré. Le gros trait, c’est 0.', k < 0 ? 'C’est ' + -k + ' trait' + sg(-k) + ' sous 0 : on met un moins devant. ' + deg(k) : 'C’est ' + k + ' trait' + sg(k) + ' au-dessus de 0 : ' + deg(k)], par(k) + '-?', thermo(k)); },
+  r => { let k, noms; const lot = r() < .5; do { k = ent(r, -10, 10); noms = lot ? [-10, 0, 10] : CINQ; } while (noms.includes(k) || (k > 0 && r() < .6)); return Q('La droite des nombres', 'Quel nombre se cache sous la flèche?', N(k), ['On part de 0 et on compte les traits vers la ' + (k < 0 ? 'gauche' : 'droite') + ' : ' + Math.abs(k) + '.', k < 0 ? 'À gauche de 0, les nombres sont négatifs : ' + nbFr(k) + '.' : 'À droite de 0, les nombres sont positifs : ' + k + '.'], par(k) + '-?', droite(-10, 10, noms, { pointe: k })); },
+  r => { let a, b; do { a = ent(r, -10, 6); b = ent(r, -10, 6); } while ((a >= 0 && b >= 0) || (a === b && r() < .85)); return Q(nbFr(a) + ' ' + trou + ' ' + nbFr(b), 'Quel signe va entre les deux nombres?<br>' + nbFr(a) + ' ' + trou + ' ' + nbFr(b), COMP(a, b), ['Sur la droite des nombres, le plus petit est toujours à gauche.', a < 0 && b < 0 && a !== b ? nbFr(Math.min(a, b)) + ' est plus loin sous 0 : il fait plus froid à ' + deg(Math.min(a, b)) + '.' : a === b ? 'C’est le même nombre.' : 'Un nombre négatif est toujours plus petit qu’un nombre positif.', nbFr(a) + ' ' + signe(a, b) + ' ' + nbFr(b)], par(a) + '-' + par(b), droite(-10, 10, CINQ, { points: [a, b] })); },
+  r => { let a, d; do { a = ent(r, -7, 5); d = ent(r, 2, 8) * (r() < .5 ? 1 : -1); } while (a === 0 || a + d < -8 || a + d > 6 || (a > 0 && a + d > 0)); const b = a + d; return corrige(Q(deg(a) + (d > 0 ? ', plus ' : ', moins ') + Math.abs(d), 'Il fait ' + deg(a) + '. La température ' + (d > 0 ? 'monte' : 'baisse') + ' de ' + Math.abs(d) + ' degrés. Quelle température fait-il?', N(b, '°C'), sauter(a, d).map(t => t.replace('On avance', 'On monte').replace('On recule', 'On descend').replace(' sur la droite', '')), par(a) + (d > 0 ? '+' : '-') + Math.abs(d) + '-?', thermo(a)), thermo(b)); },
+  r => { const a = ent(r, -9, -1), b = r() < .7 ? ent(r, 1, 9) : ent(r, a + 1, 0), e = b - a; return corrige(Q('De ' + nbFr(a) + ' à ' + nbFr(b), 'La nuit, il fait ' + deg(a) + '. Le jour, il fait ' + deg(b) + '. De combien de degrés la température a-t-elle monté?', N(e), b > 0 ? ['De ' + nbFr(a) + ' à 0, il y a ' + -a + ' degré' + sg(-a) + '.', 'De 0 à ' + b + ', il y a ' + b + ' degré' + sg(b) + '.', -a + ' + ' + b + ' = ' + e] : ['On compte les pas de ' + nbFr(a) + ' à ' + nbFr(b) + '.', 'Il y en a ' + e + '.'], par(b) + '-' + par(a) + '-?', droite(-10, 10, CINQ, { points: [a, b] })), ligne(a, b)[1]); },
+  r => { const a = ent(r, 1, 9), b = ent(r, a + 1, a + 9); return G(a + ' − ' + b, a - b, sauter(a, -b), a + '-' + b + '-?', ligne(a, a - b)); },
+  r => { const a = -ent(r, 1, 10); let b; do b = ent(r, 1, 14); while (b === -a && r() < .8); return G(nbFr(a) + ' + ' + b, a + b, a + b ? sauter(a, b) : ['On avance de ' + b + ' : on arrive juste à 0.', 'Un nombre et son opposé donnent toujours 0.'], par(a) + '+' + b + '-?', ligne(a, a + b)); },
+  r => { const a = ent(r, 1, 12), b = ent(r, 1, 12); if (r() < .5) return G('−' + a + ' − ' + b, -a - b, ['On est déjà sous 0, et on recule encore : on s’éloigne de 0.', a + ' + ' + b + ' = ' + (a + b) + ', donc la réponse est ' + nbFr(-a - b) + '.'], '(-' + a + ')-' + b + '-?', ligne(-a, -a - b)); const c = r() < .5 ? -a : a; return G(nbFr(c) + ' + (−' + b + ')', c - b, ['Ajouter −' + b + ', c’est comme enlever ' + b + '.', nbFr(c) + ' − ' + b + ' = ' + nbFr(c - b)], par(c) + '+(-' + b + ')-?', ligne(c, c - b)); },
+  r => { const c = ent(r, 0, 2); if (!c) { const a = ent(r, 11, 49), b = ent(r, a + 5, a + 45); return G(a + ' − ' + b, a - b, ['On recule de ' + a + ' pour arriver à 0.', 'Il reste ' + b + ' − ' + a + ' = ' + (b - a) + ' à reculer : ' + nbFr(a - b) + '.'], a + '-' + b + '-?'); } const a = ent(r, 11, 60), b = ent(r, 11, 80); if (c === 1 && a !== b) return G('−' + a + ' + ' + b, b - a, b > a ? ['On avance de ' + a + ' pour arriver à 0.', 'Il reste ' + b + ' − ' + a + ' = ' + (b - a) + ' à avancer : ' + (b - a) + '.'] : ['On avance de ' + b + ', mais il manque encore ' + a + ' − ' + b + ' = ' + (a - b) + ' pour arriver à 0.', 'La réponse est ' + nbFr(b - a) + '.'], '(-' + a + ')+' + b + '-?'); return G('−' + a + ' − ' + b, -a - b, ['On s’éloigne de 0 : ' + a + ' + ' + b + ' = ' + (a + b) + '.', 'La réponse est ' + nbFr(-a - b) + '.'], '(-' + a + ')-' + b + '-?'); },
+  r => { if (r() < .35) { const a = ent(r, 2, 9), k = ent(r, 2, 6); return G(k + ' × (−' + a + ')', -a * k, [k + ' fois −' + a + ' : ' + Array(k).fill('−' + a).slice(0, 3).join(' et ') + (k > 3 ? '…' : '') + '. On descend à chaque fois.', k + ' × ' + a + ' = ' + a * k + ', donc la réponse est ' + nbFr(-a * k) + '.'], k + '*(-' + a + ')-?'); } const a = ent(r, 1, 15) * (r() < .6 ? -1 : 1), b = ent(r, 2, 15); return G(nbFr(a) + ' − (−' + b + ')', a + b, ['Enlever −' + b + ' (une dette de ' + b + '), c’est comme ajouter ' + b + '.', nbFr(a) + ' + ' + b + ' = ' + nbFr(a + b)], par(a) + '-(-' + b + ')-?'); },
+];
+
+// ---------- ⭐ Étoile : les pourcentages ----------
+const pc = p => p + ' %', de = (p, t, et, v) => Q(pc(p) + ' de ' + t, 'Combien font ' + pc(p) + ' de ' + t + '?', N(p * t / 100), et, p + '*' + t + '/100-?', v || '');
+const etoile = [
+  r => { const k = r() < .5 ? ent(r, 1, 9) * 10 : ent(r, 1, 19) * 5 + (r() < .3 ? ent(r, 1, 4) : 0); return Q('Quel pourcentage?', 'Le ciel a 100 cases. Quel pourcentage est allumé?', N(k, '%'), ['« Pour cent » veut dire « sur 100 ». Chaque rangée compte 10 cases.', k + ' cases allumées sur 100 : ' + pc(k) + '.'], k + '-?', ciel(k)); },
+  r => { const k = r() < .4 ? ent(r, 1, 9) * 10 : r() < .6 ? ent(r, 1, 19) * 5 : ent(r, 11, 89); return Q('100 % − ' + pc(k), pc(k) + ' des étoiles sont allumées. Quel pourcentage est éteint?', N(100 - k, '%'), ['Toutes les étoiles ensemble, c’est 100 %.', '100 − ' + k + ' = ' + (100 - k)], '100-' + k + '-?', ciel(k)); },
+  r => { const t = r() < .5 ? ent(r, 2, 10) * 2 : ent(r, 3, 20) * 10; return r() < .12 ? de(100, t, ['100 %, c’est tout.', 'Donc ' + t + '.'], barrePc(2, 2, t)) : de(50, t, ['50 %, c’est la moitié.', t + ' ÷ 2 = ' + t / 2], barrePc(2, 1, t)); },
+  r => { const t = ent(r, 2, 30) * 10; return de(10, t, ['10 %, c’est une part sur 10.', t + ' ÷ 10 = ' + t / 10], barrePc(10, 1, t)); },
+  r => { const t = ent(r, 2, 15) * 4 * (r() < .3 ? 5 : 1), p = r() < .65 ? 25 : 75; return de(p, t, ['25 %, c’est le quart : ' + t + ' ÷ 4 = ' + t / 4 + '.', ...(p === 75 ? ['75 %, c’est 3 quarts : 3 × ' + t / 4 + ' = ' + 3 * t / 4] : [])], barrePc(4, p / 25, t)); },
+  r => { const d = prendre(r, [2, 4, 4, 5, 5, 10, 10, 20, 25, 50]), n = ent(r, 1, d - 1), k = 100 / d; return Q(fra(n, d) + ' = ? %', 'Écris la fraction en pourcentage :<br>' + fra(n, d) + ' = ' + trou + ' %', N(n * k, '%'), ['On veut 100 en bas : ' + d + ' × ' + k + ' = 100.', 'On fait pareil en haut : ' + n + ' × ' + k + ' = ' + n * k + '.', fra(n, d) + ' = ' + fra(n * k, 100) + ' = ' + pc(n * k)], n + '/' + d + '*100-?', d <= 10 ? barrePc(d, n, '') : ''); },
+  r => { const p = prendre(r, [20, 30, 40, 60, 70, 80, 90]), t = ent(r, 2, 20) * 10; return de(p, t, ['10 % de ' + t + ', c’est ' + t / 10 + '.', pc(p) + ', c’est ' + p / 10 + ' fois plus : ' + p / 10 + ' × ' + t / 10 + ' = ' + p * t / 100], barrePc(10, p / 10, t)); },
+  r => { const k = r() < .3 ? ent(r, 1, 9) : r() < .4 ? ent(r, 1, 9) * 10 : ent(r, 11, 99), d = nbFr(k / 100); return r() < .5 ? Q(d + ' = ? %', 'Écris en pourcentage :<br>' + d + ' = ' + trou + ' %', N(k, '%'), [d + ', c’est ' + k + ' centième' + sg(k) + '.', k + ' sur 100, c’est ' + pc(k) + '.'], k + '/100*100-?') : Q(pc(k) + ' = ?', 'Écris en nombre à virgule :<br>' + pc(k) + ' = ' + trou, N(k / 100), [pc(k) + ', c’est ' + k + ' sur 100 : ' + k + ' centième' + sg(k) + '.', 'La réponse est ' + d + '.'], k + '/100-?'); },
+  r => { const p = prendre(r, [10, 20, 25, 30, 40, 50]), t = (p === 25 ? ent(r, 1, 10) * 20 : ent(r, 2, 15) * 10), x = p * t / 100, q = prendre(r, ['Un télescope', 'Une fusée', 'Une carte du ciel', 'Un globe lunaire']); return Q(t + ' $, rabais ' + pc(p), q + ' coûte ' + t + ' $. Il y a un rabais de ' + pc(p) + '. Combien paies-tu?', N(t - x, '$'), ['Le rabais : ' + pc(p) + ' de ' + t + ' = ' + nbFr(x) + '.', t + ' − ' + nbFr(x) + ' = ' + nbFr(t - x)], t + '-' + p + '*' + t + '/100-?', ''); },
+  r => { if (r() < .5) { const p = prendre(r, [5, 15, 35, 45, 55, 65, 85]), t = ent(r, 1, 12) * 20; return de(p, t, ['10 % de ' + t + ' = ' + t / 10 + ', et 5 % en est la moitié : ' + t / 20 + '.', pc(p) + ', c’est ' + p / 5 + ' fois 5 % : ' + p / 5 + ' × ' + t / 20 + ' = ' + p * t / 100]); } const d = prendre(r, [20, 25, 50, 40, 200]), pas = d === 40 ? 2 : d === 200 ? 2 : 1, n = ent(r, 1, d / pas - 1) * pas, p = n * 100 / d; return Q(n + ' sur ' + d + ' = ? %', 'Tu as trouvé ' + n + ' étoiles sur ' + d + '. Quel pourcentage as-tu trouvé?', N(p, '%'), ['On cherche combien ça ferait sur 100.', d < 100 && 100 % d === 0 ? d + ' × ' + 100 / d + ' = 100, et ' + n + ' × ' + 100 / d + ' = ' + p : n + ' ÷ ' + d + ' = ' + nbFr(n / d) + ', donc ' + p + ' centièmes'], n + '/' + d + '*100-?'); },
+];
+
+export const CALCULS = { feu, eau, plante, glace, etoile };
 export const NOTIONS = {
   feu: ['Lire une fraction', 'Moitié, tiers, quart', 'Comparer des fractions', 'Une part d’un nombre', 'Fractions égales', 'Additionner, même bas', 'Fraction d’un nombre', 'Entiers et fractions', 'Bas différents, faciles', 'Grand défi des fractions'],
   eau: ['Lire les dixièmes', 'Additionner des dixièmes', 'Comparer des dixièmes', 'Additions à virgule', 'Additions avec retenue', 'Soustractions à virgule', 'Dixièmes ou centièmes?', 'Fois 10, divisé par 10', 'Virgule et multiplication', 'La monnaie et les centièmes'],
   plante: ['Jusqu’à 10', 'Jusqu’à 20', 'Avec une soustraction', 'Avec de grands nombres', 'Avec une multiplication', 'Avec une division', 'Deux étapes', 'Deux côtés égaux', 'L’équilibre difficile', 'Avec des parenthèses'],
+  glace: ['Lire un thermomètre', 'La droite des nombres', 'Comparer sous zéro', 'Plus chaud, plus froid', 'L’écart entre deux nombres', 'Descendre sous zéro', 'Remonter vers zéro', 'Encore plus bas', 'Avec de grands nombres', 'Grand défi du froid'],
+  etoile: ['Lire un pourcentage', 'Jusqu’à 100 %', 'La moitié : 50 %', 'Un dixième : 10 %', 'Les quarts : 25 %, 75 %', 'Fractions et pourcentages', '20 %, 30 %, 40 %…', 'Virgule et pourcentages', 'Les rabais', 'Grand défi des étoiles'],
 };
 export function question(famille, palier, rnd = Math.random) {
   const q = CALCULS[famille][Math.max(1, Math.min(10, palier)) - 1](rnd); q.famille = famille; q.palier = palier; return q;

@@ -22,6 +22,10 @@ def onde_feu(pos, uv, faces, image): # le rouge des pointes, pondéré par la ha
     inv, f = souder(pos, faces); n = inv.max() + 1; m = np.bincount(inv, weights=w, minlength=n) / np.maximum(1, np.bincount(inv, minlength=n))
     m = lisser(m, f, 10); m = np.clip(m / max(1e-6, np.percentile(m, 99)), 0, 1); return m[inv].astype(np.float32)
 
+def sauf_or(pos, uv, faces, image): # 0 sur l'or (cornes, étoiles), 1 ailleurs
+    im = np.asarray(image.convert('RGB').resize((512, 512), Image.BILINEAR)).astype(float) / 255; u, v = np.clip((uv % 1.0000001) * 511, 0, 511).astype(int).T; c = im[v, u]; o = ((c[:, 1] - c[:, 2]) > .12).astype(float)
+    inv, f = souder(pos, faces); n = inv.max() + 1; m = lisser(np.bincount(inv, weights=o, minlength=n) / np.maximum(1, np.bincount(inv, minlength=n)), f, 6); return np.clip(1 - 2 * m, 0, 1)[inv].astype(np.float32)
+
 def onde_haut(pos): # eau, plante… : seulement la vague, les feuilles ou les mèches du dessus de la tête
     y = (pos[:, 1] - pos[:, 1].min()) / max(1e-6, np.ptp(pos[:, 1])); t = np.clip((y - .74) / .26, 0, 1); return (t * t * (3 - 2 * t)).astype(np.float32)
 

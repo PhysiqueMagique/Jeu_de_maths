@@ -1,5 +1,6 @@
 // Les créatures à quatre pattes : marche, respiration, regard, queue et poses d'attaque, faites par code sur le squelette de Tripo (aucune animation à acheter).
 // Les os sont reconnus par leur nom (0_Left_Limb_0, Head_1, Tail_0…) et l'avant du corps est mesuré sur le modèle : rien à régler pour une nouvelle créature.
+// Trompe et ailes : os « Trompe_0… » et « Aile_Left_0… » (squelettes refaits par scripts/ile/squelettes.py).
 // Repère du modèle : « côté » = l'axe qui traverse les hanches (positif : le museau descend, la patte recule), « haut », « avant ».
 export function lireSquelette(THREE, scene) { // une fois par modèle; null s'il n'a pas quatre pattes
   scene.updateMatrixWorld(true); const os = [], pos = {}, v = () => new THREE.Vector3(); scene.traverse(o => { if (o.isBone) { os.push(o); pos[o.name] = o.getWorldPosition(v()); } });
@@ -11,10 +12,11 @@ export function lireSquelette(THREE, scene) { // une fois par modèle; null s'il
   const avant = milieu(avantP, 0).sub(milieu(arriereP, 0)).setY(0).normalize(), haut = new THREE.Vector3(0, 1, 0), cote = haut.clone().cross(avant);
   const dans = (o, re) => { let ok = false; o.traverse(x => { if (re.test(x.name)) ok = true; }); return ok; }, bassin = scene.getObjectByName(colonne[0]);
   const queue = []; let q = os.find(o => /Tail_0$/.test(o.name)) || bassin.children.find(o => o.isBone && !dans(o, /Limb|Spine|Head/)); while (q) { queue.push(q.name); q = q.children.find(x => x.isBone); }
-  const pointes = []; for (const n of tete) for (const o of scene.getObjectByName(n).children) if (o.isBone && !dans(o, /Limb|Head/)) pointes.push(o.name); // oreilles et mèches
+  const suite = re => os.filter(o => re.test(o.name)).map(o => o.name).sort(), trompe = suite(/Trompe_\d$/), ailes = { Left: suite(/Aile_Left_\d$/), Right: suite(/Aile_Right_\d$/) }; // seulement chez certaines créatures (squelettes.py)
+  const pointes = []; for (const n of tete) for (const o of scene.getObjectByName(n).children) if (o.isBone && !dans(o, /Limb|Head|Trompe/)) pointes.push(o.name); // oreilles et mèches
   const repos = {}; for (const o of os) { const P = o.parent.getWorldQuaternion(new THREE.Quaternion()); repos[o.name] = { r: o.quaternion.clone(), P, Pi: P.clone().invert() }; }
   const fin = l => l[l.length - 1], pied = pos[fin(arriereP.Left)].clone().add(pos[fin(arriereP.Right)]).multiplyScalar(.5).setY(0);
-  return { avantP, arriereP, tete, colonne, queue, pointes, repos, avant, haut, cote, pied };
+  return { avantP, arriereP, tete, colonne, queue, pointes, trompe, ailes, repos, avant, haut, cote, pied };
 }
 const doux = (a, b, k) => a + (b - a) * k;
 export function brancher(THREE, S, corps) { // une fois par créature affichée : rend la fonction qui pose le squelette
@@ -35,6 +37,9 @@ export function brancher(THREE, S, corps) { // une fois par créature affichée 
     if (S.colonne[1]) tourner(S.colonne[1], .015 * souffle + .03 * marche * Math.sin(phase * 2), .05 * marche * Math.sin(phase));
     for (let k = 0; k < n; k++) tourner(S.tete[k], (.025 * souffle + .32 * triste + .22 * cabre - .1 * saut + .05 * marche * Math.sin(phase * 2 + 1)) / n, (k ? regard + .55 * (p.non || 0) : 0), (k ? .07 * Math.sin(t * .83) * (1 - triste) : 0));
     S.queue.forEach((nom, k) => { const w = Math.sin(t * (p.lourd ? 1.9 : 2.7) + marche * phase * .3 - k * .75) * (.09 + .035 * k) * (1 - .6 * triste) * (1 + .8 * (p.joie || 0)); tourner(nom, (k ? 0 : -.55 * triste - .15 * marche) - .04 * Math.sin(t * 1.7 - k), w * .8, w); });
+    S.trompe.forEach((nom, k) => tourner(nom, -.34 * (p.joie || 0) - .2 * cabre + .1 * triste + (.05 + .03 * k) * Math.sin(t * 1.3 - k * .7), .05 * Math.sin(t * .8 - k * .6))); // la trompe se lève de joie
+    const vol = Math.max(saut, cabre, p.joie || 0), bat = (.1 + .42 * vol) * Math.sin(t * (2 + 9 * vol)) + .35 * vol - .3 * triste; // les ailes battent quand elle bondit
+    for (const [l, sens] of [[S.ailes.Left, 1], [S.ailes.Right, -1]]) l.forEach((nom, k) => tourner(nom, 0, 0, sens * bat * (k ? .6 : 1)));
     S.pointes.forEach((nom, k) => tourner(nom, .06 * Math.sin(t * 2.1 + k * 2) - .16 * triste, 0, .05 * Math.sin(t * 1.6 + k)));
   };
 }

@@ -33,7 +33,7 @@ export function outils3d(M) {
     mat.customProgramCacheKey = () => 'onde-' + (famille === 'feu');
   }
   // Part de la lumière du décor et part de lumière propre : une créature de feu éclaire par elle-même, le ciel rouge du volcan ne la teint presque pas.
-  const LUMIERE = { feu: { decor: .42, propre: .66 }, eau: { decor: .7, propre: .42 }, plante: { decor: .78, propre: .34 } };
+  const LUMIERE = { feu: { decor: .42, propre: .66 }, eau: { decor: .7, propre: .42 }, plante: { decor: .78, propre: .34 }, glace: { decor: .62, propre: .4 }, etoile: { decor: .6, propre: .5 } };
   const VIOLET = new THREE.Color(0x3b1f58), GRIS = new THREE.Color(), VIOLET2 = new THREE.Color(0x6a3f96);
   // cote : -1 = notre équipe (à gauche, regarde à droite), 1 = sauvage (à droite, regarde à gauche). Les modèles regardent vers nous, le corps tourné vers la gauche :
   // notre équipe est donc vue en miroir. ech : pour une équipe de plusieurs gardiens, un peu plus petits.
@@ -91,13 +91,16 @@ export function outils3d(M) {
   // ---------- attaques : un élan, un bond, puis l'élément file vers la brume ----------
   const geoFeuille = (() => { const s = new THREE.Shape(); s.moveTo(0, -.5); s.quadraticCurveTo(.42, -.1, 0, .5); s.quadraticCurveTo(-.42, -.1, 0, -.5); return new THREE.ShapeGeometry(s, 6); })();
   const geoGoutte = new THREE.SphereGeometry(.5, 12, 10);
+  const geoCristal = new THREE.OctahedronGeometry(.5).scale(.42, 1, .42), geoEtoile = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? .24 : .55; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } return new THREE.ExtrudeGeometry(s, { depth: .12, bevelSize: .05, bevelThickness: .05, bevelSegments: 1 }); })();
   function projectile(f, taille) {
     const C = FAMILLES[f].couleurs;
     if (f === 'plante') { const m = new THREE.Mesh(geoFeuille, new THREE.MeshStandardMaterial({ color: C[1 + (Math.random() < .4)], emissive: C[1], emissiveIntensity: .35, side: THREE.DoubleSide, roughness: .8 })); m.scale.setScalar(taille * 1.5); return m; }
     if (f === 'eau') { const m = new THREE.Mesh(geoGoutte, new THREE.MeshStandardMaterial({ color: 0x8fdcff, emissive: 0x2a8ae8, emissiveIntensity: .7, roughness: .12, transparent: true, opacity: .85 })); m.scale.setScalar(taille); return m; }
+    if (f === 'glace') { const m = new THREE.Mesh(geoCristal, new THREE.MeshStandardMaterial({ color: 0xd8f6ff, emissive: 0x4ab4f0, emissiveIntensity: .75, roughness: .1, flatShading: true })); m.scale.setScalar(taille * 1.7); return m; }
+    if (f === 'etoile') { const m = new THREE.Mesh(geoEtoile, new THREE.MeshStandardMaterial({ color: 0xffd75a, emissive: 0xffb020, emissiveIntensity: .8, roughness: .4 })); m.scale.setScalar(taille * 1.15); return m; }
     return M.sprite(M.TEX_LUEUR, C[1], taille * 2.1);
   }
-  const SON = { feu: ['feuLance', 'feuImpact'], eau: ['bulle', 'glaceImpact'], plante: ['fleche', 'flecheTouche'] };
+  const SON = { feu: ['feuLance', 'feuImpact'], eau: ['bulle', 'glaceImpact'], plante: ['fleche', 'flecheTouche'], glace: ['glaceLance', 'glaceImpact'], etoile: ['enchante', 'lumiereImpact'] };
   async function attaquer(c, cible, force) { // force : 0 (simple) à 1 (grand coup)
     const f = c.e.famille, C = FAMILLES[f].couleurs, x0 = c.racine.position.x, n = Math.round(6 + 10 * force);
     const pat = !!c.poser, lourd = c.e.sorte === 'gardien', X = Math.PI;
@@ -111,7 +114,7 @@ export function outils3d(M) {
     for (let k = 0; k < n; k++) {
       const a = centre(c, .6).add(new THREE.Vector3(.3, 0, .25)), b = centre(cible, .28 + Math.random() * .45).add(new THREE.Vector3((Math.random() - .5) * cible.r, 0, .3)), o = projectile(f, .2 + .14 * force + Math.random() * .08), haut = .5 + Math.random() * 1.1, dz = (Math.random() - .5) * 1.6; let trace = 0;
       o.visible = false; scene.add(o);
-      vols.push(pause(k * .035).then(() => { o.visible = true; return tween(.42 + Math.random() * .1, p => { o.position.lerpVectors(a, b, p); o.position.y += Math.sin(p * Math.PI) * haut; o.position.z += Math.sin(p * Math.PI) * dz; if (f === 'plante') { o.rotation.set(p * 9 + k, p * 13, k); } trace += M.dt(); if (trace > .028) { trace = 0; M.flamme(o.position, { taille: .2 + .1 * force, vie: .3, couleurs: C, monte: f === 'eau' ? -1 : .7 }); } }); })
+      vols.push(pause(k * .035).then(() => { o.visible = true; return tween(.42 + Math.random() * .1, p => { o.position.lerpVectors(a, b, p); o.position.y += Math.sin(p * Math.PI) * haut; o.position.z += Math.sin(p * Math.PI) * dz; if (f === 'plante') o.rotation.set(p * 9 + k, p * 13, k); if (f === 'glace') o.rotation.set(0, p * 9, -1.57 - 1.1 * Math.cos(p * Math.PI)); if (f === 'etoile') o.rotation.set(.3, p * 5 + k, p * 11 + k); trace += M.dt(); if (trace > .028) { trace = 0; M.flamme(o.position, { taille: .2 + .1 * force, vie: .3, couleurs: C, monte: f === 'eau' ? -1 : f === 'glace' ? -.5 : .7 }); } }); })
         .then(() => { scene.remove(o); if (o.material) o.material.dispose(); if (k % 3 === 0) M.etincelles(b, C, 5, 2.6); }));
     }
     await vols[0]; son(SON[f][1], force > .6); M.eclairLumineux(centre(cible), C[1], 14 + 26 * force, 7, .4); M.onde(new THREE.Vector3(cible.racine.position.x, 0, cible.racine.position.z), C[1], 3 + 3 * force); if (force > .6) M.secouer(.22);
