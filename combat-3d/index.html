@@ -531,6 +531,21 @@
   .tete-profils { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 12px; }
   .tete-profils h2 { margin: 0; font-family: "Cinzel Decorative", Georgia, serif; font-size: clamp(22px, 3.4vw, 34px); color: var(--or); text-shadow: 0 2px 0 #5a3206; }
   .tete-profils .retour { justify-self: start; min-height: 36px; font-size: .9rem; }
+  .tete-profils #btnParent { justify-self: end; background: #ffffff14; color: var(--doux); }
+  /* Menu parent (0.59.0) */
+  .choix-aventure .panneau-parent { width: min(100%, 560px); }
+  .panneau-parent form { display: flex; flex-direction: column; gap: 12px; }
+  .panneau-parent p { margin: 0; color: var(--doux); font-size: .95rem; }
+  .panneau-parent label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; }
+  .panneau-parent input[type=password], .panneau-parent input[type=number] { font: inherit; font-size: 1.2rem; font-weight: 700; padding: .4em .6em; border-radius: 8px; border: 2px solid #ffffff33; background: #141623; color: var(--texte); width: 100%; box-sizing: border-box; }
+  .panneau-parent input:focus { outline: none; border-color: var(--or); }
+  .panneau-parent .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .panneau-parent .qui { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; }
+  .panneau-parent .qui label { flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #23273d; border: 2px solid transparent; cursor: pointer; }
+  .panneau-parent .qui label:has(:checked) { border-color: var(--or); background: #2e2a1c; }
+  .panneau-parent .qui b { flex: 1; overflow-wrap: anywhere; } .panneau-parent .qui small { color: #c9a8ff; font-weight: 800; }
+  .panneau-parent .avis { min-height: 1.4em; color: #ffb070; font-weight: 700; } .panneau-parent .avis.ok { color: #b9ffc2; }
+  .panneau-parent .bas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .panneau-parent .bas .gauche { margin-right: auto; }
   .liste-profils { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .profil { position: relative; --c: #f5c542; }
   .profil > .choisir { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 8px 12px; border-radius: 14px;
@@ -840,7 +855,7 @@
     </div>
     <div class="ecran-profils" id="ecranProfils" hidden>
       <div class="panneau-profils">
-        <div class="tete-profils"><button class="retour" id="retourTitre">← Retour</button><h2>Qui joue?</h2><span></span></div>
+        <div class="tete-profils"><button class="retour" id="retourTitre">← Retour</button><h2>Qui joue?</h2><button class="retour" id="btnParent">🔒 Parent</button></div>
         <div class="liste-profils" id="listeProfils"></div>
       </div>
     </div>
@@ -4682,6 +4697,81 @@ function activerProfil(id) {
   majPuceProfil();
   afficherVue('vestiaire');
 }
+// --- Espace parent (0.59.0) : un code choisi à la première ouverture, puis on ajoute des pièces d'or ou de l'expérience à un profil ---
+// Le dépôt est public : aucun code n'est écrit ici. banque.parent garde son empreinte, pour qu'on ne puisse pas le lire dans progres.json.
+// Ce n'est pas un vrai coffre-fort (progres.json se modifie à la main). Code oublié : effacer « parent » dans la section « combat3d » de progres.json.
+const CODE_MIN = 4, ESSAIS_MAX = 5, ATTENTE_PARENT = 60000;
+let essaisParent = 0, bloqueParent = 0;
+function empreinteParent(sel, code) { // cyrb53 : petite empreinte de 53 bits
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (const c of sel + '|' + code) { const n = c.codePointAt(0); a = Math.imul(a ^ n, 2654435761); b = Math.imul(b ^ n, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+const codeParent = () => { const p = banque.parent; return p && typeof p === 'object' && p.sel && p.code ? p : null; };
+function pageParent(html, envoyer) { // une page du menu : un formulaire, un avis et ses boutons
+  const P = $('pageParent'); P.innerHTML = '<form autocomplete="off" novalidate>' + html + '</form>';
+  const f = P.firstChild, avis = (t, ok = false) => { const a = f.querySelector('.avis'); a.textContent = t; a.classList.toggle('ok', ok); };
+  f.onsubmit = e => { e.preventDefault(); envoyer(f, avis); };
+  f.querySelector('.fermer').onclick = fermerParent;
+  const i = f.querySelector('input:not([type=radio])'); if (i) i.focus();
+  return f;
+}
+function ouvrirParent() { $('menuParent').classList.add('visible'); if (codeParent()) demanderCodeParent(); else choisirCodeParent(); }
+function fermerParent() { $('menuParent').classList.remove('visible'); $('pageParent').innerHTML = ''; if (mode === 'profils') { afficherProfils(); $('btnParent').focus(); } }
+function choisirCodeParent(changer = false) {
+  pageParent('<p>' + (changer ? 'Choisis le nouveau code.' : 'Cet espace est réservé aux parents. Choisis un code : il sera demandé chaque fois.') + ' Au moins ' + CODE_MIN + ' chiffres ou lettres.</p>' +
+    '<label>Code<input type="password" name="un" maxlength="30" autocomplete="new-password"></label><label>Encore une fois<input type="password" name="deux" maxlength="30" autocomplete="new-password"></label>' +
+    '<p class="avis" role="status"></p><div class="bas"><button type="button" class="fermer">Annuler</button><button class="principal">Enregistrer le code</button></div>', (f, avis) => {
+    const un = f.un.value.trim(), deux = f.deux.value.trim();
+    if (un.length < CODE_MIN) { avis('Le code doit avoir au moins ' + CODE_MIN + ' caractères.'); f.un.focus(); return; }
+    if (un !== deux) { avis('Les deux codes ne sont pas pareils.'); f.deux.value = ''; f.deux.focus(); return; }
+    const sel = Math.random().toString(36).slice(2, 12); banque.parent = { sel, code: empreinteParent(sel, un) }; enregistrerBanque(); son('ding'); donsParent('Le code est enregistré.');
+  });
+}
+function demanderCodeParent() {
+  pageParent('<label>Code des parents<input type="password" name="code" maxlength="30" autocomplete="off"></label><p class="avis" role="status"></p>' +
+    '<div class="bas"><button type="button" class="fermer">Annuler</button><button class="principal">Ouvrir</button></div>', (f, avis) => {
+    const reste = Math.ceil((bloqueParent - Date.now()) / 1000), p = codeParent(), code = f.code.value.trim(); f.code.value = ''; f.code.focus();
+    if (reste > 0) { avis('Trop d’essais. Attends encore ' + reste + ' s.'); return; }
+    if (!code) return;
+    if (empreinteParent(p.sel, code) === p.code) { essaisParent = 0; donsParent(); return; }
+    son('erreur');
+    if (++essaisParent >= ESSAIS_MAX) { essaisParent = 0; bloqueParent = Date.now() + ATTENTE_PARENT; avis('Trop d’essais. Attends une minute.'); } else avis('Ce n’est pas le bon code.');
+  });
+}
+function donsParent(message = '', choisi = banque.courant) {
+  const ids = Object.keys(banque.joueurs).sort((a, b) => banque.joueurs[a].creeLe - banque.joueurs[b].creeLe);
+  if (!ids.includes(choisi)) choisi = ids[0];
+  const f = pageParent((ids.length ? '<fieldset class="qui" aria-label="Profil"></fieldset><div class="deux"><label>Pièces d’or à ajouter<input type="number" name="or" step="1" placeholder="0"></label><label>Expérience à ajouter<input type="number" name="xp" step="1" placeholder="0"></label></div>' +
+    '<p>Un nombre négatif en enlève (par exemple −5).</p>' : '<p>Il n’y a pas encore de profil.</p>') +
+    '<p class="avis" role="status"></p><div class="bas"><button type="button" class="gauche changer">Changer le code</button><button type="button" class="fermer">Fermer</button>' + (ids.length ? '<button class="principal">Ajouter</button>' : '') + '</div>', (f, avis) => {
+    const lireN = c => c.validity.badInput ? NaN : c.value === '' ? 0 : Number(c.value), or = lireN(f.or), xp = lireN(f.xp), id = f.querySelector('.qui :checked').value;
+    if (![or, xp].every(Number.isInteger)) { avis('Écris des nombres entiers.'); return; }
+    if (Math.abs(or) > 10000 || Math.abs(xp) > 10000000) { avis('Ce nombre est trop grand.'); return; }
+    if (!or && !xp) { avis('Écris combien de pièces d’or ou d’expérience ajouter.'); f.or.focus(); return; }
+    donnerParent(id, or * 10000, xp); son('piece');
+    const j = banque.joueurs[id]; donsParent('C’est fait! ' + j.nom + ' a maintenant ' + texteArgent(j.jeu.cuivre) + ' et ' + milliers(j.jeu.xp) + ' XP.', id);
+  });
+  for (const id of ids) {
+    const j = banque.joueurs[id], jeu = j.jeu || {}, l = elt('label', '', '<input type="radio" name="qui"><b></b><span class="monnaie">' + htmlArgent(jeu.cuivre || 0) + '</span><small>✦ ' + milliers(jeu.xp) + ' XP</small>');
+    l.querySelector('b').textContent = j.nom; const c = l.querySelector('input'); c.value = id; c.checked = id === choisi; f.querySelector('.qui').appendChild(l);
+  }
+  f.querySelector('.changer').onclick = () => choisirCodeParent(true);
+  if (message) { const a = f.querySelector('.avis'); a.textContent = message; a.classList.add('ok'); }
+}
+function donnerParent(id, cuivre, xp) {
+  const j = banque.joueurs[id], ici = id === banque.courant, jeu = ici ? etat : j.jeu = j.jeu || PARTIE_NEUVE(); // le profil actif vit dans « etat »
+  for (const [k, n] of [['cuivre', cuivre], ['xp', xp], ['xpTotal', xp]]) jeu[k] = Math.max(0, (jeu[k] || 0) + n);
+  if (ici) sauver(); else enregistrerBanque();
+}
+$('btnParent').onclick = ouvrirParent;
+$('menuParent').onclick = e => { if (e.target.id === 'menuParent') fermerParent(); };
+addEventListener('keydown', e => { // les touches restent dans le menu
+  if (!$('menuParent').classList.contains('visible') || e.key === 'F11') return;
+  if (e.key === 'Escape') { e.preventDefault(); fermerParent(); } e.stopPropagation();
+}, true);
 function majPuceProfil() {
   const j = joueur(); if (!j) return;
   $('puceProfil').style.setProperty('--c', j.couleur);
@@ -7616,6 +7706,12 @@ window.__jeu = { creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCo
     <p class="aide-av">À quel étage veux-tu commencer?<br><span id="bourseAsc"></span></p>
     <div class="arrets" id="arretsAsc"></div>
     <div class="bas-av"><button id="annulerAsc">Annuler</button></div>
+  </div>
+</div>
+<div class="choix-aventure" id="menuParent" role="dialog" aria-modal="true" aria-labelledby="titreParent">
+  <div class="panneau-av panneau-parent">
+    <h2 id="titreParent">🔒 Espace parent</h2>
+    <div id="pageParent"></div>
   </div>
 </div>
 </body>

@@ -3,6 +3,12 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.59.0
+
+- **Une seule fenêtre à la fois** : si le jeu est déjà ouvert et qu'on le relance, la fenêtre ouverte revient à l'avant. Deux fenêtres pouvaient effacer les progrès l'une de l'autre.
+- **Copies de secours** : le jeu garde les 20 dernières copies de la sauvegarde (une par demi-heure de jeu au plus). Si la sauvegarde est abîmée, il reprend la plus récente tout seul.
+- **Espace parent**, protégé par un code, sur la page « Qui joue? ».
+
 ## 0.58.2
 
 Combat de maths :

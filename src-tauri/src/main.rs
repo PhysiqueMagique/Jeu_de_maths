@@ -1,17 +1,17 @@
 // Application Windows du jeu de maths.
 // Le jeu lui-même est en HTML (dossier dist/). Ce programme ajoute :
-//  - la sauvegarde dans Documents\Jeu de maths\progres.json
+//  - la sauvegarde dans Documents\Jeu de maths\progres.json et ses copies de secours (sauvegarde.rs)
 //  - les mises à jour (plugin updater) et le redémarrage (plugin process)
+//  - une seule fenêtre du jeu à la fois (plugin single-instance)
 
 // Pas de fenêtre de console noire en version finale.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod sauvegarde;
+
 use std::fs;
 use std::path::PathBuf;
-use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager};
-
-const FICHIER: &str = "progres.json";
 
 /// Documents\Jeu de maths (créé au besoin).
 /// Si le dossier Documents est introuvable, on se rabat sur le dossier de données de l'application.
@@ -26,44 +26,34 @@ fn dossier(app: &AppHandle) -> Result<PathBuf, String> {
 
 #[tauri::command]
 fn chemin_progres(app: AppHandle) -> Result<String, String> {
-    Ok(dossier(&app)?.join(FICHIER).to_string_lossy().into_owned())
+    Ok(sauvegarde::chemin(&dossier(&app)?).to_string_lossy().into_owned())
 }
 
-/// Contenu de progres.json, ou rien si le fichier n'existe pas encore.
 #[tauri::command]
 fn lire_progres(app: AppHandle) -> Result<Option<String>, String> {
-    let f = dossier(&app)?.join(FICHIER);
-    if !f.exists() {
-        return Ok(None);
-    }
-    fs::read_to_string(&f).map(Some).map_err(|e| e.to_string())
+    sauvegarde::lire(&dossier(&app)?)
 }
 
-/// Écrit d'abord dans un fichier temporaire, puis le renomme :
-/// une coupure de courant ne peut pas laisser un progres.json à moitié écrit.
 #[tauri::command]
 fn ecrire_progres(app: AppHandle, contenu: String) -> Result<(), String> {
-    let d = dossier(&app)?;
-    let tmp = d.join("progres.json.tmp");
-    fs::write(&tmp, contenu.as_bytes()).map_err(|e| e.to_string())?;
-    fs::rename(&tmp, d.join(FICHIER)).map_err(|e| e.to_string())
+    sauvegarde::ecrire(&dossier(&app)?, &contenu)
 }
 
-/// Si progres.json est illisible, on le met de côté (sans l'effacer) avant de repartir.
 #[tauri::command]
 fn mettre_de_cote(app: AppHandle) -> Result<String, String> {
-    let d = dossier(&app)?;
-    let secondes = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|t| t.as_secs())
-        .unwrap_or(0);
-    let nom = format!("progres-illisible-{secondes}.json");
-    fs::rename(d.join(FICHIER), d.join(&nom)).map_err(|e| e.to_string())?;
-    Ok(nom)
+    sauvegarde::mettre_de_cote(&dossier(&app)?)
 }
 
 fn main() {
     tauri::Builder::default()
+        // Doit rester le premier plugin. Deux fenêtres ouvertes se remplaceraient l'une l'autre la sauvegarde :
+        // si on relance le jeu, on ramène la fenêtre déjà ouverte.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _dossier| {
+            if let Some(fenetre) = app.get_webview_window("main") {
+                let _ = fenetre.unminimize();
+                let _ = fenetre.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .invoke_handler(tauri::generate_handler![
