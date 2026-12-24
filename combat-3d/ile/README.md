@@ -10,7 +10,7 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 | `rencontre.js` | Règles d'une rencontre, expérience, amitié, collection (`etat.ile`, propre à chaque joueur). Aucun affichage. |
 | `creature3d.js` | Modèles, flammes qui ondulent, gestes faits par code, brume, attaques, portraits. |
 | `pattes.js` | Les créatures à quatre pattes : marche, regard, queue, bond, se dresser, trompe (Mammogivre) et ailes (Stellagon), faits par code sur le squelette de Tripo. |
-| `dompteur.js` | Le personnage du joueur : `idle` et `walk` du squelette Mixamo, et par code : montrer la cible, joie, tristesse. |
+| `dompteur.js` | Le personnage du joueur : `idle` et `walk` du squelette Mixamo, et par code : montrer la cible, joie, tristesse. Modèles : `modeles/Dompteuse.json`, `modeles/Dompteur.json`. |
 | `ile.js`, `ile.css` | Le choix du personnage et du premier ami, le camp, la carte de l'île, la rencontre, le clavier. |
 | `images/carte.webp` | La carte de l'île (16:9). Les points cliquables sont en % de l'image (`carte` dans `FAMILLES`). |
 | `modeles/` | Un fichier par créature : les 15 modèles 3D de Tripo, allégés. |
@@ -48,4 +48,8 @@ GLB de Tripo de 8 000 à 20 000 faces → 340 à 1 150 Ko. Le nom du fichier est
 - **Reliefs provisoires** : `python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json haut` gonfle une image sur fond blanc comme un coussin.
 
 ## À faire
-Les modèles 3D des 2 dompteurs (`DOMPTEURS` dans `creatures.js` : les héros sans arme les remplacent; sauvé dans `etat.ile.dompteur`), navire à réparer, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
+Monnaie, talents et équipement du dompteur (rien de tout ça n'existe encore : une rencontre ne donne que de l'expérience aux créatures), navire à réparer, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
+
+### Refaire un dompteur
+Le GLB de Tripo (squelette Mixamo, sans animation) reçoit le repos et la marche d'un héros, puis il est allégé :
+`python3 combat-3d/modeles/source/heroine/recibler.py Dompteuse.glb d2.glb "idle=magicienne.glb#idle" "walk=magicienne.glb#walk"`, puis `python3 scripts/ile/alleger_modele.py d2.glb combat-3d/ile/modeles/Dompteuse.json --onde aucune` (le dompteur : `chevalier.glb`).

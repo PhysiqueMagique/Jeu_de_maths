@@ -32,10 +32,10 @@ export const ESPECES = {
   astrenard: { nom: 'Astrenard', famille: 'etoile', sorte: 'compagnon', modele: 'Astrenard', mots: 'Un renard en ciel étoilé. La nuit, sa queue laisse une traînée de comète.' },
   stellagon: { nom: 'Stellagon', famille: 'etoile', sorte: 'gardien', modele: 'Stellagon', mots: 'Le gardien des étoiles. Sous ses ailes, on voit les constellations même en plein jour.' },
 };
-// Les personnages du joueur. modele : provisoire (les héros sans arme) en attendant les modèles Tripo → './ile/modeles/Dompteuse.json' et 'Dompteur.json'
+// Les personnages du joueur (modèles Tripo; repos et marche repris des héros avec recibler.py)
 export const DOMPTEURS = {
-  dompteuse: { nom: 'La dompteuse', modele: './modeles/Heroine.json', image: './ile/images/dompteuse.webp', mots: 'Curieuse de tout. Elle parle doucement, et les créatures l’écoutent.' },
-  dompteur: { nom: 'Le dompteur', modele: './modeles/Chevalier.json', image: './ile/images/dompteur.webp', mots: 'Toujours prêt à partir. Il rit fort, et les créatures rient avec lui.' },
+  dompteuse: { nom: 'La dompteuse', modele: './ile/modeles/Dompteuse.json', image: './ile/images/dompteuse.webp', mots: 'Curieuse de tout. Elle parle doucement, et les créatures l’écoutent.' },
+  dompteur: { nom: 'Le dompteur', modele: './ile/modeles/Dompteur.json', image: './ile/images/dompteur.webp', mots: 'Toujours prêt à partir. Il rit fort, et les créatures rient avec lui.' },
 };
 export const FEMININS = ['braisille', 'loutronde', 'frimousse']; // « Loutronde est prise dans la brume »
 export const especeDe = (famille, sorte) => Object.keys(ESPECES).find(id => ESPECES[id].famille === famille && ESPECES[id].sorte === sorte);
