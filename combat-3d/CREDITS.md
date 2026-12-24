@@ -33,5 +33,5 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 - **Cinzel Decorative**, par Natanael Gama (titres), licence SIL Open Font License 1.1 : voir [polices/OFL-Cinzel-Decorative.txt](polices/OFL-Cinzel-Decorative.txt).
 - **Village** (0.55.0) : images des bâtiments, de la statue, des objets et du fond générées par JF avec une IA d'images, découpées pour le jeu.
 - **Intérieurs du village** (0.56.0) et nouvelle école (0.55.2) : images générées avec Gemini (compte de JF).
-- **Les lieux et la carte de l'île des dompteurs** (`decors/plage|lanternes|recif|jardin|aurores|observatoire-*.webp`, `ile/images/carte.webp`) : images de Jean-François Désilets et de Claude, faites avec Gemini.
+- **Les lieux et la carte de l'île des dompteurs** (`decors/plage|lanternes|recif|jardin|aurores|observatoire-*.webp`, `ile/images/`, avec les portraits des deux dompteurs) : images de Jean-François Désilets et de Claude, faites avec Gemini.
 - **Les créatures de l'île des dompteurs** (`ile/modeles/`, en construction) : images de Jean-François Désilets et de Claude, faites avec Gemini; Braisille, Flaminou et Grand Brasier : modèles 3D créés par Jean-François Désilets avec Tripo AI; les autres : reliefs calculés par `scripts/ile/gonfler_image.py`, en attendant leurs modèles.

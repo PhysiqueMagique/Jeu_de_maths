@@ -24,6 +24,11 @@ export const ESPECES = {
   ecurfeuille: { nom: 'Écurfeuille', famille: 'plante', sorte: 'compagnon', modele: 'Ecurfeuille', mots: 'Un écureuil tout en feuilles. Sa queue change de couleur en automne.' },
   bosquison: { nom: 'Bosquison', famille: 'plante', sorte: 'gardien', modele: 'Bosquison', mots: 'Le gardien de la forêt. Il marche lentement pour ne pas réveiller les oiseaux de son dos.' },
 };
+// Les personnages du joueur. modele : provisoire (les héros sans arme) en attendant les modèles Tripo → './ile/modeles/Dompteuse.json' et 'Dompteur.json'
+export const DOMPTEURS = {
+  dompteuse: { nom: 'La dompteuse', modele: './modeles/Heroine.json', image: './ile/images/dompteuse.webp', mots: 'Curieuse de tout. Elle parle doucement, et les créatures l’écoutent.' },
+  dompteur: { nom: 'Le dompteur', modele: './modeles/Chevalier.json', image: './ile/images/dompteur.webp', mots: 'Toujours prêt à partir. Il rit fort, et les créatures rient avec lui.' },
+};
 export const FEMININS = ['braisille', 'loutronde']; // « Loutronde est prise dans la brume »
 export const especeDe = (famille, sorte) => Object.keys(ESPECES).find(id => ESPECES[id].famille === famille && ESPECES[id].sorte === sorte);
 export const DEPARTS = ['braisille', 'bullou', 'pousselin'];
