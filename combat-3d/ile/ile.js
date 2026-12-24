@@ -7,6 +7,7 @@ import * as X from './expedition.js';
 import { enigme, probleme, TITRES } from './enigmes.js';
 import { jouerEnigme } from './enigmes-vue.js';
 import { pagesCamp, prix, deM } from './camp.js';
+import { creerCinematique, ARRIVEE } from './cinematique.js';
 import { outils3d } from './creature3d.js';
 import { outilsDompteur } from './dompteur.js';
 
@@ -25,12 +26,18 @@ export function creerIle(M) {
   async function entrer() {
     actif = true; const j = ++jeton; ui().innerHTML = ''; enc().innerHTML = '<p class="expl">Le navire approche de l’île…</p>'; enc().classList.remove('cache');
     M.heros(false); await Promise.all([O.assurer(Object.keys(ESPECES)), ...Object.keys(DOMPTEURS).map(D.charger)]); if (j !== jeton) return;
-    if (!DOMPTEURS[col().dompteur]) pageDompteur(); else if (!membres(col(), 1).length) pageDepart(); else pageCamp();
+    if (col().histoire) accueil(); else pageHistoire(accueil);
+  }
+  const accueil = () => { if (!DOMPTEURS[col().dompteur]) pageDompteur(); else if (!membres(col(), 1).length) pageDepart(); else pageCamp(); };
+  // La cinématique de l'arrivée : à la première visite, puis sur demande (page « Qui es-tu? »)
+  const cine = creerCinematique({ M, O, el, bt, THREE, boite: () => $('uiIle'), scene: (t, v, c) => scene(t, v, c), vider: () => { vider(); placerMoi(false); } });
+  async function pageHistoire(apres) {
+    const j = ++jeton; ui().innerHTML = ''; enc().innerHTML = ''; auto = null; touchesE = ev => cine.touche(ev); await cine.jouer(ARRIVEE); if (j !== jeton) return; touchesE = null; col().histoire = true; M.sauver(); apres(); cine.fondre();
   }
   // Le personnage du joueur : placé (ou caché) à chaque page
   function placerMoi(visible, x = 0, z = 0, rot = 0) { if (!visible) { D.retirer(moi); moi = null; return; } if (moi && moi.id !== col().dompteur) { D.retirer(moi); moi = null; } if (!moi) moi = D.creer(col().dompteur); moi.racine.position.set(x, 0, z); moi.racine.rotation.y = rot; moi.pasCible = 0; }
   function vider() { duo.forEach(D.retirer); duo = []; equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; if (brume) brume.retirer(); brume = null; eteindre(); if (coffre) scene3.remove(coffre); coffre = null; for (const p of perlesVol.splice(0)) scene3.remove(p.m); }
-  function quitter() { if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
+  function quitter() { if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; cine.arreter(); vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
   function scene(theme, vue, cadre) { M.decor(theme, true); M.vue(vue); M.cadre(cadre); enc().classList.toggle('cache', !cadre); M.zone.classList.toggle('en-rencontre', !cadre); }
 
   // ---------- choisir son personnage ----------
@@ -41,7 +48,7 @@ export function creerIle(M) {
     Object.entries(DOMPTEURS).forEach(([id, X], i) => {
       const b = bt('<img alt=""><span><b>' + X.nom + '</b><small>' + X.mots + '</small></span>', 'depart dompteur', () => { son('enchante'); col().dompteur = id; M.sauver(); if (deja) pageCamp(); else pageDepart(); }); b.style.setProperty('--f', ['#f08a72', '#4aa8a8'][i]); b.querySelector('img').src = X.image; l.append(b);
       b.onmouseenter = b.onfocus = () => { const d = duo[i]; if (d && !d.fete) { d.fete = true; D.geste(d, 'joie').then(() => { d.fete = false; }); } };
-    }); Z.append(l); if (deja) Z.append(bt('← Retour au camp', '', () => pageCamp()));
+    }); Z.append(l); if (deja) Z.append(bt('← Retour au camp', '', () => pageCamp())); Z.append(bt('🎬 Revoir l’histoire', 'revoir-histoire', () => { son('piece'); pageHistoire(pageDompteur); }));
   }
 
   // ---------- premier ami ----------
@@ -124,9 +131,8 @@ export function creerIle(M) {
     await Promise.all(equipe3d.map((c, i) => pause(i * .12).then(() => O.aller(c, c.x, c.z, 1)))); await pause(.7); if (j !== jeton) return; annonce(''); etape(j);
   }
   // Le sentier en haut : où on est rendu
-  const ICONES = { rencontre: '🐾', enigme: '🧩', camp: '🔥' };
   function interfaceX() { const U = ui(); U.innerHTML = ''; U.append(el('div', 'sentier-x', ''), el('div', 'annonce', ''), bt('⛺ Rentrer', 'rentrer', rentrer), el('div', 'enigme', ''), el('div', 'question-ile', '')); majSentier(); }
-  function majSentier() { const R = exp(), Z = dans('.sentier-x'); if (!R || !Z) return; Z.innerHTML = R.etapes.map((e, i) => '<i class="' + (i < R.etape ? 'fait' : i === R.etape ? 'ici' : '') + (e.finale ? ' finale' : '') + '" title="' + X.NOMS_ETAPES[i] + '">' + (i < R.etape ? '✔' : e.finale ? (R.niveau % 5 ? '🎁' : '👑') : ICONES[e.type]) + '</i>').join(''); }
+  function majSentier() { const R = exp(), Z = dans('.sentier-x'); if (!R || !Z) return; Z.innerHTML = R.etapes.map((e, i) => '<i class="' + (i < R.etape ? 'fait' : i === R.etape ? 'ici' : '') + (e.finale ? ' finale' : '') + '" title="' + X.NOMS_ETAPES[i] + '">' + '<img alt="" src="' + IMG + 'etape-' + (e.finale ? (R.niveau % 5 ? 'coffre' : 'gardien') : e.type) + '.webp">' + (i < R.etape ? '<b>✔</b>' : '') + '</i>').join(''); }
   function rentrer() { if (occupe && !touchesE) return; M.montrerMessage('Rentrer au camp?<br>Ton expédition t’attendra ici, à l’étape ' + (exp().etape + 1) + '. Tu gardes tout ce que tu as gagné.', [['Continuer', () => {}, true], ['Rentrer', () => { jeton++; pageCamp(); }]]); }
   function etape(j) {
     const R = exp(), e = X.etapeDe(R); auto = null; majSentier();
@@ -288,5 +294,5 @@ export function creerIle(M) {
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === '-' || k === '−') { stop(); taper('−'); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return { entrer, quitter, animer: dt => { if (actif) { O.animer(dt); D.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
+  return { entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, cine, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
 }

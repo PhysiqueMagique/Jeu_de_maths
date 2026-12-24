@@ -13,6 +13,7 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 | `rencontre.js` | Règles d'une rencontre (`REGLES`), force et courage. Aucun affichage. |
 | `camp.js` | Les pages du camp : équipe, boutique, talents. `prix(v)` écrit une somme en perles. |
 | `enigmes-vue.js` | L'affichage des énigmes : deux essais, puis la solution. |
+| `cinematique.js` | Les cinématiques : tableaux peints où la caméra se promène, scènes en 3D, texte, bouton « Passer ». `ARRIVEE` : l'histoire de la première visite. |
 | `creature3d.js` | Modèles, flammes qui ondulent, gestes faits par code, brume, attaques, portraits. |
 | `pattes.js` | Les créatures à quatre pattes : marche, regard, queue, bond, se dresser, trompe (Mammogivre) et ailes (Stellagon), faits par code sur le squelette de Tripo. |
 | `dompteur.js` | Le personnage du joueur : `idle` et `walk` du squelette Mixamo, et par code : montrer la cible, joie, tristesse. Modèles : `modeles/Dompteuse.json`, `modeles/Dompteur.json`. |
@@ -43,6 +44,11 @@ Défaite : rien n'est perdu, on garde tout ce qu'on a gagné; il manque seulemen
 - Glace : la touche « − » remplace la virgule au clavier; elle met ou enlève le signe. Les images ne montrent que le départ; `corrige` (dans `calculs.js`) est l'image de l'explication, avec la flèche.
 - Étoile : un ciel de 100 cases, puis une barre de 0 % à 100 %.
 
+## La cinématique de l'arrivée
+Jouée à la première visite (`etat.ile.histoire`), et sur demande : page « Qui es-tu? », « Revoir l'histoire ». 7 scènes, environ une minute; un clic, Entrée ou la barre d'espace passe à la suite, Échap la termine.
+Une histoire est une simple liste de scènes (voir le début de `cinematique.js`) : la grande finale utilisera le même moteur, avec `images/histoire/brumaro-seul` et `fete` (prêtes, pas encore utilisées).
+Les tableaux font 1344 × 756. `ile-matin` et `ile-brume` ont le même cadrage : la brume descend de l'un à l'autre.
+
 ## Vérifier
 - `node scripts/tester-ile.mjs` : recalcule 200 000 réponses.
 - `node scripts/tester-enigmes.mjs` : vérifie 140 000 énigmes et problèmes.
@@ -67,6 +73,7 @@ Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decoup
 - `decors/quartier-loin|moyen|proche.webp` : le quartier des créatures au village (l'île à l'horizon). `decors/coeur-loin|moyen|proche.webp` : la grande finale, « le cœur de la brume » (5 pierres dressées, un cristal par famille). Thèmes à ajouter dans `THEMES` et `DECORS_PEINTS`.
 - `images/embleme-<famille>`, `images/friandise-<famille>`, `images/essence-<famille>` : `feu`, `eau`, `plante`, `glace`, `etoile`. `images/perle`.
 - Déjà utilisées : perles, essences, médailles, jouets, friandises, équipement, talents. `images/perle-ecume|lune|soleil` et `images/navire-1|2|3` sont faites par code à partir des images existantes.
+- `images/etape-rencontre|enigme|camp|coffre|gardien` : le sentier de l'expédition (utilisées). `images/objet-*` (braise, graine, cloche, luge, drapeau, étoiles, coffres, feu de camp) et `images/embleme-vapeur|maree|comete|perceneige|eveil` : prêtes, pas encore utilisées.
 - `images/amitie-<rang>` : `pierre`, `bronze`, `argent`, `or`, `cristal`. `images/jouet-<nom>` : `ballon`, `coussin`, `bol`, `brosse`, `cheval`.
 - `images/equipement-<pièce>` : `lunettes`, `foulard`, `sacoche`, `bottes`. `images/talent-<nom>` : `courage`, `bouclier`, `releve`, `elan`, `efficace`, `serie`, `perles`, `essences`, `scintillante`. `images/badge-dompteur` : le niveau du dompteur.
 - `images/album` : l'album ouvert, fond de la page des créatures dans le grimoire.
@@ -78,3 +85,6 @@ Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decoup
 ### Refaire un dompteur
 Le GLB de Tripo (squelette Mixamo, sans animation) reçoit le repos et la marche d'un héros, puis il est allégé :
 `python3 combat-3d/modeles/source/heroine/recibler.py Dompteuse.glb d2.glb "idle=magicienne.glb#idle" "walk=magicienne.glb#walk"`, puis `python3 scripts/ile/alleger_modele.py d2.glb combat-3d/ile/modeles/Dompteuse.json --onde aucune` (le dompteur : `chevalier.glb`).
+
+## Images de référence des prochaines créatures
+`references/ile/` à la racine du dépôt (hors de l'application) : 23 formes éveillées, 10 nouvelles espèces, 4 rares et Brumaro.

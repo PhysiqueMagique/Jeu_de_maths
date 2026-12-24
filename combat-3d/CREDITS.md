@@ -34,4 +34,5 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 - **Village** (0.55.0) : images des bâtiments, de la statue, des objets et du fond générées par JF avec une IA d'images, découpées pour le jeu.
 - **Intérieurs du village** (0.56.0) et nouvelle école (0.55.2) : images générées avec Gemini (compte de JF).
 - **Les lieux et la carte de l'île des dompteurs** (`decors/plage|lanternes|recif|jardin|aurores|observatoire-*.webp`, `ile/images/`, avec les portraits des deux dompteurs) : images de Jean-François Désilets et de Claude, faites avec Gemini.
+- **La cinématique de l'arrivée sur l'île et les icônes du sentier** (`ile/images/histoire/`, `ile/images/etape-*`, `objet-*`, `embleme-*`) : images de Jean-François Désilets et de Claude, faites avec Gemini.
 - **Les créatures de l'île des dompteurs** (`ile/modeles/`, en construction) : images de Jean-François Désilets et de Claude, faites avec Gemini; les 15 créatures, la dompteuse et le dompteur : modèles 3D créés avec Tripo AI (abonnement professeur de Jean-François Désilets); leur repos et leur marche viennent des deux héros.

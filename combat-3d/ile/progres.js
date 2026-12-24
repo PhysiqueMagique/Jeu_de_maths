@@ -11,7 +11,7 @@ export const niveauSauvage = n => Math.max(1, Math.round(4.5 * n - 1.5)); // niv
 // ---------- la collection d'un joueur (etat.ile) ----------
 export const COLLECTION_NEUVE = () => ({
   v: 2, creatures: {}, equipe: [], sentier: Object.fromEntries(F.map(f => [f, 1])), cercle: 1, rencontres: 0,
-  niveau: 1, xp: 0, perles: 0, essences: zero(), talents: {}, equipement: {}, jouets: {}, expedition: null, stats: { expeditions: 0, bonnes: 0, erreurs: 0, enigmes: 0 },
+  niveau: 1, xp: 0, perles: 0, essences: zero(), talents: {}, equipement: {}, jouets: {}, expedition: null, histoire: false, stats: { expeditions: 0, bonnes: 0, erreurs: 0, enigmes: 0 },
 });
 // Complète une vieille sauvegarde. Avant la version 2 (prototype), les créatures allaient de 1 à 10 et choisissaient leur palier.
 export function completer(col) {
