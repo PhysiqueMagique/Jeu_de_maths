@@ -1,5 +1,5 @@
 // L'île des dompteurs : le camp (équipe, calculs, sentiers) et la rencontre d'apprivoisement. Chargé seulement quand on y va (ouvrirIle dans index.html).
-import { FAMILLES, ESPECES, SORTES, especeDe, DEPARTS } from './creatures.js';
+import { FAMILLES, ESPECES, SORTES, FEMININS, especeDe, DEPARTS } from './creatures.js';
 import { NOTIONS, texteReponse } from './calculs.js';
 import { creerRencontre, COLLECTION_NEUVE, rejoindre, membres, conclure, xpPour, NIVEAU_MAX } from './rencontre.js';
 import { outils3d } from './creature3d.js';
@@ -46,8 +46,12 @@ export function creerIle(M) {
     afficherCamp();
   }
   function placerEquipe() {
-    equipe3d.forEach(O.retirer); const l = membres(col()), X = { 1: [.2], 2: [-.5, 1.25], 3: [-.75, .65, 1.95] }[l.length] || [], Z = [.35, .85, .1];
-    equipe3d = l.map((m, i) => { const c = O.creer(m.espece, -1); c.racine.position.set(X[i], 0, Z[i]); return c; });
+    equipe3d.forEach(O.retirer); equipe3d = ranger(membres(col()), { 1: [[.1, .2]], 2: [[.75, -.7], [-.6, .55]], 3: [[.4, -1.15], [-.85, .6], [1.3, .75]] }, (c, x, z) => c.racine.position.set(x, 0, z));
+  }
+  // Les places vont du fond vers l'avant : le plus gros derrière, les petits devant, pour voir tout le monde
+  function ranger(l, places, poser) {
+    const gros = l.filter(m => ESPECES[m.espece].sorte === 'gardien').length, ordre = l.map((_, i) => i).sort((a, b) => SORTES[ESPECES[l[b].espece].sorte].taille - SORTES[ESPECES[l[a].espece].sorte].taille), P = places[l.length] || [];
+    return l.map((m, i) => { const c = O.creer(m.espece, -1, [1, 1, .82, .72][gros]), [x, z] = P[ordre.indexOf(i)]; poser(c, x, z); return c; });
   }
   function afficherCamp() {
     const C = col(), P = enc(), y = P.scrollTop; P.innerHTML = '';
@@ -79,17 +83,17 @@ export function creerIle(M) {
   }
 
   // ---------- la rencontre ----------
-  const PLACES = { 1: [[-2.1, .3]], 2: [[-2.9, -.4], [-1.5, .65]], 3: [[-3.35, -.9], [-1.1, -.35], [-2.0, .95]] }, X_S = 2.5;
+  const PLACES = { 1: [[-2.1, .1]], 2: [[-2.7, -.7], [-1.5, .7]], 3: [[-2.3, -1.25], [-3.25, .75], [-1.05, .75]] }, X_S = 2.5;
   async function commencer(id = rencontrer(sentier), niveau = niveauS) {
-    const j = ++jeton, F = FAMILLES[ESPECES[id].famille]; occupe = true; vider(); ui().innerHTML = ''; scene(F.decor, VUE_R, 0); M.heros(true, -4.65, -1, Math.PI / 2 - .35); M.musique('combat');
+    const j = ++jeton, F = FAMILLES[ESPECES[id].famille]; occupe = true; vider(); ui().innerHTML = ''; scene(F.decor, VUE_R, 0); M.heros(true, -4.95, -1, Math.PI / 2 - .35); M.musique('combat');
     const eq = membres(col()); E = creerRencontre(eq, { espece: id, niveau });
-    equipe3d = eq.map((m, i) => { const c = O.creer(m.espece, -1), [x, z] = PLACES[eq.length][i]; c.racine.position.set(x - 5, 0, z); c.x = x; c.z = z; return c; });
+    equipe3d = ranger(eq, PLACES, (c, x, z) => { c.racine.position.set(x - 5, 0, z); c.x = x; c.z = z; });
     sauvage = O.creer(id, 1); sauvage.racine.position.set(X_S + 4, 0, 0); brume = O.creerBrume(sauvage); interfaceR(); majBarres();
     await Promise.all([...equipe3d.map((c, i) => pause(i * .12).then(() => O.aller(c, c.x, c.z, 1))), pause(.3).then(() => O.aller(sauvage, X_S, 0, 1.1))]); if (j !== jeton) return;
     brume.gronder(); son('ombreLance'); annonce(ESPECES[id].nom + ' est pris' + (accord(id) ? 'e' : '') + ' dans la brume du chaos!<small>Réussis des calculs pour la dissiper.</small>'); await pause(2.1); if (j !== jeton) return;
     annonce(''); occupe = false; cartes();
   }
-  const accord = id => id === 'braisille'; // noms féminins
+  const accord = id => FEMININS.includes(id);
   function interfaceR() {
     const S = ESPECES[E.sauvage.espece], U = ui(); U.innerHTML = '';
     U.append(el('div', 'barre courage', '<div class="n"><span>💛 Courage de l’équipe</span><b id="iTxtC"></b></div><div class="j"><i id="iC"></i></div><div class="serie" id="iSerie"></div>'),
@@ -159,7 +163,7 @@ export function creerIle(M) {
     const b = conclure(col(), E); M.sauver(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } bilan(b, true);
   }
   async function repli(j) {
-    annonce('La brume est trop épaisse…'); equipe3d.forEach(c => O.aller(c, c.x - 4.5, c.z, 1.1)); await pause(1.3); if (j !== jeton) return; annonce(''); const b = conclure(col(), E); M.sauver(); bilan(b, false);
+    annonce('La brume est trop épaisse…'); equipe3d.forEach(c => O.aller(c, c.x - 6.5, c.z, 1.3)); await pause(1.3); if (j !== jeton) return; annonce(''); const b = conclure(col(), E); M.sauver(); bilan(b, false);
   }
   function bilan(b, ok) {
     const id = E.sauvage.espece, e = ESPECES[id], F = FAMILLES[e.famille], B = el('div', 'bilan'); B.style.setProperty('--f', F.couleur); dans('.cartes').classList.remove('visible');

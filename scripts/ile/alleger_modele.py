@@ -1,10 +1,10 @@
 # Un GLB de Tripo → le fichier léger du jeu : une seule texture (WebP), pas de cartes PBR, et « _onde » (voir modele_commun.py).
-#   python3 scripts/ile/alleger_modele.py modele.glb combat-3d/ile/modeles/Nom.json [--texture 1024] [--onde feu|aucune]
+#   python3 scripts/ile/alleger_modele.py modele.glb combat-3d/ile/modeles/Nom.json [--texture 1024] [--onde feu|haut|aucune]
 # Garde le squelette, les poids et les animations. Une doublure du même nom est remplacée : rien d'autre à changer dans le jeu.
 import sys, json, struct, argparse, io, numpy as np
 from PIL import Image
 from modele_commun import *
-A = argparse.ArgumentParser(); A.add_argument('glb'); A.add_argument('sortie'); A.add_argument('--texture', type=int, default=1024); A.add_argument('--onde', default='feu', choices=['feu', 'aucune']); a = A.parse_args()
+A = argparse.ArgumentParser(); A.add_argument('glb'); A.add_argument('sortie'); A.add_argument('--texture', type=int, default=1024); A.add_argument('--onde', default='feu', choices=['feu', 'haut', 'aucune']); a = A.parse_args()
 b = open(a.glb, 'rb').read(); L = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + L]); B = b[28 + L:28 + L + struct.unpack('<I', b[20 + L:24 + L])[0]]
 DT = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 def lire(i):
@@ -29,6 +29,7 @@ for me in g['meshes']:
         at = p['attributes']; pos = lire(at['POSITION']).astype(np.float32); uv = lire(at['TEXCOORD_0']).astype(np.float32); F = lire(p['indices']).ravel().astype(np.uint32); n = lire(at['NORMAL']).astype(np.float32) if 'NORMAL' in at else normales(pos, F.reshape(-1, 3))
         neuf = {'POSITION': T.accesseur(pos, 'VEC3', 34962, bornes=True), 'NORMAL': T.accesseur(n.astype(np.float32), 'VEC3', 34962), 'TEXCOORD_0': T.accesseur(uv, 'VEC2', 34962)}
         if a.onde == 'feu': im = next(iter(imgs.values()))[1]; on = onde_feu(pos, uv, F.reshape(-1, 3), im); neuf['_ONDE'] = T.accesseur(on, 'SCALAR', 34962); print('onde moyenne', round(float(on.mean()), 3))
+        if a.onde == 'haut': neuf['_ONDE'] = T.accesseur(onde_haut(pos), 'SCALAR', 34962)
         for k in ('JOINTS_0', 'WEIGHTS_0'):
             if k in at: x = lire(at[k]); neuf[k] = T.accesseur(x, 'VEC4', 34962, normalise=bool(g['accessors'][at[k]].get('normalized')))
         faces += len(F) // 3; sommets += len(pos); p['attributes'] = neuf; p['indices'] = T.accesseur(F.astype(np.uint16) if len(pos) < 65536 else F, 'SCALAR', 34963); p.pop('targets', None)

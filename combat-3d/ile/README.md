@@ -9,8 +9,9 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 | `creatures.js` | Familles (forces : Feu > Plante > Eau > Feu), sortes (petit, compagnon, gardien) et espèces. |
 | `rencontre.js` | Règles d'une rencontre, expérience, amitié, collection (`etat.ile`, propre à chaque joueur). Aucun affichage. |
 | `creature3d.js` | Modèles, flammes qui ondulent, gestes faits par code, brume, attaques, portraits. |
+| `pattes.js` | Les créatures à quatre pattes : marche, regard, queue, bond, se dresser, faits par code sur le squelette de Tripo. |
 | `ile.js`, `ile.css` | Le choix du premier ami, le camp, la rencontre, le clavier. |
-| `modeles/` | Un fichier par modèle (`Braisille`, `Flaminou`, `GrandBrasier`). |
+| `modeles/` | Un fichier par créature. Famille Feu : les vrais modèles 3D. Eau et Plante : des reliefs, en attendant. |
 
 ## Une rencontre
 La créature sauvage est prise dans la **brume du chaos**. On choisit une de nos 3 créatures et on fait **son** calcul (sans chrono). Bonne réponse : elle dissipe de la brume
@@ -26,9 +27,13 @@ Défaite : rien n'est perdu, l'équipe garde son expérience. Chaque créature a
 ```
 cd scripts/ile && python3 alleger_modele.py modele.glb ../../combat-3d/ile/modeles/Flaminou.json
 ```
-Il garde une seule texture (1024, WebP) et ajoute `_onde` (0 à 1 par sommet) : les pointes rouges ondulent, pas le visage ni les pattes. Yéti d'essai : 4,3 Mo → 1,9 Mo.
-Les modèles actuels sont des **doublures** : l'image gonflée en relief (`gonfler_image.py`), et teintée en bleu ou en vert pour l'Eau et la Plante (`doublure` dans `creatures.js`).
-Un vrai modèle du même nom remplace la doublure sans autre changement : il est tourné vers l'adversaire et ses animations sont lues (`idle` joue au repos).
+Il garde une seule texture (1024, WebP), le squelette, et ajoute `_onde` (0 à 1 par sommet) : ce qui ondule. `--onde feu` (par défaut) : les pointes rouges des flammes; `--onde haut` : le dessus de la tête (Eau, Plante); `--onde aucune`.
+GLB de Tripo de 8 000 à 20 000 faces → 340 à 1 150 Ko. Le nom du fichier est celui de `modele` dans `creatures.js`; rien d'autre à changer.
+
+- **Squelette** : petit = aucun; compagnon et gardien = quadrupède. `pattes.js` reconnaît les os par leur nom (`0_Left_Limb_0`, `Head_1`, `Tail_0`…), trouve les pattes d'en avant (les plus proches de la tête) et mesure l'avant du corps. Sans squelette reconnu, la créature sautille comme un petit.
+- **Orientation** : le modèle regarde vers nous (+Z), le corps tourné vers la gauche, comme sur les images. Notre équipe est affichée en miroir.
+- **Couleurs** : `LUMIERE` dans `creature3d.js` (part de la lumière du décor, part de lumière propre). Le Feu éclaire par lui-même, sinon le ciel du volcan le rend trop rouge.
+- **Reliefs provisoires** : `python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json haut` gonfle une image sur fond blanc comme un coussin.
 
 ## À faire
-Modèles et noms des familles Eau et Plante, les 2 dompteurs, animations des quadrupèdes, navire à réparer, carte de l'île et ses décors, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
+Modèles 3D des familles Eau et Plante, familles Glace et Étoile (images prêtes, calculs à écrire), les 2 dompteurs, navire à réparer, carte de l'île et ses décors, quartier des créatures au village, grimoire et trophées, sons propres à l'île.

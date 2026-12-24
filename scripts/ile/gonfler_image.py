@@ -1,10 +1,10 @@
 # Doublure d'une créature en attendant son modèle Tripo : on gonfle l'image (fond blanc) comme un coussin.
-#   python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json
+#   python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json [feu|haut]
 import sys, numpy as np, cv2
 from PIL import Image
 from scipy.spatial import Delaunay
 from modele_commun import *
-src, sortie = sys.argv[1:3]
+src, sortie = sys.argv[1:3]; onde = sys.argv[3] if len(sys.argv) > 3 else 'feu'
 im = cv2.imread(src)[:, :, :3]; N = 768; im = cv2.resize(im, (N, N), interpolation=cv2.INTER_AREA)
 fond = (im.min(2) > 246).astype(np.uint8); _, lab = cv2.connectedComponents(fond, connectivity=4)
 bords = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); fond = np.isin(lab, bords[bords > 0])
@@ -31,7 +31,7 @@ y0 = P[:, 1].max(); H = y0 - P[:, 1].min(); xm = (P[:, 0].min() + P[:, 0].max())
 av = np.stack([(P[:, 0] - xm) / H, (y0 - P[:, 1]) / H, z / H], 1); ar = av * [1, 1, -.8]; k = len(P)
 pos = np.concatenate([av, ar]).astype(np.float32); uv = np.concatenate([P / N, P / N]).astype(np.float32); F = np.concatenate([tri, tri[:, [0, 2, 1]] + k])
 inv, fs = souder(pos, F); nn = normales(np.array([pos[np.where(inv == i)[0][0]] for i in range(inv.max() + 1)]), fs)[inv]
-tex = Image.fromarray(cv2.cvtColor(propre, cv2.COLOR_BGR2RGB)); on = onde_feu(pos, uv, F, tex)
+tex = Image.fromarray(cv2.cvtColor(propre, cv2.COLOR_BGR2RGB)); on = onde_feu(pos, uv, F, tex) if onde == 'feu' else onde_haut(pos)
 T = Tampon(); img = T.vue(webp(tex, 768))
 prim = {'attributes': {'POSITION': T.accesseur(pos, 'VEC3', 34962, bornes=True), 'NORMAL': T.accesseur(nn.astype(np.float32), 'VEC3', 34962), 'TEXCOORD_0': T.accesseur(uv, 'VEC2', 34962), '_ONDE': T.accesseur(on, 'SCALAR', 34962)},
         'indices': T.accesseur(F.astype(np.uint16).ravel(), 'SCALAR', 34963), 'material': 0}

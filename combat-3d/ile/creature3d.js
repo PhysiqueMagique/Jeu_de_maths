@@ -1,33 +1,21 @@
 // Les créatures en 3D : chargement, flammes qui ondulent, gestes faits par code, brume du chaos et attaques de chaque famille.
 // « M » : les outils du jeu (voir ouvrirIle dans index.html).
 import { ESPECES, SORTES, FAMILLES } from './creatures.js';
+import { lireSquelette, brancher } from './pattes.js';
 export function outils3d(M) {
   const { THREE, scene, tween, pause, lisse, son } = M;
-  const modeles = {}, teintes = {}, vivantes = new Set(); let temps = 0;
-  const TEINTE = { eau: { h: .53, s: .95, l: 1.02 }, plante: { h: .22, s: .72, l: .9 } }; // doublures : décalage de la couleur du feu vers l'eau ou la plante
+  const modeles = {}, vivantes = new Set(); let temps = 0;
 
   async function charger(nom) {
     if (modeles[nom]) return modeles[nom];
     const r = await fetch('./ile/modeles/' + nom + '.json'); if (!r.ok) throw new Error('Créature introuvable : ' + nom);
     const j = await r.json(); for (const x of j.buffers) if (x.uri.startsWith('data:')) x.uri = M.versBlob(x.uri);
     const g = await M.chargeur.parseAsync(JSON.stringify(j), './ile/modeles/'); g.doublure = !!(j.extras && j.extras.doublure);
-    const b = new THREE.Box3().setFromObject(g.scene); g.H = b.max.y - b.min.y; g.bas = b.min.y; g.L = b.max.x - b.min.x;
+    const b = new THREE.Box3().setFromObject(g.scene); g.H = b.max.y - b.min.y; g.bas = b.min.y; g.L = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); g.os = lireSquelette(THREE, g.scene);
     return (modeles[nom] = g);
   }
   const assurer = ids => Promise.all([...new Set(ids.map(id => ESPECES[id].modele))].map(charger));
 
-  // La peinture d'une doublure, changée de teinte (l'orange du feu devient le bleu de l'eau ou le vert de la plante)
-  function peinture(map, cle, teinte) {
-    if (!teinte) return map; if (teintes[cle]) return teintes[cle];
-    const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
-    const d = x.getImageData(0, 0, c.width, c.height), p = d.data, col = new THREE.Color(), o = {}, T = TEINTE[teinte];
-    for (let i = 0; i < p.length; i += 4) {
-      const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]); if (mx - mn < 26) continue; // le noir, le blanc et le gris ne changent pas
-      col.setRGB(p[i] / 255, p[i + 1] / 255, p[i + 2] / 255).getHSL(o);
-      col.setHSL((o.h * (teinte === 'plante' ? .9 : -.5) + T.h) % 1, Math.min(1, o.s * T.s), Math.min(1, o.l * T.l)); p[i] = col.r * 255; p[i + 1] = col.g * 255; p[i + 2] = col.b * 255;
-    }
-    x.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = map.flipY; t.colorSpace = map.colorSpace; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.anisotropy = 4; return (teintes[cle] = t);
-  }
   // Ondulation : chaque sommet bouge selon « _onde » (1 aux pointes des flammes, 0 au visage et aux pattes). Voir scripts/ile/modele_commun.py.
   function onduler(mat, H, famille) {
     const u = mat.userData.u = { uT: { value: Math.random() * 20 }, uA: { value: H * (famille === 'feu' ? .05 : .036) }, uH: { value: H } };
@@ -38,24 +26,30 @@ export function outils3d(M) {
           transformed.x += o * (sin(q.y * 13. - uT * 6. + q.z * 5.) * .65 + sin(q.y * 27. - uT * 10. + q.x * 9.) * .35);
           transformed.z += o * .6 * sin(q.y * 15. - uT * 7. + 1.7 + q.x * 6.);
           transformed.y += o * (.75 * sin(q.x * 11. + q.y * 6. - uT * 5.) + .35 * sin(q.x * 23. - uT * 8.3)); }`);
+      if (famille !== 'feu') return; // le cœur des flammes est plus doré que leur bord, comme un vrai feu (surtout utile au dos, peint d'un seul orange par Tripo)
+      const coeur = v => `{ float k = smoothstep(.5, 1., abs(dot(normalize(vNormal), normalize(vViewPosition)))) * smoothstep(.45, .85, ${v}.r - ${v}.g); ${v}.g += .12 * k; }`;
+      s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + coeur('diffuseColor')).replace('totalEmissiveRadiance *= emissiveColor.rgb;', '').replace('#include <emissivemap_fragment>', `{ vec4 e = texture2D(emissiveMap, vEmissiveMapUv); ${coeur('e')} totalEmissiveRadiance *= e.rgb; }`);
     };
-    mat.customProgramCacheKey = () => 'onde';
+    mat.customProgramCacheKey = () => 'onde-' + (famille === 'feu');
   }
-  const VIOLET = new THREE.Color(0x3b1f58), BLANC = new THREE.Color(0xffffff);
-  // cote : -1 = notre équipe (à gauche, regarde à droite), 1 = sauvage (à droite, regarde à gauche)
-  function creer(id, cote = -1) {
-    const e = ESPECES[id], g = modeles[e.modele], S = SORTES[e.sorte], h = M.H_HEROS * S.taille;
+  // Part de la lumière du décor et part de lumière propre : une créature de feu éclaire par elle-même, le ciel rouge du volcan ne la teint presque pas.
+  const LUMIERE = { feu: { decor: .42, propre: .66 }, eau: { decor: .7, propre: .42 }, plante: { decor: .78, propre: .34 } };
+  const VIOLET = new THREE.Color(0x3b1f58), GRIS = new THREE.Color(), VIOLET2 = new THREE.Color(0x6a3f96);
+  // cote : -1 = notre équipe (à gauche, regarde à droite), 1 = sauvage (à droite, regarde à gauche). Les modèles regardent vers nous, le corps tourné vers la gauche :
+  // notre équipe est donc vue en miroir. ech : pour une équipe de plusieurs gardiens, un peu plus petits.
+  function creer(id, cote = -1, reduit = 1) {
+    const e = ESPECES[id], g = modeles[e.modele], S = SORTES[e.sorte], L = LUMIERE[e.famille], h = M.H_HEROS * S.taille * reduit;
     const racine = new THREE.Group(), pivot = new THREE.Group(), corps = M.clonerSquelette(g.scene), ech = h / g.H, mats = [];
-    corps.position.y = -g.bas * ech; corps.scale.multiplyScalar(ech); pivot.add(corps); racine.add(pivot);
+    corps.position.y = -g.bas * ech; corps.scale.multiplyScalar(ech); let bascule = null;
+    if (g.os) { bascule = new THREE.Group(); const p = g.os.pied.clone().multiplyScalar(ech); bascule.position.copy(p); corps.position.sub(p); bascule.add(corps); pivot.add(bascule); } else pivot.add(corps); // bascule : se dresser en gardant les pattes d'en arrière au sol
+    racine.add(pivot);
     corps.traverse(o => {
-      if (!o.isMesh) return; const map = peinture(o.material.map, e.modele + ':' + e.doublure, e.doublure);
-      const m = new THREE.MeshStandardMaterial({ map, roughness: .85, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .38 });
+      if (!o.isMesh) return; const map = o.material.map;
+      const m = new THREE.MeshStandardMaterial({ map, roughness: .9, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: L.propre });
       if (o.geometry.attributes._onde) onduler(m, g.H, e.famille); m.side = o.material.side; o.material = m; o.castShadow = true; o.frustumCulled = false; mats.push(m);
     });
-    if (g.doublure) { if (cote < 0) pivot.scale.x = -1; pivot.rotation.y = -cote * .16; } else pivot.rotation.y = cote < 0 ? Math.PI / 2 - .55 : -Math.PI / 2 + .55; // les images regardent déjà à gauche
-    const mixer = g.animations.length ? new THREE.AnimationMixer(corps) : null, actions = {}; if (mixer) for (const c of g.animations) actions[c.name] = mixer.clipAction(c);
-    if (actions.idle) actions.idle.play();
-    const c = { id, e, cote, racine, pivot, mats, mixer, actions, h, r: h * g.L / g.H / 2, ph: Math.random() * 9, flash: 0, brume: 0, saut: 0, vif: 1, rot0: pivot.rotation.y };
+    if (cote < 0) pivot.scale.x = -1; pivot.rotation.y = -cote * (g.doublure ? .16 : e.sorte === 'gardien' ? .95 : .7);
+    const c = { id, e, cote, racine, pivot, bascule, mats, L, poser: g.os ? brancher(THREE, g.os, corps) : null, axe: g.os && g.os.cote, h, r: h * g.L / g.H / 2, tps: Math.random() * 40, flash: 0, brume: 0, saut: 0, vif: 1, marche: 0, etire: 0, cabre: 0, non: 0, joie: 0, rot0: pivot.rotation.y };
     scene.add(racine); vivantes.add(c); return c;
   }
   function retirer(c) { if (!c) return; vivantes.delete(c); scene.remove(c.racine); for (const m of c.mats) m.dispose(); }
@@ -63,26 +57,36 @@ export function outils3d(M) {
   function animer(dt) {
     temps += dt;
     for (const c of vivantes) {
-      const t = temps * c.vif + c.ph, r = .022 * Math.sin(t * 2.9), petit = c.e.sorte === 'petit'; if (c.mixer) c.mixer.update(dt);
+      const t = c.tps += dt * c.vif, r = .022 * Math.sin(t * 2.9), petit = !c.poser;
       const bond = c.gele ? 0 : petit ? Math.max(0, Math.sin(t * 1.45)) ** 6 * .16 : 0; // le petit sautille de temps en temps
       const sy = (1 + r) * (c.ecrase || 1), sx = 1 / Math.sqrt(sy);
-      c.pivot.scale.set((c.pivot.scale.x < 0 ? -1 : 1) * sx, sy, sx); c.pivot.position.y = bond + c.saut; c.pivot.rotation.z = .02 * Math.sin(t * 1.3) + (c.penche || 0);
+      c.pivot.scale.set((c.pivot.scale.x < 0 ? -1 : 1) * sx, sy, sx); c.pivot.position.y = bond + c.saut; c.pivot.rotation.z = petit ? .02 * Math.sin(t * 1.3) + (c.penche || 0) : 0;
       c.pivot.rotation.y = c.rot0 + (c.tour || 0); c.flash = Math.max(0, c.flash - dt * 3.2);
+      if (c.poser) { c.poser(dt, { t, marche: c.marche, saut: Math.min(1, c.saut / (c.h * .3)), etire: c.etire, cabre: c.cabre, non: c.non, joie: c.joie, triste: c.brume, lourd: c.e.sorte === 'gardien' }); c.bascule.quaternion.setFromAxisAngle(c.axe, -.5 * c.cabre + .02 * c.marche * Math.sin(t * 9)); }
       for (const m of c.mats) {
         if (m.userData.u) { m.userData.u.uT.value += dt * (c.e.famille === 'feu' ? 1 : .55) * c.vif; }
-        m.color.copy(BLANC).lerp(VIOLET, .82 * c.brume); m.emissive.copy(BLANC).lerp(VIOLET, c.brume);
-        m.emissiveIntensity = (.36 + (c.e.famille === 'feu' ? .05 * Math.sin(t * 7) + .03 * Math.sin(t * 17) : 0)) * (1 - .75 * c.brume) + c.flash * .9;
+        m.color.copy(GRIS.setScalar(c.L.decor)).lerp(VIOLET2, .7 * c.brume); m.emissive.setScalar(1).lerp(VIOLET, .9 * c.brume);
+        m.emissiveIntensity = (c.L.propre + (c.e.famille === 'feu' ? .05 * Math.sin(t * 7) + .03 * Math.sin(t * 17) : 0)) * (1 - .55 * c.brume) + c.flash * .8;
       }
     }
     for (const b of brumes) b.animer(dt);
   }
   // ---------- gestes ----------
   async function geste(c, nom) {
-    if (nom === 'joie') { for (let k = 0; k < 2; k++) { await tween(.42, p => { c.saut = Math.sin(p * Math.PI) * c.h * .45; c.tour = k ? 0 : p * Math.PI * 2 * -c.cote; c.ecrase = 1 + .12 * Math.sin(p * Math.PI); }); c.tour = 0; await tween(.12, p => { c.ecrase = 1 - .14 * Math.sin(p * Math.PI); }); } c.saut = 0; c.ecrase = 1; }
-    if (nom === 'touche') { c.flash = .5; const x = c.racine.position.x; await tween(.4, p => { c.racine.position.x = x + c.cote * .22 * Math.sin(p * Math.PI) + Math.sin(p * 40) * .05 * (1 - p); c.penche = c.cote * -.14 * Math.sin(p * Math.PI); }); c.racine.position.x = x; c.penche = 0; }
-    if (nom === 'non') { await tween(.55, p => { c.tour = Math.sin(p * Math.PI * 4) * .3 * (1 - p); c.ecrase = 1 - .06 * Math.sin(p * Math.PI); }); c.tour = 0; c.ecrase = 1; }
+    const X = Math.PI, pat = !!c.poser, lourd = c.e.sorte === 'gardien';
+    if (nom === 'joie') {
+      c.joie = 1; if (lourd) { await tween(.9, p => { c.cabre = Math.sin(p * X); }); c.cabre = 0; son(SON[c.e.famille][1]); await tween(.16, p => { c.ecrase = 1 - .07 * Math.sin(p * X); }); } // le gardien se dresse et retombe
+      for (let k = 0; k < (lourd ? 1 : 2); k++) { await tween(.42, p => { c.saut = Math.sin(p * X) * c.h * (lourd ? .2 : .45); c.cabre = pat ? .35 * Math.sin(p * X * 2) : 0; c.tour = k || lourd ? 0 : p * X * 2 * -c.cote; c.ecrase = 1 + .1 * Math.sin(p * X); }); c.tour = 0; c.cabre = 0; await tween(.12, p => { c.ecrase = 1 - .12 * Math.sin(p * X); }); }
+      c.saut = 0; c.ecrase = 1; c.joie = 0;
+    }
+    if (nom === 'touche') { c.flash = .5; const x = c.racine.position.x; await tween(.4, p => { const o = Math.sin(p * X); c.racine.position.x = x + c.cote * (lourd ? .12 : .22) * o + Math.sin(p * 40) * .05 * (1 - p); c.penche = c.cote * -.14 * o; c.cabre = (lourd ? .12 : .28) * o; c.non = .3 * Math.sin(p * 18) * (1 - p); }); c.racine.position.x = x; c.penche = c.cabre = c.non = 0; }
+    if (nom === 'non') { await tween(.6, p => { const o = Math.sin(p * X * 4) * (1 - p); if (pat) c.non = o; else c.tour = o * .3; c.ecrase = 1 - .06 * Math.sin(p * X); }); c.tour = 0; c.non = 0; c.ecrase = 1; }
   }
-  const aller = (c, x, z, d = .5) => { const x0 = c.racine.position.x, z0 = c.racine.position.z; return tween(d, p => { const k = lisse(p); c.racine.position.x = x0 + (x - x0) * k; c.racine.position.z = z0 + (z - z0) * k; c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 2.4)))) * c.h * .16; }).then(() => { c.saut = 0; }); };
+  // Se déplacer : les petits sautillent, les autres marchent sur leurs quatre pattes (et se retournent pour un long chemin vers l'arrière)
+  const aller = (c, x, z, d = .5) => {
+    const x0 = c.racine.position.x, z0 = c.racine.position.z, pat = !!c.poser, long = Math.hypot(x - x0, z - z0), tour = (x - x0) * c.cote > 2 ? Math.PI * .85 : 0;
+    return tween(d, p => { const k = lisse(p), v = Math.sin(p * Math.PI); c.racine.position.x = x0 + (x - x0) * k; c.racine.position.z = z0 + (z - z0) * k; if (tour) c.tour = -c.cote * tour * Math.min(1, p * 4); if (pat) { c.marche = Math.min(1, v * 1.6) * Math.min(1, .35 + long); c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 5)))) * c.h * .025; } else c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 2.4)))) * c.h * .16; }).then(() => { c.saut = 0; c.marche = 0; });
+  };
 
   // ---------- attaques : un élan, un bond, puis l'élément file vers la brume ----------
   const geoFeuille = (() => { const s = new THREE.Shape(); s.moveTo(0, -.5); s.quadraticCurveTo(.42, -.1, 0, .5); s.quadraticCurveTo(-.42, -.1, 0, -.5); return new THREE.ShapeGeometry(s, 6); })();
@@ -96,8 +100,13 @@ export function outils3d(M) {
   const SON = { feu: ['feuLance', 'feuImpact'], eau: ['bulle', 'glaceImpact'], plante: ['fleche', 'flecheTouche'] };
   async function attaquer(c, cible, force) { // force : 0 (simple) à 1 (grand coup)
     const f = c.e.famille, C = FAMILLES[f].couleurs, x0 = c.racine.position.x, n = Math.round(6 + 10 * force);
-    await tween(.24, p => { c.ecrase = 1 - .24 * lisse(p); c.penche = .1 * lisse(p); });
-    tween(.5, p => { c.saut = Math.sin(p * Math.PI) * c.h * .5; c.racine.position.x = x0 + .55 * Math.sin(p * Math.PI); c.ecrase = .76 + .36 * Math.min(1, p * 4) - .12 * p; c.penche = .1 - .34 * Math.sin(p * Math.PI); }).then(() => { c.saut = 0; c.ecrase = 1; c.penche = 0; c.racine.position.x = x0; });
+    const pat = !!c.poser, lourd = c.e.sorte === 'gardien', X = Math.PI;
+    if (lourd) { // le gardien se dresse, puis retombe de tout son poids
+      await tween(.38, p => { c.cabre = lisse(p); }); tween(.55, p => { c.cabre = p < .4 ? 1 - lisse(p / .4) * 1.12 : -.12 * (1 - lisse((p - .4) / .6)); c.racine.position.x = x0 + .4 * Math.sin(p * X); c.ecrase = 1 - .08 * Math.max(0, Math.sin((p - .35) / .65 * X)); }).then(() => { c.cabre = 0; c.ecrase = 1; c.racine.position.x = x0; });
+    } else {
+      await tween(.24, p => { c.ecrase = 1 - (pat ? .15 : .24) * lisse(p); c.penche = .1 * lisse(p); c.cabre = pat ? -.18 * lisse(p) : 0; });
+      tween(.5, p => { const o = Math.sin(p * X); c.saut = o * c.h * .5; c.racine.position.x = x0 + (pat ? .8 : .55) * o; c.ecrase = pat ? 1 - .15 * (1 - Math.min(1, p * 5)) : .76 + .36 * Math.min(1, p * 4) - .12 * p; c.penche = .1 - .34 * o; c.etire = pat ? o : 0; c.cabre = pat ? .55 * Math.cos(p * X) * Math.min(1, p * 6) : 0; }).then(() => { c.saut = 0; c.ecrase = 1; c.penche = 0; c.etire = 0; c.cabre = 0; c.racine.position.x = x0; });
+    }
     await pause(.2); son(SON[f][0], force > .6); const vols = [];
     for (let k = 0; k < n; k++) {
       const a = centre(c, .6).add(new THREE.Vector3(.3, 0, .25)), b = centre(cible, .28 + Math.random() * .45).add(new THREE.Vector3((Math.random() - .5) * cible.r, 0, .3)), o = projectile(f, .2 + .14 * force + Math.random() * .08), haut = .5 + Math.random() * 1.1, dz = (Math.random() - .5) * 1.6; let trace = 0;
@@ -118,7 +127,8 @@ export function outils3d(M) {
         vue += (part - vue) * Math.min(1, dt * 3.5); c.brume = Math.min(1, vue * .85); const P = c.racine.position;
         l.forEach((k, i) => {
           const f = Math.max(0, Math.min(1, vue * N - i * .92 + .4)); k.a += dt * k.v * (1 + colere * 2); const r = (c.r + .15) * k.r * (1 + colere * .25), y = k.y + .05 * Math.sin(temps * 1.4 + i);
-          k.s.position.set(P.x + Math.cos(k.a) * r, .1 + y * c.h * 1.12 + c.pivot.position.y * .5, P.z + Math.sin(k.a) * r * .75 + .1); k.s.scale.setScalar((k.lueur ? .26 : .55 + c.h * .5) * (.6 + .4 * f) * (1 + .12 * Math.sin(temps * 2 + i * 1.7))); k.s.material.opacity = f * (k.lueur ? .8 : .95);
+          const T = (k.lueur ? .26 : .55 + c.h * .42) * (.6 + .4 * f) * (1 + .12 * Math.sin(temps * 2 + i * 1.7)), av = Math.sin(k.a), larg = 1 - .42 * y * y; // un tas arrondi, plus étroit en haut, jamais coupé par le sol
+          k.s.position.set(P.x + Math.cos(k.a) * r * larg, Math.max(T * .4, y * c.h * 1.08) + c.pivot.position.y * .5, P.z + av * r * .7 * larg + .1); k.s.scale.setScalar(T); k.s.material.opacity = f * (k.lueur ? .8 : .95);
         }); colere = Math.max(0, colere - dt * .25);
       },
       regler: p => { part = p; }, gronder: () => { colere = 1; },

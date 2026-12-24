@@ -10,11 +10,11 @@ function partie(eq, s, adresse, malin) {
 const cas = [
   ['départ : 1 petit niv. 1 contre petit niv. 1', [['braisille', 1]], ['braisille', 1]],
   ['1 petit niv. 2 contre compagnon niv. 1', [['braisille', 2]], ['flaminou', 1]],
-  ['3 petits niv. 2 contre compagnon niv. 2', [['braisille', 2], ['bullou', 2], ['noisillon', 2]], ['flaminou', 2]],
-  ['3 niv. 3 contre gardien niv. 3', [['flaminou', 3], ['bullou', 3], ['noisillon', 3]], ['brasier', 3]],
-  ['3 niv. 6 contre gardien niv. 6', [['flaminou', 6], ['corailou', 6], ['noisillon', 6]], ['bosquison', 6]],
-  ['3 niv. 10 contre gardien niv. 10', [['brasier', 10], ['corailou', 10], ['navetin', 10]], ['hippolagon', 10]],
-  ['3 niv. 6, calculs faciles (palier 2), gardien niv. 6', [['flaminou', 6, 2], ['corailou', 6, 2], ['noisillon', 6, 2]], ['bosquison', 6]],
+  ['3 petits niv. 2 contre compagnon niv. 2', [['braisille', 2], ['bullou', 2], ['pousselin', 2]], ['flaminou', 2]],
+  ['3 niv. 3 contre gardien niv. 3', [['flaminou', 3], ['bullou', 3], ['pousselin', 3]], ['brasier', 3]],
+  ['3 niv. 6 contre gardien niv. 6', [['flaminou', 6], ['loutronde', 6], ['pousselin', 6]], ['bosquison', 6]],
+  ['3 niv. 10 contre gardien niv. 10', [['brasier', 10], ['loutronde', 10], ['ecurfeuille', 10]], ['tortulagon', 10]],
+  ['3 niv. 6, calculs faciles (palier 2), gardien niv. 6', [['flaminou', 6, 2], ['loutronde', 6, 2], ['pousselin', 6, 2]], ['bosquison', 6]],
 ];
 console.log('réussite (% de rencontres gagnées) et nombre de calculs'.padEnd(58), ...[50, 60, 70, 80, 90, 100].map(a => (a + ' %').padStart(10)));
 for (const [nom, eq, [e, n]] of cas) for (const malin of [false, true]) {
