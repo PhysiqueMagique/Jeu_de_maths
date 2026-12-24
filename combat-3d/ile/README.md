@@ -49,10 +49,11 @@ GLB de Tripo de 8 000 à 20 000 faces → 340 à 1 150 Ko. Le nom du fichier est
 
 ## Images prêtes, pas encore utilisées
 Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decouper_planches.py dossier_des_originaux` (prompts : `PROMPTS-ILE.md` du projet).
-- `decors/quartier-loin|moyen|proche.webp` : le décor du quartier des créatures (l'île à l'horizon). Thème à ajouter dans `THEMES` et `DECORS_PEINTS`.
-- `images/embleme-<famille>.webp` : `feu`, `eau`, `plante`, `glace`, `etoile`. `images/amitie-<rang>.webp` : `pierre`, `bronze`, `argent`, `or`, `cristal`.
-- `images/friandise-<famille>.webp` et `images/jouet-<nom>.webp` (`ballon`, `coussin`, `bol`, `brosse`, `cheval`) : pour la visite des habitats.
-- `images/album.webp` : l'album ouvert, fond de la page des créatures dans le grimoire.
+- `decors/quartier-loin|moyen|proche.webp` : le quartier des créatures au village (l'île à l'horizon). `decors/coeur-loin|moyen|proche.webp` : la grande finale, « le cœur de la brume » (5 pierres dressées, un cristal par famille). Thèmes à ajouter dans `THEMES` et `DECORS_PEINTS`.
+- `images/embleme-<famille>`, `images/friandise-<famille>`, `images/essence-<famille>` : `feu`, `eau`, `plante`, `glace`, `etoile`. `images/perle`.
+- `images/amitie-<rang>` : `pierre`, `bronze`, `argent`, `or`, `cristal`. `images/jouet-<nom>` : `ballon`, `coussin`, `bol`, `brosse`, `cheval`.
+- `images/equipement-<pièce>` : `lunettes`, `foulard`, `sacoche`, `bottes`. `images/talent-<nom>` : `courage`, `bouclier`, `releve`, `elan`, `efficace`, `serie`, `perles`, `essences`, `scintillante`. `images/badge-dompteur` : le niveau du dompteur.
+- `images/album` : l'album ouvert, fond de la page des créatures dans le grimoire.
 - À venir : `modeles/NavireRepare.json` et `modeles/NavireMagnifique.json` (GLB de Tripo exportés, sans squelette, `--onde aucune`).
 
 ## À faire
