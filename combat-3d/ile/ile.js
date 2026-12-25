@@ -13,6 +13,7 @@ import { outilsDompteur } from './dompteur.js';
 import { outilsNavire } from './navire.js';
 import { outilsQuartier } from './quartier.js';
 import { outilsCompagnon } from './compagnon.js';
+import { outilsAlbum } from './album.js';
 
 export function creerIle(M) {
   const { $, THREE, son, tween, pause } = M, O = outils3d(M), D = outilsDompteur(M), N = outilsNavire(M);
@@ -49,7 +50,7 @@ export function creerIle(M) {
   // Le personnage du joueur : placé (ou caché) à chaque page
   function placerMoi(visible, x = 0, z = 0, rot = 0) { if (!visible) { D.retirer(moi); moi = null; return; } if (moi && moi.id !== col().dompteur) { D.retirer(moi); moi = null; } if (!moi) moi = D.creer(col().dompteur); moi.racine.position.set(x, 0, z); moi.racine.rotation.y = rot; moi.pasCible = 0; }
   function vider() { duo.forEach(D.retirer); duo = []; equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; O.retirer(visiteur); visiteur = null; if (brume) brume.retirer(); brume = null; eteindre(); if (coffre) scene3.remove(coffre); coffre = null; for (const p of perlesVol.splice(0)) scene3.remove(p.m); N.vider(); }
-  function quitter() { if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; cine.arreter(); vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
+  function quitter() { album.fermerAlbum(); if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; cine.arreter(); vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
   function scene(theme, vue, cadre) { M.decor(theme, true); M.vue(vue); M.cadre(cadre); enc().classList.toggle('cache', !cadre); M.zone.classList.toggle('en-rencontre', !cadre); }
 
   // ---------- choisir son personnage ----------
@@ -86,7 +87,7 @@ export function creerIle(M) {
     camp.afficher({ image: DOMPTEURS[C.dompteur].image, choisie: fete || null, haut: true, bas: () => {
       const R = C.expedition, Z = el('div', 'bas-camp'); if (R && R.fini) C.expedition = null;
       if (R && !R.fini) Z.append(bt('🧭 Reprendre l’expédition<small>' + TOUTES[R.lieu].lieu + (R.tempete ? ' · 🌪️ vague ' + R.vague : R.finale ? '' : ', niveau ' + R.niveau + ' · étape ' + (R.etape + 1) + ' sur 6') + '</small>', 'principal explorer', () => { son('piece'); reprendre(); }), bt('Choisir une autre destination', 'autre', () => { son('piece'); pageCarte(); }));
-      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); Z.append(bt('🏡 Les habitats de tes créatures, au village', 'autre', () => { son('piece'); M.allerQuartier(); })); return Z;
+      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); const A = album.compteAlbum(), l2 = el('div', 'deux-l'); l2.append(bt('📖 L’album<small>' + A.amis + ' sur ' + A.total + '</small>', 'autre', () => { son('piece'); album.ouvrirAlbum(); }), bt('🏡 Les habitats<small>au village</small>', 'autre', () => { son('piece'); M.allerQuartier(); })); Z.append(l2); return Z;
     } });
   }
   // Le navire réparé flotte derrière le camp (son modèle arrive un peu plus tard s'il vient d'être réparé)
@@ -383,6 +384,7 @@ export function creerIle(M) {
   }
   const quartier = outilsQuartier({ M, O, col, el, bt, poser, nomMien, filtreMien: id => O.filtre(id, !!(col().creatures[id] || {}).brille) }); quartier.accords(id => FEMININS.includes(id));
   const compagnons = outilsCompagnon({ O, col, nomMien, filtreMien: id => O.filtre(id, !!(col().creatures[id] || {}).brille) });
+  const album = outilsAlbum({ M, O, col, el, bt, IMG });
   // ---------- clavier ----------
   addEventListener('keydown', ev => {
     if (actif && surCarte && M.mode() === 'ile' && ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); pageCamp(); return; }
@@ -393,5 +395,5 @@ export function creerIle(M) {
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === '-' || k === '−') { stop(); taper('−'); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier, compagnons);
+  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier, compagnons, album);
 }

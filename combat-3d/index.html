@@ -383,6 +383,7 @@
   .onglets-grimoire { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .onglets-grimoire button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: .82rem; background: #2d3250; border: 2px solid transparent; }
   .onglets-grimoire button.actif { border-color: #ffd84a; background: #3a3350; color: #fff; }
+  .g-album { width: 100%; margin: 6px 0; padding: 14px; display: grid; gap: 3px; background: linear-gradient(#7a5230, #54351d); border: 2px solid #e0b878; } .g-album.autre { background: #2d3250; border-color: transparent; } .g-album small { color: #ffe9c8; opacity: .9; }
   .g-region { margin: 14px 0 6px; font-size: 1rem; color: #d8c2ff; }
   .g-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
   .g-bete { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 7px; border-radius: 12px; background: #1d2033; border: 2px solid #ffffff14; text-align: center; }
@@ -6756,7 +6757,7 @@ function afficherVue(v) {
   $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire'; $('vueVillage').hidden = v !== 'village'; $('vueIle').hidden = v !== 'ile'; $('uiIle').hidden = v !== 'ile'; zone.classList.toggle('au-village', v === 'village');
   if (v !== 'defis') quitterDefis();
   if (v !== 'village') quitterVillage();
-  if (v !== 'ile' && ile) ile.quitter(); if (compa && v !== 'aventure') retirerCompagnon();
+  if (ile) ile.fermerAlbum(); if (v !== 'ile' && ile) ile.quitter(); if (compa && v !== 'aventure') retirerCompagnon();
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
   if (v !== 'sorciere') quitterHutte();
@@ -6932,6 +6933,9 @@ const BESTIAIRE = (() => { // une carte par nom de monstre, dans l'ordre des ré
 const TOUS_BOSS = BESTIAIRE.filter(b => b.boss).map(b => b.nom);
 const totalVaincus = () => Object.values(etat.stats.vaincus).reduce((a, b) => a + b, 0);
 const niveauMedaille = nom => MEDAILLES.filter(m => (etat.stats.vaincus[nom] || 0) >= m.n).length;
+// Les trophées de l'île lisent la sauvegarde directement : etat.ile n'existe pas avant la première visite, et le module de l'île n'est peut-être pas chargé.
+const GARDIENS_ILE = ['brasier', 'tortulagon', 'bosquison', 'mammogivre', 'stellagon'], RARES_ILE = ['vaporel', 'lunamaree', 'comelion', 'perceneige'];
+const amisIle = () => { const C = (etat.ile || {}).creatures || {}; return Object.keys(C).filter(id => C[id] && C[id].libre); }, statIle = k => ((etat.ile || {}).stats || {})[k] || 0;
 const Tr = (id, famille, icone, nom, texte, etoiles, but, secret = false) => ({ id, famille, icone, nom, texte, etoiles, but, secret });
 const TROPHEES = [
   Tr('premier', 'Combat', '⚔️', 'Premier monstre', 'Vaincre un monstre', 1, s => [totalVaincus(), 1]),
@@ -6968,6 +6972,25 @@ const TROPHEES = [
   Tr('genereux', 'Village', '💛', 'Grand cœur', 'Donner 25 or au village', 4, s => [Math.floor(s.dons / 10000), 25]),
   Tr('macon', 'Village', '👷', 'Ami du maçon', 'Réussir 10 questions du maçon', 4, s => [s.macon, 10]),
   Tr('villageFini', 'Village', '🏘️', 'Le village renaît', 'Les 6 bâtiments du village au niveau 5', 10, s => [Object.keys(BATIMENTS).reduce((t, b) => t + niveauBat(b), 0), 30]),
+  Tr('quartier', 'Village', '🏡', 'Un toit pour tous', 'Les 5 habitats du quartier des créatures au niveau 5', 8, s => [Object.keys(HABITATS).reduce((t, h) => t + niveauBat(h), 0), 25]),
+  Tr('amis10', 'Île des dompteurs', '🐾', 'Dix amis', 'Avoir 10 créatures au camp', 2, s => [amisIle().length, 10]),
+  Tr('amis20', 'Île des dompteurs', '🐾', 'Toute une famille', 'Avoir 20 créatures au camp', 4, s => [amisIle().length, 20]),
+  Tr('amisTous', 'Île des dompteurs', '📖', 'Album complet', 'Avoir les 29 créatures au camp', 8, s => [amisIle().length, 29]),
+  Tr('gardiensIle', 'Île des dompteurs', '🛡️', 'Les cinq gardiens', 'Devenir ami avec les 5 gardiens', 5, s => [amisIle().filter(id => GARDIENS_ILE.includes(id)).length, 5]),
+  Tr('raresIle', 'Île des dompteurs', '🌈', 'Perles rares', 'Devenir ami avec les 4 créatures rares', 6, s => [amisIle().filter(id => RARES_ILE.includes(id)).length, 4]),
+  Tr('eveil1', 'Île des dompteurs', '🌟', 'Premier éveil', 'Éveiller une créature', 2, s => [amisIle().filter(id => etat.ile.creatures[id].eveil).length, 1]),
+  Tr('eveilTous', 'Île des dompteurs', '🌟', 'Tout le monde debout!', 'Éveiller 25 créatures', 10, s => [amisIle().filter(id => etat.ile.creatures[id].eveil).length, 25]),
+  Tr('scintille', 'Île des dompteurs', '✨', 'Amis pour la vie', 'Gagner une médaille d’amitié de cristal', 3, s => [Math.floor(Math.max(0, ...amisIle().map(id => etat.ile.creatures[id].amitie || 0))), 48]),
+  Tr('brumaro', 'Île des dompteurs', '🌤️', 'Plus jamais seul', 'Libérer Brumaro au cœur de la brume', 8, s => [etat.ile && etat.ile.finale ? 1 : 0, 1]),
+  Tr('calculsIle', 'Île des dompteurs', '🧮', 'La voix du dompteur', 'Donner 500 bonnes réponses sur l’île', 3, s => [statIle('bonnes'), 500]),
+  Tr('enigmesIle', 'Île des dompteurs', '🧩', 'Tête de sphinx', 'Réussir 15 énigmes avec 3 étoiles', 4, s => [statIle('enigmes'), 15]),
+  Tr('demandesIle', 'Île des dompteurs', '📜', 'Toujours là pour toi', 'Répondre à 20 demandes du camp', 4, s => [statIle('demandes'), 20]),
+  Tr('expeditions', 'Île des dompteurs', '🧭', 'Grand explorateur', 'Finir 50 expéditions', 4, s => [statIle('expeditions'), 50]),
+  Tr('navireIle', 'Île des dompteurs', '⛵', 'Le plus beau des navires', 'Construire le navire au complet', 3, s => [etat.ile ? etat.ile.cercle || 1 : 1, 3]),
+  Tr('dompteur30', 'Île des dompteurs', '🎖️', 'Maître dompteur', 'Atteindre le niveau 30 de dompteur', 6, s => [etat.ile ? etat.ile.niveau || 1 : 1, 30]),
+  Tr('tempete10', 'Île des dompteurs', '🌪️', 'Face à la tempête', 'Atteindre la vague 10 de la tempête sans fin', 4, s => [((etat.ile || {}).tempete || {}).record || 0, 10]),
+  Tr('tempete25', 'Île des dompteurs', '🌪️', 'Plus fort que le vent', 'Atteindre la vague 25 de la tempête sans fin', 8, s => [((etat.ile || {}).tempete || {}).record || 0, 25]),
+  Tr('compagnon20', 'Île des dompteurs', '🤝', 'Duo inséparable', 'Ton compagnon aide ton héros 20 fois', 3, s => [s.compagnon || 0, 20]),
   Tr('echo3', 'Pouvoirs', '🔊', 'Écho, écho, écho', '3 Échos dans un même combat', 2, s => [s.echosMax, 3], true),
   Tr('chouette3', 'Pouvoirs', '🦉', 'Mini-monstres', 'La chouette rapetisse un groupe de 3 monstres', 2, s => [s.chouette3, 1], true),
   Tr('ange', 'Pouvoirs', '😇', 'Sauvé par un ange', 'Un Ange gardien te sauve pendant un combat de boss', 2, s => [s.angeBoss, 1], true),
@@ -6983,6 +7006,9 @@ const RECOMPENSES = [
   { id: 'titre_fractions', type: 'titre', nom: 'Maître des fractions', cout: 8, req: () => aTrophee('eleveMelusine'), reqTexte: 'trophée « Élève de Mélusine »' },
   { id: 'titre_boss', type: 'titre', nom: 'Tueur de boss', cout: 10, req: () => aTrophee('tousBoss'), reqTexte: 'trophée « Chasseur de boss »' },
   { id: 'titre_donjon', type: 'titre', nom: 'Légende du donjon', cout: 15, req: () => aTrophee('donjon50'), reqTexte: 'trophée « Étage 50 »' },
+  { id: 'titre_ami', type: 'titre', nom: 'Ami des créatures', cout: 5, req: () => aTrophee('amis10'), reqTexte: 'trophée « Dix amis »' },
+  { id: 'titre_brume', type: 'titre', nom: 'Chasseur de brume', cout: 10, req: () => aTrophee('brumaro'), reqTexte: 'trophée « Plus jamais seul »' },
+  { id: 'titre_dompteur', type: 'titre', nom: 'Maître dompteur', cout: 14, req: () => aTrophee('dompteur30'), reqTexte: 'trophée « Maître dompteur »' },
   { id: 'aura_lucioles', type: 'aura', icone: '✨', nom: 'Lucioles', cout: 8 },
   { id: 'aura_flocons', type: 'aura', icone: '❄️', nom: 'Flocons', cout: 10 },
   { id: 'aura_flammes', type: 'aura', icone: '🔥', nom: 'Flammes douces', cout: 14 },
@@ -7135,7 +7161,7 @@ function afficherGrimoire() {
   $('etoilesInfo').textContent = '(' + milliers(gagnees) + ' gagnées en tout' + (titreGloire() ? ' · ' + nomClasse(choix.heros) + ' « ' + titreGloire() + ' »' : '') + ')';
   const nbVus = BESTIAIRE.filter(b => s.vaincus[b.nom]).length, nbTr = TROPHEES.filter(t => g.trophees[t.id]).length;
   const ong = $('ongletsGrimoire'); ong.innerHTML = '';
-  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['recompenses', '🎁 Récompenses']]) {
+  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['album', '🐾 Album'], ['recompenses', '🎁 Récompenses']]) {
     const b = elt('button', id === ongletGrimoire ? 'actif' : '', txt); b.onclick = () => { ongletGrimoire = id; gloireAConfirmer = null; afficherGrimoire(); $('contenuGrimoire').closest('.encadre').scrollTop = 0; }; ong.appendChild(b);
   }
   const box = $('contenuGrimoire'); box.innerHTML = '';
@@ -7153,6 +7179,11 @@ function afficherGrimoire() {
       c.title = n ? b.nom + ' — vaincu ' + n + ' fois' + (med < 3 ? ' (prochaine médaille à ' + MEDAILLES[med].n + ')' : '') : 'Pas encore vaincu';
       box.lastChild.appendChild(c);
     }
+  } else if (ongletGrimoire === 'album') { // les créatures de l'île (0.60.0) : le livre est dans ile/album.js
+    box.appendChild(elt('p', 'expl', 'Toutes les créatures de l’île des dompteurs, dans un grand livre illustré.'));
+    const c = elt('button', 'g-album', '<b>📖 Ouvrir l’album</b><small>…</small>'); box.appendChild(c); c.disabled = true;
+    chargerIle().then(() => { if (!c.isConnected) return; const A = ile.compteAlbum(); c.disabled = false; c.onclick = () => { son('piece'); ile.ouvrirAlbum(); }; c.querySelector('small').textContent = A.amis + (A.amis > 1 ? ' amis' : ' ami') + ' sur ' + A.total + ' · ' + A.eveils + (A.eveils > 1 ? ' éveils' : ' éveil') + ' sur ' + A.eveilsTotal; }).catch(() => { if (c.isConnected) c.querySelector('small').textContent = 'L’album ne s’ouvre pas. Ferme le jeu et rouvre-le.'; });
+    const b = elt('button', 'g-album autre', '<b>🏝️ Aller sur l’île</b><small>pour rencontrer des créatures</small>'); b.onclick = () => ouvrirIle(); box.appendChild(b);
   } else if (ongletGrimoire === 'trophees') {
     let fam = '';
     for (const t of TROPHEES) {
