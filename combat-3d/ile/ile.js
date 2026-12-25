@@ -1,6 +1,6 @@
 // L'île des dompteurs : le camp, la carte, l'expédition en 6 étapes et la rencontre d'apprivoisement. Chargé seulement quand on y va (ouvrirIle dans index.html).
 import { FAMILLES, ESPECES, SORTES, TOUTES, FEMININS, ouvert, forte, deF, ficheDe, nomDe, motsDe, DOMPTEURS, DEPARTS } from './creatures.js';
-import { NOTIONS, texteReponse } from './calculs.js';
+import { NOTIONS, texteReponse, juste } from './calculs.js';
 import { membres } from './rencontre.js';
 import * as P from './progres.js';
 import * as X from './expedition.js';
@@ -11,6 +11,7 @@ import { creerCinematique, ARRIVEE, ENVOL, AVANT_COEUR, FIN } from './cinematiqu
 import { outils3d } from './creature3d.js';
 import { outilsDompteur } from './dompteur.js';
 import { outilsNavire } from './navire.js';
+import { outilsQuartier } from './quartier.js';
 
 export function creerIle(M) {
   const { $, THREE, son, tween, pause } = M, O = outils3d(M), D = outilsDompteur(M), N = outilsNavire(M);
@@ -29,6 +30,7 @@ export function creerIle(M) {
   function musiqueLieu(f) { const n = mus(f); M.musique(n, 1.8, n + '-r'); M.oublierMusiques([n, n + '-r', 'ile-camp', 'ile-libre', 'ile-ami']); ['ile-libre', 'ile-ami'].forEach(M.prechargerMusique); }
   let nJingle = 0; function jingle(n, d) { const moi = ++nJingle; M.volumeMusique(.22, .25); M.fanfare(n); setTimeout(() => { if (moi === nJingle) M.volumeMusique(1, 1.5); }, d * 1000); } // la musique baisse le temps de la fanfare
   // Les modèles 3D sont chargés juste avant de servir : [espèce, éveillée?]
+  O.brille = id => !!(col().creatures[id] || {}).brille; // les amies scintillantes gardent leur couleur partout
   const formes = ids => ids.map(id => [id, !!(col().creatures[id] || {}).eveil]), nomMien = id => nomDe(id, (col().creatures[id] || {}).eveil);
   const assurerEquipe = () => { const l = membres(col(), 1).map(m => m.espece); return O.assurer([...formes(l.length ? l : DEPARTS), ...(col().finale ? ['brumaro'] : [])]); };
   // ---------- entrée et sortie ----------
@@ -75,14 +77,15 @@ export function creerIle(M) {
   }
 
   // ---------- le camp (les pages sont dans camp.js) ----------
-  const camp = pagesCamp({ el, bt, son, col, sauver: () => M.sauver(), O, enc, changer: () => { son('piece'); pageDompteur(); }, placerEquipe: () => placerEquipe(), feter: id => { const c = equipe3d.find(x => x.id === id); if (c) O.geste(c, 'joie'); }, eveiller: id => pageEveil(id) });
+  const annoncerDemandes = l => { for (const d of l || []) M.annoncer('📜 Demande réussie!', P.DEMANDES[d.type].texte(d)); }, mienne = (im, id) => { im.style.filter = O.filtre(id, (col().creatures[id] || {}).brille); return im; };
+  const camp = pagesCamp({ annoncer: M.annoncer, el, bt, son, col, sauver: () => M.sauver(), O, enc, changer: () => { son('piece'); pageDompteur(); }, placerEquipe: () => placerEquipe(), feter: id => { const c = equipe3d.find(x => x.id === id); if (c) O.geste(c, 'joie'); }, eveiller: id => pageEveil(id) });
   function pageCamp(fete) {
     const C = col(); jeton++; E = null; occupe = false; surCarte = false; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); musiqueCamp(); amarrer();
     placerEquipe().then(() => { if (!fete) return; const c = equipe3d.find(x => x.id === fete); if (c) O.geste(c, 'joie'); if (moi) D.geste(moi, 'joie'); });
     camp.afficher({ image: DOMPTEURS[C.dompteur].image, choisie: fete || null, haut: true, bas: () => {
       const R = C.expedition, Z = el('div', 'bas-camp'); if (R && R.fini) C.expedition = null;
-      if (R && !R.fini) Z.append(bt('🧭 Reprendre l’expédition<small>' + TOUTES[R.lieu].lieu + (R.finale ? '' : ', niveau ' + R.niveau + ' · étape ' + (R.etape + 1) + ' sur 6') + '</small>', 'principal explorer', () => { son('piece'); reprendre(); }), bt('Choisir une autre destination', 'autre', () => { son('piece'); pageCarte(); }));
-      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); return Z;
+      if (R && !R.fini) Z.append(bt('🧭 Reprendre l’expédition<small>' + TOUTES[R.lieu].lieu + (R.tempete ? ' · 🌪️ vague ' + R.vague : R.finale ? '' : ', niveau ' + R.niveau + ' · étape ' + (R.etape + 1) + ' sur 6') + '</small>', 'principal explorer', () => { son('piece'); reprendre(); }), bt('Choisir une autre destination', 'autre', () => { son('piece'); pageCarte(); }));
+      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); Z.append(bt('🏡 Les habitats de tes créatures, au village', 'autre', () => { son('piece'); M.allerQuartier(); })); return Z;
     } });
   }
   // Le navire réparé flotte derrière le camp (son modèle arrive un peu plus tard s'il vient d'être réparé)
@@ -123,6 +126,7 @@ export function creerIle(M) {
     const FB = TOUTES.brume, ouvre = P.finalePrete(C), place = 'left:' + FB.carte[0] + '%;top:' + FB.carte[1] + '%;--f:' + FB.couleur; // la finale se montre dès le troisième cercle
     if (ouvre || C.finale) { const b = bt(FB.icone + '<span>' + FB.lieu + '</span><small>' + (C.finale ? '✔ Brumaro est libre' : C.voiles ? 'Cristaux allumés : ' + C.voiles + ' sur 5' : 'La grande finale!') + '</small>', 'point coeur' + (C.finale ? ' fini' : ''), () => { son('piece'); pageCoeur(); }); b.style.cssText = place; I.append(b); }
     else if (C.cercle === 3) { const n = P.lieuxFinis(C).length, d = el('div', 'ferme', '<i></i><i></i><i></i><b>' + FB.icone + ' ???<small>Niveau 10 réussi dans ' + n + ' lieu' + (n > 1 ? 'x' : '') + ' sur 4</small></b>'); d.style.cssText = place; I.append(d); }
+    if (C.finale) { const b = bt('🌪️<span>La tempête sans fin</span><small>' + (C.tempete.record ? 'Record : vague ' + C.tempete.record : 'Jusqu’où iras-tu?') + '</small>', 'point tempete', () => { son('piece'); pageTempete(); }); b.style.cssText = 'left:88%;top:24%;--f:#9fb4e8'; I.append(b); }
     const pret = P.navirePret(C), nav = bt('<img alt="" src="' + IMG + 'navire-' + C.cercle + '.webp"><b>Le navire</b>', 'navire' + (pret ? ' pret' : ''), () => { son('piece'); pageNavire(); }); nav.style.cssText = 'left:9.5%;top:33%'; I.append(nav);
     Z.append(el('div', 'lieu', '')); U.append(Z); afficherLieu();
   }
@@ -144,6 +148,14 @@ export function creerIle(M) {
       const R = C.expedition, go = () => { surCarte = false; const debut = !C.voiles; X.creerFinale(C, { village: village() }); M.sauver(); if (debut) pageHistoireCoeur(AVANT_COEUR, () => reprendre()); else reprendre(); };
       son('piece'); if (R && !R.fini && !R.finale) M.montrerMessage('Tu as une expédition commencée. La laisser pour monter au cœur de la brume? Tu gardes tout ce que tu as gagné.', [['Monter', go, true], ['Rester ici', () => {}]]); else go();
     })); B.append(s); dans('.carte-ile').append(B);
+  }
+  // La tempête sans fin : après la finale, des vagues de plus en plus fortes
+  function pageTempete() {
+    const C = col(), T = C.tempete, B = el('div', 'bilan navire-p coeur-p'), s = el('div', 'boutons'), R = C.expedition, recs = M.recordsTempete(); B.style.setProperty('--f', '#9fb4e8');
+    B.innerHTML = '<h2>🌪️ La tempête sans fin</h2><p>Un dernier vent de brume tourne au large. Il emporte des créatures, <b>vague après vague</b>, de plus en plus fort.</p><p>Toutes les 5 vagues : un gardien éveillé, un coffre, un feu de camp et un nouveau lieu. Combien de vagues passeras-tu avant de devoir rentrer?</p><p class="petit">Ton équipe : ' + membres(C, 1).map(m => nomMien(m.espece) + ' (niv. ' + m.niveau + ')').join(', ') + '</p>';
+    if (recs.length) { const l = el('div', 'records-t'); recs.slice(0, 5).forEach((r, i) => { const x = el('span', '', ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' <b></b> vague ' + r.record); x.querySelector('b').textContent = r.nom; x.querySelector('b').style.color = r.couleur; l.append(x); }); B.append(l); }
+    const partir = () => { surCarte = false; X.creerTempete(C, { village: village() }); M.sauver(); reprendre(); };
+    s.append(bt('Fermer', '', () => B.remove()), bt('On y va! ➜', 'principal', () => { son('piece'); if (R && !R.fini) M.montrerMessage(R.tempete ? 'Tu es déjà à la vague ' + R.vague + ' de la tempête. Recommencer à la vague 1?' : 'Tu as une expédition commencée. La laisser pour affronter la tempête? Tu gardes tout ce que tu as gagné.', [[R.tempete ? 'Continuer la vague ' + R.vague : 'Rester ici', () => { if (R.tempete) { surCarte = false; reprendre(); } }, !!R.tempete], [R.tempete ? 'Recommencer' : 'Affronter la tempête', partir, !R.tempete]]); else partir(); })); B.append(s); dans('.carte-ile').append(B);
   }
   async function pageHistoireCoeur(S, apres) { const j = ++jeton; surCarte = false; auto = null; ui().innerHTML = ''; touchesE = ev => cine.touche(ev); await cine.jouer(S); if (j !== jeton) return; touchesE = null; apres(); cine.fondre(); }
   // Le navire : réparé, il vole au-dessus de la brume et ouvre les niveaux suivants dans toute l'île
@@ -173,13 +185,13 @@ export function creerIle(M) {
     placerMoi(true, X_MOI - 3.5, -1, Math.PI / 2 - .1); D.aller(moi, X_MOI, -1, 1.5, Math.PI / 2 - .35);
     equipe3d = ranger(membres(col(), R.niveau, R.equipe), PLACES, (c, x, z) => { c.racine.position.set(x - 5, 0, z); c.x = x; c.z = z; });
     if (!R.etape && !R.bonnes && !R.erreurs && col().cercle > 1) N.charger(col().cercle).then(() => { if (j === jeton) N.passer(col().cercle); }).catch(() => {});
-    if (!R.etape && !R.bonnes && !R.erreurs) annonce(F.lieu + '<small>' + (R.finale ? 'Quelqu’un pleure, tout près…' : 'Niveau ' + R.niveau + ' · ' + NOTIONS[R.lieu][R.niveau - 1]) + '</small>');
+    if (R.tempete) annonce('🌪️ Vague ' + R.vague + '<small>' + F.lieu + ' · ton record : ' + (col().tempete.record || 'à battre!') + '</small>'); else if (!R.etape && !R.bonnes && !R.erreurs) annonce(F.lieu + '<small>' + (R.finale ? 'Quelqu’un pleure, tout près…' : 'Niveau ' + R.niveau + ' · ' + NOTIONS[R.lieu][R.niveau - 1]) + '</small>');
     await Promise.all(equipe3d.map((c, i) => pause(i * .12).then(() => O.aller(c, c.x, c.z, 1)))); await pause(.7); if (j !== jeton) return; annonce(''); etape(j);
   }
   // Le sentier en haut : où on est rendu
   function interfaceX() { const U = ui(); U.innerHTML = ''; U.append(el('div', 'sentier-x', ''), el('div', 'annonce', ''), bt('⛺ Rentrer', 'rentrer', rentrer), el('div', 'enigme', ''), el('div', 'question-ile', '')); majSentier(); }
-  function majSentier() { const R = exp(), Z = dans('.sentier-x'); if (!R || !Z) return; if (R.finale) { const n = E && E.voiles ? X.VOILES.length - E.voiles.length : col().voiles; Z.innerHTML = X.VOILES.map((f, i) => '<i class="' + (i < n ? 'fait' : i === n ? 'ici' : '') + '" title="Cristal ' + deF(FAMILLES[f]) + '"><img alt="" src="' + IMG + 'essence-' + f + '.webp">' + (i < n ? '<b>✔</b>' : '') + '</i>').join(''); return; } Z.innerHTML = R.etapes.map((e, i) => '<i class="' + (i < R.etape ? 'fait' : i === R.etape ? 'ici' : '') + (e.finale ? ' finale' : '') + '" title="' + X.NOMS_ETAPES[i] + '">' + '<img alt="" src="' + IMG + 'etape-' + (e.finale ? (R.niveau % 5 ? 'coffre' : 'gardien') : e.type) + '.webp">' + (i < R.etape ? '<b>✔</b>' : '') + '</i>').join(''); }
-  function rentrer() { if (occupe && !touchesE) return; M.montrerMessage(exp().finale ? 'Rentrer au camp?<br>Les cristaux déjà allumés resteront allumés.' : 'Rentrer au camp?<br>Ton expédition t’attendra ici, à l’étape ' + (exp().etape + 1) + '. Tu gardes tout ce que tu as gagné.', [['Continuer', () => {}, true], ['Rentrer', () => { const R = exp(); if (R && R.finale && E && E.voiles) { X.conclureFinale(col(), R, E, { village: village() }); M.sauver(); } jeton++; pageCamp(); }]]); }
+  function majSentier() { const R = exp(), Z = dans('.sentier-x'); if (!R || !Z) return; if (R.tempete) { const k = (R.vague - 1) % X.PAR_LIEU; Z.classList.add('vagues'); Z.innerHTML = '<b>🌪️ Vague ' + R.vague + '</b>' + Array.from({ length: X.PAR_LIEU }, (_, i) => '<i class="' + (i < k ? 'fait' : i === k ? 'ici' : '') + (i === 4 ? ' finale' : '') + '"><img alt="" src="' + IMG + 'etape-' + (i === 4 ? 'gardien' : 'rencontre') + '.webp">' + (i < k ? '<b>✔</b>' : '') + '</i>').join(''); return; } if (R.finale) { const n = E && E.voiles ? X.VOILES.length - E.voiles.length : col().voiles; Z.innerHTML = X.VOILES.map((f, i) => '<i class="' + (i < n ? 'fait' : i === n ? 'ici' : '') + '" title="Cristal ' + deF(FAMILLES[f]) + '"><img alt="" src="' + IMG + 'essence-' + f + '.webp">' + (i < n ? '<b>✔</b>' : '') + '</i>').join(''); return; } Z.innerHTML = R.etapes.map((e, i) => '<i class="' + (i < R.etape ? 'fait' : i === R.etape ? 'ici' : '') + (e.finale ? ' finale' : '') + '" title="' + X.NOMS_ETAPES[i] + '">' + '<img alt="" src="' + IMG + 'etape-' + (e.finale ? (R.niveau % 5 ? 'coffre' : 'gardien') : e.type) + '.webp">' + (i < R.etape ? '<b>✔</b>' : '') + '</i>').join(''); }
+  function rentrer() { if (occupe && !touchesE) return; M.montrerMessage(exp().finale ? 'Rentrer au camp?<br>Les cristaux déjà allumés resteront allumés.' : 'Rentrer au camp?<br>' + (exp().tempete ? 'La vague ' + exp().vague + ' t’attendra' : 'Ton expédition t’attendra ici, à l’étape ' + (exp().etape + 1)) + '. Tu gardes tout ce que tu as gagné.', [['Continuer', () => {}, true], ['Rentrer', () => { const R = exp(); if (R && R.finale && E && E.voiles) { X.conclureFinale(col(), R, E, { village: village() }); M.sauver(); } jeton++; pageCamp(); }]]); }
   function etape(j) {
     const R = exp(), e = X.etapeDe(R); auto = null; majSentier();
     if (e.type === 'rencontre') { if (!X.sauvageDe(R)) return pageChemins(j); return rencontre(j); } if (e.type === 'enigme') return pageEnigme(j); return pageFeu(j);
@@ -208,10 +220,19 @@ export function creerIle(M) {
   const annoncerVoile = async j => { const F = FAMILLES[E.sauvage.famille]; annonce(F.icone + ' Le cristal ' + deF(F) + '<small>Tous les calculs : ' + F.notion.toLowerCase() + '</small>'); await pause(1.7); if (j === jeton) annonce(''); };
   const accord = (id, e) => e ? FEMININS.includes(id) ? e : '' : FEMININS.includes(id);
   function interfaceR() {
-    const S = ficheDe(E.sauvage.espece), nom = nomDe(E.sauvage.espece, E.sauvage.eveil), U = ui(); U.querySelectorAll('.barre, .cartes, .bilan').forEach(x => x.remove());
+    const S = ficheDe(E.sauvage.espece), nom = nomDe(E.sauvage.espece, E.sauvage.eveil), U = ui(); U.querySelectorAll('.barre, .cartes, .bilan').forEach(x => x.remove()); if (exp().tempete) majSentier();
     U.prepend(el('div', 'barre courage', '<div class="n"><span>💛 Courage</span><b id="iTxtC"></b></div><div class="j"><i id="iC"></i></div><div class="serie" id="iSerie"></div>'),
       el('div', 'barre brume', '<div class="n"><span><u id="iFam">' + TOUTES[E.sauvage.famille].icone + '</u> ' + nom + (E.voiles ? '' : ' <em>niv. ' + P.niveauSauvage(E.sauvage.niveau) + '</em>') + '</span><b id="iTxtB"></b></div><div class="j"><i id="iB"></i></div><div class="intention" id="iInt"></div>'));
-    dans('.annonce').after(el('div', 'cartes', ''));
+    dans('.annonce').after(el('div', 'cartes', '')); { const v = dans('.renfort'); if (v) v.remove(); } if (renfortPret()) { const b = bt('<img alt="" src="' + M.renfort.image() + '"><span><b>Appeler en renfort</b><small>' + M.renfort.nom() + ' : un calcul, −' + Math.round(M.renfort.part() * 100) + ' % de brume</small></span>', 'renfort', () => renfort()); b.hidden = true; dans('.annonce').after(b); }
+  }
+  // Le héros de l'aventure vient en renfort, une fois par expédition (après la toute première) : on réussit un calcul de son arme, et il dissipe une bonne part de la brume
+  const renfortPret = () => { const R = exp(); return R && !R.renfort && col().stats.expeditions > 0; };
+  async function renfort() {
+    if (occupe || !E || E.fini || !renfortPret()) return; const j = jeton, b = dans('.renfort'); occupe = true; son('piece'); dans('.cartes').classList.remove('visible'); b.hidden = true; M.vue(VUE_Q); occupe = false;
+    const bon = await poser(M.renfort.question(), { titre: 'Le calcul de ton héros', couleur: '#ffd84a', icone: '⚔️' }); if (j !== jeton) return; M.vue(VUE_R); if (bon === null) { cartes(); return; } occupe = true;
+    if (!bon) { M.texte(O.centre(equipe3d[0], 1.2), 'Une autre fois!', '#cfd6ff'); b.remove(); await pause(.5); if (j !== jeton) return; occupe = false; cartes(); return; }
+    exp().renfort = true; b.remove(); const d = E.renfort(M.renfort.part()); M.sauver(); annonce('⚔️ ' + M.renfort.nom() + ' arrive en renfort!'); await M.renfort.attaquer(O.centre(sauvage, .5)); if (j !== jeton) return; annonce('');
+    son('brumeRecule', 1); brume.regler(E.brume / E.brumeMax); brume.souffler(26, 4.5); sauvage.flash = .5; M.texte(O.centre(sauvage, 1.02), '−' + d, '#ffd84a', true); majBrume(); equipe3d.forEach((c, i) => pause(.1 * i).then(() => O.geste(c, 'joie'))); await pause(1.1); if (j !== jeton) return; occupe = false; cartes();
   }
   const dans = s => ui().querySelector(s);
   function annonce(h) { const a = dans('.annonce'); if (!a) return; a.innerHTML = h; a.classList.toggle('visible', !!h); }
@@ -222,23 +243,31 @@ export function creerIle(M) {
     const [i, t] = INTENTIONS[E.intention]; $('iInt').innerHTML = '<span>' + i + '</span> ' + t; $('iInt').className = 'intention ' + E.intention;
   }
   function cartes() {
-    const B = dans('.cartes'); B.innerHTML = ''; B.classList.add('visible'); E.choisi = -1;
+    const B = dans('.cartes'); B.innerHTML = ''; B.classList.add('visible'); E.choisi = -1; { const b = dans('.renfort'); if (b) b.hidden = false; }
     E.equipe.forEach((c, i) => {
       const e = ESPECES[c.espece], F = TOUTES[e.famille], m = E.multiplicateur(i), b = bt('', 'carte-c' + (m.faible ? ' forte' : ''), () => ouvrir(i)); b.style.setProperty('--f', F.couleur);
       b.innerHTML = '<img alt=""><div class="c-n"><b>' + nomDe(c.espece, c.eveil) + '</b><span>' + F.icone + ' ' + E.force(i) + '</span></div><div class="c-q">' + c.q.court + '</div><div class="c-b">' + (m.faible ? '<i class="x2">Super efficace ×' + String(+E.B.efficace.toFixed(2)).replace('.', ',') + '</i>' : '') + (m.elan < 0 ? '<i class="souffle">😮‍💨 Essoufflé' + accord(c.espece, 'e') + '</i>' : m.elan ? '<i>Élan +' + Math.round(m.elan * E.B.elan * 100) + ' %</i>' : '') + '</div><kbd>' + (i + 1) + '</kbd>';
-      b.querySelector('img').src = O.portrait(c.espece, c.eveil); b.onmouseenter = b.onfocus = () => { const x = equipe3d[i]; if (x) x.vif = 2.2; }; b.onmouseleave = b.onblur = () => { const x = equipe3d[i]; if (x) x.vif = 1; }; B.append(b);
+      mienne(b.querySelector('img'), c.espece).src = O.portrait(c.espece, c.eveil); b.onmouseenter = b.onfocus = () => { const x = equipe3d[i]; if (x) x.vif = 2.2; }; b.onmouseleave = b.onblur = () => { const x = equipe3d[i]; if (x) x.vif = 1; }; B.append(b);
     });
   }
   // ---------- la question ----------
   let Q = null; // { i, q, saisie: [..], champ } ou, au feu de camp, { q, saisie, champ, fin: juste => … }
   function ouvrir(i) {
-    if (occupe || !E || E.fini) return; O.cri(equipe3d[i], 'salut', .7); dans('.cartes').classList.remove('visible'); const c = equipe3d[i]; E.choisi = i; O.aller(c, c.x + .6, c.z + .1, .4); M.vue(VUE_Q);
+    if (occupe || !E || E.fini) return; O.cri(equipe3d[i], 'salut', .7); dans('.cartes').classList.remove('visible'); { const b = dans('.renfort'); if (b) b.hidden = true; } const c = equipe3d[i]; E.choisi = i; O.aller(c, c.x + .6, c.z + .1, .4); M.vue(VUE_Q);
     const q = E.equipe[i].q; Q = { i, q, saisie: q.rep.type === 'fraction' ? ['', ''] : [''], champ: 0 }; afficherQ();
+  }
+  // Une question hors d'une rencontre (question du jour d'un habitat, renfort du héros) : rend vrai, faux, ou null si on la remet à plus tard
+  function poser(q, { titre, couleur = '#ffb45a', icone = '❓', annulable = true }) {
+    let z = dans('.question-ile'); if (!z) { z = el('div', 'question-ile', ''); ui().append(z); }
+    return new Promise(ok => {
+      const finir = r => { Q = null; z.classList.remove('visible'); ok(r); }, annuler = annulable ? () => { son('piece'); finir(null); } : null;
+      Q = { q, saisie: q.rep.type === 'fraction' ? ['', ''] : [''], champ: 0, titre, couleur, icone, libre: true, annuler, fin: v => { Q.fin = () => {}; Q.annuler = null; if (juste(q, v)) { son('ding'); z.classList.add('bravo'); z.append(el('div', 'bravo-t', ['Bravo!', 'Super!', 'Génial!', 'Oui!'][Math.floor(Math.random() * 4)])); setTimeout(() => finir(true), 750); } else { son('erreur'); afficherQ(() => { son('piece'); finir(false); }); } } }; afficherQ();
+    });
   }
   function fermerQ(retour) { const z = dans('.question-ile'); z.classList.remove('visible'); M.vue(VUE_R); if (Q && retour) { const c = equipe3d[Q.i]; if (c) O.aller(c, c.x, c.z, .35); } Q = null; }
   function afficherQ(corr) {
-    const z = dans('.question-ile'), { q, saisie, champ, i } = Q, e = Q.fin ? null : ESPECES[E.equipe[i].espece], F = e ? TOUTES[q.famille] : { couleur: '#ffb45a', icone: '🔥' }; z.innerHTML = ''; z.className = 'question-ile visible' + (corr ? ' corr' : '') + (q.visuel ? ' avec-image' : ''); z.style.setProperty('--f', F.couleur);
-    const h = el('div', 'q-tete'); if (!corr && e) h.append(bt('← Un autre calcul', 'retour', () => { fermerQ(true); cartes(); })); h.append(el('span', '', F.icone + ' ' + (e ? nomMien(E.equipe[i].espece) + ' · ' + NOTIONS[q.famille][q.palier - 1] : 'Autour du feu de camp'))); z.append(h); z.classList.toggle('probleme', !e);
+    const z = dans('.question-ile'), { q, saisie, champ, i } = Q, e = Q.fin ? null : ESPECES[E.equipe[i].espece], F = e ? TOUTES[q.famille] : { couleur: Q.couleur || '#ffb45a', icone: Q.icone || '🔥' }; z.innerHTML = ''; z.className = 'question-ile visible' + (corr ? ' corr' : '') + (q.visuel ? ' avec-image' : ''); z.style.setProperty('--f', F.couleur);
+    const h = el('div', 'q-tete'); if (!corr && e) h.append(bt('← Un autre calcul', 'retour', () => { fermerQ(true); cartes(); })); else if (!corr && Q.annuler) h.append(bt('← Plus tard', 'retour', Q.annuler)); h.append(el('span', '', F.icone + ' ' + (e ? nomMien(E.equipe[i].espece) + ' · ' + NOTIONS[q.famille][q.palier - 1] : Q.titre || 'Autour du feu de camp'))); z.append(h); z.classList.toggle('probleme', !e && !Q.libre);
     const G = el('div', 'q-gauche'), D = el('div', 'q-droite'), image = corr && q.corrige || q.visuel; G.append(el('div', 'q-texte', q.texte)); if (image) G.append(el('div', 'q-image', image)); z.append(G, D);
     if (corr) { D.append(el('div', 'q-corr', '<b>La réponse : ' + texteReponse(q) + '</b>' + q.etapes.map(s => '<p>' + s + '</p>').join('')), bt('Compris! ➜', 'principal suite', () => corr())); setTimeout(() => { const s = z.querySelector('.suite'); if (s) s.focus({ preventScroll: true }); }, 30); return; }
     if (q.rep.type === 'choix') { const l = el('div', 'q-choix'); q.rep.options.forEach((o, k) => l.append(bt(o, '', () => repondre(k)))); D.append(l); return; }
@@ -254,7 +283,7 @@ export function creerIle(M) {
     if (!Q || occupe || Q.q.rep.type === 'choix') return; const v = Q.saisie.map(s => s === '' ? NaN : parseFloat(s.replace(',', '.').replace('−', '-'))), k = v.findIndex(isNaN); if (k >= 0) { Q.champ = k; afficherQ(); return; } repondre(Q.q.rep.type === 'fraction' ? v : [v[0]]);
   }
   async function repondre(v) {
-    if (occupe || !Q) return; if (Q.fin) return Q.fin(v); occupe = true; const j = jeton, i = Q.i, r = E.repondre(i, v), c = equipe3d[i];
+    if (occupe || !Q) return; if (Q.fin) return Q.fin(v); occupe = true; const j = jeton, i = Q.i, r = E.repondre(i, v), c = equipe3d[i]; if (r.bon) { const C = col(); annoncerDemandes([...P.avancerDemandes(C, 'calculs', 1, TOUTES[r.q.famille].familles), ...(r.faible ? P.avancerDemandes(C, 'efficace') : []), ...P.avancerDemandes(C, 'serie', E.serie)]); }
     if (r.bon) {
       son('piece'); const z = dans('.question-ile'); z.classList.add('bravo'); z.append(el('div', 'bravo-t', ['Bravo!', 'Super!', 'Génial!', 'Oui!'][Math.floor(Math.random() * 4)])); await pause(.55); if (j !== jeton) return; fermerQ(); await pause(.12);
       const g = Math.min(1, r.degats / 60 + (r.faible ? .3 : 0)); let touche = false; D.geste(moi, 'montre'); const vol = O.attaquer(c, sauvage, g).then(() => { touche = true; });
@@ -282,7 +311,7 @@ export function creerIle(M) {
     M.coucheMusique(0, 1.6); brume.regler(0); brume.souffler(30, 4.5); son('brumeLibre'); M.flash(.25); const p = O.centre(sauvage, .5); M.etincelles(p, [0xffffff, ...TOUTES[E.sauvage.famille].couleurs], 40, 5); M.onde(sauvage.racine.position, 0xffffff, 7); await pause(.9); if (j !== jeton) return;
     brume.retirer(); brume = null; const grand = exp().finale || ficheDe(E.sauvage.espece).sorte === 'gardien'; jingle(grand ? 'victoire' : 'ile-libre', grand ? 5 : 2.2); O.geste(sauvage, 'joie'); D.geste(moi, 'joie'); equipe3d.forEach((c, i) => pause(.15 * i).then(() => O.geste(c, 'joie'))); for (let k = 0; k < 7; k++) pause(k * .16).then(() => { if (sauvage) M.texte(O.centre(sauvage, .8).add(new THREE.Vector3((Math.random() - .5) * 1.6, 0, 0)), '💛', '#ffd84a', true); });
     if (exp().finale) return finFinale(j);
-    const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); majSentier(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { jingle('ile-ami', 5); await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } if (b.coffre) { await ouvrirCoffre(j, b); if (j !== jeton) return; } bilan(b, true, j);
+    const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); annoncerDemandes(b.demandes); if (!exp().tempete) majSentier(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { jingle('ile-ami', 5); await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } if (b.coffre) { await ouvrirCoffre(j, b); if (j !== jeton) return; } bilan(b, true, j);
   }
   async function finFinale(j) { // Brumaro est libre : la dernière cinématique, puis le trésor
     const R = exp(), b = X.conclureFinale(col(), R, E, { village: village() }); M.sauver(); majSentier(); await pause(2.4); if (j !== jeton) return;
@@ -310,14 +339,14 @@ export function creerIle(M) {
   async function pageEnigme(j) {
     const R = exp(), F = FAMILLES[R.lieu]; occupe = true; E = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); if (!await marcher(j)) return; son('enchante'); annonce('🧩 ' + TITRES[R.lieu] + '<small>Trois énigmes, prends ton temps!</small>'); await pause(1.5); if (j !== jeton) return; annonce(''); M.vue(VUE_Q);
     const res = []; let avant = ''; for (let k = 0; k < 3; k++) { let q, cle, essai = 0; do { q = enigme(R.lieu, R.niveau); cle = q.texte + (q.pieces || q.nombres || q.cartes || ''); } while (cle === avant && essai++ < 20); avant = cle; enigmeX = q; const ok = await jouerEnigme({ el, bt, son, boite: dans('.enigme'), F, tween, clavier: f => { touchesE = f; } }, q, k, res); if (j !== jeton) return; res.push(ok); if (ok) equipe3d.forEach((c, i) => pause(i * .1).then(() => O.geste(c, 'joie'))); await pause(.35); if (j !== jeton) return; }
-    M.vue(VUE_R); const n = res.filter(Boolean).length, b = X.conclureEnigme(col(), R, n, { village: village() }); M.sauver(); majSentier(); if (n === 3) M.fanfare('victoire');
+    M.vue(VUE_R); const n = res.filter(Boolean).length, b = X.conclureEnigme(col(), R, n, { village: village() }); M.sauver(); annoncerDemandes(b.demandes); majSentier(); if (n === 3) M.fanfare('victoire');
     petitBilan(j, '🧩 ' + (n === 3 ? 'Trois étoiles!' : n ? 'Bien joué!' : 'Belle recherche!'), '<p class="coeurs">' + res.map(x => x ? '⭐' : '▫️').join(' ') + '</p>', b);
   }
   async function pageFeu(j) {
     const R = exp(); occupe = true; E = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); feu = { x: 1.6 + 6.5, t: 0, g: buches() }; const x0 = feu.x; const ok = await marcher(j, 6.5, [{ position: { get x() { return feu ? feu.x : x0; }, set x(v) { if (feu) feu.x = v; } } }]); if (!ok) return;
     annonce('🔥 Le feu de camp<small>L’équipe se repose et raconte des histoires.</small>'); await pause(1.7); if (j !== jeton) return; annonce(''); M.vue(VUE_Q);
     const q = probleme(R.niveau), juste = await new Promise(ok => { Q = { q, saisie: [''], champ: 0, fin: v => { const bon = Math.abs(v[0] - q.rep.bonne) < 1e-9; Q.fin = () => {}; occupe = true; if (bon) { son('ding'); dans('.question-ile').append(el('div', 'bravo-t', 'Bravo!')); setTimeout(() => ok(true), 800); } else { son('erreur'); afficherQ(() => ok(false)); } } }; occupe = false; afficherQ(); }); if (j !== jeton) return;
-    occupe = true; fermerQ(); const b = X.conclureCamp(col(), R, juste, { village: village() }); M.sauver(); majSentier(); equipe3d.forEach((c, i) => { M.texte(O.centre(c, 1.1), '💛', '#ffd84a', true); pause(i * .12).then(() => O.geste(c, 'joie')); }); son('courage');
+    occupe = true; fermerQ(); const b = X.conclureCamp(col(), R, juste, { village: village() }); M.sauver(); annoncerDemandes(b.demandes); majSentier(); equipe3d.forEach((c, i) => { M.texte(O.centre(c, 1.1), '💛', '#ffd84a', true); pause(i * .12).then(() => O.geste(c, 'joie')); }); son('courage');
     petitBilan(j, '🔥 L’équipe est reposée', '<p>+' + b.courage + ' de courage' + (juste ? ', grâce à ta bonne réponse!' : '.') + '</p><div class="j-courage"><i style="width:' + R.courage / R.courageMax * 100 + '%"></i></div><p class="petit">' + R.courage + ' / ' + R.courageMax + '</p>', b);
   }
   function buches() { // trois bûches croisées, avec des pierres autour
@@ -334,30 +363,33 @@ export function creerIle(M) {
     if (G.perles) l.append(el('span', '', prix(G.perles))); for (const [f, n] of Object.entries(G.essences)) if (n) l.append(el('span', '', '<img alt="" src="' + IMG + 'essence-' + f + '.webp"> +' + n));
     if (b.xp) l.append(el('span', '', '✦ +' + b.xp + ' XP')); const mont = Object.entries(b.niveaux).sort((x, y) => R.equipe.includes(y[0]) - R.equipe.includes(x[0])), vus = mont.slice(0, 4); for (const [k, n] of vus) l.append(el('span', 'niv-plus', '⬆ ' + nomMien(k) + ' : niveau ' + n)); if (mont.length > 4) l.append(el('span', 'niv-plus', '⬆ et ' + (mont.length - 4) + ' autre' + (mont.length > 5 ? 's' : '')));
     if (b.dompteur) { const n = col().niveau; l.append(el('span', 'niv-plus d', '🧭 Dompteur : niveau ' + n + (P.PLACES_JOUET.some(p => p <= n && p > n - b.dompteur) ? ' · une place pour un jouet!' : ' · un point de talent!'))); }
-    for (const [id, m] of b.medailles) l.append(el('span', 'medaille-g', '<img alt="" src="' + IMG + 'amitie-' + P.MEDAILLES[m].id + '.webp"> ' + nomMien(id) + ' : amitié ' + deM(P.MEDAILLES[m]))); for (const f of b.lieux) l.append(el('span', 'lieu-ouvert', '🌤️ La brume se lève : ' + FAMILLES[f].lieu.replace(/^L/, 'l') + '!'));
+    for (const [id, m] of b.medailles) if (m === P.MEDAILLES.length - 1) l.append(el('span', 'lieu-ouvert', '✨ ' + nomMien(id) + ' scintille : vous êtes amis pour la vie!')); for (const [id, m] of b.medailles) l.append(el('span', 'medaille-g', '<img alt="" src="' + IMG + 'amitie-' + P.MEDAILLES[m].id + '.webp"> ' + nomMien(id) + ' : amitié ' + deM(P.MEDAILLES[m]))); for (const f of b.lieux) l.append(el('span', 'lieu-ouvert', '🌤️ La brume se lève : ' + FAMILLES[f].lieu.replace(/^L/, 'l') + '!'));
     if (b.coffre && b.coffre.ouvre) l.append(el('span', 'lieu-ouvert', '🔓 Niveau ' + b.coffre.ouvre + ' ouvert!')); return l;
   }
   function boite(couleur, html, l, boutons) { const B = el('div', 'bilan'); B.style.setProperty('--f', couleur); B.innerHTML = html; B.append(l); const s = el('div', 'boutons'); s.append(...boutons); B.append(s); ui().append(B); occupe = true; const pr = boutons.find(b => b.classList.contains('principal')); setTimeout(() => pr && pr.isConnected && pr.focus({ preventScroll: true }), 30); return B; }
   function petitBilan(j, titre, html, b) { const F = FAMILLES[exp().lieu], B = boite(F.couleur, '<h2>' + titre + '</h2>' + html, gains(b), [bt('Continuer ➜', 'principal', () => { B.remove(); etape(j); })]); B.classList.add('petit-b'); }
   function bilan(b, ok, j) {
-    const R = exp(), id = E.sauvage.espece, ev = E.sauvage.eveil, e = { ...ESPECES[id], nom: nomDe(id, ev), mots: motsDe(id, ev) }, F = TOUTES[e.famille], C = col(), fini = !!R.fini; dans('.cartes').classList.remove('visible');
+    const R = exp(), id = E.sauvage.espece, ev = E.sauvage.eveil, e = { ...ESPECES[id], nom: nomDe(id, ev), mots: motsDe(id, ev) }, F = TOUTES[e.famille], C = col(), fini = !!R.fini, T = R.tempete; dans('.cartes').classList.remove('visible');
     let h = ok ? '<img alt="" class="portrait"><h2>' + (b.rejoint ? e.nom + ' veut devenir ton ami' + accordE(id) + '!' : fini ? 'Expédition réussie!' : e.nom + ' est libre!') + '</h2>' + (b.rejoint ? '<p>' + e.mots + '</p>' : b.deja ? fini ? '' : '<p>Merci pour ton aide!</p>' : '<p class="coeurs">' + '💛'.repeat(b.amitie) + '🤍'.repeat(b.but - b.amitie) + '</p>' + (b.but > b.amitie ? '<p>' + e.nom + ' : encore ' + (b.but - b.amitie) + ' rencontre' + (b.but - b.amitie > 1 ? 's' : '') + ' et vous serez amis.</p>' : ''))
-      : '<h2>On se repose un peu</h2><p>Tes créatures ont eu besoin de rentrer. Tu gardes tout ce que tu as gagné! Au camp, une friandise ou un niveau plus facile peuvent aider.</p>';
-    if (fini) h += '<p class="petit">' + F.icone + ' ' + FAMILLES[R.lieu].lieu + ', niveau ' + R.niveau + ' · ' + R.bonnes + ' bonne' + (R.bonnes > 1 ? 's' : '') + ' réponse' + (R.bonnes > 1 ? 's' : '') + '. Tu rapportes en tout :</p>';
+      : T ? '<h2>🌪️ La tempête te ramène au camp</h2><p>' + (R.vague > 1 ? 'Tu as passé <b>' + (R.vague - 1) + ' vague' + (R.vague > 2 ? 's' : '') + '</b>! ' : '') + 'Ton record : vague ' + C.tempete.record + '.</p>' : '<h2>On se repose un peu</h2><p>Tes créatures ont eu besoin de rentrer. Tu gardes tout ce que tu as gagné! Au camp, une friandise ou un niveau plus facile peuvent aider.</p>';
+    if (ok && T && b.vague) h += '<p class="petit">🌪️ Vague ' + b.vague + ' passée' + (b.record ? ' · <b>nouveau record!</b>' : '') + (b.souffle ? ' · +' + b.souffle + ' de courage' : '') + '</p>';
+    if (fini) h += '<p class="petit">' + (T ? '' : F.icone + ' ' + FAMILLES[R.lieu].lieu + ', niveau ' + R.niveau + ' · ') + R.bonnes + ' bonne' + (R.bonnes > 1 ? 's' : '') + ' réponse' + (R.bonnes > 1 ? 's' : '') + '. Tu rapportes en tout :</p>';
     const b2 = fini ? { ...b, xp: 0, niveaux: R.gains.niveaux, medailles: R.gains.medailles } : b, l = gains(b2, fini), encore = () => { const l = R.lieu; X.creerExpedition(C, l, ok ? P.niveauOuvert(C, l) : R.niveau, { village: village() }); M.sauver(); reprendre(); };
-    const bts = !fini ? [bt('⛺ Rentrer', '', () => pageCamp(b.rejoint ? id : null)), bt('Continuer ➜', 'principal', async () => { B.remove(); const j2 = jeton; if (b.rejoint) O.retirer(sauvage); else await O.aller(sauvage, X_S + 6, 0, .8); if (j2 !== jeton) return; if (!b.rejoint) O.retirer(sauvage); sauvage = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); etape(j2); })]
+    const bts = !fini ? [bt('⛺ Rentrer', '', () => pageCamp(b.rejoint ? id : null)), bt('Continuer ➜', 'principal', async () => { B.remove(); const j2 = jeton; if (b.rejoint) O.retirer(sauvage); else await O.aller(sauvage, X_S + 6, 0, .8); if (j2 !== jeton) return; if (!b.rejoint) O.retirer(sauvage); sauvage = null; ui().querySelectorAll('.barre, .cartes, .renfort').forEach(x => x.remove()); if (T && b.vague && b.vague % X.PAR_LIEU === 0) reprendre(); else etape(j2); })]
+      : T ? [bt('🌪️ Recommencer', '', () => { X.creerTempete(C, { village: village() }); M.sauver(); reprendre(); }), bt('⛺ Retour au camp', 'principal', () => pageCamp())]
       : [bt('⛺ Retour au camp', ok ? 'principal' : '', () => pageCamp(b.rejoint ? id : null)), bt(ok ? '🗺️ La carte' : '🧭 Réessayer', ok ? '' : 'principal', () => ok ? pageCarte() : encore())];
     const B = boite(F.couleur, h, l, bts), im = B.querySelector('.portrait'); if (im) im.src = O.portrait(id, ev); if (fini) M.sauver();
   }
+  const quartier = outilsQuartier({ M, O, col, el, bt, poser, nomMien, filtreMien: id => O.filtre(id, !!(col().creatures[id] || {}).brille) }); quartier.accords(id => FEMININS.includes(id));
   // ---------- clavier ----------
   addEventListener('keydown', ev => {
     if (actif && surCarte && M.mode() === 'ile' && ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); pageCamp(); return; }
-    if (!actif || M.mode() !== 'ile' || $('message').style.display === 'block') return; if (touchesE) { if (touchesE(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } return; } if (auto && auto(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    if ((!actif || M.mode() !== 'ile') && !(Q && Q.libre) || $('message').style.display === 'block') return; if (touchesE) { if (touchesE(ev)) { ev.preventDefault(); ev.stopImmediatePropagation(); } return; } if (auto && auto(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
     if ((!E && !Q) || occupe || $('message').style.display === 'block' || (ev.target && ev.target.tagName === 'INPUT')) return; const k = ev.key === '.' ? ',' : ev.key, stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
     if (!Q) { if (/^[1-3]$/.test(k) && E.equipe[+k - 1]) { stop(); ouvrir(+k - 1); } return; }
-    if (k === 'Escape') { stop(); if (!Q.fin) { fermerQ(true); cartes(); } return; }
+    if (k === 'Escape') { stop(); if (!Q.fin) { fermerQ(true); cartes(); } else if (Q.annuler) Q.annuler(); return; }
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === '-' || k === '−') { stop(); taper('−'); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return { pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } };
+  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier);
 }

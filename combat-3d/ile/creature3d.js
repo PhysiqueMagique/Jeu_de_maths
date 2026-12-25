@@ -23,6 +23,16 @@ export function outils3d(M) {
   // assurer(['braisille', ['flaminou', true]]) : prêt à créer Braisille et la forme éveillée de Flaminou
   const assurer = async l => { await Promise.all([...new Set(l.map(x => Array.isArray(x) ? modeleDe(...x) : modeleDe(x)))].map(charger)); liberer(); };
 
+  // Les amies scintillantes (amitié de cristal) : une autre couleur, tournée comme « hue-rotate » en CSS, pour que les portraits soient pareils
+  const TEINTES = { feu: 178, eau: 205, plante: 305, glace: 118, etoile: 268, vapeur: 112, maree: 292, comete: 205, perceneige: 118 };
+  const teinte = id => TEINTES[ficheDe(id).famille] || 0, filtre = (id, oui) => oui ? 'hue-rotate(' + teinte(id) + 'deg) saturate(1.12) brightness(1.05)' : '';
+  const matrice = deg => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return new THREE.Matrix3().set(.213 + c * .787 - s * .213, .715 - c * .715 - s * .715, .072 - c * .072 + s * .928, .213 - c * .213 + s * .143, .715 + c * .285 + s * .14, .072 - c * .072 - s * .283, .213 - c * .213 - s * .787, .715 - c * .715 + s * .715, .072 + c * .928 + s * .072); };
+  function scintiller(mat, deg) { // après onduler(), s'il y en a un
+    const avant = mat.onBeforeCompile, cle = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '', u = { uTeinte: { value: matrice(deg) } };
+    mat.onBeforeCompile = (s, r) => { if (avant) avant(s, r); Object.assign(s.uniforms, u);
+      s.fragmentShader = 'uniform mat3 uTeinte;\nvec3 teinter(vec3 c) { vec3 g = pow(max(c, 0.), vec3(.4545)); return pow(clamp(uTeinte * g * 1.04, 0., 1.), vec3(2.2)); }\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = teinter(diffuseColor.rgb);').replace(/totalEmissiveRadiance \*= (e|emissiveColor)\.rgb;/, 'totalEmissiveRadiance *= teinter($1.rgb);').replace('#include <emissivemap_fragment>', '{ vec4 e = texture2D(emissiveMap, vEmissiveMapUv); totalEmissiveRadiance *= teinter(e.rgb); }'); };
+    mat.customProgramCacheKey = () => cle + '-brille';
+  }
   // Ondulation : chaque sommet bouge selon « _onde » (1 aux pointes des flammes, 0 au visage et aux pattes). Voir scripts/ile/modele_commun.py.
   function onduler(mat, H, famille) {
     const u = mat.userData.u = { uT: { value: Math.random() * 20 }, uA: { value: H * (famille === 'feu' ? .05 : .036) }, uH: { value: H } };
@@ -47,17 +57,17 @@ export function outils3d(M) {
   // notre équipe est donc vue en miroir. ech : pour une équipe de plusieurs gardiens, un peu plus petits.
   function creer(id, cote = -1, reduit = 1, eveil = false) {
     const e = ficheDe(id), nomM = modeleDe(id, eveil), g = modeles[nomM], S = SORTES[e.sorte], L = LUMIERE[e.famille], h = M.H_HEROS * S.taille * reduit * (eveil && S.eveil ? S.eveil.taille : 1); usage[nomM] = ++coup;
-    const racine = new THREE.Group(), pivot = new THREE.Group(), corps = M.clonerSquelette(g.scene), ech = h / g.H, mats = [];
+    const brille = cote < 0 && !!(R.brille && R.brille(id)); const racine = new THREE.Group(), pivot = new THREE.Group(), corps = M.clonerSquelette(g.scene), ech = h / g.H, mats = [];
     corps.position.y = -g.bas * ech; corps.scale.multiplyScalar(ech); let bascule = null;
     if (g.os) { bascule = new THREE.Group(); const p = g.os.pied.clone().multiplyScalar(ech); bascule.position.copy(p); corps.position.sub(p); bascule.add(corps); pivot.add(bascule); } else pivot.add(corps); // bascule : se dresser en gardant les pattes d'en arrière au sol
     racine.add(pivot);
     corps.traverse(o => {
       if (!o.isMesh) return; const map = o.material.map;
       const m = new THREE.MeshStandardMaterial({ map, roughness: .9, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: L.propre });
-      if (o.geometry.attributes._onde) onduler(m, g.H, e.famille); m.side = o.material.side; o.material = m; o.castShadow = true; o.frustumCulled = false; mats.push(m);
+      if (o.geometry.attributes._onde) onduler(m, g.H, e.famille); if (brille) scintiller(m, teinte(id)); m.side = o.material.side; o.material = m; o.castShadow = true; o.frustumCulled = false; mats.push(m);
     });
     if (cote < 0) pivot.scale.x = -1; { const a = g.os ? Math.atan2(g.os.avant.x, g.os.avant.z) : -.47; pivot.rotation.y = cote * (-(.47 + (e.sorte === 'gardien' ? .95 : .7)) - a); } // le modèle regarde plus ou moins vers la gauche : on les tourne tous pareil
-    const c = { id, e, eveil, modele: nomM, lourd: lourde(e), cote, racine, pivot, bascule, mats, L, poser: g.os ? brancher(THREE, g.os, corps) : null, axe: g.os && g.os.cote, h, r: h * g.L / g.H / 2, tps: Math.random() * 40, flash: 0, brume: 0, saut: 0, vif: 1, marche: 0, etire: 0, cabre: 0, non: 0, joie: 0, rot0: pivot.rotation.y };
+    const c = { id, e, eveil, brille, eclat: Math.random(), modele: nomM, lourd: lourde(e), cote, racine, pivot, bascule, mats, L, poser: g.os ? brancher(THREE, g.os, corps) : null, axe: g.os && g.os.cote, h, r: h * g.L / g.H / 2, tps: Math.random() * 40, flash: 0, brume: 0, saut: 0, vif: 1, marche: 0, etire: 0, cabre: 0, non: 0, joie: 0, rot0: pivot.rotation.y };
     scene.add(racine); vivantes.add(c); return c;
   }
   function retirer(c) { if (!c) return; vivantes.delete(c); scene.remove(c.racine); for (const m of c.mats) m.dispose(); }
@@ -66,6 +76,7 @@ export function outils3d(M) {
     temps += dt;
     for (const c of vivantes) {
       const t = c.tps += dt * c.vif, r = .022 * Math.sin(t * 2.9), petit = !c.poser;
+      if (c.brille && (c.eclat -= dt) < 0) { c.eclat = .22 + Math.random() * .3; const a = Math.random() * 6.28, k = .35 + Math.random() * .75; M.flamme(centre(c, k).add(new THREE.Vector3(Math.cos(a) * c.r * .8, 0, Math.sin(a) * c.r * .5 + .15)), { v: new THREE.Vector3(0, .12, 0), taille: .1 + Math.random() * .1, vie: .8, couleurs: [0xffffff, 0xfff2b0, 0xffd84a], monte: .1 }); } // de petites étoiles
       const bond = c.gele ? 0 : petit ? Math.max(0, Math.sin(t * 1.45)) ** 6 * .16 : 0; // le petit sautille de temps en temps
       const sy = (1 + r) * (c.ecrase || 1), sx = 1 / Math.sqrt(sy);
       c.pivot.scale.set((c.pivot.scale.x < 0 ? -1 : 1) * sx, sy, sx); c.pivot.position.y = bond + c.saut; c.pivot.rotation.z = petit ? .02 * Math.sin(t * 1.3) + (c.penche || 0) : 0;
@@ -167,5 +178,5 @@ export function outils3d(M) {
   // Portrait d'une créature : une image toute prête (scripts/ile/portraits.py les refait à partir des modèles), donc rien à charger pour l'afficher
   const portrait = (id, eveil) => './ile/images/portraits/' + modeleDe(id, eveil) + '.webp';
   const pret = (id, eveil) => !!modeles[modeleDe(id, eveil)];
-  return { cri, charger, assurer, pret, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
+  const R = { filtre, teinte, cri, charger, assurer, pret, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles }; return R;
 }

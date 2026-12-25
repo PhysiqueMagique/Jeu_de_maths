@@ -2,7 +2,7 @@
 //   1 rencontre · 2 choix entre deux rencontres · 3 énigme du lieu · 4 feu de camp · 5 choix entre deux rencontres · 6 rencontre finale, puis le coffre
 // L'expédition en cours (col.expedition) est en JSON : on peut quitter après n'importe quelle étape et la reprendre plus tard.
 import { FAMILLES, ESPECES, SORTES, TOUTES, RARES, ouvert, especesDe, ficheDe } from './creatures.js';
-import { amis, bonusDe, gagnerXp, gagnerXpDompteur, medaille, niveauNotion, niveauOuvert, niveauSauvage, rejoindre } from './progres.js';
+import { amis, avancerDemandes, bonusDe, gagnerAmitie, gagnerXp, gagnerXpDompteur, niveauNotion, niveauOuvert, niveauSauvage, rejoindre } from './progres.js';
 import { creerRencontre, membres, courageDe } from './rencontre.js';
 const F = Object.keys(FAMILLES), auHasard = (l, rnd) => l[Math.floor(rnd() * l.length)];
 export const NOMS_ETAPES = ['Rencontre', 'Rencontre', 'Énigme', 'Feu de camp', 'Rencontre', 'Finale'];
@@ -40,6 +40,19 @@ export function creerFinale(col, { village = {} } = {}) {
   if (col.voiles >= VOILES.length) col.voiles = 0; const eq = membres(col, 10), max = courageDe(eq, bonusDe(col, village));
   return col.expedition = { lieu: 'brume', niveau: 10, finale: true, debut: col.voiles, etape: 0, equipe: eq.map(c => c.espece), courage: max, courageMax: max, releve: false, chemin: null, etapes: [{ type: 'rencontre', finale: true, choix: [{ espece: 'brumaro', niveau: 10, bonus: null }] }], gains: { perles: 0, essences: {}, xp: 0, niveaux: {}, amis: [], medailles: [] }, bonnes: 0, erreurs: 0 };
 }
+// La tempête sans fin (après la finale) : des vagues de plus en plus fortes, jusqu'à ce que l'équipe doive rentrer. Toutes les 5 vagues : un gardien éveillé, un coffre, un feu de camp et un nouveau lieu.
+export const PAR_LIEU = 5, niveauVague = v => 5.5 + .8 * (v - 1), SOUFFLE_VAGUE = .04;
+const lieuVague = (v, d = 0) => F[(Math.floor((v - 1) / PAR_LIEU) + d) % F.length];
+function etapesVague(col, X, rnd) {
+  const v = X.vague, n = niveauVague(v), boss = v % PAR_LIEU === 0, l = X.lieu, un = (f, sortes) => { const s = especesDe(f, auHasard(sortes, rnd)), id = auHasard(s, rnd); return { espece: id, niveau: n, bonus: null, ...(ESPECES[id].eveil && rnd() < Math.min(.9, .25 + v * .04) ? { eveil: true } : {}) }; };
+  if (boss) { const g = especesDe(l, 'gardien')[0]; return [{ type: 'rencontre', finale: true, choix: [{ espece: g, niveau: n, eveil: true, bonus: null }] }]; }
+  const a = un(l, ['petit', 'compagnon']), z = un(auHasard(F.filter(f => f !== l), rnd), ['petit', 'compagnon', 'compagnon']), r = v > 6 && rnd() < .2 ? auHasard(RARES, rnd) : null; if (r) Object.assign(z, { espece: r, eveil: undefined }); a.bonus = 'essences'; z.bonus = 'perles';
+  const e = { type: 'rencontre', choix: rnd() < .5 ? [a, z] : [z, a] }; return v > 1 && v % PAR_LIEU === 1 ? [{ type: 'camp' }, e] : [e];
+}
+export function creerTempete(col, { rnd = Math.random, village = {} } = {}) {
+  const eq = membres(col, 10), max = courageDe(eq, bonusDe(col, village)), X = col.expedition = { lieu: lieuVague(1), niveau: 10, tempete: true, vague: 1, etape: 0, equipe: eq.map(c => c.espece), courage: max, courageMax: max, releve: false, chemin: null, etapes: [], gains: { perles: 0, essences: {}, xp: 0, niveaux: {}, amis: [], medailles: [] }, bonnes: 0, erreurs: 0 };
+  X.etapes = etapesVague(col, X, rnd); col.tempete.parties++; return X;
+}
 export const etapeDe = X => X.etapes[X.etape];
 export const sauvageDe = X => { const e = etapeDe(X); return e.choix.length === 1 ? e.choix[0] : X.chemin === null ? null : e.choix[X.chemin]; };
 export function rencontreDe(col, X, { rnd = Math.random, village = {} } = {}) {
@@ -47,13 +60,14 @@ export function rencontreDe(col, X, { rnd = Math.random, village = {} } = {}) {
 }
 // ---------- les gains ----------
 function donnerPerles(col, X, part, B) { const n = Math.max(1, Math.round(PERLES_LIEU(X.niveau) * part * B.perles)); col.perles += n; X.gains.perles += n; return n; }
-function donnerEssences(col, X, f, n, B, rnd) { if (rnd() < B.essence) n++; col.essences[f] += n; X.gains.essences[f] = (X.gains.essences[f] || 0) + n; return n; }
+function donnerEssences(col, X, f, n, B, rnd) { if (rnd() < B.essence) n++; col.essences[f] += n; X.recolte = X.recolte || {}; X.recolte[f] = (X.recolte[f] || 0) + n; X.gains.essences[f] = (X.gains.essences[f] || 0) + n; return n; }
 function donnerXp(col, X, xp, B, b) { // l'équipe reçoit tout, les amis restés au camp la moitié
   for (const id of amis(col)) { const c = col.creatures[id], dans = X.equipe.includes(id), bol = (c.jouets || []).includes('bol') ? 1 + .15 * (col.jouets.bol || 0) : 1, n = gagnerXp(c, xp * B.xp * bol * (dans ? 1 : .5)); if (n) { X.gains.niveaux[id] = c.niveau; if (dans) b.niveaux[id] = c.niveau; } }
   X.gains.xp += Math.round(xp * B.xp); b.xp += Math.round(xp * B.xp);
 }
-const bilanVide = () => ({ perles: 0, essences: {}, xp: 0, niveaux: {}, dompteur: 0, rejoint: null, lieux: [], amitie: 0, but: 0, deja: false, medailles: [], coffre: null });
+const bilanVide = () => ({ perles: 0, essences: {}, xp: 0, niveaux: {}, dompteur: 0, rejoint: null, lieux: [], amitie: 0, but: 0, deja: false, medailles: [], coffre: null, demandes: [] });
 const plusEssence = (b, f, n) => { b.essences[f] = (b.essences[f] || 0) + n; };
+const fait = (b, col, type, n = 1, f = null) => { b.demandes.push(...avancerDemandes(col, type, n, f)); }, recolter = (b, col, X) => { for (const [f, n] of Object.entries(X.recolte || {})) if (n) fait(b, col, 'essence', n, f); X.recolte = {}; };
 // Fin d'une rencontre. Retourne le bilan pour l'écran; l'étape avance seulement si la créature est libre.
 export function conclureRencontre(col, X, E, { rnd = Math.random, village = {} } = {}) {
   const B = E.B, b = bilanVide(), n = X.niveau, S = ficheDe(E.sauvage.espece), libre = E.fini === 'libre', s = sauvageDe(X);
@@ -61,7 +75,7 @@ export function conclureRencontre(col, X, E, { rnd = Math.random, village = {} }
   const calculs = E.bonnes + E.erreurs * .25; donnerXp(col, X, calculs * (4 + 2 * n) * .6 + (libre ? (8 + 5 * n) * SORTES[S.sorte].brume : 0), B, b); b.dompteur = gagnerXpDompteur(col, calculs * (4 + 2 * n) * .8 * B.xp);
   if (!libre) { X.fini = 'repli'; return b; }
   b.perles = donnerPerles(col, X, PART.rencontre * (s.bonus === 'perles' ? 2 : 1), B); { const fs = TOUTES[S.famille].familles; for (const f of fs) plusEssence(b, f, donnerEssences(col, X, f, s.bonus === 'essences' ? (fs.length > 1 ? 2 : 3) : 1, B, rnd)); } // une rare donne des essences de ses deux familles
-  for (const id of X.equipe) { const c = col.creatures[id], m = medaille(c), br = (c.jouets || []).includes('brosse') ? [1, 1.5, 2, 3][col.jouets.brosse || 0] : 1; c.amitie = (c.amitie || 0) + br; if (medaille(c) > m) { b.medailles.push([id, medaille(c)]); X.gains.medailles.push([id, medaille(c)]); } }
+  for (const id of X.equipe) { const c = col.creatures[id], br = (c.jouets || []).includes('brosse') ? [1, 1.5, 2, 3][col.jouets.brosse || 0] : 1, m = gagnerAmitie(c, br); if (m) { b.medailles.push([id, m]); X.gains.medailles.push([id, m]); } } fait(b, col, 'liberer');
   const id = E.sauvage.espece, c = col.creatures[id] = col.creatures[id] || { niveau: 1, xp: 0, amitie: 0, jouets: [] }; b.but = SORTES[S.sorte].amitie; b.deja = !!c.libre; c.vu = Math.max(c.vu || 1, niveauSauvage(n));
   if (!c.libre) {
     const avant = F.filter(f => !ouvert(col, f)); c.amitie = Math.min(b.but, c.amitie + 1 + (rnd() < B.amitie ? 1 : 0)); b.amitie = c.amitie;
@@ -79,15 +93,19 @@ export function conclureFinale(col, X, E, { rnd = Math.random, village = {} } = 
 // Énigme : 3 manches, « etoiles » réussies. Feu de camp : le courage remonte, un peu plus si le problème est réussi.
 export function conclureEnigme(col, X, etoiles, { rnd = Math.random, village = {} } = {}) {
   const B = bonusDe(col, village), b = bilanVide(); b.perles = donnerPerles(col, X, PART.enigme * (.25 + .25 * etoiles), B); plusEssence(b, X.lieu, donnerEssences(col, X, X.lieu, etoiles === 3 ? 2 : etoiles ? 1 : 0, B, rnd));
-  b.dompteur = gagnerXpDompteur(col, etoiles * (6 + 2 * X.niveau) * B.xp); if (etoiles === 3) col.stats.enigmes++; X.bonnes += etoiles; X.erreurs += 3 - etoiles; avancer(col, X, b, B, rnd); return b;
+  b.dompteur = gagnerXpDompteur(col, etoiles * (6 + 2 * X.niveau) * B.xp); if (etoiles === 3) { col.stats.enigmes++; fait(b, col, 'enigme'); } X.bonnes += etoiles; X.erreurs += 3 - etoiles; avancer(col, X, b, B, rnd); return b;
 }
 export function conclureCamp(col, X, reussi, { rnd = Math.random, village = {} } = {}) {
   const B = bonusDe(col, village), b = bilanVide(), avant = X.courage; X.courage = Math.min(X.courageMax, Math.round(X.courage + X.courageMax * (B.repos + (reussi ? .15 : 0)))); b.courage = X.courage - avant;
-  if (reussi) { b.dompteur = gagnerXpDompteur(col, (6 + 2 * X.niveau) * B.xp); X.bonnes++; } else X.erreurs++; avancer(col, X, b, B, rnd); return b;
+  if (reussi) { b.dompteur = gagnerXpDompteur(col, (6 + 2 * X.niveau) * B.xp); X.bonnes++; fait(b, col, 'feu'); } else X.erreurs++; avancer(col, X, b, B, rnd); return b;
 }
 function avancer(col, X, b, B, rnd) {
-  X.etape++; X.chemin = null; if (X.etape < X.etapes.length) return;
+  X.etape++; X.chemin = null; if (X.etape < X.etapes.length) { recolter(b, col, X); return; }
+  if (X.tempete) { // la vague est passée : l'équipe souffle un peu, et la suivante arrive
+    const v = X.vague, T = col.tempete; if (v % PAR_LIEU === 0) { b.coffre = { perles: donnerPerles(col, X, .5, B), essences: 0, ouvre: 0 }; plusEssence(b, X.lieu, donnerEssences(col, X, X.lieu, 3, B, rnd)); b.dompteur += gagnerXpDompteur(col, 120 * B.xp); }
+    b.vague = v; b.record = v > T.record; if (b.record) T.record = v; const avant = X.courage; X.courage = Math.min(X.courageMax, Math.round(X.courage + X.courageMax * SOUFFLE_VAGUE)); b.souffle = X.courage - avant; X.vague++; X.lieu = lieuVague(X.vague); if (v % PAR_LIEU === 0) X.renfort = false; X.etape = 0; X.etapes = etapesVague(col, X, rnd); recolter(b, col, X); return;
+  }
   X.fini = 'reussie'; const avant = niveauOuvert(col, X.lieu); col.stats.expeditions++; col.sentier[X.lieu] = Math.min(11, Math.max(col.sentier[X.lieu], X.niveau + 1));
   b.coffre = { perles: donnerPerles(col, X, PART.coffre, B), essences: donnerEssences(col, X, X.lieu, 2, B, rnd), ouvre: niveauOuvert(col, X.lieu) > avant ? niveauOuvert(col, X.lieu) : 0 };
-  b.dompteur += gagnerXpDompteur(col, (20 + 10 * X.niveau) * B.xp);
+  b.dompteur += gagnerXpDompteur(col, (20 + 10 * X.niveau) * B.xp); recolter(b, col, X); fait(b, col, 'expedition', 1, X.lieu);
 }

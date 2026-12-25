@@ -44,6 +44,8 @@ export function creerRencontre(equipe, sauvage, { rnd = Math.random, B = SANS_BO
   const prochaine = () => { if (E.intention === 'charge') return 'rafale'; const a = rnd() * (souffles >= 2 ? .4 : 1) + (souffles >= 2 ? .6 : 0), i = a < .6 ? 'souffle' : a < .8 ? 'charge' : 'repos'; souffles = i === 'souffle' ? souffles + 1 : 0; return i; };
   E.multiplicateur = i => { const c = E.equipe[i]; return { faible: forte(ESPECES[c.espece].famille, E.sauvage.famille), elan: Math.min(R.elanMax, c.elan) }; };
   E.force = i => Math.round(forceDe(E.equipe[i], E.sauvage.famille, B, E.equipe[i].elan, E.serie));
+  // Le renfort du héros de l'aventure (une fois par expédition) : dissipe une part de la brume, sans jamais la finir à sa place
+  E.renfort = part => { if (E.fini) return 0; const d = Math.min(E.brume - 1, Math.round(E.brumeMax * part)); E.brume -= Math.max(0, d); return Math.max(0, d); };
   // Donne la réponse au calcul de la créature i. Retourne ce qui s'est passé, dans l'ordre, pour l'affichage.
   E.repondre = (i, v) => {
     if (E.fini) return null;

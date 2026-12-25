@@ -1,6 +1,6 @@
 // La progression sur l'île : niveaux, perles, essences, talents, objets, navire. Aucun affichage : se teste avec Node.
 // Règle : les perles sont pour le dompteur, les essences sont pour les créatures. Rien ne simplifie un calcul.
-import { FAMILLES, ESPECES, SORTES, TOUTES, ouvert } from './creatures.js';
+import { FAMILLES, ESPECES, SORTES, TOUTES, FEMININS, ouvert, deF } from './creatures.js';
 export const NIVEAU_MAX = 50, DOMPTEUR_MAX = 30, NIV_LIEU = 10;
 const F = Object.keys(FAMILLES), zero = () => Object.fromEntries(F.map(f => [f, 0]));
 export const xpPour = n => Math.round(9 * n ** 1.35);          // expérience pour passer du niveau n au suivant (créature, 1 à 50)
@@ -11,7 +11,7 @@ export const niveauSauvage = n => Math.max(1, Math.round(4.5 * n - 1.5)); // niv
 // ---------- la collection d'un joueur (etat.ile) ----------
 export const COLLECTION_NEUVE = () => ({
   v: 2, creatures: {}, equipe: [], sentier: Object.fromEntries(F.map(f => [f, 1])), cercle: 1, rencontres: 0,
-  niveau: 1, xp: 0, perles: 0, essences: zero(), talents: {}, equipement: {}, jouets: {}, expedition: null, histoire: false, voiles: 0, finale: false, stats: { expeditions: 0, bonnes: 0, erreurs: 0, enigmes: 0 },
+  niveau: 1, xp: 0, perles: 0, essences: zero(), talents: {}, equipement: {}, jouets: {}, expedition: null, histoire: false, voiles: 0, finale: false, demandes: [], jour: {}, tempete: { record: 0, parties: 0 }, stats: { expeditions: 0, bonnes: 0, erreurs: 0, enigmes: 0 },
 });
 // Complète une vieille sauvegarde. Avant la version 2 (prototype), les créatures allaient de 1 à 10 et choisissaient leur palier.
 export function completer(col) {
@@ -20,7 +20,7 @@ export function completer(col) {
   for (const f of F) { col.sentier[f] ||= 1; col.essences[f] ||= 0; }
   if (vieux) for (const c of Object.values(col.creatures)) { c.niveau = Math.min(NIVEAU_MAX, 1 + (c.niveau - 1) * 5); c.xp = 0; delete c.palier; }
   if (vieux) for (const f of F) col.sentier[f] = Math.min(col.sentier[f], 4);
-  for (const c of Object.values(col.creatures)) c.jouets ||= [];
+  for (const c of Object.values(col.creatures)) { c.jouets ||= []; if (c.libre && c.brille === undefined && c.amitie >= MEDAILLES[MEDAILLES.length - 1].des) c.brille = true; }
   return col;
 }
 export const amis = col => Object.keys(col.creatures).filter(id => col.creatures[id].libre);
@@ -48,6 +48,8 @@ export function eveiller(col, id) { const E = eveilDe(col, id); if (!E || !E.pre
 // ---------- les médailles d'amitié (une fois la créature au camp) ----------
 export const MEDAILLES = [{ id: 'pierre', nom: 'pierre', des: 0, force: 0 }, { id: 'bronze', nom: 'bronze', des: 5, force: .02 }, { id: 'argent', nom: 'argent', des: 14, force: .04 }, { id: 'or', nom: 'or', des: 28, force: .06 }, { id: 'cristal', nom: 'cristal', des: 48, force: .1 }];
 export const medaille = c => MEDAILLES.reduce((m, x, i) => (c.amitie || 0) >= x.des ? i : m, 0);
+export const cristal = c => medaille(c) === MEDAILLES.length - 1; // amis pour la vie : la créature devient scintillante (une autre couleur; on peut l'enlever dans sa fiche : c.brille)
+export function gagnerAmitie(c, n) { const m = medaille(c); c.amitie = (c.amitie || 0) + n; const k = medaille(c); if (k > m && cristal(c)) c.brille = true; return k > m ? k : 0; } // rend la nouvelle médaille, ou 0
 
 // ---------- les talents du dompteur : un point par niveau, sauf aux niveaux 3 et 15 (une place de jouet par créature) ----------
 export const RANG_MAX = 3, PLACES_JOUET = [3, 15];
@@ -82,6 +84,8 @@ export const JOUETS = {
   cheval: { nom: 'Cheval de bois', texte: r => '+' + 6 * r + ' % de force pour la créature' },
 };
 export const PRIX_EQUIPEMENT = [30, 90, 200, 400, 700], PRIX_JOUET = [60, 220, 500], PRIX_FRIANDISE = 25, FRIANDISE = 3;
+export const PRIX_ESSENCE = 40; // des perles en trop? la boutique vend aussi des essences
+export function acheterEssence(col, f) { if (col.perles < PRIX_ESSENCE) return false; col.perles -= PRIX_ESSENCE; col.essences[f]++; return true; }
 export const prixSuivant = (col, sorte, id) => (sorte === 'jouets' ? PRIX_JOUET : PRIX_EQUIPEMENT)[col[sorte][id] || 0];
 export function acheter(col, sorte, id) { const p = prixSuivant(col, sorte, id); if (p === undefined || col.perles < p) return false; col.perles -= p; col[sorte][id] = (col[sorte][id] || 0) + 1; return true; }
 // Donner un jouet : un seul exemplaire de chaque, une créature en porte une ou deux selon le niveau du dompteur
@@ -95,7 +99,7 @@ export function donnerJouet(col, id, j) {
 export function donnerFriandise(col, id) {
   const c = col.creatures[id]; if (!c || col.perles < PRIX_FRIANDISE) return false;
   if (!c.libre) { if (ESPECES[id].sorte === 'gardien') return false; col.perles -= PRIX_FRIANDISE; c.amitie++; if (c.amitie >= SORTES[ESPECES[id].sorte].amitie) { rejoindre(col, id, c.vu || 1); return 'ami'; } return true; }
-  if (c.amitie >= MEDAILLES[MEDAILLES.length - 1].des) return false; col.perles -= PRIX_FRIANDISE; const m = medaille(c); c.amitie += FRIANDISE; return medaille(c) > m ? 'medaille' : true;
+  if (c.amitie >= MEDAILLES[MEDAILLES.length - 1].des) return false; col.perles -= PRIX_FRIANDISE; const m = gagnerAmitie(c, FRIANDISE); return !m ? true : cristal(c) ? 'scintille' : 'medaille';
 }
 
 // ---------- les bonus de tout ce qu'on a (village : { taverne: 0 à 5, … }, commun à tous les profils) ----------
@@ -117,4 +121,35 @@ export const navirePret = col => col.cercle < 3 && lieuxFinis(col).length >= LIE
 export function reparerNavire(col) { if (!navirePret(col) || col.perles < PRIX_NAVIRE[col.cercle]) return false; col.perles -= PRIX_NAVIRE[col.cercle]; col.cercle++; return true; }
 // Le cœur de la brume : ouvert quand le niveau 10 est réussi dans 4 lieux. Cinq voiles, un par famille; un cristal allumé le reste, même si on doit rentrer (col.voiles).
 export const finalePrete = col => col.cercle === 3 && lieuxFinis(col).length >= LIEUX_POUR_OUVRIR;
-export { ouvert };
+// ---------- les demandes du camp : trois petites missions à la fois, demandées par nos amies ----------
+// Une demande : { type, f (famille ou lieu), but, fait, qui, perles, essence }. avancerDemandes() est appelée par le jeu à chaque événement.
+const sansLe = f => FAMILLES[f].lieu.replace(/^L/, 'l'), auHasard = (l, rnd) => l[Math.floor(rnd() * l.length)], notion = { feu: 'de fractions', eau: 'de nombres décimaux', plante: 'de nombre manquant', glace: 'de nombres négatifs', etoile: 'de pourcentages' };
+export const DEMANDES = {
+  essence: { icone: '🧺', lieu: true, but: () => 4, texte: d => 'Rapporte ' + d.but + ' essences ' + deF(FAMILLES[d.f]) + ' de tes expéditions', mots: ['J’aimerais décorer le camp.', 'C’est pour une recette secrète.'] },
+  calculs: { icone: '🧮', notion: true, but: () => 6, texte: d => 'Réussis ' + d.but + ' calculs ' + notion[d.f], mots: ['Je veux voir comment tu fais!', 'Tu m’apprends?'] },
+  enigme: { icone: '🧩', but: () => 1, texte: () => 'Réussis les trois énigmes d’une expédition sans erreur', mots: ['J’adore les énigmes!', 'Prends tout ton temps.'] },
+  liberer: { icone: '🌤️', but: () => 4, texte: d => 'Libère ' + d.but + ' créatures de la brume', mots: ['Mes cousins sont encore dans la brume.', 'Personne ne devrait rester tout seul.'] },
+  expedition: { icone: '🧭', lieu: true, but: () => 1, texte: d => 'Termine une expédition dans ' + sansLe(d.f), mots: ['Tu me raconteras?', 'Il paraît que c’est très beau.'] },
+  efficace: { icone: '✨', but: () => 5, texte: d => 'Réussis ' + d.but + ' attaques super efficaces', mots: ['Choisis bien qui tu amènes!', 'C’est mon moment préféré.'] },
+  serie: { icone: '🔥', but: () => 5, texte: d => 'Fais une série de ' + d.but + ' bonnes réponses', mots: ['Je compte avec toi : un, deux, trois…', 'Doucement, sans te presser.'] },
+  feu: { icone: '🏕️', but: () => 1, texte: () => 'Réussis le problème d’un feu de camp', mots: ['Gardez-moi une guimauve!', 'J’aime les histoires autour du feu.'] },
+};
+export const NB_DEMANDES = 3;
+const niveauDemande = col => Math.max(...F.filter(f => ouvert(col, f)).map(f => niveauOuvert(col, f)));
+export function creerDemande(col, rnd = Math.random, sauf = []) {
+  const ici = F.filter(f => ouvert(col, f)), notions = [...new Set(amis(col).flatMap(id => TOUTES[ESPECES[id].famille].familles))], types = Object.keys(DEMANDES).filter(t => !sauf.includes(t)), type = auHasard(types, rnd), D = DEMANDES[type], n = niveauDemande(col);
+  const qui = auHasard(amis(col), rnd), d = { type, but: D.but(), fait: 0, qui, mot: Math.floor(rnd() * D.mots.length), perles: Math.max(4, Math.round(5 * 1.25 ** (n - 1))), essence: auHasard(TOUTES[ESPECES[qui].famille].familles, rnd) }; // environ le quart d'une expédition
+  if (D.lieu) d.f = auHasard(ici, rnd); if (D.notion) d.f = auHasard(notions, rnd); return d;
+}
+export function demandesDe(col, rnd = Math.random) { // toujours trois, dès qu'on a fini une première expédition
+  if (!col.stats.expeditions || !amis(col).length) return []; col.demandes = (col.demandes || []).filter(d => d && DEMANDES[d.type] && ESPECES[d.qui]);
+  while (col.demandes.length < NB_DEMANDES) col.demandes.push(creerDemande(col, rnd, col.demandes.map(d => d.type))); return col.demandes;
+}
+export const demandePrete = d => d.fait >= d.but;
+export function avancerDemandes(col, type, n = 1, f = null) { // rend les demandes qui viennent d'être réussies. « serie » : n est la longueur de la série; f : une famille ou une liste
+  const finies = []; for (const d of col.demandes || []) { if (d.type !== type || demandePrete(d) || (d.f && f && !(Array.isArray(f) ? f.includes(d.f) : f === d.f))) continue; d.fait = Math.min(d.but, type === 'serie' ? Math.max(d.fait, n) : d.fait + n); if (demandePrete(d)) finies.push(d); } return finies;
+}
+export const ESSENCES_DEMANDE = 2;
+export function recevoirDemande(col, i, rnd = Math.random) { const d = col.demandes[i]; if (!d || !demandePrete(d)) return null; col.perles += d.perles; col.essences[d.essence] += ESSENCES_DEMANDE; const c = col.creatures[d.qui], medaille = c && c.libre ? gagnerAmitie(c, 1) : 0; col.stats.demandes = (col.stats.demandes || 0) + 1; col.demandes[i] = creerDemande(col, rnd, col.demandes.map(x => x.type)); return { ...d, medaille }; }
+export function changerDemande(col, i, rnd = Math.random) { if (!col.demandes[i]) return false; col.demandes[i] = creerDemande(col, rnd, col.demandes.map(x => x.type)); return true; } // « une autre demande »
+export { ouvert, FEMININS };
