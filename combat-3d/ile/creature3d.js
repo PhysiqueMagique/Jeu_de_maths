@@ -79,16 +79,19 @@ export function outils3d(M) {
     }
     for (const b of brumes) b.animer(dt);
   }
+  // ---------- la voix ----------
+  let derniersCris = []; // trois voix à la fois au plus, pour que l'équipe ne crie pas en chœur
+  function cri(c, humeur, force = 1) { const t = performance.now(); derniersCris = derniersCris.filter(x => t - x < 420); if (derniersCris.length > 2) return; derniersCris.push(t); son('cri', c.id, humeur, { eveil: c.eveil, force: force * (c.lourd ? 1 : .9), pan: Math.max(-.6, Math.min(.6, c.racine.position.x / 6)) }); }
   // ---------- gestes ----------
   async function geste(c, nom) {
     const X = Math.PI, pat = !!c.poser, lourd = c.lourd;
     if (nom === 'joie') {
-      c.joie = 1; if (lourd) { await tween(.9, p => { c.cabre = Math.sin(p * X); }); c.cabre = 0; son(sonDe(c)[1]); await tween(.16, p => { c.ecrase = 1 - .07 * Math.sin(p * X); }); } // le gardien se dresse et retombe
+      cri(c, 'joie', c.cote < 0 ? .6 : .9); c.joie = 1; if (lourd) { await tween(.9, p => { c.cabre = Math.sin(p * X); }); c.cabre = 0; son('pas', true); await tween(.16, p => { c.ecrase = 1 - .07 * Math.sin(p * X); }); } // le gardien se dresse et retombe
       for (let k = 0; k < (lourd ? 1 : 2); k++) { await tween(.42, p => { c.saut = Math.sin(p * X) * c.h * (lourd ? .2 : .45); c.cabre = pat ? .35 * Math.sin(p * X * 2) : 0; c.tour = k || lourd ? 0 : p * X * 2 * -c.cote; c.ecrase = 1 + .1 * Math.sin(p * X); }); c.tour = 0; c.cabre = 0; await tween(.12, p => { c.ecrase = 1 - .12 * Math.sin(p * X); }); }
       c.saut = 0; c.ecrase = 1; c.joie = 0;
     }
-    if (nom === 'touche') { c.flash = .5; const x = c.racine.position.x; await tween(.4, p => { const o = Math.sin(p * X); c.racine.position.x = x + c.cote * (lourd ? .12 : .22) * o + Math.sin(p * 40) * .05 * (1 - p); c.penche = c.cote * -.14 * o; c.cabre = (lourd ? .12 : .28) * o; c.non = .3 * Math.sin(p * 18) * (1 - p); }); c.racine.position.x = x; c.penche = c.cabre = c.non = 0; }
-    if (nom === 'non') { await tween(.6, p => { const o = Math.sin(p * X * 4) * (1 - p); if (pat) c.non = o; else c.tour = o * .3; c.ecrase = 1 - .06 * Math.sin(p * X); }); c.tour = 0; c.non = 0; c.ecrase = 1; }
+    if (nom === 'touche') { cri(c, 'touche', .6); c.flash = .5; const x = c.racine.position.x; await tween(.4, p => { const o = Math.sin(p * X); c.racine.position.x = x + c.cote * (lourd ? .12 : .22) * o + Math.sin(p * 40) * .05 * (1 - p); c.penche = c.cote * -.14 * o; c.cabre = (lourd ? .12 : .28) * o; c.non = .3 * Math.sin(p * 18) * (1 - p); }); c.racine.position.x = x; c.penche = c.cabre = c.non = 0; }
+    if (nom === 'non') { cri(c, 'triste', .6); await tween(.6, p => { const o = Math.sin(p * X * 4) * (1 - p); if (pat) c.non = o; else c.tour = o * .3; c.ecrase = 1 - .06 * Math.sin(p * X); }); c.tour = 0; c.non = 0; c.ecrase = 1; }
   }
   // Se déplacer : les petits sautillent, les autres marchent sur leurs quatre pattes (et se retournent pour un long chemin vers l'arrière)
   const aller = (c, x, z, d = .5) => {
@@ -96,8 +99,10 @@ export function outils3d(M) {
     return tween(d, p => { const k = lisse(p), v = Math.sin(p * Math.PI); c.racine.position.x = x0 + (x - x0) * k; c.racine.position.z = z0 + (z - z0) * k; if (tour) c.tour = -c.cote * tour * Math.min(1, p * 4); if (pat) { c.marche = Math.min(1, v * 1.6) * Math.min(1, .35 + long); c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 5)))) * c.h * .025; } else c.saut = Math.abs(Math.sin(p * Math.PI * Math.max(1, Math.round(d * 2.4)))) * c.h * .16; }).then(() => { c.saut = 0; c.marche = 0; });
   };
 
+  // De petits pas : un « pouic » pour les petits qui sautillent, un pas feutré ou lourd pour les autres
+  const pas = (c, d) => { const n = Math.round(d * (c.poser ? 4 : 2.4)); for (let i = 0; i < n; i++) pause(d * (i + .8) / n).then(() => { if (vivantes.has(c)) son('pas', c.lourd, !c.poser); }); };
   // Marcher sur place pendant que le décor défile
-  const surPlace = (c, d) => tween(d, p => { const v = Math.min(1, Math.sin(p * Math.PI) * 2.2); if (c.poser) { c.marche = v; c.saut = Math.abs(Math.sin(p * Math.PI * Math.round(d * 5))) * c.h * .025 * v; } else c.saut = Math.abs(Math.sin(p * Math.PI * Math.round(d * 2.4) + (c.phase ||= Math.random()))) * c.h * .16 * v; }).then(() => { c.saut = 0; c.marche = 0; });
+  const surPlace = (c, d) => (pas(c, d), tween(d, p => { const v = Math.min(1, Math.sin(p * Math.PI) * 2.2); if (c.poser) { c.marche = v; c.saut = Math.abs(Math.sin(p * Math.PI * Math.round(d * 5))) * c.h * .025 * v; } else c.saut = Math.abs(Math.sin(p * Math.PI * Math.round(d * 2.4) + (c.phase ||= Math.random()))) * c.h * .16 * v; })).then(() => { c.saut = 0; c.marche = 0; });
 
   // ---------- attaques : un élan, un bond, puis l'élément file vers la brume ----------
   const geoFeuille = (() => { const s = new THREE.Shape(); s.moveTo(0, -.5); s.quadraticCurveTo(.42, -.1, 0, .5); s.quadraticCurveTo(-.42, -.1, 0, -.5); return new THREE.ShapeGeometry(s, 6); })();
@@ -111,25 +116,23 @@ export function outils3d(M) {
     if (f === 'etoile') { const m = new THREE.Mesh(geoEtoile, new THREE.MeshStandardMaterial({ color: 0xffd75a, emissive: 0xffb020, emissiveIntensity: .8, roughness: .4 })); m.scale.setScalar(taille * 1.15); return m; }
     return M.sprite(M.TEX_LUEUR, C[1], taille * 2.1);
   }
-  const SON = { feu: ['feuLance', 'feuImpact'], eau: ['bulle', 'glaceImpact'], plante: ['fleche', 'flecheTouche'], glace: ['glaceLance', 'glaceImpact'], etoile: ['enchante', 'lumiereImpact'] };
-  const sonDe = c => SON[TOUTES[c.e.famille].familles[0]] || ['ombreLance', 'lumiereImpact'];
   async function attaquer(c, cible, force) { // force : 0 (simple) à 1 (grand coup)
     const fs = TOUTES[c.e.famille].familles, C = TOUTES[c.e.famille].couleurs, x0 = c.racine.position.x, n = Math.round(6 + 10 * force);
-    const pat = !!c.poser, lourd = c.lourd, X = Math.PI;
+    const pat = !!c.poser, lourd = c.lourd, X = Math.PI; cri(c, 'attaque', .85);
     if (lourd) { // le gardien se dresse, puis retombe de tout son poids
       await tween(.38, p => { c.cabre = lisse(p); }); tween(.55, p => { c.cabre = p < .4 ? 1 - lisse(p / .4) * 1.12 : -.12 * (1 - lisse((p - .4) / .6)); c.racine.position.x = x0 + .4 * Math.sin(p * X); c.ecrase = 1 - .08 * Math.max(0, Math.sin((p - .35) / .65 * X)); }).then(() => { c.cabre = 0; c.ecrase = 1; c.racine.position.x = x0; });
     } else {
       await tween(.24, p => { c.ecrase = 1 - (pat ? .15 : .24) * lisse(p); c.penche = .1 * lisse(p); c.cabre = pat ? -.18 * lisse(p) : 0; });
       tween(.5, p => { const o = Math.sin(p * X); c.saut = o * c.h * .5; c.racine.position.x = x0 + (pat ? .8 : .55) * o; c.ecrase = pat ? 1 - .15 * (1 - Math.min(1, p * 5)) : .76 + .36 * Math.min(1, p * 4) - .12 * p; c.penche = .1 - .34 * o; c.etire = pat ? o : 0; c.cabre = pat ? .55 * Math.cos(p * X) * Math.min(1, p * 6) : 0; }).then(() => { c.saut = 0; c.ecrase = 1; c.penche = 0; c.etire = 0; c.cabre = 0; c.racine.position.x = x0; });
     }
-    await pause(.2); son(SON[fs[0]][0], force > .6); const vols = [];
+    await pause(.2); son('lance', fs[0], force > .6); if (fs[1]) son('lance', fs[1], false); const vols = [];
     for (let k = 0; k < n; k++) { // une créature rare lance les deux éléments à la fois
       const f = fs[k % fs.length], a = centre(c, .6).add(new THREE.Vector3(.3, 0, .25)), b = centre(cible, .28 + Math.random() * .45).add(new THREE.Vector3((Math.random() - .5) * cible.r, 0, .3)), o = projectile(f, .2 + .14 * force + Math.random() * .08), haut = .5 + Math.random() * 1.1, dz = (Math.random() - .5) * 1.6; let trace = 0;
       o.visible = false; scene.add(o);
       vols.push(pause(k * .035).then(() => { o.visible = true; return tween(.42 + Math.random() * .1, p => { o.position.lerpVectors(a, b, p); o.position.y += Math.sin(p * Math.PI) * haut; o.position.z += Math.sin(p * Math.PI) * dz; if (f === 'plante') o.rotation.set(p * 9 + k, p * 13, k); if (f === 'glace') o.rotation.set(0, p * 9, -1.57 - 1.1 * Math.cos(p * Math.PI)); if (f === 'etoile') o.rotation.set(.3, p * 5 + k, p * 11 + k); trace += M.dt(); if (trace > .028) { trace = 0; M.flamme(o.position, { taille: .2 + .1 * force, vie: .3, couleurs: C, monte: f === 'eau' ? -1 : f === 'glace' ? -.5 : .7 }); } }); })
         .then(() => { scene.remove(o); if (o.material) o.material.dispose(); if (k % 3 === 0) M.etincelles(b, C, 5, 2.6); }));
     }
-    await vols[0]; son(SON[fs[fs.length - 1]][1], force > .6); M.eclairLumineux(centre(cible), C[1], 14 + 26 * force, 7, .4); M.onde(new THREE.Vector3(cible.racine.position.x, 0, cible.racine.position.z), C[1], 3 + 3 * force); if (force > .6) M.secouer(.22);
+    await vols[0]; for (const f of fs) son('touche', f, force > .6); son('brumeRecule', force); M.eclairLumineux(centre(cible), C[1], 14 + 26 * force, 7, .4); M.onde(new THREE.Vector3(cible.racine.position.x, 0, cible.racine.position.z), C[1], 3 + 3 * force); if (force > .6) M.secouer(.22);
     cible.flash = .55; await Promise.all(vols);
   }
   // ---------- la brume du chaos : des volutes violettes autour de la créature sauvage; il en reste moins à chaque bonne réponse ----------
@@ -154,15 +157,15 @@ export function outils3d(M) {
   }
   // La riposte : des volutes foncent sur l'équipe
   async function riposter(sauvage, cibles, fort) {
-    son('ombreLance'); await tween(.3, p => { sauvage.ecrase = 1 - .12 * Math.sin(p * Math.PI); }); sauvage.ecrase = 1; const vols = [];
+    son(fort ? 'brumeRafale' : 'brumeSouffle'); await tween(.3, p => { sauvage.ecrase = 1 - .12 * Math.sin(p * Math.PI); }); sauvage.ecrase = 1; const vols = [];
     for (let k = 0; k < (fort ? 14 : 7); k++) {
       const c = cibles[k % cibles.length], a = centre(sauvage, .5), b = centre(c, .5), s = M.sprite(M.TEX_FUMEE, k % 2 ? 0x7a3ac0 : 0x3a1660, .9, .95, false), h = (Math.random() - .3) * 1.6; s.visible = false; s.renderOrder = 6; scene.add(s);
       vols.push(pause(k * .05).then(() => { s.visible = true; return tween(.5, p => { s.position.lerpVectors(a, b, lisse(p)); s.position.y += Math.sin(p * Math.PI) * h; s.scale.setScalar(.6 + p * .6); }); }).then(() => { scene.remove(s); s.material.dispose(); for (let i = 0; i < 3; i++) M.flamme(b, { v: M.aleaDir(2), taille: .4, vie: .4, couleurs: [0xb070ff, 0x5a2a90, 0x2a1040], monte: .6 }); }));
     }
-    await vols[0]; son('ombreImpact', fort); if (fort) M.secouer(.3); await Promise.all([...vols, ...cibles.map(c => geste(c, 'touche'))]);
+    await vols[0]; son('brumeTouche', fort); if (fort) M.secouer(.3); await Promise.all([...vols, ...cibles.map(c => geste(c, 'touche'))]);
   }
   // Portrait d'une créature : une image toute prête (scripts/ile/portraits.py les refait à partir des modèles), donc rien à charger pour l'afficher
   const portrait = (id, eveil) => './ile/images/portraits/' + modeleDe(id, eveil) + '.webp';
   const pret = (id, eveil) => !!modeles[modeleDe(id, eveil)];
-  return { charger, assurer, pret, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
+  return { cri, charger, assurer, pret, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
 }

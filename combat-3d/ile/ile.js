@@ -23,6 +23,11 @@ export function creerIle(M) {
   const scene3 = M.scene, perlesVol = []; let coffre = null, touchesE = null, enigmeX = null; // touchesE : le clavier de l'énigme ouverte
   const ui = () => $('dansIle'), enc = () => $('encIle');
 
+  // La musique : le camp, puis une pièce par lieu. Chaque lieu a une 2e couche (tambours) qui entre pendant les rencontres.
+  const mus = f => f === 'brume' ? 'ile-coeur' : 'ile-' + f;
+  function musiqueCamp() { M.musique('ile-camp', 1.6); M.oublierMusiques(['ile-camp', 'ile-libre', 'ile-ami', 'ile-eveil']); }
+  function musiqueLieu(f) { const n = mus(f); M.musique(n, 1.8, n + '-r'); M.oublierMusiques([n, n + '-r', 'ile-camp', 'ile-libre', 'ile-ami']); ['ile-libre', 'ile-ami'].forEach(M.prechargerMusique); }
+  let nJingle = 0; function jingle(n, d) { const moi = ++nJingle; M.volumeMusique(.22, .25); M.fanfare(n); setTimeout(() => { if (moi === nJingle) M.volumeMusique(1, 1.5); }, d * 1000); } // la musique baisse le temps de la fanfare
   // Les modèles 3D sont chargés juste avant de servir : [espèce, éveillée?]
   const formes = ids => ids.map(id => [id, !!(col().creatures[id] || {}).eveil]), nomMien = id => nomDe(id, (col().creatures[id] || {}).eveil);
   const assurerEquipe = () => { const l = membres(col(), 1).map(m => m.espece); return O.assurer([...formes(l.length ? l : DEPARTS), ...(col().finale ? ['brumaro'] : [])]); };
@@ -72,7 +77,7 @@ export function creerIle(M) {
   // ---------- le camp (les pages sont dans camp.js) ----------
   const camp = pagesCamp({ el, bt, son, col, sauver: () => M.sauver(), O, enc, changer: () => { son('piece'); pageDompteur(); }, placerEquipe: () => placerEquipe(), feter: id => { const c = equipe3d.find(x => x.id === id); if (c) O.geste(c, 'joie'); }, eveiller: id => pageEveil(id) });
   function pageCamp(fete) {
-    const C = col(); jeton++; E = null; occupe = false; surCarte = false; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); M.musique('vestiaire'); amarrer();
+    const C = col(); jeton++; E = null; occupe = false; surCarte = false; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); musiqueCamp(); amarrer();
     placerEquipe().then(() => { if (!fete) return; const c = equipe3d.find(x => x.id === fete); if (c) O.geste(c, 'joie'); if (moi) D.geste(moi, 'joie'); });
     camp.afficher({ image: DOMPTEURS[C.dompteur].image, choisie: fete || null, haut: true, bas: () => {
       const R = C.expedition, Z = el('div', 'bas-camp'); if (R && R.fini) C.expedition = null;
@@ -96,24 +101,24 @@ export function creerIle(M) {
 
   // ---------- l'éveil : la créature brille de plus en plus fort, puis prend sa grande forme ----------
   async function pageEveil(id) {
-    const j = ++jeton, C = col(), e = ESPECES[id], F = FAMILLES[e.famille], avant = e.nom; if (!(P.eveilDe(C, id) || {}).pret) return; occupe = true; await O.assurer([id, [id, true]]); if (j !== jeton || !P.eveiller(C, id)) return; M.sauver(); vider(); ui().innerHTML = ''; scene('plage', VUE_R, 0); placerMoi(true, -2.9, -.4, Math.PI / 2 - .5); ui().append(el('div', 'annonce haut', ''));
+    const j = ++jeton, C = col(), e = ESPECES[id], F = FAMILLES[e.famille], avant = e.nom; if (!(P.eveilDe(C, id) || {}).pret) return; occupe = true; await O.assurer([id, [id, true]]); if (j !== jeton || !P.eveiller(C, id)) return; M.sauver(); M.prechargerMusique('ile-eveil'); vider(); ui().innerHTML = ''; scene('plage', VUE_R, 0); placerMoi(true, -2.9, -.4, Math.PI / 2 - .5); ui().append(el('div', 'annonce haut', ''));
     let c = O.creer(id, -1); equipe3d = [c]; c.racine.position.set(.3, 0, .3); const p = () => O.centre(c, .5), pluie = (n, v) => M.etincelles(p(), [0xffffff, ...F.couleurs], n, v); annonce(avant + ' s’éveille…'); son('enchante'); await O.geste(c, 'joie'); if (j !== jeton) return; annonce('');
-    for (let k = 0; k < 4; k++) { son('charge', .5 + k * .12); M.onde(c.racine.position, F.couleurs[1], 2.5 + k); pluie(10 + 6 * k, 2.5 + k * .6); await tween(.62 - k * .1, q => { c.flash = (.25 + .3 * k) * (1 + Math.sin(q * Math.PI)); c.ecrase = 1 + (.05 + .03 * k) * Math.sin(q * Math.PI * 2); c.saut = .05 * k + .06 * Math.sin(q * Math.PI); }); if (j !== jeton) return; }
-    await tween(.45, q => { c.flash = 1.6 + 3 * q; c.ecrase = 1 + .16 * q; }); if (j !== jeton) return; M.flash(.7); son('lumiereImpact', true); O.retirer(c); c = O.creer(id, -1, 1, true); equipe3d = [c]; c.racine.position.set(.3, 0, .3); c.flash = 3; pluie(46, 5.5); M.onde(c.racine.position, 0xffffff, 8); M.eclairLumineux(p(), F.couleurs[1], 40, 9, .9); M.fanfare('victoire');
+    for (let k = 0; k < 4; k++) { son('pulsation', k); M.onde(c.racine.position, F.couleurs[1], 2.5 + k); pluie(10 + 6 * k, 2.5 + k * .6); await tween(.62 - k * .1, q => { c.flash = (.25 + .3 * k) * (1 + Math.sin(q * Math.PI)); c.ecrase = 1 + (.05 + .03 * k) * Math.sin(q * Math.PI * 2); c.saut = .05 * k + .06 * Math.sin(q * Math.PI); }); if (j !== jeton) return; }
+    await tween(.45, q => { c.flash = 1.6 + 3 * q; c.ecrase = 1 + .16 * q; }); if (j !== jeton) return; M.flash(.7); son('brumeLibre'); O.retirer(c); c = O.creer(id, -1, 1, true); equipe3d = [c]; c.racine.position.set(.3, 0, .3); c.flash = 3; pluie(46, 5.5); M.onde(c.racine.position, 0xffffff, 8); M.eclairLumineux(p(), F.couleurs[1], 40, 9, .9); jingle('ile-eveil', 8);
     await pause(.35); if (j !== jeton) return; O.geste(c, 'joie'); D.geste(moi, 'joie'); await pause(1.5); if (j !== jeton) return;
     const B = boite(F.couleur, '<h2>' + avant + ' est devenu' + accordE(id) + ' ' + nomDe(id, true) + '!</h2><p>' + motsDe(id, true) + '</p><p class="petit">💪 Sa force augmente de ' + P.FORCE_EVEIL * 100 + ' %, et ses calculs restent les mêmes.</p>', el('span'), [bt('Génial!', 'principal', () => { son('piece'); pageCamp(id); })]); B.classList.add('eveil-b'); // en bas, pour bien voir la nouvelle forme
   }
 
   // ---------- la carte de l'île : on choisit un lieu et un niveau; le navire ouvre les cercles suivants ----------
   function pageCarte() {
-    const j = ++jeton, C = col(); vider(); scene('plage', VUE_CAMP, 0); placerMoi(false); surCarte = true; auto = null;
+    const j = ++jeton, C = col(); vider(); scene('plage', VUE_CAMP, 0); placerMoi(false); surCarte = true; auto = null; musiqueCamp();
     for (const F of Object.values(FAMILLES)) M.prechargerDecor(F.decor); // les décors arrivent pendant qu'on choisit
     if (!ouvert(C, sentier)) sentier = 'feu'; niveauS = 99;
     const U = ui(); U.innerHTML = ''; const Z = el('div', 'carte-ile'), I = el('div', 'carte-fond'); Z.append(I);
     I.append(bt('⛺<span>Le camp</span>', 'point camp', () => { if (j === jeton) pageCamp(); })); I.lastChild.style.cssText = 'left:48.5%;top:75%';
     for (const [f, F] of Object.entries(FAMILLES)) {
       if (!ouvert(C, f)) { const d = el('div', 'ferme', '<i></i><i></i><i></i><b>' + F.icone + ' ???<small>' + F.amis + ' amis au camp</small></b>'); d.title = 'La brume se lèvera quand ' + F.amis + ' amis seront au camp'; d.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%'; I.append(d); continue; }
-      const mx = P.CERCLES[C.cercle].max, fini = C.sentier[f] > mx, b = bt(F.icone + '<span>' + F.lieu + '</span><small>' + (fini ? '✔ niveau ' + mx + ' réussi' : 'niveau ' + P.niveauOuvert(C, f)) + '</small>', 'point' + (fini ? ' fini' : ''), () => { son('piece'); sentier = f; niveauS = 99; afficherLieu(); }); b.dataset.f = f; b.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%;--f:' + F.couleur; I.append(b);
+      const mx = P.CERCLES[C.cercle].max, fini = C.sentier[f] > mx, b = bt(F.icone + '<span>' + F.lieu + '</span><small>' + (fini ? '✔ niveau ' + mx + ' réussi' : 'niveau ' + P.niveauOuvert(C, f)) + '</small>', 'point' + (fini ? ' fini' : ''), () => { son('piece'); sentier = f; niveauS = 99; M.prechargerMusique(mus(f)); M.prechargerMusique(mus(f) + '-r'); afficherLieu(); }); b.dataset.f = f; b.style.cssText = 'left:' + F.carte[0] + '%;top:' + F.carte[1] + '%;--f:' + F.couleur; I.append(b);
     }
     const FB = TOUTES.brume, ouvre = P.finalePrete(C), place = 'left:' + FB.carte[0] + '%;top:' + FB.carte[1] + '%;--f:' + FB.couleur; // la finale se montre dès le troisième cercle
     if (ouvre || C.finale) { const b = bt(FB.icone + '<span>' + FB.lieu + '</span><small>' + (C.finale ? '✔ Brumaro est libre' : C.voiles ? 'Cristaux allumés : ' + C.voiles + ' sur 5' : 'La grande finale!') + '</small>', 'point coeur' + (C.finale ? ' fini' : ''), () => { son('piece'); pageCoeur(); }); b.style.cssText = place; I.append(b); }
@@ -163,7 +168,7 @@ export function creerIle(M) {
   const PLACES = { 1: [[-2.1, .1]], 2: [[-2.7, -.7], [-1.5, .7]], 3: [[-2.3, -1.25], [-3.25, .75], [-1.05, .75]] }, X_S = 2.5, X_MOI = -4.95;
   const exp = () => col().expedition;
   async function reprendre() {
-    const j = ++jeton, R = exp(), F = TOUTES[R.lieu]; occupe = true; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene(F.decor, VUE_R, 0); M.musique(R.finale ? 'boss' : 'combat'); interfaceX();
+    const j = ++jeton, R = exp(), F = TOUTES[R.lieu]; occupe = true; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene(F.decor, VUE_R, 0); musiqueLieu(R.lieu); interfaceX();
     await O.assurer(formes(R.equipe)); if (j !== jeton) return;
     placerMoi(true, X_MOI - 3.5, -1, Math.PI / 2 - .1); D.aller(moi, X_MOI, -1, 1.5, Math.PI / 2 - .35);
     equipe3d = ranger(membres(col(), R.niveau, R.equipe), PLACES, (c, x, z) => { c.racine.position.set(x - 5, 0, z); c.x = x; c.z = z; });
@@ -197,7 +202,7 @@ export function creerIle(M) {
   async function rencontre(j) {
     const R = exp(), s = X.sauvageDe(R), id = s.espece; occupe = true; auto = null; await O.assurer([[id, s.eveil], ...formes(R.equipe)]); if (j !== jeton) return; E = X.rencontreDe(col(), R, { village: village() }); if (R.finale) majSentier();
     sauvage = O.creer(id, 1, 1, s.eveil); sauvage.racine.position.set(X_S + 7, 0, R.finale ? -.8 : 0); brume = O.creerBrume(sauvage); const g = feu && feu.g; if (!await marcher(j, 7, g ? [sauvage.racine, { position: { get x() { return feu ? feu.x : 0; }, set x(v) { if (feu) feu.x = v; } } }] : [sauvage.racine])) return; eteindre(); interfaceR(); majBarres();
-    brume.gronder(); son('ombreLance'); annonce(R.finale ? 'C’est Brumaro, un ourson de nuage!<small>' + (col().voiles ? 'Il reste ' + E.voiles.length + (E.voiles.length > 1 ? ' cristaux' : ' cristal') + ' à allumer.' : 'Il est tout seul, et il est très triste. Allume les cinq cristaux!') + '</small>' : nomDe(id, s.eveil) + ' est pris' + (accord(id) ? 'e' : '') + ' dans la brume du chaos!' + (ficheDe(id).sorte === 'rare' ? '<small>Une créature rare! Ses calculs mélangent deux notions.</small>' : R.etape ? X.etapeDe(R).finale && R.niveau % 5 === 0 ? '<small>C’est le gardien du lieu!</small>' : '' : '<small>Réussis des calculs pour la dissiper.</small>')); await pause(R.finale ? 3 : ficheDe(id).sorte === 'rare' ? 2.4 : R.etape ? 1.3 : 2.1); if (j !== jeton) return;
+    M.coucheMusique(R.finale ? .45 + .11 * col().voiles : .95, 2); brume.gronder(); son('brumeArrive'); pause(.75).then(() => { if (j === jeton && sauvage) O.cri(sauvage, 'triste'); }); annonce(R.finale ? 'C’est Brumaro, un ourson de nuage!<small>' + (col().voiles ? 'Il reste ' + E.voiles.length + (E.voiles.length > 1 ? ' cristaux' : ' cristal') + ' à allumer.' : 'Il est tout seul, et il est très triste. Allume les cinq cristaux!') + '</small>' : nomDe(id, s.eveil) + ' est pris' + (accord(id) ? 'e' : '') + ' dans la brume du chaos!' + (ficheDe(id).sorte === 'rare' ? '<small>Une créature rare! Ses calculs mélangent deux notions.</small>' : R.etape ? X.etapeDe(R).finale && R.niveau % 5 === 0 ? '<small>C’est le gardien du lieu!</small>' : '' : '<small>Réussis des calculs pour la dissiper.</small>')); await pause(R.finale ? 3 : ficheDe(id).sorte === 'rare' ? 2.4 : R.etape ? 1.3 : 2.1); if (j !== jeton) return;
     annonce(''); if (R.finale) { await annoncerVoile(j); if (j !== jeton) return; } occupe = false; cartes();
   }
   const annoncerVoile = async j => { const F = FAMILLES[E.sauvage.famille]; annonce(F.icone + ' Le cristal ' + deF(F) + '<small>Tous les calculs : ' + F.notion.toLowerCase() + '</small>'); await pause(1.7); if (j === jeton) annonce(''); };
@@ -227,7 +232,7 @@ export function creerIle(M) {
   // ---------- la question ----------
   let Q = null; // { i, q, saisie: [..], champ } ou, au feu de camp, { q, saisie, champ, fin: juste => … }
   function ouvrir(i) {
-    if (occupe || !E || E.fini) return; son('piece'); dans('.cartes').classList.remove('visible'); const c = equipe3d[i]; E.choisi = i; O.aller(c, c.x + .6, c.z + .1, .4); M.vue(VUE_Q);
+    if (occupe || !E || E.fini) return; O.cri(equipe3d[i], 'salut', .7); dans('.cartes').classList.remove('visible'); const c = equipe3d[i]; E.choisi = i; O.aller(c, c.x + .6, c.z + .1, .4); M.vue(VUE_Q);
     const q = E.equipe[i].q; Q = { i, q, saisie: q.rep.type === 'fraction' ? ['', ''] : [''], champ: 0 }; afficherQ();
   }
   function fermerQ(retour) { const z = dans('.question-ile'); z.classList.remove('visible'); M.vue(VUE_R); if (Q && retour) { const c = equipe3d[Q.i]; if (c) O.aller(c, c.x, c.z, .35); } Q = null; }
@@ -253,31 +258,31 @@ export function creerIle(M) {
     if (r.bon) {
       son('piece'); const z = dans('.question-ile'); z.classList.add('bravo'); z.append(el('div', 'bravo-t', ['Bravo!', 'Super!', 'Génial!', 'Oui!'][Math.floor(Math.random() * 4)])); await pause(.55); if (j !== jeton) return; fermerQ(); await pause(.12);
       const g = Math.min(1, r.degats / 60 + (r.faible ? .3 : 0)); let touche = false; D.geste(moi, 'montre'); const vol = O.attaquer(c, sauvage, g).then(() => { touche = true; });
-      await pause(.72); if (j !== jeton) return; brume.regler(r.voile ? .04 : E.brume / E.brumeMax); brume.souffler(10 + Math.round(16 * g), 2.5 + 2 * g); M.texte(O.centre(sauvage, 1.02), '−' + r.degats, r.faible ? '#ffe27a' : '#ffffff', r.faible); if (r.faible) M.texte(O.centre(sauvage, .72), 'Super efficace!', '#ffe27a'); if (r.voile) $('iB').style.width = '0%'; else majBrume(); if (!touche) await vol;
+      await pause(.72); if (j !== jeton) return; brume.regler(r.voile ? .04 : E.brume / E.brumeMax); brume.souffler(10 + Math.round(16 * g), 2.5 + 2 * g); M.texte(O.centre(sauvage, 1.02), '−' + r.degats, r.faible ? '#ffe27a' : '#ffffff', r.faible); if (r.faible) { M.texte(O.centre(sauvage, .72), 'Super efficace!', '#ffe27a'); son('efficace'); } if (r.voile) $('iB').style.width = '0%'; else majBrume(); if (!touche) await vol;
     } else {
       son('erreur'); await new Promise(ok => afficherQ(ok)); if (j !== jeton) return; son('piece'); fermerQ(); M.texte(O.centre(c, 1.05), 'On réessaiera!', '#cfd6ff'); await O.geste(c, 'non');
     }
     if (j !== jeton) return; if (r.fini === 'libre') { await O.aller(c, c.x, c.z, .3); return liberer(j); }
     O.aller(c, c.x, c.z, .35); await pause(.35); if (j !== jeton) return;
     if (r.voile) return cristal(j, r.voile);
-    const p = r.riposte; if (p.coup > 0) { brume.gronder(); const coup = O.riposter(sauvage, equipe3d, p.type === 'rafale'); await pause(.75); if (j !== jeton) return; majBarres(); M.texte(O.centre(equipe3d[0], 1.15), '−' + p.coup + ' 💛', '#ffb0c0'); if (r.bon) M.texte(O.centre(c, 1.3), 'Bien protégé!', '#b8ffb0'); await coup; }
-    else { if (p.type === 'charge') { brume.gronder(); son('charge', .8); } M.texte(O.centre(sauvage, 1.1), p.type === 'charge' ? '🌀' : '💤', '#d8b8ff', true); await pause(.6); }
-    if (r.releve) { M.texte(O.centre(equipe3d[0], 1.4), 'On se relève!', '#ffe27a', true); son('lumiereImpact'); }
+    const p = r.riposte; if (p.coup > 0) { brume.gronder(); const coup = O.riposter(sauvage, equipe3d, p.type === 'rafale'); await pause(.75); if (j !== jeton) return; majBarres(); M.texte(O.centre(equipe3d[0], 1.15), '−' + p.coup + ' 💛', '#ffb0c0'); if (r.bon) { M.texte(O.centre(c, 1.3), 'Bien protégé!', '#b8ffb0'); son('protege'); } await coup; }
+    else { if (p.type === 'charge') brume.gronder(); son(p.type === 'charge' ? 'brumeElan' : 'brumeRepos'); M.texte(O.centre(sauvage, 1.1), p.type === 'charge' ? '🌀' : '💤', '#d8b8ff', true); await pause(.6); }
+    if (r.releve) { M.texte(O.centre(equipe3d[0], 1.4), 'On se relève!', '#ffe27a', true); son('courage'); }
     if (j !== jeton) return; majBarres(); if (r.fini === 'fuite') return repli(j); await pause(.35); if (j !== jeton) return; occupe = false; cartes();
   }
   // Finale : un cristal s'allume, l'équipe reprend du courage, et la brume change de famille
   async function cristal(j, v) {
-    const F = FAMILLES[v.fini], p = O.centre(sauvage, .6); col().voiles = X.VOILES.length - v.reste; M.sauver(); son('lumiereImpact', true); M.flash(.3); M.etincelles(p, [0xffffff, ...F.couleurs], 44, 5.5); M.onde(sauvage.racine.position, F.couleurs[1], 8); M.eclairLumineux(p, F.couleurs[1], 34, 9, .8); majSentier();
+    const F = FAMILLES[v.fini], p = O.centre(sauvage, .6); col().voiles = X.VOILES.length - v.reste; M.sauver(); son('cristal', v.fini); son('brumeRecule', 1); M.coucheMusique(.45 + .11 * col().voiles, 2); M.flash(.3); M.etincelles(p, [0xffffff, ...F.couleurs], 44, 5.5); M.onde(sauvage.racine.position, F.couleurs[1], 8); M.eclairLumineux(p, F.couleurs[1], 34, 9, .8); majSentier();
     annonce('✨ Le cristal ' + deF(F) + ' brille!<small>' + (v.reste > 1 ? 'Encore ' + v.reste + ' cristaux' : 'Plus qu’un seul cristal!') + '</small>'); equipe3d.forEach((c, i) => pause(.12 * i).then(() => { M.texte(O.centre(c, 1.1), '💛', '#ffd84a', true); return O.geste(c, 'joie'); })); D.geste(moi, 'joie'); await pause(1.9); if (j !== jeton) return;
-    brume.regler(1); brume.gronder(); brume.souffler(22, 3.5); son('ombreLance'); majBarres(); await pause(.5); if (j !== jeton) return; await annoncerVoile(j); if (j !== jeton) return; occupe = false; cartes();
+    brume.regler(1); brume.gronder(); brume.souffler(22, 3.5); son('brumeArrive'); majBarres(); await pause(.5); if (j !== jeton) return; await annoncerVoile(j); if (j !== jeton) return; occupe = false; cartes();
   }
   // ---------- la fin ----------
   async function liberer(j) {
     $('iInt').textContent = '';
-    brume.regler(0); brume.souffler(30, 4.5); son('lumiereImpact', true); M.flash(.25); const p = O.centre(sauvage, .5); M.etincelles(p, [0xffffff, ...TOUTES[E.sauvage.famille].couleurs], 40, 5); M.onde(sauvage.racine.position, 0xffffff, 7); await pause(.9); if (j !== jeton) return;
-    brume.retirer(); brume = null; M.fanfare('victoire'); O.geste(sauvage, 'joie'); D.geste(moi, 'joie'); equipe3d.forEach((c, i) => pause(.15 * i).then(() => O.geste(c, 'joie'))); for (let k = 0; k < 7; k++) pause(k * .16).then(() => { if (sauvage) M.texte(O.centre(sauvage, .8).add(new THREE.Vector3((Math.random() - .5) * 1.6, 0, 0)), '💛', '#ffd84a', true); });
+    M.coucheMusique(0, 1.6); brume.regler(0); brume.souffler(30, 4.5); son('brumeLibre'); M.flash(.25); const p = O.centre(sauvage, .5); M.etincelles(p, [0xffffff, ...TOUTES[E.sauvage.famille].couleurs], 40, 5); M.onde(sauvage.racine.position, 0xffffff, 7); await pause(.9); if (j !== jeton) return;
+    brume.retirer(); brume = null; const grand = exp().finale || ficheDe(E.sauvage.espece).sorte === 'gardien'; jingle(grand ? 'victoire' : 'ile-libre', grand ? 5 : 2.2); O.geste(sauvage, 'joie'); D.geste(moi, 'joie'); equipe3d.forEach((c, i) => pause(.15 * i).then(() => O.geste(c, 'joie'))); for (let k = 0; k < 7; k++) pause(k * .16).then(() => { if (sauvage) M.texte(O.centre(sauvage, .8).add(new THREE.Vector3((Math.random() - .5) * 1.6, 0, 0)), '💛', '#ffd84a', true); });
     if (exp().finale) return finFinale(j);
-    const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); majSentier(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } if (b.coffre) { await ouvrirCoffre(j, b); if (j !== jeton) return; } bilan(b, true, j);
+    const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); majSentier(); await pause(1.5); if (j !== jeton) return; if (b.rejoint) { jingle('ile-ami', 5); await O.aller(sauvage, .4, .5, .8); if (j !== jeton) return; } if (b.coffre) { await ouvrirCoffre(j, b); if (j !== jeton) return; } bilan(b, true, j);
   }
   async function finFinale(j) { // Brumaro est libre : la dernière cinématique, puis le trésor
     const R = exp(), b = X.conclureFinale(col(), R, E, { village: village() }); M.sauver(); majSentier(); await pause(2.4); if (j !== jeton) return;
@@ -290,7 +295,7 @@ export function creerIle(M) {
     boite(TOUTES.brume.couleur, '<h2>On se repose un peu</h2><p>' + (n ? (n > 1 ? 'Les ' + n + ' cristaux allumés vont' : 'Le cristal allumé va') + ' le rester : tu repartiras d’ici.' : 'Brumaro est encore très triste. On reviendra le voir!') + ' Une équipe variée aide beaucoup : chaque cristal a sa famille.</p>', gains({ ...b, niveaux: R.gains.niveaux }, true), [bt('⛺ Retour au camp', '', () => pageCamp()), bt('🧭 Réessayer', 'principal', () => { X.creerFinale(col(), { village: village() }); M.sauver(); reprendre(); })]);
   }
   async function repli(j) {
-    annonce('La brume est trop épaisse…'); D.geste(moi, 'triste'); equipe3d.forEach(c => O.aller(c, c.x - 6.5, c.z, 1.3)); await pause(1.3); if (j !== jeton) return; annonce(''); if (exp().finale) return repliFinale(j); const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); bilan(b, false, j);
+    M.coucheMusique(0, 1.5); annonce('La brume est trop épaisse…'); D.geste(moi, 'triste'); equipe3d.forEach(c => O.aller(c, c.x - 6.5, c.z, 1.3)); await pause(1.3); if (j !== jeton) return; annonce(''); if (exp().finale) return repliFinale(j); const b = X.conclureRencontre(col(), exp(), E, { village: village() }); M.sauver(); bilan(b, false, j);
   }
   // Le coffre de la fin : il tombe, s'ouvre, et des perles en jaillissent
   const TEINTES = { ecume: 0xf2fbf6, lune: 0xa9c8ff, soleil: 0xffc93a }, geoPerle = new THREE.SphereGeometry(.13, 18, 14);
@@ -312,7 +317,7 @@ export function creerIle(M) {
     const R = exp(); occupe = true; E = null; ui().querySelectorAll('.barre, .cartes').forEach(x => x.remove()); feu = { x: 1.6 + 6.5, t: 0, g: buches() }; const x0 = feu.x; const ok = await marcher(j, 6.5, [{ position: { get x() { return feu ? feu.x : x0; }, set x(v) { if (feu) feu.x = v; } } }]); if (!ok) return;
     annonce('🔥 Le feu de camp<small>L’équipe se repose et raconte des histoires.</small>'); await pause(1.7); if (j !== jeton) return; annonce(''); M.vue(VUE_Q);
     const q = probleme(R.niveau), juste = await new Promise(ok => { Q = { q, saisie: [''], champ: 0, fin: v => { const bon = Math.abs(v[0] - q.rep.bonne) < 1e-9; Q.fin = () => {}; occupe = true; if (bon) { son('ding'); dans('.question-ile').append(el('div', 'bravo-t', 'Bravo!')); setTimeout(() => ok(true), 800); } else { son('erreur'); afficherQ(() => ok(false)); } } }; occupe = false; afficherQ(); }); if (j !== jeton) return;
-    occupe = true; fermerQ(); const b = X.conclureCamp(col(), R, juste, { village: village() }); M.sauver(); majSentier(); equipe3d.forEach((c, i) => { M.texte(O.centre(c, 1.1), '💛', '#ffd84a', true); pause(i * .12).then(() => O.geste(c, 'joie')); }); son('lumiere');
+    occupe = true; fermerQ(); const b = X.conclureCamp(col(), R, juste, { village: village() }); M.sauver(); majSentier(); equipe3d.forEach((c, i) => { M.texte(O.centre(c, 1.1), '💛', '#ffd84a', true); pause(i * .12).then(() => O.geste(c, 'joie')); }); son('courage');
     petitBilan(j, '🔥 L’équipe est reposée', '<p>+' + b.courage + ' de courage' + (juste ? ', grâce à ta bonne réponse!' : '.') + '</p><div class="j-courage"><i style="width:' + R.courage / R.courageMax * 100 + '%"></i></div><p class="petit">' + R.courage + ' / ' + R.courageMax + '</p>', b);
   }
   function buches() { // trois bûches croisées, avec des pierres autour

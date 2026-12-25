@@ -16,6 +16,7 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 | `cinematique.js` | Les cinématiques : tableaux peints où la caméra se promène, scènes en 3D, texte, bouton « Passer ». `ARRIVEE` : l'histoire de la première visite. `ENVOL` : le navire réparé (2), puis magnifique (3), avec l'équipe et le personnage du joueur. |
 | `creature3d.js` | Modèles, flammes qui ondulent, gestes faits par code, brume, attaques, portraits. |
 | `pattes.js` | Les créatures à quatre pattes : marche, regard, queue, bond, se dresser, trompe (Mammogivre) et ailes (Stellagon), faits par code sur le squelette de Tripo. |
+| `sons.js` | La voix de chaque créature (29 espèces et Brumaro), les attaques des 5 familles, la brume, les pas, les cristaux : tout est synthétisé (Web Audio), sans fichier. Ne dépend de rien d'autre. Dans le jeu : `son('cri', id, humeur, { eveil, force, pan })`, humeurs `salut`, `triste`, `attaque`, `touche`, `joie`. |
 | `dompteur.js` | Le personnage du joueur : `idle` et `walk` du squelette Mixamo, et par code : montrer la cible, joie, tristesse. Modèles : `modeles/Dompteuse.json`, `modeles/Dompteur.json`. |
 | `navire.js` | Le navire volant en 3D : il flotte derrière le camp dès la première réparation, et traverse le ciel au départ d'une expédition. Modèles : `modeles/NavireRepare.json`, `modeles/NavireMagnifique.json`. |
 | `ile.js`, `ile.css` | Le choix du personnage et du premier ami, la carte, le navire, l'expédition (marche, chemins, rencontre, énigme, feu de camp, coffre), le clavier. |
@@ -41,6 +42,14 @@ Défaite : rien n'est perdu, on garde tout ce qu'on a gagné; il manque seulemen
 - **Dépenses** : équipement (4 × 5 niveaux), jouets (5 × 3), friandises, navire (ouvre les niveaux 4 à 6, puis 7 à 10, quand 4 lieux sur 5 sont finis). Les essences serviront à l'éveil des créatures et aux habitats du village.
 - **Village** : les 6 bâtiments aident aussi les dompteurs (`M.batiments()` → `bonusDe`).
 - **Première expédition** : on revoit le même petit à la fin, il devient le deuxième ami. Une équipe incomplète a moins de brume et plus de courage.
+
+## La musique et les sons
+- **Une musique par lieu** : `ile-camp` (camp, carte, cinématiques), `ile-feu`, `ile-eau`, `ile-plante`, `ile-glace`, `ile-etoile`, `ile-coeur` (finale). De 74 à 83 secondes, bâties sur un même thème. Sources et rendu : `musique/source/composer_ile.py` et `rendre_ile.py`.
+- **La couche des rencontres** : chaque lieu a un deuxième fichier (`…-r.ogg`, tambours, basses, contrechants) de la même durée, joué en même temps mais muet. `M.coucheMusique(v)` le fait entrer au début d'une rencontre et sortir quand la créature est libre. Dans la finale, il monte à chaque cristal allumé.
+- **Fanfares** : `ile-libre`, `ile-ami`, `ile-eveil` (`jingle` baisse la musique pendant ce temps). `victoire` est gardée pour les gardiens et la finale.
+- Une boucle décodée prend 28 Mo en mémoire : `oublierMusiques` ne garde que celles du lieu et du camp.
+- **Voix** : une ligne par espèce dans `VOIX` (hauteur, taille de la bouche, souffle, syllabes). La forme éveillée a la même voix, plus grave et plus longue. Trois voix à la fois au plus (`cri` dans `creature3d.js`).
+- Après avoir changé une voix : `python3 scripts/ile/mesurer-sons.py` donne la correction à mettre dans `NIVEAU_VOIX` pour que toutes s'entendent aussi bien.
 
 ## L'éveil
 Une amie assez forte prend une nouvelle forme, payée en essences de sa famille (`SORTES[…].eveil`) : petit niveau 15 et 15 essences, compagnon 25 et 25, gardien 35 et 40. Force +20 % (`FORCE_EVEIL`), mêmes calculs. Le bouton est dans la fiche du camp; `pageEveil` joue la transformation. Dans la sauvegarde : `creatures[id].eveil`.
@@ -100,7 +109,7 @@ Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decoup
 - `images/album` : l'album ouvert, fond de la page des créatures dans le grimoire.
 
 ## À faire
-Cerfleuri et Oursiberg (formes éveillées), tempête sans fin après la finale, créatures scintillantes (amitié de cristal), compagnon du héros et renfort du héros, demandes du camp, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
+Cerfleuri et Oursiberg (formes éveillées), tempête sans fin après la finale, créatures scintillantes (amitié de cristal), compagnon du héros et renfort du héros, demandes du camp, quartier des créatures au village, grimoire et trophées.
 
 ### Refaire un dompteur
 Le GLB de Tripo (squelette Mixamo, sans animation) reçoit le repos et la marche d'un héros, puis il est allégé :

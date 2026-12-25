@@ -25,7 +25,7 @@ Ils ont été allégés (animations inutiles retirées, compression) et converti
 
 ## Musique et sons
 
-- Musiques composées pour le jeu (`musique/source/composer.py`), rendues avec **FluidSynth** et la banque de sons **FluidR3_GM** (Frank Wen, licence MIT).
+- Musiques composées pour le jeu (`musique/source/composer.py`, et `composer_ile.py` pour l'île des dompteurs), rendues avec **FluidSynth** et la banque de sons **FluidR3_GM** (Frank Wen, licence MIT).
 - Effets sonores synthétisés dans le jeu (Web Audio), sans fichier.
 
 ## Police

@@ -23,7 +23,7 @@ export function pagesCamp({ el, bt, son, col, sauver, O, enc, changer, placerEqu
     const rang = {}, lignes = Object.keys(FAMILLES); // une rangée par famille; les rares dans la dernière colonne, à côté d'une de leurs familles
     for (const [id, e] of Object.entries(ESPECES)) {
       const c = C.creatures[id], libre = c && c.libre, dans = C.equipe.includes(id), F = TOUTES[e.famille], but = SORTES[e.sorte].amitie, l = lignes.indexOf(F.familles[0]), E = P.eveilDe(C, id), nom = nomDe(id, c && c.eveil);
-      const b = bt('', 'ami' + (libre ? '' : ' inconnu') + (id === choisie ? ' actif' : '') + (dans ? ' dans' : '') + (E && E.pret ? ' pret' : ''), () => { choisie = id; jouetPour = -1; son('piece'); afficher(); const E = enc(), f = E.querySelector('.fiche'); if (f && f.offsetTop + 150 > E.scrollTop + E.clientHeight - 80) E.scrollTo({ top: g2(E, f), behavior: 'smooth' }); }); b.style.setProperty('--f', F.couleur); b.disabled = !c; b.style.gridArea = l + 1 + ' / ' + (e.sorte === 'rare' ? 6 : (rang[l] = (rang[l] || 0) + 1));
+      const b = bt('', 'ami' + (libre ? '' : ' inconnu') + (id === choisie ? ' actif' : '') + (dans ? ' dans' : '') + (E && E.pret ? ' pret' : ''), () => { choisie = id; jouetPour = -1; if (libre) son('cri', id, 'salut', { eveil: c.eveil, force: .8 }); else son('piece'); afficher(); const E = enc(), f = E.querySelector('.fiche'); if (f && f.offsetTop + 150 > E.scrollTop + E.clientHeight - 80) E.scrollTo({ top: g2(E, f), behavior: 'smooth' }); }); b.style.setProperty('--f', F.couleur); b.disabled = !c; b.style.gridArea = l + 1 + ' / ' + (e.sorte === 'rare' ? 6 : (rang[l] = (rang[l] || 0) + 1));
       b.innerHTML = '<img alt=""><b>' + (c ? nom : '???') + '</b>' + (libre ? '<small>niv. ' + c.niveau + '</small>' : '<small class="coeurs">' + (!c && (e.sorte === 'gardien' || e.sorte === 'rare') ? e.sorte : '💛'.repeat(c ? c.amitie : 0) + '🤍'.repeat(but - (c ? c.amitie : 0))) + '</small>') + (dans ? '<i class="place">' + (C.equipe.indexOf(id) + 1) + '</i>' : '');
       b.querySelector('img').src = O.portrait(id, c && c.eveil); b.title = c ? nom : '???'; b.setAttribute('aria-label', (libre ? nom + ', niveau ' + c.niveau : c ? nom + ', pas encore ton amie' : 'Créature à découvrir') + (dans ? ', dans l’équipe' : '') + (E && E.pret ? ', peut s’éveiller' : '')); g.append(b);
     }
@@ -58,7 +58,7 @@ export function pagesCamp({ el, bt, son, col, sauver, O, enc, changer, placerEqu
     if (E.pret) B.append(bt('✨ Éveiller', 'principal', () => eveiller(id))); return [B];
   }
   function friandise(id) {
-    const C = col(), e = ESPECES[id], c = C.creatures[id], b = bt('<img alt="" src="' + IMG + 'friandise-' + TOUTES[e.famille].familles[0] + '.webp"><span>Friandise</span>' + prix(P.PRIX_FRIANDISE), 'friandise', () => { const r = P.donnerFriandise(C, id); if (!r) return; sauver(); son(r === true ? 'piece' : 'enchante'); if (r === 'ami') { placerEquipe(); } feter(id); afficher(); });
+    const C = col(), e = ESPECES[id], c = C.creatures[id], b = bt('<img alt="" src="' + IMG + 'friandise-' + TOUTES[e.famille].familles[0] + '.webp"><span>Friandise</span>' + prix(P.PRIX_FRIANDISE), 'friandise', () => { const r = P.donnerFriandise(C, id); if (!r) return; sauver(); son('miam'); if (r !== true) son('enchante'); if (r === 'ami') { placerEquipe(); } feter(id); afficher(); });
     b.disabled = C.perles < P.PRIX_FRIANDISE || (c.libre && c.amitie >= P.MEDAILLES[4].des); b.title = 'Une friandise fait grandir l’amitié'; return b;
   }
   // ---------- la boutique ----------

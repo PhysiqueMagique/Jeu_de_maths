@@ -3796,7 +3796,8 @@ function son(type, ...args) {
   try { SONS[type](audio.currentTime + .01, ...args); } catch {}
 }
 // --- Musique ---
-const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere'].map(n => [n, 'musique/' + n + '.ogg']));
+const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere',
+  ...['camp', 'feu', 'feu-r', 'eau', 'eau-r', 'plante', 'plante-r', 'glace', 'glace-r', 'etoile', 'etoile-r', 'coeur', 'coeur-r', 'libre', 'ami', 'eveil'].map(n => 'ile-' + n)].map(n => [n, 'musique/' + n + '.ogg']));
 const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', grimoire: 'talents', sorciere: 'sorciere', defis: 'vestiaire', village: 'vestiaire' };
 const tampons = {};
 function tampon(nom) {
@@ -3808,19 +3809,22 @@ let pisteMus = null;
 function arreterPiste(p, fondu = .8) {
   if (!p || !p.src) return;
   const t = audio.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + fondu);
-  try { p.src.stop(t + fondu + .05); } catch {}
+  for (const s of [p.src, p.src2]) try { if (s) s.stop(t + fondu + .05); } catch {}
 }
-async function musique(nom, fondu = 1) {
+// couche : une 2e piste de même durée, muette au début, qu'on fait entrer avec coucheMusique (les tambours des rencontres de l'île)
+async function musique(nom, fondu = 1, couche = null) {
   if (!audio) return;
   if ((pisteMus && pisteMus.nom) === (nom || undefined)) return;
   const avant = pisteMus; pisteMus = nom ? { nom } : null; arreterPiste(avant, fondu);
   if (!nom) return;
-  const moi = pisteMus, buf = await tampon(nom);
+  const moi = pisteMus; moi.vc = 0; const [buf, buf2] = await Promise.all([tampon(nom), couche ? tampon(couche) : null]);
   if (!buf || pisteMus !== moi) return;
-  const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = buf; src.loop = true;
+  const src = audio.createBufferSource(), g = audio.createGain(), t0 = audio.currentTime + .03; src.buffer = buf; src.loop = true;
   src.connect(g); g.connect(busMusique); g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(1, audio.currentTime + fondu);
-  src.start(); moi.src = src; moi.g = g;
+  if (buf2) { const s2 = moi.src2 = audio.createBufferSource(), g2 = moi.g2 = audio.createGain(); s2.buffer = buf2; s2.loop = true; src.loopEnd = s2.loopEnd = Math.min(buf.duration, buf2.duration); g2.gain.value = moi.vc; s2.connect(g2); g2.connect(g); s2.start(t0); }
+  src.start(t0); moi.src = src; moi.g = g;
 }
+function coucheMusique(v, d = 1.2) { if (!pisteMus) return; pisteMus.vc = v; if (audio && pisteMus.g2) pisteMus.g2.gain.setTargetAtTime(v, audio.currentTime, d / 3); }
 function volumeMusique(v, d = .6) { if (audio && pisteMus && pisteMus.g) pisteMus.g.gain.setTargetAtTime(v, audio.currentTime, d / 3); }
 async function fanfare(nom) {
   if (!audio) return;
@@ -6584,9 +6588,11 @@ addEventListener('keydown', e => {
 let ile = null;
 async function ouvrirIle() {
   if (!ile) {
-    const { creerIle } = await import('./ile/ile.js');
+    const [{ creerIle }, { sonsIle, NOMS_SONS }] = await Promise.all([import('./ile/ile.js'), import('./ile/sons.js')]); let ici = null, sI = null;
+    for (const n of NOMS_SONS) SONS[n] = (t, ...a) => { if (ici !== audio) { ici = audio; sI = sonsIle(audio, busSons, reverbe); } return sI[n](t, ...a); }; // les voix et les sons de l'île rejoignent ceux du jeu
     ile = creerIle({
-      $, THREE, scene, rendu, chargeur, versBlob, clonerSquelette, H_HEROS, etat, sauver, zone, tween, pause, lisse, son, musique, fanfare, decor, prechargerDecor: chargerPeint, montrerMessage,
+      $, THREE, scene, rendu, chargeur, versBlob, clonerSquelette, H_HEROS, etat, sauver, zone, tween, pause, lisse, son, musique, coucheMusique, volumeMusique, fanfare, decor, prechargerDecor: chargerPeint,
+      prechargerMusique: n => { if (audio && reglages.musique) tampon(n); }, oublierMusiques: garder => { for (const n in tampons) if (n.startsWith('ile-') && !garder.includes(n)) delete tampons[n]; }, // une boucle décodée prend 28 Mo : on ne garde que celles du lieu montrerMessage,
       sprite, flamme, etincelles, eclairLumineux, onde, aleaDir, texte, TEX_LUEUR, TEX_FUMEE, dt: () => dtCourant, mode: () => mode, secouer: v => { secousse = Math.max(secousse, v); }, flash: flashEcran,
       vue: v => { vueCam = v; }, cadre: p => { partEncadre = p; ajuster(); },
       batiments: () => Object.fromEntries(Object.keys(BATIMENTS).map(b => [b, niveauBat(b)])), // le village est commun : ses bâtiments aident aussi les dompteurs
@@ -7643,7 +7649,7 @@ window.__jeu = { ouvrirIle, get ile() { return ile; }, creerActeur, jouer, piece
     const buf = await ctx.startRendering(), d = buf.getChannelData(0); let pk = 0, e = 0, fin = 0;
     for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; e += x * x; if (x > .01) fin = i; }
     return { pic: +pk.toFixed(2), rms: +Math.sqrt(e / Math.max(1, fin)).toFixed(3), duree: +(fin / 44100).toFixed(2) };
-  }, initAudio, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
+  }, initAudio, SONS, get couche() { return pisteMus && pisteMus.vc; }, get piste() { return pisteMus; }, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
 }
 </script>
 <div class="bandeau-gloire" id="bandeauGloire" role="status" aria-live="polite"></div>
