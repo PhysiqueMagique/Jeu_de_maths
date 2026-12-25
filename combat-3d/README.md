@@ -382,4 +382,8 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 
 ## 0.60.1 — les styles de l'île restent dans l'île
 
-`ile/ile.css` est chargé dès la page d'accueil depuis la 0.60.0, et ses classes courtes (`.ferme`, `.rangs`) changeaient aussi le grimoire, les talents, la forge et l'ascenseur du donjon. Chaque règle commence maintenant par `:where(#dansIle, #encIle)` (aucune priorité ajoutée, donc la même apparence sur l'île), et les animations par `ile-`. À lancer après un changement de style : `python3 scripts/ile/verifier_styles.py`.
+`ile/ile.css` est chargé dès la page d'accueil depuis la 0.60.0, et ses classes courtes (`.ferme`, `.rangs`) changeaient aussi le grimoire, les talents, la forge et l'ascenseur du donjon. Chaque règle commence maintenant par `:where(#uiIle, #encIle)` (aucune priorité ajoutée, donc la même apparence sur l'île), et les animations par `ile-`. À lancer après un changement de style : `python3 scripts/ile/verifier_styles.py`.
+
+## 0.60.2 — les cinématiques de l'île réparées
+
+La 0.60.1 limitait les styles à `#dansIle`, mais les cinématiques (`.cine`) sont ajoutées dans son parent, `#uiIle` : elles n'avaient plus aucun style. La portée est maintenant `:where(#uiIle, #encIle)`. Après un changement dans `ile.css`, rejouer aussi la première visite (nouveau profil, onglet « Île ») : le vérificateur ne voit pas si une règle ne touche plus rien.

@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.60.2
+
+- La vidéo du début de l'île (et celles du navire et du cœur de la brume) fonctionne de nouveau.
+
 ## 0.60.1
 
 - Les récompenses du grimoire, les talents et les étages de l'ascenseur du donjon qui sont encore verrouillés sont revenus à leur place : ils sortaient du cadre.
