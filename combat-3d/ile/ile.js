@@ -53,6 +53,28 @@ export function creerIle(M) {
   function quitter() { album.fermerAlbum(); if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; cine.arreter(); vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
   function scene(theme, vue, cadre) { M.decor(theme, true); M.vue(vue); M.cadre(cadre); enc().classList.toggle('cache', !cadre); M.zone.classList.toggle('en-rencontre', !cadre); }
 
+  // ---------- revoir les vidéos (0.60.4) ----------
+  // Une vidéo se débloque quand l'histoire est rendue là : on peut donc voir celle qu'on a passée ou manquée. vue : est-ce débloqué? navire : il faut les modèles du navire.
+  const HISTOIRE = './ile/images/histoire/', VIDEOS = [
+    { S: ARRIVEE, titre: 'L’arrivée sur l’île', mots: 'D’où vient la brume du chaos?', image: HISTOIRE + 'ile-matin.webp', vue: () => true },
+    { S: ENVOL[2], titre: 'Le navire vole!', mots: 'Le vieux navire est réparé, et il s’envole.', image: IMG + 'navire-2.webp', navire: true, vue: C => C.cercle > 1, indice: 'Répare le navire volant.' },
+    { S: ENVOL[3], titre: 'Le navire magnifique', mots: 'Il monte plus haut que la brume!', image: IMG + 'navire-3.webp', navire: true, vue: C => C.cercle > 2, indice: 'Rends le navire magnifique.' },
+    { S: AVANT_COEUR, titre: 'Là-haut, sur un nuage', mots: 'Qui pleure au cœur de la brume?', image: HISTOIRE + 'brumaro-seul.webp', vue: C => C.finale || C.voiles > 0 || !!(C.expedition && C.expedition.finale), indice: 'Monte au cœur de la brume.' },
+    { S: FIN, titre: 'La grande fête', mots: 'La brume a quitté l’île.', image: HISTOIRE + 'fete.webp', vue: C => C.finale, indice: 'Fais partir la brume pour toujours.' },
+  ];
+  const videosVues = () => VIDEOS.filter(v => v.vue(col())).length;
+  async function revoir(v, apres, bouton) { // bouton : le texte du dernier bouton (il ne mène pas au même endroit que la première fois)
+    const j = ++jeton; surCarte = false; auto = null; if (v.navire) await Promise.all([2, 3].map(c => N.charger(c).catch(() => null))); if (j !== jeton) return;
+    touchesE = ev => cine.touche(ev); ui().innerHTML = ''; enc().innerHTML = ''; scene('plage', VUE_CAMP, 0); await cine.jouer(bouton ? v.S.map(s => s.bouton ? { ...s, bouton } : s) : v.S); if (j !== jeton) return; touchesE = null; apres(); cine.fondre();
+  }
+  function pageVideos() {
+    sceneCamp(); placerEquipe(); const Z = enc(), l = el('div', 'departs videos'); Z.innerHTML = ''; Z.scrollTop = 0; Z.append(el('div', 'tete-panneau', '<h2>🎬 Les vidéos de l’île</h2>'), el('p', 'expl', 'Clique sur une vidéo pour la regarder. Les autres arrivent avec la suite de l’histoire!'));
+    for (const v of VIDEOS) {
+      const ok = v.vue(col()), b = bt((ok ? '<img alt="">' : '<i class="cadenas">🔒</i>') + '<span><b>' + (ok ? v.titre : '???') + '</b><small>' + (ok ? v.mots : v.indice) + '</small></span>', 'depart video', () => { son('piece'); revoir(v, pageVideos, '🎬 Retour aux vidéos'); }); b.style.setProperty('--f', '#ffd98a'); b.disabled = !ok; if (ok) b.querySelector('img').src = v.image; l.append(b);
+    }
+    Z.append(l, bt('← Retour au camp', '', () => { son('piece'); pageCamp(); }));
+  }
+
   // ---------- choisir son personnage ----------
   function pageDompteur() {
     scene('plage', VUE_CAMP, .43); vider(); placerMoi(false); ui().innerHTML = '';
@@ -81,13 +103,14 @@ export function creerIle(M) {
   // ---------- le camp (les pages sont dans camp.js) ----------
   const annoncerDemandes = l => { for (const d of l || []) M.annoncer('📜 Demande réussie!', P.DEMANDES[d.type].texte(d)); }, mienne = (im, id) => { im.style.filter = O.filtre(id, (col().creatures[id] || {}).brille); return im; };
   const camp = pagesCamp({ annoncer: M.annoncer, el, bt, son, col, sauver: () => M.sauver(), O, enc, changer: () => { son('piece'); pageDompteur(); }, placerEquipe: () => placerEquipe(), feter: id => { const c = equipe3d.find(x => x.id === id); if (c) O.geste(c, 'joie'); }, eveiller: id => pageEveil(id) });
+  function sceneCamp() { jeton++; E = null; occupe = false; surCarte = false; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); musiqueCamp(); amarrer(); }
   function pageCamp(fete) {
-    const C = col(); jeton++; E = null; occupe = false; surCarte = false; auto = null; touchesE = null; vider(); ui().innerHTML = ''; scene('plage', VUE_CAMP, .43); placerMoi(true, -2.15, -.55, .5); musiqueCamp(); amarrer();
+    const C = col(); sceneCamp();
     placerEquipe().then(() => { if (!fete) return; const c = equipe3d.find(x => x.id === fete); if (c) O.geste(c, 'joie'); if (moi) D.geste(moi, 'joie'); });
     camp.afficher({ image: DOMPTEURS[C.dompteur].image, choisie: fete || null, haut: true, bas: () => {
       const R = C.expedition, Z = el('div', 'bas-camp'); if (R && R.fini) C.expedition = null;
       if (R && !R.fini) Z.append(bt('🧭 Reprendre l’expédition<small>' + TOUTES[R.lieu].lieu + (R.tempete ? ' · 🌪️ vague ' + R.vague : R.finale ? '' : ', niveau ' + R.niveau + ' · étape ' + (R.etape + 1) + ' sur 6') + '</small>', 'principal explorer', () => { son('piece'); reprendre(); }), bt('Choisir une autre destination', 'autre', () => { son('piece'); pageCarte(); }));
-      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); const A = album.compteAlbum(), l2 = el('div', 'deux-l'); l2.append(bt('📖 L’album<small>' + A.amis + ' sur ' + A.total + '</small>', 'autre', () => { son('piece'); album.ouvrirAlbum(); }), bt('🏡 Les habitats<small>au village</small>', 'autre', () => { son('piece'); M.allerQuartier(); })); Z.append(l2); return Z;
+      else Z.append(bt('🗺️ Explorer l’île', 'principal explorer', () => { son('piece'); pageCarte(); })); const A = album.compteAlbum(), l2 = el('div', 'trois-l'); l2.append(bt('📖 Album<small>' + A.amis + ' sur ' + A.total + '</small>', 'autre', () => { son('piece'); album.ouvrirAlbum(); }), bt('🏡 Habitats<small>au village</small>', 'autre', () => { son('piece'); M.allerQuartier(); }), bt('🎬 Vidéos<small>' + videosVues() + ' sur ' + VIDEOS.length + '</small>', 'autre', () => { son('piece'); pageVideos(); })); Z.append(l2); return Z;
     } });
   }
   // Le navire réparé flotte derrière le camp (son modèle arrive un peu plus tard s'il vient d'être réparé)
@@ -168,7 +191,7 @@ export function creerIle(M) {
       const mx = P.CERCLES[c].max, n = P.lieuxFinis(C).length, cout = P.PRIX_NAVIRE[c]; B.innerHTML = '<img alt="" src="' + IMG + 'navire-' + c + '.webp"><h2>' + (c === 1 ? 'Un vieux navire volant' : 'Il vole! Mais la brume est encore haute') + '</h2><p>' + (c === 1 ? 'Réparé' : 'Magnifique') + ', il passera au-dessus de la brume et ouvrira les niveaux ' + (mx + 1) + ' à ' + P.CERCLES[c + 1].max + ' partout dans l’île.</p>' +
         '<ul class="buts"><li class="' + (n >= 4 ? 'ok' : '') + '"><span>Niveau ' + mx + ' réussi dans 4 lieux</span> <b>' + Math.min(4, n) + ' / 4</b></li><li class="' + (C.perles >= cout ? 'ok' : '') + '"><span>Le bois et les voiles</span> ' + prix(cout) + '</li></ul><p class="tu-as">Tu as ' + prix(C.perles) + '</p>';
     }
-    const s = el('div', 'boutons'); s.append(bt('Fermer', '', fermer)); if (c < 3) { const b = bt('🔨 Réparer le navire', 'principal', async () => { if (!P.reparerNavire(C)) return; M.sauver(); M.fanfare('victoire'); b.disabled = true; pageEnvol(); }); b.disabled = !P.navirePret(C) || C.perles < P.PRIX_NAVIRE[c]; s.append(b); }
+    const s = el('div', 'boutons'); s.append(bt('Fermer', '', fermer)); if (c > 1) s.append(bt('🎬 Revoir la vidéo', '', () => { son('piece'); revoir(VIDEOS[c - 1], () => pageCarte()); })); if (c < 3) { const b = bt('🔨 Réparer le navire', 'principal', async () => { if (!P.reparerNavire(C)) return; M.sauver(); M.fanfare('victoire'); b.disabled = true; pageEnvol(); }); b.disabled = !P.navirePret(C) || C.perles < P.PRIX_NAVIRE[c]; s.append(b); }
     B.append(s); dans('.carte-ile').append(B);
   }
 
@@ -395,5 +418,5 @@ export function creerIle(M) {
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === '-' || k === '−') { stop(); taper('−'); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier, compagnons, album);
+  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, pageVideos, VIDEOS, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier, compagnons, album);
 }

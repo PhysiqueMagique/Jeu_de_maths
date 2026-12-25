@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.60.4
+
+- **Les vidéos de l'île** 🎬 : un nouveau bouton au camp permet de revoir l'arrivée sur l'île, l'envol du navire et toutes les autres vidéos déjà débloquées, même celles que tu as manquées.
+
 ## 0.60.3
 
 - **La constellation** : le ciel de 50 étoiles entre maintenant dans l'écran, et on peut toucher les étoiles avec la souris (ou les allumer en glissant).

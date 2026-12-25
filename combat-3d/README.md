@@ -394,3 +394,7 @@ La 0.60.1 limitait les styles à `#dansIle`, mais les cinématiques (`.cine`) so
 - **Souris** : `#dansIle > * { pointer-events: none }` l'emportait sur `.ui-ile .enigme { pointer-events: auto }` depuis le début de l'île. Seuls les boutons répondaient : ni les étoiles, ni la cloche, ni le défilement d'un bilan. La règle est maintenant `:where(#dansIle) > *`.
 - **Filet de sécurité** : `tenir(boite)` réduit une énigme qui dépasserait de son panneau.
 - **Contrôle** : `python3 scripts/ile/verifier_panneaux.py` ouvre 15 000 énigmes et questions à 5 tailles de fenêtre et vérifie que rien ne dépasse et que tout se clique. Les essais précédents répondaient au clavier : ils ne voyaient pas ces bogues.
+
+## 0.60.4 — revoir les vidéos de l'île
+
+Bouton « 🎬 Vidéos » au camp (`pageVideos` dans `ile/ile.js`) et « 🎬 Revoir la vidéo » dans la fenêtre du navire. `VIDEOS` : les 5 cinématiques, avec `vue(col)` qui dit si l'histoire est rendue là (rien n'est ajouté à la sauvegarde, donc une vidéo manquée est offerte aussi). `revoir(v, apres, bouton)` joue la vidéo sans rien changer à la partie. Une nouvelle cinématique : l'ajouter à `VIDEOS`.
