@@ -40,8 +40,8 @@ export const enPerles = v => PERLES.map(p => { const n = Math.floor(v / p.vaut +
 // ---------- l'éveil : une créature assez forte prend une nouvelle forme, payée en essences de sa famille ----------
 export const FORCE_EVEIL = .2;
 export function eveilDe(col, id) { // null : pas d'éveil pour elle (ou déjà fait)
-  const e = ESPECES[id], c = col.creatures[id], E = SORTES[e.sorte].eveil; if (!E || !c || !c.libre || c.eveil || (!e.eveil && !e.bientot)) return null;
-  const a = col.essences[e.famille] || 0; return { niveau: E.niveau, essences: E.essences, a, famille: e.famille, assezNiveau: c.niveau >= E.niveau, assezEssences: a >= E.essences, bientot: !e.eveil, pret: !!e.eveil && c.niveau >= E.niveau && a >= E.essences };
+  const e = ESPECES[id], c = col.creatures[id], E = SORTES[e.sorte].eveil; if (!E || !c || !c.libre || c.eveil || !e.eveil) return null;
+  const a = col.essences[e.famille] || 0; return { niveau: E.niveau, essences: E.essences, a, famille: e.famille, assezNiveau: c.niveau >= E.niveau, assezEssences: a >= E.essences, pret: c.niveau >= E.niveau && a >= E.essences };
 }
 export function eveiller(col, id) { const E = eveilDe(col, id); if (!E || !E.pret) return false; col.essences[E.famille] -= E.essences; col.creatures[id].eveil = true; return true; }
 

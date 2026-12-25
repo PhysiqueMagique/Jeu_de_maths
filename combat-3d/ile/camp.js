@@ -52,7 +52,6 @@ export function pagesCamp({ el, bt, son, col, sauver, O, enc, changer, placerEqu
   // L'éveil : ce qu'il faut (niveau, essences), la silhouette de la grande forme, et le bouton quand tout est prêt
   function blocEveil(id) {
     const C = col(), E = P.eveilDe(C, id); if (!E) return []; const F = FAMILLES[E.famille], B = el('div', 'f-eveil' + (E.pret ? ' pret' : ''));
-    if (E.bientot) { B.innerHTML = '<div><b>Éveil</b><small>Sa forme éveillée dort encore. Elle arrivera bientôt sur l’île.</small></div>'; return [B]; }
     const but = (ok, t) => '<span class="' + (ok ? 'ok' : '') + '">' + (ok ? '✔ ' : '') + t + '</span>';
     B.innerHTML = '<img alt="" class="' + (E.pret ? '' : 'ombre') + '" src="' + O.portrait(id, true) + '"><div><b>' + (E.pret ? nomDe(id) + ' est prêt' + (FEMININS.includes(id) ? 'e' : '') + ' à s’éveiller!' : 'Prochaine forme : ???') + '</b><small>' + but(E.assezNiveau, 'niveau ' + E.niveau) + but(E.assezEssences, Math.min(E.a, E.essences) + ' / ' + E.essences + ' <img alt="essences de ' + F.nom + '" src="' + IMG + 'essence-' + E.famille + '.webp">') + '</small></div>';
     if (E.pret) B.append(bt('✨ Éveiller', 'principal', () => eveiller(id))); return [B];
