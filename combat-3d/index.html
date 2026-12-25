@@ -197,6 +197,10 @@
   .bourse.saute { animation: saute .25s ease-out; }
   @keyframes saute { 50% { transform: scale(1.18); } }
   .scene.vestiaire .bourse { display:none; }
+  .btn-compagnon { --f: #ffd84a; position: absolute; left: 2%; bottom: 17%; z-index: 7; pointer-events: auto; display: flex; align-items: center; gap: 9px; padding: 5px 14px 5px 6px; text-align: left; color: #fff; background: #141623e0; border: 3px solid var(--f); border-radius: 999px; box-shadow: 0 0 14px color-mix(in srgb, var(--f) 55%, transparent); animation: appel-c 2.2s ease-in-out infinite; }
+  .btn-compagnon[hidden] { display: none; } .btn-compagnon img { width: 48px; height: 48px; object-fit: contain; border-radius: 50%; background: #ffffff1f; } .btn-compagnon b, .btn-compagnon small { display: block; } .btn-compagnon b { font-size: .95rem; } .btn-compagnon small { font-size: .74rem; color: var(--doux); }
+  .btn-compagnon.use { opacity: .72; border-color: #ffffff33; box-shadow: none; animation: none; } .btn-compagnon:hover:not(.use) { background: #2b3156; } @keyframes appel-c { 50% { box-shadow: 0 0 24px var(--f); } }
+  @media (max-width: 700px) { .btn-compagnon { bottom: 20%; padding: 3px 10px 3px 3px; } .btn-compagnon img { width: 34px; height: 34px; } .btn-compagnon small { display: none; } }
   .piece { position:absolute; width: clamp(16px, 2.8vw, 26px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
            background: radial-gradient(circle at 35% 30%, #fff6c4 0 18%, #ffd34a 40%, #c98a12 100%); box-shadow: 0 0 8px #ffd34aaa, inset 0 0 0 2px #a86d08; }
   .titre-victoire { position:absolute; left:50%; top: 36%; transform: translate(-50%,-50%); white-space: nowrap; pointer-events:none; display:none;
@@ -816,6 +820,7 @@
       <div class="ui-village" id="uiVillage"><button id="siteAvant" aria-label="Bâtiment précédent">◀</button><b id="nomSite"></b><button id="siteApres" aria-label="Bâtiment suivant">▶</button><button id="btnEntrer" class="principal">🚪 Entrer</button></div>
       <div class="ui-visite" id="uiVisite"><button id="btnSortir">⬅ Sortir</button><div class="v-lieu"><b id="nomPiece"></b><p id="motPiece" aria-live="polite"></p></div><small id="aidePiece">Clique sur le plancher ou utilise les flèches pour te promener</small></div>
       <div class="ui-ile" id="uiIle" hidden><div id="dansIle"></div></div>
+      <button class="btn-compagnon" id="btnCompagnon" hidden></button>
       <div class="iris" id="iris" hidden></div>
       <div class="portes-asc" id="portesAsc" hidden><i></i><i></i><span><small>Étage</small><b>1</b></span></div>
       <div class="bourse" id="bourse" aria-label="Pièces d’or">
@@ -1266,7 +1271,7 @@ if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les 
 const STATS_NEUVES = () => ({ vaincus: {}, bonnes: 0, extremes: 0, serieMax: 0, suite: 0, tourBoss: {}, sansFaute: 0, boss: {}, regions: {}, ingredients: {}, echosMax: 0, sansDegats: 0, bossIntact: 0, bossPeuPv: 0, chouette3: 0, angeBoss: 0, etoilesAchevent: 0, records: 0, dons: 0, chantiers: 0, macon: 0 });
 const GRIMOIRE_NEUF = () => ({ trophees: {}, achats: {}, depense: 0, potions: 0, titre: '', aura: '', cadre: '' });
 var grimoirePret = false; // devient vrai à la fin du chargement : avant, sauver() ne vérifie pas les trophées
-const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, visites: {} });
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, visites: {}, compagnon: '' });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
   for (const k of Object.keys(etat)) delete etat[k];
@@ -3531,7 +3536,7 @@ async function attaqueHeros(multCrit = 2) {
   const id = ++jetonHeros; herosAttaque = true;
   const mo = monstre, parti = () => monstre !== mo || !enCours || fini;
   const dernier = () => id === jetonHeros;
-  const s = stats(), crit = serie >= s.critA;
+  const s = stats(), voeu = compa && compa.critique, crit = serie >= s.critA || !!voeu; if (voeu) { multCrit += voeu - 1; compa.critique = false; majCompagnon(); } // le vœu d'étoile du compagnon
   if (crit) { serie = 0; pardonUtilise = false; }
   const extreme = crit && multCrit > 2;
   const deg = Math.round(s.degats * (crit ? multCrit + s.critPlus : 1) * (.9 + Math.random() * .2));
@@ -3639,6 +3644,7 @@ async function attaqueMonstre(mo) {
   const esquive = Math.random() < s.esquive;
   let bloque = !esquive && Math.random() < s.bloc, lumiere = false;
   if (!esquive && bouclierDispo && pouvoir('bouclier')) { bouclierDispo = false; bloque = lumiere = true; } // Bouclier de lumière : le 1er coup du combat
+  if (!esquive && !bloque && compa && compa.bouclier) { compa.bouclier--; bloque = true; majCompagnon(); etincelles(torse(heros), [0xb4ec7a, 0x7ed058, 0xf4ffc0], 26, 3); } // le bouclier de feuilles du compagnon
   const deg = Math.round(m.degats * (mo.mini ? MINI_DEGATS : 1) * (1 - s.armure) * (.9 + Math.random() * .2));
   const reagir = nom => { if (!herosAttaque) jouer(heros, nom, { une: true, fondu: .05, vitesse: 1.3 }).then(() => { if (pvH > 0 && !herosAttaque && !fini) jouer(heros, poseRepos(heros)); }); };
   const impact = () => {
@@ -3739,7 +3745,7 @@ async function victoire() {
   jouer(heros, 'Cheer', { fondu: .2 });
   if (bossC) { musique(null, .6); fanfare('victoire'); } else volumeMusique(.45);
   const mats = []; monstre.racine.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.needsUpdate = true; mats.push(o.material); } });
-  $('titreVictoire').classList.add('visible');
+  $('titreVictoire').classList.add('visible'); if (compa) ile.O.geste(compa.c, 'joie');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
   if (attenteSuite) coffre(gainOr);
@@ -4060,7 +4066,7 @@ async function nouveauDonjon(depart = etat.donjon.depart || 1) {
   bonusActifs = []; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
   donjon = { etage: depart, recordAvant: etat.donjon.record || 0, nouveauRecord: false, potion: false }; etat.donjon.parties = (etat.donjon.parties || 0) + 1; erreursAv = 0;
   if (etat.grimoire.potions > 0) { etat.grimoire.potions--; donjon.potion = true; } // une potion du grimoire par partie
-  enCours = true; vaincus = 0; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
+  installerCompagnon(X_HEROS - 1.25, .75); enCours = true; vaincus = 0; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const partie = donjon, vivant = () => enCours && mode === 'aventure' && donjon === partie;
   preparerEtage(); pvH = stats().pvMax;
   const dep = regionDuBloc((depart - 1) / 5); regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
@@ -4235,7 +4241,7 @@ async function allerVers(id) {
 async function changerRegion() { // fondu au noir, nouveau décor, nom de la région
   fini = true; retirerMonstre();
   const f = $('fondu'); f.style.opacity = 1; await pause(.6);
-  await chargerPeint(REGIONS[regionId].theme);
+  await chargerPeint(REGIONS[regionId].theme); compagnonNouvelleRegion();
   decor(REGIONS[regionId].theme, true); heros.racine.position.set(X_HEROS, 0, 0);
   const t = $('titreRegion'); t.textContent = REGIONS[regionId].nom; t.classList.add('visible');
   f.style.opacity = 0;
@@ -4248,6 +4254,7 @@ async function defaite() {
   journal.push('defaite ' + combat);
   fini = true; majBarres(); musique(null, 1); fanfare('defaite');
   pause(1.1).then(() => lacherArmes(heros)); // la main s'ouvre : l'arme et l'objet tombent par terre
+  if (compa) { $('btnCompagnon').hidden = true; ile.O.geste(compa.c, 'non'); }
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
   if (donjon) { finDonjon(); return; }
@@ -4327,6 +4334,7 @@ async function nouvelleAventure() {
   donjon = null; majEtage();
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
+  installerCompagnon(X_HEROS - 1.25, .75);
   enCours = true; combat = 1; vaincus = 0; erreursAv = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
@@ -4557,18 +4565,19 @@ function afficherVestiaire() {
     cls.appendChild(bt);
   }
   // cases d'équipement autour du héros
-  const colonnes = { tete: 'colG', droite: 'colG', cape: 'colD', gauche: 'colD' };
+  const colonnes = { tete: 'colG', droite: 'colG', compagnon: 'colG', cape: 'colD', gauche: 'colD' };
   $('colG').innerHTML = ''; $('colD').innerHTML = '';
   const cases = Object.entries(EMPLACEMENTS).map(([k, e]) => [k, e.titre, choix[k]]);
   if (anneauDebloque(choix.heros)) cases.push(['anneau', 'Anneau', choix.anneau || '']);
+  cases.push(['compagnon', 'Compagnon', etat.compagnon || '']); if (etat.compagnon && !ile) chargerIle().then(() => { if (mode === 'vestiaire') afficherVestiaire(); }).catch(() => {});
   for (const [k, titre, id] of cases) {
     const b = document.createElement('button'); b.className = 'case' + (id ? ' pleine' : '') + (paneVest === k ? ' choisie' : '') + (k === 'anneau' ? ' anneau' : '');
     b.innerHTML = '<small></small><span class="ico"></span><b></b>';
     b.querySelector('small').textContent = titre;
-    const ico = b.querySelector('.ico'), src = iconeObjet(id);
-    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = k === 'anneau' ? '💍' : ICONE_VIDE[k]; ico.appendChild(sp); }
-    b.querySelector('b').textContent = id ? obj(id).nom : 'Vide';
-    b.title = id ? effets(obj(id)) : 'Rien de porté';
+    const compagnon = k === 'compagnon', K = compagnon && id && ile ? ile.compagnon(id) : null, ico = b.querySelector('.ico'), src = compagnon ? K && K.image : iconeObjet(id);
+    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; if (K) im.style.filter = K.filtre; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = compagnon ? '🐾' : k === 'anneau' ? '💍' : ICONE_VIDE[k]; ico.appendChild(sp); }
+    b.querySelector('b').textContent = compagnon ? K ? K.nom : 'Personne' : id ? obj(id).nom : 'Vide';
+    b.title = compagnon ? K ? K.pouvoir.texte(K.rang) : 'Une petite créature de l’île peut t’accompagner' : id ? effets(obj(id)) : 'Rien de porté';
     b.onclick = () => { paneVest = paneVest === k ? null : k; afficherVestiaire(); if (paneVest && !mqLarge.matches) $('encVest').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     $(k === 'anneau' ? 'colD' : colonnes[k]).appendChild(b);
   }
@@ -4576,7 +4585,7 @@ function afficherVestiaire() {
   if (paneVest) remplirCase(paneVest);
 }
 function remplirCase(k) {
-  const em = $('emplacements'); em.innerHTML = '';
+  const em = $('emplacements'); em.innerHTML = ''; if (k === 'compagnon') { remplirCompagnon(em); return; }
   const e = k === 'anneau' ? { titre: '💍 Anneau', ids: ['', ...ANNEAUX] } : EMPLACEMENTS[k]; $('titreObjets').textContent = e.titre;
   if (k === 'anneau') em.appendChild(elt('p', 'expl', 'L’anneau ne se voit pas sur ton héros, mais son pouvoir marche dans tous les combats.'));
   if (k === 'droite' && choix.droite && rangMax(choix.droite) > 0) { // choisir un niveau déjà forgé, pour des calculs plus simples
@@ -5329,7 +5338,7 @@ $('acheter').onclick = async () => {
 
 // ================= Pages =================
 function quitterAventure() {
-  fini = true; enCours = false; retirerMonstre(); retirerCorps(); mCourant = null; achatAConfirmer = null;
+  fini = true; enCours = false; retirerCompagnon(); retirerMonstre(); retirerCorps(); mCourant = null; achatAConfirmer = null;
   if (attenteSuite) { attenteSuite = false; nettoyerCoffre(); }
   if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
   $('choixChemin').classList.remove('visible'); cheminsProposes = null;
@@ -6747,7 +6756,7 @@ function afficherVue(v) {
   $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire'; $('vueVillage').hidden = v !== 'village'; $('vueIle').hidden = v !== 'ile'; $('uiIle').hidden = v !== 'ile'; zone.classList.toggle('au-village', v === 'village');
   if (v !== 'defis') quitterDefis();
   if (v !== 'village') quitterVillage();
-  if (v !== 'ile' && ile) ile.quitter();
+  if (v !== 'ile' && ile) ile.quitter(); if (compa && v !== 'aventure') retirerCompagnon();
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
   if (v !== 'sorciere') quitterHutte();
@@ -6770,7 +6779,7 @@ function afficherVue(v) {
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true;
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
-      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire(); annoncerTenue();
+      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire(); annoncerTenue(); compagnonVestiaire();
     } else if (v === 'magasin') {
       quitterAventure(); decor('marais', true); if (heros) heros.racine.visible = false; achatAConfirmer = null;
       vueCam = vuePage('magasin'); entrerMagasin();
@@ -6855,6 +6864,58 @@ $('annulerAsc').onclick = () => fermerAscenseur();
 $('choixAscenseur').onclick = e => { if (e.target.id === 'choixAscenseur') fermerAscenseur(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('choixAscenseur').classList.contains('visible')) { fermerAscenseur(); e.stopPropagation(); } }, true);
 $('partir').onclick = choisirAventure;
+
+// ================= Le compagnon du héros (0.60.0, règles dans ile/compagnon.js) =================
+// Une petite créature de l'île suit le héros (etat.compagnon). Une fois par région, un clic (ou la touche C) et elle aide : feu, eau, plante, glace ou étoile.
+let compa = null, jetonCompa = 0; // { id, c : la créature 3D, infos, pret, bouclier, critique }
+function retirerCompagnon() { jetonCompa++; if (compa) ile.O.retirer(compa.c); compa = null; $('btnCompagnon').hidden = true; }
+async function installerCompagnon(x, z, taille = .92) { // rend le compagnon, ou null s'il n'y en a pas
+  retirerCompagnon(); if (!etat.compagnon || !etat.ile) return null; const j = jetonCompa, m = mode;
+  try { await chargerIle(); const infos = ile.compagnon(etat.compagnon); if (!infos) return null; const c = await ile.creerCompagnon(infos.id, taille); if (j !== jetonCompa || mode !== m) { ile.O.retirer(c); return null; } c.racine.position.set(x, 0, z); compa = { id: infos.id, c, infos, pret: true, bouclier: 0, critique: false }; majCompagnon(); return compa; }
+  catch (e) { console.warn('compagnon', e); return null; }
+}
+function majCompagnon() {
+  const b = $('btnCompagnon'); b.hidden = !(compa && mode === 'aventure' && enCours); if (b.hidden) return; const I = compa.infos;
+  b.className = 'btn-compagnon' + (compa.pret ? '' : ' use'); b.style.setProperty('--f', I.couleur); b.innerHTML = '<img alt=""><span><b></b><small></small></span>'; const im = b.querySelector('img'); im.src = I.image; im.style.filter = I.filtre;
+  b.querySelector('b').textContent = compa.pret ? I.pouvoir.icone + ' ' + I.pouvoir.nom : compa.bouclier ? '🌿 Bouclier : ' + compa.bouclier : compa.critique ? '⭐ Coup critique prêt!' : 'Se repose'; b.querySelector('small').textContent = compa.pret ? 'Touche C' : 'De retour à la prochaine région'; b.title = I.nom + ' : ' + I.pouvoir.texte(I.rang); b.setAttribute('aria-label', b.title);
+}
+function pouvoirCompagnon() {
+  if (!compa || !compa.pret || mode !== 'aventure' || !enCours || fini || phase !== 'combat' || !monstre) return; const { c, infos: I } = compa, v = I.pouvoir.valeur(I.rang), O = ile.O, p = torse(heros), haut = p.clone().add(new THREE.Vector3(0, 1.1, 0)), C = ile.couleursDe(compa.id);
+  compa.pret = false; const vise = () => ({ racine: monstre.racine, h: 1.7, r: monstre.rayon || 1, pivot: { position: { y: 0 } }, flash: 0 });
+  if (I.famille === 'feu') O.attaquer(c, vise(), .8).then(() => { if (!fini && enCours && monstre) effetElementaire('feu', stats().degats * v, 1); });
+  else if (I.famille === 'glace') O.attaquer(c, vise(), .8).then(() => { if (fini || !enCours) return; for (const m of vivants()) { m.geleFin = Math.max(m.geleFin || 0, maintenant + v); if (!m.glace) m.glace = blocGlace(m); eclatGlace(torse(m), true); } son('glaceImpact', true); if (monstre) texte(torse(monstre).add(new THREE.Vector3(0, 1, 0)), 'Gelé! ' + v + ' s', '#bfefff', true); });
+  else {
+    O.geste(c, 'joie'); etincelles(p, [0xffffff, ...C], 34, 3.2); onde(heros.racine.position, C[1], 2.4);
+    if (I.famille === 'eau') { const s = stats(), g = Math.min(s.pvMax - pvH, Math.round(s.pvMax * v)); pvH += g; texte(haut, '+' + Math.round(g) + ' PV', '#8affb8', true); son('potion'); majBarres(); }
+    if (I.famille === 'plante') { compa.bouclier = v; texte(haut, 'Bouclier de feuilles!', '#b4ec7a', true); son('enchante'); }
+    if (I.famille === 'etoile') { compa.critique = 1 + v; texte(haut, 'Vœu d’étoile!', '#ffe27a', true); son('enchante'); }
+  }
+  etat.stats.compagnon = (etat.stats.compagnon || 0) + 1; majCompagnon();
+}
+function compagnonNouvelleRegion() { if (!compa) return; compa.pret = true; majCompagnon(); }
+function animerCompagnon(dt) {
+  if (!compa || !heros) return; const c = compa.c, p = c.racine.position; ile.O.animer(dt);
+  if (mode === 'aventure') { // il trotte derrière le héros
+    const but = heros.racine.position.x - 1.25, d = but - p.x, marche = phase === 'marche' || Math.abs(d) > .25; p.x += Math.max(-dt * 6, Math.min(dt * 6, d)); if (!compa.ph) compa.ph = 0;
+    if (marche && pvH > 0) { compa.ph += dt * 9; c.saut = Math.abs(Math.sin(compa.ph)) * c.h * .2; compa.trotte = true; } else if (compa.trotte) { c.saut = 0; compa.trotte = false; }
+  }
+}
+$('btnCompagnon').onclick = e => { e.stopPropagation(); pouvoirCompagnon(); };
+addEventListener('keydown', e => { if (mode === 'aventure' && !e.repeat && (e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); pouvoirCompagnon(); } });
+// La case du vestiaire : quel petit accompagne le héros?
+async function remplirCompagnon(em) {
+  $('titreObjets').textContent = '🐾 Compagnon'; em.innerHTML = '<p class="expl">Un petit de l’île des dompteurs peut suivre ton héros dans l’aventure. Une fois par région, il l’aide!</p>'; await chargerIle(); if (paneVest !== 'compagnon' || mode !== 'vestiaire') return;
+  const l = ile.candidats(), choisir_ = id => { etat.compagnon = id; sauver(); son(id ? 'enchante' : 'piece'); compagnonVestiaire().then(k => { if (k) ile.O.geste(k.c, 'joie'); }); afficherVestiaire(); };
+  const carte = (cls, html, f) => { const b = elt('button', 'objet avec-ico ' + cls, html); b.onclick = f; em.appendChild(b); return b; };
+  carte(etat.compagnon ? '' : 'actif', '<span class="vide">🐾</span><b>Personne</b><small>Ton héros part tout seul</small>', () => choisir_(''));
+  for (const c of l.sort((a, b) => b.pret - a.pret || b.rang - a.rang)) {
+    const b = carte(c.id === etat.compagnon ? 'actif' : '', '<img alt=""><b></b><small></small><em class="calc"></em>', () => choisir_(c.id)); const im = b.querySelector('img'); im.src = c.image; im.style.filter = c.filtre;
+    b.querySelector('b').textContent = c.nom; b.querySelector('small').textContent = c.pouvoir.icone + ' ' + c.pouvoir.texte(Math.max(1, c.rang)); b.querySelector('.calc').textContent = c.pret ? 'Amitié : médaille ' + (/^[ao]/.test(c.medaille.nom) ? 'd’' : 'de ') + c.medaille.nom : '🔒 Il faut la médaille d’argent (encore ' + c.reste + ' d’amitié)'; b.disabled = !c.pret;
+  }
+  if (!l.some(c => c.pret)) em.appendChild(elt('p', 'expl', l.length ? 'L’amitié grandit quand la créature part en expédition avec toi, ou quand tu lui donnes une friandise.' : 'Va d’abord te faire des amis sur l’île!'));
+  const b = elt('button', 'objet vers-magasin', '<b>🏝️ Aller sur l’île</b><small>pour apprivoiser des créatures</small>'); b.onclick = () => ouvrirIle(); em.appendChild(b);
+}
+const compagnonVestiaire = async () => { const k = await installerCompagnon(-.74, .62, .56); if (k) k.c.tour = -.35; return k; };
 
 // ================= Grimoire : bestiaire, trophées et étoiles de gloire (0.54.0) =================
 // etat.stats compte ce qui se passe en jeu; les trophées et les médailles du bestiaire donnent des étoiles de gloire,
@@ -7742,7 +7803,7 @@ function boucle() {
     ac.barre.firstChild.style.width = Math.max(0, (ac === monstre ? pvM : ac.pv) / ac.m.pv * 100) + '%';
     ac.barre.classList.toggle('cible', ac === monstre); ac.barre.classList.toggle('gele', !!ac.glace); ac.barre.classList.toggle('feu', !!ac.brule);
   }
-  if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
+  if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45; animerCompagnon(dt);
   if (figurants.length) animerTableau(dt);
   animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt); animerDefis(dt); animerPouvoirs(dt);
   if (mode === 'aventure' && monstre && !fini && niveauAv >= 3) for (const ac of vivants()) if (Math.random() < dt * niveauAv * 1.6 / groupe.length) {
@@ -7844,7 +7905,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { chargerIle, ouvrirIle, changerRue, donnerHab, HABITATS, get rue() { return rue; }, get banque() { return banque; }, get ile() { return ile; }, creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { get compa() { return compa; }, pouvoirCompagnon, chargerIle, ouvrirIle, changerRue, donnerHab, HABITATS, get rue() { return rue; }, get banque() { return banque; }, get ile() { return ile; }, creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);

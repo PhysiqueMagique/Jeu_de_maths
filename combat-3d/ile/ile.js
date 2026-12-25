@@ -12,6 +12,7 @@ import { outils3d } from './creature3d.js';
 import { outilsDompteur } from './dompteur.js';
 import { outilsNavire } from './navire.js';
 import { outilsQuartier } from './quartier.js';
+import { outilsCompagnon } from './compagnon.js';
 
 export function creerIle(M) {
   const { $, THREE, son, tween, pause } = M, O = outils3d(M), D = outilsDompteur(M), N = outilsNavire(M);
@@ -126,7 +127,7 @@ export function creerIle(M) {
     const FB = TOUTES.brume, ouvre = P.finalePrete(C), place = 'left:' + FB.carte[0] + '%;top:' + FB.carte[1] + '%;--f:' + FB.couleur; // la finale se montre dès le troisième cercle
     if (ouvre || C.finale) { const b = bt(FB.icone + '<span>' + FB.lieu + '</span><small>' + (C.finale ? '✔ Brumaro est libre' : C.voiles ? 'Cristaux allumés : ' + C.voiles + ' sur 5' : 'La grande finale!') + '</small>', 'point coeur' + (C.finale ? ' fini' : ''), () => { son('piece'); pageCoeur(); }); b.style.cssText = place; I.append(b); }
     else if (C.cercle === 3) { const n = P.lieuxFinis(C).length, d = el('div', 'ferme', '<i></i><i></i><i></i><b>' + FB.icone + ' ???<small>Niveau 10 réussi dans ' + n + ' lieu' + (n > 1 ? 'x' : '') + ' sur 4</small></b>'); d.style.cssText = place; I.append(d); }
-    if (C.finale) { const b = bt('🌪️<span>La tempête sans fin</span><small>' + (C.tempete.record ? 'Record : vague ' + C.tempete.record : 'Jusqu’où iras-tu?') + '</small>', 'point tempete', () => { son('piece'); pageTempete(); }); b.style.cssText = 'left:88%;top:24%;--f:#9fb4e8'; I.append(b); }
+    if (C.finale) { const b = bt('🌪️<span>La tempête sans fin</span><small>' + (C.tempete.record ? 'Record : vague ' + C.tempete.record : 'Jusqu’où iras-tu?') + '</small>', 'point tempete', () => { son('piece'); pageTempete(); }); b.style.cssText = 'left:87%;top:22%;--f:#9fb4e8'; I.append(b); }
     const pret = P.navirePret(C), nav = bt('<img alt="" src="' + IMG + 'navire-' + C.cercle + '.webp"><b>Le navire</b>', 'navire' + (pret ? ' pret' : ''), () => { son('piece'); pageNavire(); }); nav.style.cssText = 'left:9.5%;top:33%'; I.append(nav);
     Z.append(el('div', 'lieu', '')); U.append(Z); afficherLieu();
   }
@@ -381,6 +382,7 @@ export function creerIle(M) {
     const B = boite(F.couleur, h, l, bts), im = B.querySelector('.portrait'); if (im) im.src = O.portrait(id, ev); if (fini) M.sauver();
   }
   const quartier = outilsQuartier({ M, O, col, el, bt, poser, nomMien, filtreMien: id => O.filtre(id, !!(col().creatures[id] || {}).brille) }); quartier.accords(id => FEMININS.includes(id));
+  const compagnons = outilsCompagnon({ O, col, nomMien, filtreMien: id => O.filtre(id, !!(col().creatures[id] || {}).brille) });
   // ---------- clavier ----------
   addEventListener('keydown', ev => {
     if (actif && surCarte && M.mode() === 'ile' && ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); pageCamp(); return; }
@@ -391,5 +393,5 @@ export function creerIle(M) {
     if (Q.q.rep.type === 'choix') { const n = { '<': 0, '=': 1, '>': 2, 1: 0, 2: 1, 3: 2 }[k]; if (n !== undefined) { stop(); repondre(n); } return; }
     if (/^[0-9,]$/.test(k)) { stop(); taper(k); } else if (k === '-' || k === '−') { stop(); taper('−'); } else if (k === 'Backspace') { stop(); taper('⌫'); } else if (k === 'Enter' && !ev.repeat) { stop(); valider(); } else if ((k === 'Tab' || k === '/' || k === 'ArrowDown' || k === 'ArrowUp') && Q.q.rep.type === 'fraction') { stop(); taper('⇅'); }
   }, true);
-  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier);
+  return Object.assign({ TOUTES, ESPECES, poser, renfort, pageTempete, camp, pageEveil, pageCoeur, entrer, quitter, animer: dt => { if (actif) { cine.animer(dt); O.animer(dt); D.animer(dt); N.animer(dt); animerPerles(dt); animerFeu(dt); } }, reprendre, etape, partir: (f, n) => { X.creerExpedition(col(), f, n, { village: village() }); return reprendre(); }, exp, P, X, N, cine, pageNavire, get enigme() { return touchesE ? enigmeX : null; }, pageCarte, pageDompteur, get moi() { return moi; }, D, get E() { return E; }, get Q() { return Q; }, get occupe() { return occupe; }, col, pageCamp, O, get sauvage() { return sauvage; }, get equipe3d() { return equipe3d; } }, quartier, compagnons);
 }
