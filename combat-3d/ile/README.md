@@ -1,7 +1,7 @@
 # L'île des dompteurs (en construction)
 
 Nouvelle aventure : on apprivoise des créatures élémentaires au lieu de les vaincre. Le calcul dépend de la **créature** choisie, pas d'une arme.
-Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`). **L'onglet « Île » est caché** : l'ouvrir avec `index.html?ile` ou `__jeu.ouvrirIle()`.
+Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`). L'onglet « Île » est visible pour **tous les profils, dès le début** (décision de JF, 24 déc. 2026). L'aventure est seulement dans la branche `dompteurs` : ne pas la fusionner dans `main` sans l'accord de JF.
 
 | Fichier | Rôle |
 |---|---|
@@ -109,7 +109,7 @@ Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decoup
 - `images/album` : l'album ouvert, fond de la page des créatures dans le grimoire.
 
 ## À faire
-Cerfleuri et Oursiberg (formes éveillées), tempête sans fin après la finale, créatures scintillantes (amitié de cristal), compagnon du héros et renfort du héros, demandes du camp, quartier des créatures au village, grimoire et trophées.
+Cerfleuri et Oursiberg (formes éveillées : dessins dans `references/ile/`, modèles faits dans Tripo, GLB à recevoir), tempête sans fin après la finale, créatures scintillantes (amitié de cristal), compagnon du héros et renfort du héros, demandes du camp, quartier des créatures au village, grimoire et trophées.
 
 ### Refaire un dompteur
 Le GLB de Tripo (squelette Mixamo, sans animation) reçoit le repos et la marche d'un héros, puis il est allégé :

@@ -762,7 +762,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletVillage">Village</button><button id="ongletIle" hidden>Île</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletVillage">Village</button><button id="ongletIle">Île</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -6583,8 +6583,8 @@ addEventListener('keydown', e => {
   else if (k === 'Tab' && t === 'deux') { e.preventDefault(); e.stopImmediatePropagation(); D.champ = 1 - D.champ; afficherDefis(); }
 }, true);
 
-// ================= L'île des dompteurs (en construction, fichiers dans ile/) =================
-// Chargée seulement quand on y va. L'onglet reste caché tant que l'aventure n'est pas prête (essai : index.html?ile, ou __jeu.ouvrirIle()).
+// ================= L'île des dompteurs (fichiers dans ile/) =================
+// Chargée seulement quand on y va. Ouverte à tous les profils dès le début (décision de JF, 24 déc. 2026).
 let ile = null;
 async function ouvrirIle() {
   if (!ile) {
@@ -6592,7 +6592,7 @@ async function ouvrirIle() {
     for (const n of NOMS_SONS) SONS[n] = (t, ...a) => { if (ici !== audio) { ici = audio; sI = sonsIle(audio, busSons, reverbe); } return sI[n](t, ...a); }; // les voix et les sons de l'île rejoignent ceux du jeu
     ile = creerIle({
       $, THREE, scene, rendu, chargeur, versBlob, clonerSquelette, H_HEROS, etat, sauver, zone, tween, pause, lisse, son, musique, coucheMusique, volumeMusique, fanfare, decor, prechargerDecor: chargerPeint,
-      prechargerMusique: n => { if (audio && reglages.musique) tampon(n); }, oublierMusiques: garder => { for (const n in tampons) if (n.startsWith('ile-') && !garder.includes(n)) delete tampons[n]; }, // une boucle décodée prend 28 Mo : on ne garde que celles du lieu montrerMessage,
+      prechargerMusique: n => { if (audio && reglages.musique) tampon(n); }, oublierMusiques: garder => { for (const n in tampons) if (n.startsWith('ile-') && !garder.includes(n)) delete tampons[n]; }, montrerMessage, // une boucle décodée prend 28 Mo : on ne garde que celles du lieu
       sprite, flamme, etincelles, eclairLumineux, onde, aleaDir, texte, TEX_LUEUR, TEX_FUMEE, dt: () => dtCourant, mode: () => mode, secouer: v => { secousse = Math.max(secousse, v); }, flash: flashEcran,
       vue: v => { vueCam = v; }, cadre: p => { partEncadre = p; ajuster(); },
       batiments: () => Object.fromEntries(Object.keys(BATIMENTS).map(b => [b, niveauBat(b)])), // le village est commun : ses bâtiments aident aussi les dompteurs
@@ -6604,7 +6604,6 @@ async function ouvrirIle() {
   afficherVue('ile');
 }
 $('ongletIle').onclick = ouvrirIle;
-if (/[?&]ile\b/.test(location.search)) $('ongletIle').hidden = false;
 
 function afficherVue(v) {
   if (v !== 'aventure' && mode === 'aventure' && enCours) {
