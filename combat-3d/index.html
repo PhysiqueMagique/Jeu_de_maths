@@ -197,6 +197,10 @@
   .bourse.saute { animation: saute .25s ease-out; }
   @keyframes saute { 50% { transform: scale(1.18); } }
   .scene.vestiaire .bourse { display:none; }
+  .btn-compagnon { --f: #ffd84a; position: absolute; left: 2%; bottom: 17%; z-index: 7; pointer-events: auto; display: flex; align-items: center; gap: 9px; padding: 5px 14px 5px 6px; text-align: left; color: #fff; background: #141623e0; border: 3px solid var(--f); border-radius: 999px; box-shadow: 0 0 14px color-mix(in srgb, var(--f) 55%, transparent); animation: appel-c 2.2s ease-in-out infinite; }
+  .btn-compagnon[hidden] { display: none; } .btn-compagnon img { width: 48px; height: 48px; object-fit: contain; border-radius: 50%; background: #ffffff1f; } .btn-compagnon b, .btn-compagnon small { display: block; } .btn-compagnon b { font-size: .95rem; } .btn-compagnon small { font-size: .74rem; color: var(--doux); }
+  .btn-compagnon.use { opacity: .72; border-color: #ffffff33; box-shadow: none; animation: none; } .btn-compagnon:hover:not(.use) { background: #2b3156; } @keyframes appel-c { 50% { box-shadow: 0 0 24px var(--f); } }
+  @media (max-width: 700px) { .btn-compagnon { bottom: 20%; padding: 3px 10px 3px 3px; } .btn-compagnon img { width: 34px; height: 34px; } .btn-compagnon small { display: none; } }
   .piece { position:absolute; width: clamp(16px, 2.8vw, 26px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%,-50%);
            background: radial-gradient(circle at 35% 30%, #fff6c4 0 18%, #ffd34a 40%, #c98a12 100%); box-shadow: 0 0 8px #ffd34aaa, inset 0 0 0 2px #a86d08; }
   .titre-victoire { position:absolute; left:50%; top: 36%; transform: translate(-50%,-50%); white-space: nowrap; pointer-events:none; display:none;
@@ -329,7 +333,7 @@
   .scene.au-village .ui-village { position: absolute; left: 1.5%; bottom: 3%; width: 54%; z-index: 7; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .scene.au-village.travaux .ui-village, .scene.au-village .ui-village.attend { display: none; }
   .ui-village b { min-width: 11em; text-align: center; padding: .4em 1em; border-radius: 999px; background: #141623d9; border: 2px solid #ffd84a88; color: #fff; font-size: 1.1rem; }
-  .ui-village button { font-size: 1.2rem; padding: .3em .8em; background: #141623d9; border: 2px solid #ffffff44; } .ui-village button:disabled { opacity: .3; }
+  .ui-village button { pointer-events: auto; font-size: 1.2rem; padding: .3em .8em; background: #141623d9; border: 2px solid #ffffff44; } .ui-village button:disabled { opacity: .3; }
   @media (max-width: 899px) { .scene.au-village .ui-village { width: 97%; bottom: 2%; gap: 6px; } .ui-village b { min-width: 8em; font-size: .9rem; } .ui-village button { font-size: .95rem; } }
   .ui-village button#btnEntrer { font-size: 1.05rem; background: #ffd84a; color: #2a1c00; border-color: #fff2b0; } #btnEntrer[hidden] { display: none; }
   /* la visite d'un bâtiment (0.56.0) */
@@ -347,7 +351,15 @@
   #encVillage.cache { display: none; }
   .titre-classe.titre-village { top: 3.5%; font-size: clamp(30px, 5vw, 64px); }
   .titre-village em { display: block; font: 800 .36em system-ui, sans-serif; font-style: normal; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px #000; margin-top: .3em; }
-  .v-carte { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
+  .v-carte { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; } .v-carte.six { grid-template-columns: repeat(6, 1fr); }
+  /* le quartier des créatures (0.60.0) */
+  .v-rues { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; margin-bottom: 8px; } .v-rues button { min-height: 38px; font-size: .95rem; font-weight: 800; background: #2d3250; border: 2px solid transparent; } .v-rues button.actif { border-color: var(--or); color: var(--or); background: #3a3420; }
+  .v-ess { width: 1.35em; height: 1.35em; object-fit: contain; vertical-align: -.32em; }
+  .v-essences { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 8px; padding: 5px 12px; border-radius: 10px; background: #ffffff0d; } .v-essences span { display: flex; align-items: center; gap: 5px; } .v-essences .v-ess { width: 1.7em; height: 1.7em; }
+  .v-barre.ess-feu i { background: linear-gradient(#ffb45a, #e8641e); } .v-barre.ess-eau i { background: linear-gradient(#8fdcff, #2a8ae8); } .v-barre.ess-plante i { background: linear-gradient(#b4ec7a, #4a9a3a); } .v-barre.ess-glace i { background: linear-gradient(#e4f8ff, #7ac4ec); } .v-barre.ess-etoile i { background: linear-gradient(#ffe89a, #b07ae8); }
+  .v-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .v-deux .v-barre { height: 12px; border-radius: 7px; } .v-deux .v-dons button { flex: 1 1 100%; } .v-deux .v-caisse { margin-top: 6px; }
+  .v-large { width: 100%; font-size: 1.05rem; } .v-amis { margin-top: 10px; } .v-amis small { color: var(--doux); font-weight: 700; } .v-amis span { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .v-amis img { width: 46px; height: 46px; border-radius: 10px; background: #ffffff14; object-fit: contain; }
+  .v-jour { margin: 10px 0 0; padding: .55em .8em; border-radius: 10px; background: #3a3420; border: 1px solid #ffd84a66; } .v-jour.faite { background: #1f3a2a; border-color: #7fd08a66; }
   .v-vignette { padding: 4px 2px 3px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; background: #1d2033; border: 2px solid #ffffff18; border-radius: 10px; }
   .v-vignette.actif { border-color: #ffd84a; background: #3a3350; }
   .v-vignette span { height: 44px; display: grid; place-items: end center; } .v-vignette img { max-width: 100%; max-height: 44px; object-fit: contain; display: block; }
@@ -371,6 +383,7 @@
   .onglets-grimoire { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .onglets-grimoire button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font-size: .82rem; background: #2d3250; border: 2px solid transparent; }
   .onglets-grimoire button.actif { border-color: #ffd84a; background: #3a3350; color: #fff; }
+  .g-album { width: 100%; margin: 6px 0; padding: 14px; display: grid; gap: 3px; background: linear-gradient(#7a5230, #54351d); border: 2px solid #e0b878; } .g-album.autre { background: #2d3250; border-color: transparent; } .g-album small { color: #ffe9c8; opacity: .9; }
   .g-region { margin: 14px 0 6px; font-size: 1rem; color: #d8c2ff; }
   .g-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
   .g-bete { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px 7px; border-radius: 12px; background: #1d2033; border: 2px solid #ffffff14; text-align: center; }
@@ -487,7 +500,7 @@
   .scene.plein { aspect-ratio: auto; height: 100%; border-radius: 0; box-shadow: none; }
   .scene.plein .hud { display: none; }
   .voile { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(#0b0d1ccc, #0b0d1a33 34%, #0000 55%, #0b0d1a55 82%, #0b0d1acc), radial-gradient(ellipse at 50% 60%, #0000 45%, #05060d88); }
+    background: radial-gradient(46% 34% at 50% 16%, #1c2450a0, #1c245060 55%, #0000), linear-gradient(#1c245040, #0000 34%, #0000 78%, #0b0d1a66); }
   .ecran-titre, .ecran-profils { position: absolute; inset: 0; }
   .ecran-titre { display: flex; flex-direction: column; align-items: center; pointer-events: none; padding-top: max(3vh, 14px); text-align: center; }
   .ecran-titre[hidden], .ecran-profils[hidden] { display: none; }
@@ -779,7 +792,7 @@
 <div class="page">
   <header>
     <h1>Combat de maths</h1>
-    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletVillage">Village</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
+    <nav><button class="puce-profil" id="puceProfil" title="Changer de profil"><span class="initiale" id="puceInitiale"></span><span id="puceNom"></span></button><button id="ongletVest" class="actif">Vestiaire</button><button id="ongletMagasin">Magasin</button><button id="ongletForge">Forge</button><button id="ongletSorciere">Sorcière</button><button id="ongletTalents">Talents</button><button id="ongletDefis">Défis</button><button id="ongletGrimoire">Grimoire</button><button id="ongletVillage">Village</button><button id="ongletIle">Île</button><button id="ongletAv">Aventure</button><button class="icone-son" id="btnMusique" title="Musique" aria-label="Musique">🎵</button><button class="icone-son" id="btnSons" title="Effets sonores" aria-label="Effets sonores">🔊</button></nav>
   </header>
 
   <!-- La scène 3D : elle passe d'une page à l'autre -->
@@ -807,6 +820,8 @@
       <div class="etage-donjon" id="etageDonjon" hidden></div>
       <div class="ui-village" id="uiVillage"><button id="siteAvant" aria-label="Bâtiment précédent">◀</button><b id="nomSite"></b><button id="siteApres" aria-label="Bâtiment suivant">▶</button><button id="btnEntrer" class="principal">🚪 Entrer</button></div>
       <div class="ui-visite" id="uiVisite"><button id="btnSortir">⬅ Sortir</button><div class="v-lieu"><b id="nomPiece"></b><p id="motPiece" aria-live="polite"></p></div><small id="aidePiece">Clique sur le plancher ou utilise les flèches pour te promener</small></div>
+      <div class="ui-ile" id="uiIle" hidden><div id="dansIle"></div></div>
+      <button class="btn-compagnon" id="btnCompagnon" hidden></button>
       <div class="iris" id="iris" hidden></div>
       <div class="portes-asc" id="portesAsc" hidden><i></i><i></i><span><small>Étage</small><b>1</b></span></div>
       <div class="bourse" id="bourse" aria-label="Pièces d’or">
@@ -849,7 +864,7 @@
         <button class="principal" id="btnMaj">Mettre à jour</button>
       </div>
       <div class="titre-jeu"><span class="sur">Combat de</span><span class="maths">Maths</span></div>
-      <p class="devise">Résous les calculs, terrasse les monstres!</p>
+      <p class="devise">Résous les calculs, terrasse les monstres, apprivoise les créatures!</p>
       <button class="jouer" id="jouer">Jouer</button>
       <div class="indice-entree">ou appuie sur Entrée</div>
       <button class="ancienne" id="ancienne">Ancienne version du jeu</button>
@@ -922,6 +937,9 @@
 
   <section class="vue" id="vueVillage" hidden>
     <div id="cadreVillage" class="cadre-page"><div class="carte encadre" id="encVillage"></div></div>
+  </section>
+  <section class="vue" id="vueIle" hidden>
+    <div id="cadreIle" class="cadre-page"><div class="carte encadre encadre-ile" id="encIle"></div></div>
   </section>
   <section class="vue" id="vueGrimoire" hidden>
     <div id="cadreGrimoire" class="cadre-page">
@@ -1186,7 +1204,7 @@ const banque = (await chargerBanque()) || { version: 8, courant: null, joueurs: 
 if (!banque.joueurs || typeof banque.joueurs !== 'object') banque.joueurs = {};
 { // le village, commun à tous les profils (0.55.0)
   const V = banque.village = banque.village && typeof banque.village === 'object' ? banque.village : {}, ob = x => x && typeof x === 'object' ? x : {};
-  V.bat = ob(V.bat); V.donateurs = ob(V.donateurs); V.statue = Object.assign({ n: 0, pot: 0 }, ob(V.statue));
+  V.bat = ob(V.bat); V.hab = ob(V.hab); V.donateurs = ob(V.donateurs); V.statue = Object.assign({ n: 0, pot: 0 }, ob(V.statue));
 }
 { // on reprend une ancienne partie de la maquette (sans profil), s'il y en a une
   const vieux = lire('combatMaths.v3', null);
@@ -1254,7 +1272,7 @@ if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les 
 const STATS_NEUVES = () => ({ vaincus: {}, bonnes: 0, extremes: 0, serieMax: 0, suite: 0, tourBoss: {}, sansFaute: 0, boss: {}, regions: {}, ingredients: {}, echosMax: 0, sansDegats: 0, bossIntact: 0, bossPeuPv: 0, chouette3: 0, angeBoss: 0, etoilesAchevent: 0, records: 0, dons: 0, chantiers: 0, macon: 0 });
 const GRIMOIRE_NEUF = () => ({ trophees: {}, achats: {}, depense: 0, potions: 0, titre: '', aura: '', cadre: '' });
 var grimoirePret = false; // devient vrai à la fin du chargement : avant, sauver() ne vérifie pas les trophées
-const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, visites: {} });
+const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, visites: {}, compagnon: '' });
 const etat = PARTIE_NEUVE();
 function chargerEtat(d) {
   for (const k of Object.keys(etat)) delete etat[k];
@@ -1356,7 +1374,16 @@ const BATIMENTS = {
   tour: { icone: '🛡️', stat: 'armure', par: .01, nom: 'd’armure', texte: 'De là-haut, le guetteur prévient les héros : ils se protègent mieux.' },
 };
 const texteBonusBat = (id, n) => '+' + Math.round(BATIMENTS[id].par * n * 100) + ' % ' + BATIMENTS[id].nom;
-const bonusVillage = k => { let t = 0; for (const [id, B] of Object.entries(BATIMENTS)) if (B.stat === k) t += B.par * ((banque.village.bat[id] || {}).n || 0); return t; };
+// Les 5 habitats du quartier des créatures (0.60.0) : bâtis avec des essences de l'île et un peu d'or, communs à tous les profils, un petit bonus pour les héros
+const HABITATS = {
+  nid: { famille: 'feu', icone: '🔥', stat: 'degatsPct', par: .01, bonus: n => '+' + n + ' % de dégâts', texte: 'Un dôme de pierre bien chaud. Les créatures de feu y dorment en boule, et les héros y réchauffent leurs armes.' },
+  lagon: { famille: 'eau', icone: '💧', stat: 'soinPct', par: .03, bonus: n => '+' + 3 * n + ' % de soin à la fontaine', texte: 'Un bassin avec sa cascade. Son eau si claire rend les fontaines de l’aventure plus généreuses.' },
+  arbre: { famille: 'plante', icone: '🌿', stat: 'regen', par: 1, bonus: n => '+' + n + ' PV après chaque monstre', texte: 'Un arbre géant plein de cachettes. Ses feuilles donnent une tisane qui remet les héros sur pied.' },
+  igloo: { famille: 'glace', icone: '❄️', stat: 'temps', par: .05, bonus: n => 'Monstres ' + (n * .05).toFixed(2).replace('.', ',') + ' s plus lents', texte: 'Un grand dôme de glace avec une glissade. Son petit vent froid ralentit les monstres.' },
+  pavillon: { famille: 'etoile', icone: '⭐', stat: 'xpPct', par: .02, bonus: n => '+' + 2 * n + ' % d’expérience', texte: 'On y regarde le ciel toute la nuit. Les étoiles racontent aux héros des histoires qui rendent plus sage.' },
+};
+const COUT_HAB = [[8, 10000], [12, 30000], [20, 60000], [30, 120000], [40, 250000]]; // [essences, cuivre] : 1, 3, 6, 12 et 25 or
+const bonusVillage = k => { let t = 0; for (const [id, B] of Object.entries(BATIMENTS)) if (B.stat === k) t += B.par * ((banque.village.bat[id] || {}).n || 0); for (const [id, H] of Object.entries(HABITATS)) if (H.stat === k) t += H.par * ((banque.village.hab[id] || {}).n || 0); return t; };
 function stats() {
   const C = CLASSES[choix.heros], objs = objetsPortes().map(id => obj(id));
   const somme = k => objs.reduce((s, o) => s + (o[k] || 0), 0);
@@ -1367,9 +1394,9 @@ function stats() {
     degats: Math.round(base * (1 + (magie ? (C.sorts || 0) : (C.melee || 0)) + sommeBonus('degatsPct') + talent('degatsPct') + somme('degatsPct') + bonusVillage('degatsPct'))),
     magie, tir: !!arme.tir,
     armure: Math.min(.65, (C.armure || 0) + somme('armure') + sommeBonus('armure') + talent('armure') + bonusVillage('armure')),
-    temps: somme('temps') + sommeBonus('temps') + talent('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc') + bonusDefis('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
+    temps: somme('temps') + sommeBonus('temps') + talent('temps') + bonusVillage('temps') + (TEMPS_CALC[arme.niveau || 1] || 0), bloc: Math.min(.6, somme('bloc') + sommeBonus('bloc') + bonusDefis('bloc')), esquive: Math.min(.5, somme('esquive') + sommeBonus('esquive') + talent('esquive')),
     riposte: somme('riposte'), vampire: sommeBonus('vampire'), echo: talent('echo'), volVie: talent('volVie'), gardeSerie: talent('gardeSerie'), epines: sommeBonus('epines'), orPct: sommeBonus('orPct') + talent('orPct') + somme('orPct') + bonusVillage('orPct'),
-    regen: talent('regen') + somme('regen'), xpPct: talent('xpPct') + somme('xpPct') + bonusVillage('xpPct'), soinPct: talent('soinPct'), matPct: somme('matPct') + talent('matPct') + bonusVillage('matPct'),
+    regen: talent('regen') + somme('regen') + bonusVillage('regen'), xpPct: talent('xpPct') + somme('xpPct') + bonusVillage('xpPct'), soinPct: talent('soinPct') + bonusVillage('soinPct'), matPct: somme('matPct') + talent('matPct') + bonusVillage('matPct'),
     critPlus: (arme.critPlus || 0) + somme('critPct'), pardon: objs.some(o => o.pardon), double: arme.double || 0, tourbillon: arme.tourbillon || 0,
     elemChance: (magie ? CHANCE_ELEMENT + somme('elemChance') : 0) + (C.elem || 0) + bonusDefis('elem') + somme('elemTout') + talent('elemTout'), elemForce: (arme.elemForce || 1) * (1 + somme('elemPct')), // C.elem : la magicienne, avec toutes les armes
     feuChance: somme('feuChance'), glaceChance: somme('glaceChance'), fiole: somme('fiole'), forceObj: 1 + somme('elemPct'),
@@ -1605,7 +1632,7 @@ compo.addPass(new UnrealBloomPass(new THREE.Vector2(960, 540), .5, .4, .95));
 compo.addPass(new OutputPass());
 // Pages (vestiaire, magasin, forge…) sur grand écran : l'encadré cache la droite de la scène. On décale l'image vers la gauche
 // (setViewOffset, sans déformer) pour que le personnage soit au milieu de la partie visible.
-const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'grimoire', 'defis', 'village'];
+const PAGES_ENC = ['vestiaire', 'magasin', 'forge', 'sorciere', 'talents', 'grimoire', 'defis', 'village', 'ile'];
 const mqLarge = matchMedia('(min-width: 900px)');
 let pageCourante = 'vestiaire'; // copie de « mode » (déclaré plus loin), utilisable dès le début
 const pageLarge = () => mqLarge.matches && PAGES_ENC.includes(pageCourante);
@@ -1688,6 +1715,25 @@ const THEMES = {
   faille: { ciel: ['#1a0000', '#5a0a0a', '#ff4a1a'], brume: 0x5a1a10, sol: 0x2a1a1a, arene: 0x4a2a24, cailloux: [0x3a2020, 0x2a1818],
     arbres: 'cristal', couleursCristal: [0xff3a1a, 0xff8a2a, 0xffd040], tronc: 0x2a1a1a, buissons: [0x3a1a1a, 0x2a1414], fleurs: [], lave: true,
     lum: [0xffa080, 0x2a0a0a, 1.35], soleil: [0xff7a40, 2], particules: { type: 'braises', couleur: 0xff5a1a } },
+  // L'île des dompteurs (toujours peints : loin, moyen, proche)
+  plage: { ciel: ['#a8d8e8', '#ffe8c0', '#fff4d8'], brume: 0xfff0d0, sol: 0xe8cf94, arene: 0xf2d9a0, cailloux: [0xd8c4a0, 0xb8a88c],
+    arbres: 'palmier', feuilles: [0x5a9a4a], tronc: 0x9a7a4a, buissons: [0x8aaa5a], fleurs: [], lum: [0xfff8ea, 0xc8a870, 1.7], soleil: [0xfff0cf, 2.2] },
+  lanternes: { ciel: ['#23405c', '#4a7a8a', '#f0b878'], brume: 0x4a6a7a, sol: 0x3a5468, arene: 0x55708a, cailloux: [0x4a6478, 0x34495c],
+    arbres: 'rond', feuilles: [0x34526a], tronc: 0x2a3a4c, buissons: [0x34526a], fleurs: [0xffb84a], lum: [0xc8dcf0, 0x4a5a70, 1.7], soleil: [0xffdcb0, 1.9], particules: { type: 'lucioles', couleur: 0xffc860 } },
+  recif: { ciel: ['#d8e4e0', '#ffd8c0', '#fff0d0'], brume: 0xffe4d0, sol: 0xeedac0, arene: 0xf6e2c4, cailloux: [0xe8d4c0, 0xd8b8a8],
+    arbres: 'cristal', couleursCristal: [0xe88a80], tronc: 0xd8a090, buissons: [0xe89a90], fleurs: [], lum: [0xfff4ec, 0xd8a898, 1.7], soleil: [0xfff0dc, 2.1] },
+  jardin: { ciel: ['#8ac8ee', '#d8ecf4', '#fff4cc'], brume: 0xf0f0d0, sol: 0x8aaa58, arene: 0xb08a5c, cailloux: [0xa8886a, 0x8a6a4c],
+    arbres: 'rond', feuilles: [0x7aa04a], tronc: 0x8a6a4a, buissons: [0x7aa04a], fleurs: [0xffd84a, 0xffffff, 0xf08070], lum: [0xfffdf0, 0x90a060, 1.7], soleil: [0xfff4d8, 2.3], particules: { type: 'spores', couleur: 0xffffff } },
+  aurores: { ciel: ['#0c1c3a', '#1c4a5c', '#8ac0cc'], brume: 0x5a8a9c, sol: 0xc4d8e4, arene: 0xb4ccdc, cailloux: [0x7a94a8, 0x5a7488],
+    arbres: 'pin', neige: true, feuilles: [0x2f5a50], tronc: 0x4a3c34, buissons: [0xc8dce8], fleurs: [], lum: [0xd0ecf4, 0x6a8aa0, 1.7], soleil: [0xe0fff0, 1.9], particules: { type: 'flocons', couleur: 0xffffff } },
+  observatoire: { ciel: ['#b8d4e4', '#fbe8c0', '#fff6e0'], brume: 0xfff0d4, sol: 0xdcc488, arene: 0xeadfc4, cailloux: [0xd8ccb0, 0xc0b090],
+    arbres: 'rond', feuilles: [0xd8a848], tronc: 0x9a7a4a, buissons: [0xd0a850], fleurs: [], lum: [0xfffaec, 0xc8a870, 1.7], soleil: [0xfff0cf, 2.1], particules: { type: 'lucioles', couleur: 0xffe08a } },
+  coeur: { ciel: ['#a898d8', '#dccbf0', '#f6e8f6'], brume: 0xe2d4f2, sol: 0xc4b8de, arene: 0xd6cae8, cailloux: [0xa89cc8, 0x8c80b0],
+    arbres: 'cristal', couleursCristal: [0xc8b0f0], tronc: 0x9a8cc0, buissons: [0xc8b8e4], fleurs: [], lum: [0xf4ecff, 0xa090c4, 1.7], soleil: [0xfff0e4, 2], particules: { type: 'lucioles', couleur: 0xfff0ff } },
+  accueil: { ciel: ['#a8d8e8', '#ffe8c0', '#eef0d0'], brume: 0xf2e8cc, sol: 0x9dbb5e, arene: 0xd8b684, cailloux: [0xc4b294, 0xa89880],
+    arbres: 'rond', feuilles: [0x6f9a4a], tronc: 0x7a5233, buissons: [0x86ab55], fleurs: [0xffd84a, 0xffffff, 0xff9ab0], lum: [0xfff6e4, 0x8a9a5a, 1.7], soleil: [0xffe9c0, 2.4] },
+  quartier: { ciel: ['#9fd0ea', '#f6e6c4', '#eef0d0'], brume: 0xeae8cc, sol: 0x9dbb5e, arene: 0xd8b684, cailloux: [0xc4b294, 0xa89880],
+    arbres: 'rond', feuilles: [0x6f9a4a], tronc: 0x7a5233, buissons: [0x86ab55], fleurs: [0xffd84a, 0xffffff, 0xff9ab0], lum: [0xfff6e4, 0x8a9a5a, 1.65], soleil: [0xfff0cf, 2.3] },
   etoiles: { ciel: ['#000005', '#0a0a2a', '#2a1a5a'], brume: 0x0a0a2a, sol: 0x1a1a3a, arene: 0x2a2a4a, cailloux: [0x3a3a5a, 0x2a2a4a],
     arbres: 'cristal', couleursCristal: [0xb08cff, 0xfff0a0, 0x8ab8ff], tronc: 0x1a1a3a, buissons: [0x2a2a4a, 0x1a1a3a], fleurs: [0xfff0a0, 0xb08cff], etoiles: true,
     lum: [0xa0a0ff, 0x0a0a1a, 1.3], soleil: [0xd0c0ff, 1.5], particules: { type: 'lucioles', couleur: 0xfff0a0 } },
@@ -1870,14 +1916,15 @@ function animerAmbiance(dt) {
 // ================= Décors peints : 3 plans qui défilent (loin, moyen, proche) + chemin =================
 // Images de JF dans decors/<theme>-loin|moyen|proche.webp (fond déjà retiré). Seulement pendant l'aventure.
 const DECORS_PEINTS = new Set(['village', 'foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines',
-  'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone']);
+  'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone',
+  'plage', 'lanternes', 'recif', 'jardin', 'aurores', 'observatoire', 'coeur', 'quartier', 'accueil']);
 // dist : distance devant la caméra; facteur : vitesse du plan par rapport au chemin; h, bas : en fraction de la hauteur de l'écran
 const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 2.2, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
 const SOL_P = { arriere: -1.9, avant: 9, tuile: 14, largeur: 90 };
 const MARCHE = { distance: 13, duree: 3.8 };
 const texPeintes = {}, chargeurTex = new THREE.TextureLoader();
 let peint = null, defil = 0;
-const PLANS_THEME = { village: { proche: { h: .78, bas: -.15 } } }; // réglages propres à un décor (le village : un avant-plan plus bas, qui ne cache pas le héros)
+const PLANS_THEME = { village: { proche: { h: .78, bas: -.15 } }, quartier: { proche: { h: .78, bas: -.15 } }, accueil: { loin: { bas: .08 }, moyen: { h: 1, bas: .1 }, proche: { h: .92, bas: -.12 } } }; // réglages propres à un décor (le village : un avant-plan plus bas, qui ne cache pas le héros)
 const planPeint = (theme, nom) => ({ ...PLANS_PEINTS[nom], ...((PLANS_THEME[theme] || {})[nom]) });
 function chargerPeint(theme) {
   if (!DECORS_PEINTS.has(theme)) return Promise.resolve();
@@ -1886,7 +1933,7 @@ function chargerPeint(theme) {
   T.pret = Promise.all(Object.keys(PLANS_PEINTS).map(nom => new Promise(ok => {
     const t = chargeurTex.load('./decors/' + theme + '-' + nom + '.webp', tex => {
       T.ratio = tex.image.width / tex.image.height;
-      if (nom === 'proche') T.herbe = couleurDuBas(tex.image, .93, 1);
+      if (nom === 'proche' && theme !== 'accueil') T.herbe = couleurDuBas(tex.image, .93, 1);
       if (nom === 'moyen') T.herbeLoin = couleurDuBas(tex.image, .86, .95);
       ok();
     }, undefined, () => ok());
@@ -2014,7 +2061,7 @@ function placerPeint() {
   peint.unite = (proj(new THREE.Vector3(1, 0, 0)).x - proj(new THREE.Vector3(0, 0, 0)).x) / 2 * camera.aspect;
   const tanv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ratio = texPeintes[peint.theme].ratio;
   for (const nom of Object.keys(PLANS_PEINTS)) { const P = planPeint(peint.theme, nom);
-    const m = peint.plans[nom], bas = nom === 'moyen' ? peint.yArriere - .1 * P.h : P.bas, H = 2 * P.dist * tanv;
+    const m = peint.plans[nom], bas = P.bas ?? peint.yArriere - .1 * P.h, H = 2 * P.dist * tanv;
     m.scale.set(H * camera.aspect, H * P.h, 1);
     m.position.set(0, (bas + P.h / 2 - .5) * H, -P.dist);
     m.material.map.repeat.x = camera.aspect / (P.h * ratio);
@@ -2024,7 +2071,7 @@ function majDefilPeint() {
   if (!peint) return;
   const ratio = texPeintes[peint.theme].ratio;
   peint.sol.material.map.offset.x = defil / SOL_P.tuile;
-  for (const nom of Object.keys(PLANS_PEINTS)) { const P = planPeint(peint.theme, nom); peint.plans[nom].material.map.offset.x = defil * (peint.unite || .1) * P.facteur / (P.h * ratio); }
+  for (const nom of Object.keys(PLANS_PEINTS)) { const P = planPeint(peint.theme, nom); const t = peint.plans[nom].material.map; t.offset.x = peint.theme === 'accueil' ? (1 - t.repeat.x) / 2 : defil * (peint.unite || .1) * P.facteur / (P.h * ratio); } // l'accueil ne défile pas : le château reste à gauche, l'île à droite
 }
 // Le héros court sur le chemin : le décor défile et les acteurs posés dans le monde (monstre vaincu, prochain monstre) aussi
 const corpsMarche = [];
@@ -3492,7 +3539,7 @@ async function attaqueHeros(multCrit = 2) {
   const id = ++jetonHeros; herosAttaque = true;
   const mo = monstre, parti = () => monstre !== mo || !enCours || fini;
   const dernier = () => id === jetonHeros;
-  const s = stats(), crit = serie >= s.critA;
+  const s = stats(), voeu = compa && compa.critique, crit = serie >= s.critA || !!voeu; if (voeu) { multCrit += voeu - 1; compa.critique = false; majCompagnon(); } // le vœu d'étoile du compagnon
   if (crit) { serie = 0; pardonUtilise = false; }
   const extreme = crit && multCrit > 2;
   const deg = Math.round(s.degats * (crit ? multCrit + s.critPlus : 1) * (.9 + Math.random() * .2));
@@ -3600,6 +3647,7 @@ async function attaqueMonstre(mo) {
   const esquive = Math.random() < s.esquive;
   let bloque = !esquive && Math.random() < s.bloc, lumiere = false;
   if (!esquive && bouclierDispo && pouvoir('bouclier')) { bouclierDispo = false; bloque = lumiere = true; } // Bouclier de lumière : le 1er coup du combat
+  if (!esquive && !bloque && compa && compa.bouclier) { compa.bouclier--; bloque = true; majCompagnon(); etincelles(torse(heros), [0xb4ec7a, 0x7ed058, 0xf4ffc0], 26, 3); } // le bouclier de feuilles du compagnon
   const deg = Math.round(m.degats * (mo.mini ? MINI_DEGATS : 1) * (1 - s.armure) * (.9 + Math.random() * .2));
   const reagir = nom => { if (!herosAttaque) jouer(heros, nom, { une: true, fondu: .05, vitesse: 1.3 }).then(() => { if (pvH > 0 && !herosAttaque && !fini) jouer(heros, poseRepos(heros)); }); };
   const impact = () => {
@@ -3672,6 +3720,7 @@ async function attaqueMonstre(mo) {
 }
 async function victoire() {
   journal.push('victoire ' + combat);
+  if (pvH <= 0) { pvH = 1; texte(torse(heros).add(new THREE.Vector3(0, .9, 0)), 'De justesse!', '#ffe27a', true); } // il tombait en même temps que le monstre : il s'en sort avec 1 PV (avant 0.60.0, le combat suivant était perdu d'avance)
   fini = true; vaincus++; monstre.vivant = false; if (monstre.barre) monstre.barre.style.display = 'none';
   const bossC = combatDeBoss();
   if (vaincus > etat.record) etat.record = vaincus;
@@ -3700,7 +3749,7 @@ async function victoire() {
   jouer(heros, 'Cheer', { fondu: .2 });
   if (bossC) { musique(null, .6); fanfare('victoire'); } else volumeMusique(.45);
   const mats = []; monstre.racine.traverse(o => { if (o.isMesh) { o.material.transparent = true; o.material.needsUpdate = true; mats.push(o.material); } });
-  $('titreVictoire').classList.add('visible');
+  $('titreVictoire').classList.add('visible'); if (compa) ile.O.geste(compa.c, 'joie');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
   if (attenteSuite) coffre(gainOr);
@@ -3802,7 +3851,8 @@ function son(type, ...args) {
   try { SONS[type](audio.currentTime + .01, ...args); } catch {}
 }
 // --- Musique ---
-const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere'].map(n => [n, 'musique/' + n + '.ogg']));
+const MUSIQUES = Object.fromEntries(['combat', 'boss', 'victoire', 'defaite', 'accueil', 'vestiaire', 'magasin', 'forge', 'talents', 'sorciere',
+  ...['camp', 'feu', 'feu-r', 'eau', 'eau-r', 'plante', 'plante-r', 'glace', 'glace-r', 'etoile', 'etoile-r', 'coeur', 'coeur-r', 'libre', 'ami', 'eveil'].map(n => 'ile-' + n)].map(n => [n, 'musique/' + n + '.ogg']));
 const MUS_PAGE = { accueil: 'accueil', profils: 'accueil', vestiaire: 'vestiaire', magasin: 'magasin', forge: 'forge', talents: 'talents', grimoire: 'talents', sorciere: 'sorciere', defis: 'vestiaire', village: 'vestiaire' };
 const tampons = {};
 function tampon(nom) {
@@ -3814,19 +3864,22 @@ let pisteMus = null;
 function arreterPiste(p, fondu = .8) {
   if (!p || !p.src) return;
   const t = audio.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + fondu);
-  try { p.src.stop(t + fondu + .05); } catch {}
+  for (const s of [p.src, p.src2]) try { if (s) s.stop(t + fondu + .05); } catch {}
 }
-async function musique(nom, fondu = 1) {
+// couche : une 2e piste de même durée, muette au début, qu'on fait entrer avec coucheMusique (les tambours des rencontres de l'île)
+async function musique(nom, fondu = 1, couche = null) {
   if (!audio) return;
   if ((pisteMus && pisteMus.nom) === (nom || undefined)) return;
   const avant = pisteMus; pisteMus = nom ? { nom } : null; arreterPiste(avant, fondu);
   if (!nom) return;
-  const moi = pisteMus, buf = await tampon(nom);
+  const moi = pisteMus; moi.vc = 0; const [buf, buf2] = await Promise.all([tampon(nom), couche ? tampon(couche) : null]);
   if (!buf || pisteMus !== moi) return;
-  const src = audio.createBufferSource(), g = audio.createGain(); src.buffer = buf; src.loop = true;
+  const src = audio.createBufferSource(), g = audio.createGain(), t0 = audio.currentTime + .03; src.buffer = buf; src.loop = true;
   src.connect(g); g.connect(busMusique); g.gain.setValueAtTime(0, audio.currentTime); g.gain.linearRampToValueAtTime(1, audio.currentTime + fondu);
-  src.start(); moi.src = src; moi.g = g;
+  if (buf2) { const s2 = moi.src2 = audio.createBufferSource(), g2 = moi.g2 = audio.createGain(); s2.buffer = buf2; s2.loop = true; src.loopEnd = s2.loopEnd = Math.min(buf.duration, buf2.duration); g2.gain.value = moi.vc; s2.connect(g2); g2.connect(g); s2.start(t0); }
+  src.start(t0); moi.src = src; moi.g = g;
 }
+function coucheMusique(v, d = 1.2) { if (!pisteMus) return; pisteMus.vc = v; if (audio && pisteMus.g2) pisteMus.g2.gain.setTargetAtTime(v, audio.currentTime, d / 3); }
 function volumeMusique(v, d = .6) { if (audio && pisteMus && pisteMus.g) pisteMus.g.gain.setTargetAtTime(v, audio.currentTime, d / 3); }
 async function fanfare(nom) {
   if (!audio) return;
@@ -4017,7 +4070,7 @@ async function nouveauDonjon(depart = etat.donjon.depart || 1) {
   bonusActifs = []; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
   donjon = { etage: depart, recordAvant: etat.donjon.record || 0, nouveauRecord: false, potion: false }; etat.donjon.parties = (etat.donjon.parties || 0) + 1; erreursAv = 0;
   if (etat.grimoire.potions > 0) { etat.grimoire.potions--; donjon.potion = true; } // une potion du grimoire par partie
-  enCours = true; vaincus = 0; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
+  installerCompagnon(X_HEROS - 1.25, .75); enCours = true; vaincus = 0; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const partie = donjon, vivant = () => enCours && mode === 'aventure' && donjon === partie;
   preparerEtage(); pvH = stats().pvMax;
   const dep = regionDuBloc((depart - 1) / 5); regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
@@ -4192,7 +4245,7 @@ async function allerVers(id) {
 async function changerRegion() { // fondu au noir, nouveau décor, nom de la région
   fini = true; retirerMonstre();
   const f = $('fondu'); f.style.opacity = 1; await pause(.6);
-  await chargerPeint(REGIONS[regionId].theme);
+  await chargerPeint(REGIONS[regionId].theme); compagnonNouvelleRegion();
   decor(REGIONS[regionId].theme, true); heros.racine.position.set(X_HEROS, 0, 0);
   const t = $('titreRegion'); t.textContent = REGIONS[regionId].nom; t.classList.add('visible');
   f.style.opacity = 0;
@@ -4205,6 +4258,7 @@ async function defaite() {
   journal.push('defaite ' + combat);
   fini = true; majBarres(); musique(null, 1); fanfare('defaite');
   pause(1.1).then(() => lacherArmes(heros)); // la main s'ouvre : l'arme et l'objet tombent par terre
+  if (compa) { $('btnCompagnon').hidden = true; ile.O.geste(compa.c, 'non'); }
   await jouer(heros, 'Death_A', { une: true, fondu: .1 });
   enCours = false;
   if (donjon) { finDonjon(); return; }
@@ -4284,6 +4338,7 @@ async function nouvelleAventure() {
   donjon = null; majEtage();
   if (pvH <= 0 || !enCours) installerHeros();
   bonusActifs = []; niveauAv = etat.niveauAventure; afficherBonusActifs(); angeClasseUtilise = false; chouetteRegion = null; chouetteCibleRegion = null;
+  installerCompagnon(X_HEROS - 1.25, .75);
   enCours = true; combat = 1; vaincus = 0; erreursAv = 0; pvH = stats().pvMax; orAventure = orCible = 0; xpAventure = 0; matAventure = {}; afficherOr(false); afficherXp();
   const M_ = mondeDe(niveauAv), dep = MONDES[M_].depart;
   regionId = dep; kRegion = 1; chemin = [dep]; tourFinal = 0;
@@ -4514,18 +4569,19 @@ function afficherVestiaire() {
     cls.appendChild(bt);
   }
   // cases d'équipement autour du héros
-  const colonnes = { tete: 'colG', droite: 'colG', cape: 'colD', gauche: 'colD' };
+  const colonnes = { tete: 'colG', droite: 'colG', compagnon: 'colG', cape: 'colD', gauche: 'colD' };
   $('colG').innerHTML = ''; $('colD').innerHTML = '';
   const cases = Object.entries(EMPLACEMENTS).map(([k, e]) => [k, e.titre, choix[k]]);
   if (anneauDebloque(choix.heros)) cases.push(['anneau', 'Anneau', choix.anneau || '']);
+  cases.push(['compagnon', 'Compagnon', etat.compagnon || '']); if (etat.compagnon && !ile) chargerIle().then(() => { if (mode === 'vestiaire') afficherVestiaire(); }).catch(() => {});
   for (const [k, titre, id] of cases) {
     const b = document.createElement('button'); b.className = 'case' + (id ? ' pleine' : '') + (paneVest === k ? ' choisie' : '') + (k === 'anneau' ? ' anneau' : '');
     b.innerHTML = '<small></small><span class="ico"></span><b></b>';
     b.querySelector('small').textContent = titre;
-    const ico = b.querySelector('.ico'), src = iconeObjet(id);
-    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = k === 'anneau' ? '💍' : ICONE_VIDE[k]; ico.appendChild(sp); }
-    b.querySelector('b').textContent = id ? obj(id).nom : 'Vide';
-    b.title = id ? effets(obj(id)) : 'Rien de porté';
+    const compagnon = k === 'compagnon', K = compagnon && id && ile ? ile.compagnon(id) : null, ico = b.querySelector('.ico'), src = compagnon ? K && K.image : iconeObjet(id);
+    if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; if (K) im.style.filter = K.filtre; ico.appendChild(im); } else { const sp = document.createElement('span'); sp.textContent = compagnon ? '🐾' : k === 'anneau' ? '💍' : ICONE_VIDE[k]; ico.appendChild(sp); }
+    b.querySelector('b').textContent = compagnon ? K ? K.nom : 'Personne' : id ? obj(id).nom : 'Vide';
+    b.title = compagnon ? K ? K.pouvoir.texte(K.rang) : 'Une petite créature de l’île peut t’accompagner' : id ? effets(obj(id)) : 'Rien de porté';
     b.onclick = () => { paneVest = paneVest === k ? null : k; afficherVestiaire(); if (paneVest && !mqLarge.matches) $('encVest').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     $(k === 'anneau' ? 'colD' : colonnes[k]).appendChild(b);
   }
@@ -4533,7 +4589,7 @@ function afficherVestiaire() {
   if (paneVest) remplirCase(paneVest);
 }
 function remplirCase(k) {
-  const em = $('emplacements'); em.innerHTML = '';
+  const em = $('emplacements'); em.innerHTML = ''; if (k === 'compagnon') { remplirCompagnon(em); return; }
   const e = k === 'anneau' ? { titre: '💍 Anneau', ids: ['', ...ANNEAUX] } : EMPLACEMENTS[k]; $('titreObjets').textContent = e.titre;
   if (k === 'anneau') em.appendChild(elt('p', 'expl', 'L’anneau ne se voit pas sur ton héros, mais son pouvoir marche dans tous les combats.'));
   if (k === 'droite' && choix.droite && rangMax(choix.droite) > 0) { // choisir un niveau déjà forgé, pour des calculs plus simples
@@ -4601,18 +4657,25 @@ function texteBonusDefis(id) {
 
 // ================= Accueil et profils =================
 VUES.accueil = { pos: new THREE.Vector3(0, 1.7, 9.4), cible: new THREE.Vector3(0, 2.05, 0) };
+// La page d'accueil (0.60.0) : les quatre héros au centre, les monstres de l'aventure à gauche, les créatures de l'île à droite, sous le château et le volcan.
 const TABLEAU = [ // les personnages de l'écran titre
-  { m: 'Chevalier', x: -.9, z: 1.3, rot: .32, repos: 'Idle', gestes: ['1H_Melee_Attack_Slice_Diagonal', 'Cheer', 'Block'],
+  { m: 'Chevalier2', x: -1.8, z: 1.35, rot: .3, repos: 'Idle', gestes: ['1H_Melee_Attack_Slice_Diagonal', 'Cheer', 'Block'],
     equip: { tete: 'Knight_Helmet', cape: 'Knight_Cape', droite: '1H_Sword', gauche: 'Round_Shield' } },
-  { m: 'Heroine', x: .9, z: 1.3, rot: -.32, repos: 'GardeLibre', gestes: ['Spellcast_Shoot', 'Cheer'],
+  { m: 'Heroine2', x: -.6, z: 1.75, rot: .06, repos: 'GardeLibre', gestes: ['Spellcast_Shoot', 'Cheer'],
     equip: { droite: '2H_Staff', gauche: 'Spellbook_open' } },
-  { m: 'Skeleton_Warrior', x: -4.4, z: -1.6, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
-  { m: 'Crapaud', x: -2.75, z: .3, rot: .7, echelle: 1.05, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] }, // 0.43.0 : les monstres Tripo
-  { m: 'Yeti', x: 4.4, z: -1.8, rot: -.8, echelle: 1.3, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] },
-  { m: 'q_Flying_Dragon', x: 2.7, z: -.4, rot: -.7, taille: .8, vol: 1.3, gestes: ['Headbutt', 'Punch'] },
+  { m: 'Skeleton_Warrior', x: -5.5, z: .7, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
+  { m: 'Crapaud', x: -3.75, z: .1, rot: .6, echelle: 1.0, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] }, // 0.43.0 : les monstres Tripo
+  { m: 'Yeti', x: -5.35, z: -2.2, rot: .6, echelle: 1.35, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] },
+  { m: 'q_Flying_Dragon', x: -7.4, z: -5, rot: .75, taille: .7, vol: 3.75, gestes: ['Headbutt', 'Punch'] },
 ];
+// Ils arrivent quelques instants après, quand les fichiers de l'île sont lus (sans allonger le démarrage)
+const DOMPTEURS_TITRE = [{ id: 'dompteuse', x: .6, z: 1.75, rot: -.06 }, { id: 'dompteur', x: 1.8, z: 1.35, rot: -.3 }];
+const CREATURES_TITRE = [ // cote 1 : elles regardent vers la gauche
+  { id: 'stellagon', x: 5.2, z: -2.3, taille: 1.35 }, { id: 'flaminou', x: 3.65, z: .1, taille: 1.1 }, { id: 'frimousse', x: 5.35, z: .75, taille: .95 },
+  { id: 'bullou', x: 2.95, z: 1.9, taille: .8 }, { id: 'pousselin', x: 4.25, z: 1.75, taille: .8 }, { id: 'braisille', x: -3.1, z: 2, taille: .8, cote: -1 }];
+const NAVIRE_TITRE = { x: 8.3, y: 4.5, z: -9, taille: 2.6, cap: .35 };
 const MODELES_TITRE = TABLEAU.map(t => t.m).concat(['Skeleton_Blade']);
-let figurants = [], prochainGeste = 2;
+let figurants = [], prochainGeste = 2, amisTitre = null, jetonTitre = 0; // amisTitre : { dompteurs, creatures, navire } une fois l'île chargée
 function installerTableau() {
   if (figurants.length) return;
   for (const t of TABLEAU) {
@@ -4627,23 +4690,42 @@ function installerTableau() {
     jouer(ac, ac.repos, { fondu: 0 }); ac.mixer.update(Math.random() * 2);
     figurants.push(ac);
   }
+  installerAmisTitre();
 }
-function retirerTableau() { for (const ac of figurants) scene.remove(ac.racine); figurants = []; scene.fog.near = 22; scene.fog.far = 48; }
+async function installerAmisTitre() {
+  if (amisTitre) return; const j = ++jetonTitre, la = () => j === jetonTitre && ['accueil', 'profils'].includes(mode);
+  try {
+    await chargerIle(); const { O, D, N } = ile, A = { dompteurs: [], creatures: [], navire: null }; if (!la()) return; amisTitre = A;
+    const surgir = async (racine, f) => { racine.scale.setScalar(.001); await tween(.45, p => { racine.scale.setScalar(Math.max(.001, 1 + 1.9 * (p - 1) ** 3 + .9 * (p - 1) ** 2)); }); racine.scale.setScalar(1); if (f) f(); };
+    for (const d of DOMPTEURS_TITRE) { await D.charger(d.id); if (!la()) return; const p = D.creer(d.id); p.racine.position.set(d.x, 0, d.z); p.racine.rotation.y = d.rot; A.dompteurs.push(p); surgir(p.racine); }
+    for (const c of CREATURES_TITRE) { await O.assurer([[c.id, false]]); if (!la()) return; const p = O.creer(c.id, c.cote || 1, c.taille); p.brille = false; p.racine.position.set(c.x, 0, c.z); A.creatures.push(p); surgir(p.racine); }
+    await N.charger(3); if (la()) A.navire = N.creer(3, NAVIRE_TITRE);
+  } catch (e) { console.warn('accueil', e); }
+}
+function retirerAmisTitre() { jetonTitre++; if (!amisTitre) return; const { O, D, N } = ile, A = amisTitre; amisTitre = null; A.dompteurs.forEach(D.retirer); A.creatures.forEach(O.retirer); N.retirer(A.navire); }
+async function gesteAmi() { // sans bruit : la page d'accueil reste calme
+  const { D } = ile, A = amisTitre; if (Math.random() < .35 && A.dompteurs.length) { const d = choisirIn(A.dompteurs); if (d.occupe) return; d.occupe = true; await D.geste(d, Math.random() < .6 ? 'joie' : 'montre'); d.occupe = false; return; }
+  const c = A.creatures.length && choisirIn(A.creatures); if (!c || c.occupe) return; c.occupe = true; c.joie = 1; const fois = c.lourd ? 1 : 2;
+  for (let k = 0; k < fois; k++) { await tween(c.lourd ? .8 : .42, p => { const o = Math.sin(p * Math.PI); if (c.lourd) c.cabre = o; else { c.saut = o * c.h * .4; c.cabre = c.poser ? .3 * Math.sin(p * Math.PI * 2) : 0; } }); } c.cabre = c.saut = c.joie = 0; c.occupe = false;
+}
+function retirerTableau() { retirerAmisTitre(); for (const ac of figurants) scene.remove(ac.racine); figurants = []; scene.fog.near = 22; scene.fog.far = 48; }
 function animerTableau(dt) {
   for (const ac of figurants) {
     ac.mixer.update(dt);
     if (ac.t.vol) ac.racine.position.y = ac.t.vol + Math.sin(maintenant * 1.6 + ac.t.x) * .12;
   }
+  if (amisTitre) { ile.O.animer(dt); ile.D.animer(dt); ile.N.animer(dt); }
   prochainGeste -= dt;
   if (prochainGeste <= 0 && figurants.length) {
-    prochainGeste = 1.6 + Math.random() * 1.8;
+    prochainGeste = 1.2 + Math.random() * 1.5; if (amisTitre && Math.random() < .5) { gesteAmi(); prochainGeste = Math.min(prochainGeste, 1.6); } else {
     const ac = figurants[Math.floor(Math.random() * figurants.length)];
     if (!ac.occupe) { ac.occupe = true; jouer(ac, choisirIn(ac.t.gestes), { une: true }).then(() => { ac.occupe = false; jouer(ac, ac.repos, { fondu: .3 }); }); }
+    }
   }
   // la caméra se balance doucement; recul sur écran étroit
   const asp = camera.aspect || 1.6, z = Math.max(13, 11.5 / asp), ampl = Math.min(1.2, asp * .7);
   VUES.accueil.pos.set(Math.sin(maintenant * .18) * ampl, 2.0 + Math.sin(maintenant * .13) * .15, z);
-  VUES.accueil.cible.set(0, 2.35 + (z - 13) * .12, 0);
+  VUES.accueil.cible.set(0, 2.12 + (z - 13) * .12, 0);
   scene.fog.near = z + 6; scene.fog.far = z + 30;
 }
 const choisirIn = l => l[Math.floor(Math.random() * l.length)];
@@ -5286,7 +5368,7 @@ $('acheter').onclick = async () => {
 
 // ================= Pages =================
 function quitterAventure() {
-  fini = true; enCours = false; retirerMonstre(); retirerCorps(); mCourant = null; achatAConfirmer = null;
+  fini = true; enCours = false; retirerCompagnon(); retirerMonstre(); retirerCorps(); mCourant = null; achatAConfirmer = null;
   if (attenteSuite) { attenteSuite = false; nettoyerCoffre(); }
   if (coffreObj) { scene.remove(coffreObj); coffreObj = null; }
   $('choixChemin').classList.remove('visible'); cheminsProposes = null;
@@ -6648,6 +6730,43 @@ addEventListener('keydown', e => {
   else if (k === 'Tab' && t === 'deux') { e.preventDefault(); e.stopImmediatePropagation(); D.champ = 1 - D.champ; afficherDefis(); }
 }, true);
 
+// ================= L'île des dompteurs (fichiers dans ile/) =================
+// Chargée seulement quand on y va. Ouverte à tous les profils dès le début (décision de JF, 24 déc. 2026).
+let ile = null, ileEnRoute = null;
+const chargerIle = () => ile ? Promise.resolve(ile) : ileEnRoute ||= preparerIle().catch(e => { ileEnRoute = null; throw e; }); // aussi pour le quartier des créatures, le grimoire, le compagnon et l'écran titre
+async function preparerIle() {
+    const [{ creerIle }, { sonsIle, NOMS_SONS }] = await Promise.all([import('./ile/ile.js'), import('./ile/sons.js')]); let ici = null, sI = null;
+    for (const n of NOMS_SONS) SONS[n] = (t, ...a) => { if (ici !== audio) { ici = audio; sI = sonsIle(audio, busSons, reverbe); } return sI[n](t, ...a); }; // les voix et les sons de l'île rejoignent ceux du jeu
+    ile = creerIle({
+      $, THREE, scene, rendu, chargeur, versBlob, clonerSquelette, H_HEROS, etat, sauver, zone, tween, pause, lisse, son, musique, coucheMusique, volumeMusique, fanfare, decor, prechargerDecor: chargerPeint,
+      prechargerMusique: n => { if (audio && reglages.musique) tampon(n); }, oublierMusiques: garder => { for (const n in tampons) if (n.startsWith('ile-') && !garder.includes(n)) delete tampons[n]; }, montrerMessage, // une boucle décodée prend 28 Mo : on ne garde que celles du lieu
+      sprite, flamme, etincelles, eclairLumineux, onde, aleaDir, texte, TEX_LUEUR, TEX_FUMEE, dt: () => dtCourant, mode: () => mode, secouer: v => { secousse = Math.max(secousse, v); }, flash: flashEcran,
+      allerQuartier: () => allerQuartier(), $boite: () => $('uiIle'), versEcran, annoncer: (t, d) => annoncerGloire(t, d), renfort: RENFORT,
+      recordsTempete: () => Object.entries(banque.joueurs).map(([id, j]) => ({ nom: j.nom, couleur: j.couleur, record: (((id === banque.courant ? etat : j.jeu || {}).ile || {}).tempete || {}).record || 0 })).filter(r => r.record).sort((a, b) => b.record - a.record),
+      vue: v => { vueCam = v; }, cadre: p => { partEncadre = p; ajuster(); },
+      batiments: () => Object.fromEntries(Object.keys(BATIMENTS).map(b => [b, niveauBat(b)])), // le village est commun : ses bâtiments aident aussi les dompteurs
+      defiler: (distance, duree, suivre) => { const d0 = defil; return tween(duree, p => { defil = d0 + distance * lisse(p); majDefilPeint(); if (suivre) suivre(defil - d0); }); },
+      coffre: () => { const c = modeles.Coffre.scene.clone(true); materiauxPropres(c); return c; },
+      heros(visible, x = 0, z = 0, rot = 0) { heros.racine.visible = visible; if (!visible) return; heros.racine.position.set(x, 0, z); heros.racine.rotation.y = rot; jouer(heros, poseRepos(heros)); },
+    });
+  return ile;
+}
+// Le renfort sur l'île : le héros choisi au vestiaire, avec le calcul et l'attaque de son arme
+const RENFORT = {
+  nom: () => nomClasse(choix.heros), image: () => portraitHeros(choix.heros), part: () => Math.min(.3, .1 + .02 * (niveauMax() - 1) + ((etat.niveauDebloque || 1) > NIVEAUX_AV ? .02 : 0)),
+  question: () => { const c = calculPourArme(niveauCalcul()); return { texte: c.texte + ' = ?', eq: c.texte, rep: { type: 'nombre', bonne: c.reponse }, etapes: [c.texte + ' = <b>' + c.reponse + '</b>'] }; },
+  async attaquer(cible) { // il arrive en courant, frappe, puis repart; rend la main au moment du coup
+    const h = heros.racine, la = () => mode === 'ile', aller = (x0, x1, d) => tween(d, p => { if (la()) h.position.x = x0 + (x1 - x0) * p; }), s = stats(), X1 = -.5;
+    if (heros.armesTombees) habiller(); h.visible = true; h.position.set(-8.5, 0, 1.35); h.rotation.y = Math.PI / 2; jouer(heros, P_HEROS.course, { fondu: 0 }); await aller(-8.5, X1, 1.05); if (!la()) return;
+    if (s.magie) { const el = elementHeros(), P = PAL_EL[el]; jouer(heros, 'Spellcast_Shoot', { une: true, fondu: .08, vitesse: 1.2 }); await pause(duree(heros, 'Spellcast_Shoot') * .42 / 1.2); if (!la()) return; if (SON_EL[el][0]) son(SON_EL[el][0], true); await lancer(boutArme(heros), cible, { couleurs: P, grand: true }); if (!la()) return; explosion(cible, true, P); son(SON_EL[el][1], true); }
+    else if (s.tir) { const n = DEUX_MAINS() ? '2H_Ranged_Shoot' : '1H_Ranged_Shoot'; jouer(heros, n, { une: true, fondu: .06, vitesse: 1.2 }); await pause(duree(heros, n) * .3 / 1.2); if (!la()) return; son('fleche'); await tirerFleche(boutArme(heros), cible, true); if (!la()) return; impactLame(cible.clone()); son('coupCrit'); }
+    else { const n = DEUX_MAINS() ? '2H_Melee_Attack_Chop' : '1H_Melee_Attack_Slice_Diagonal'; jouer(heros, n, { une: true, fondu: .06, vitesse: 1.15 }); const d = duree(heros, n); pause(d * .2 / 1.15).then(() => son('epee')); await pause(d * .38 / 1.15); if (!la()) return; await vague(torse(heros).add(new THREE.Vector3(.5, .1, 0)), cible, { couleur: rang(choix.droite) ? couleurArme() : 0xffe8a0, taille: 1.9, duree: .2 }); if (!la()) return; impactLame(cible.clone()); son('coupCrit'); }
+    secousse = Math.max(secousse, .22); (async () => { await pause(.35); if (!la()) return; await Promise.race([jouer(heros, 'Cheer', { une: true }), pause(1.5)]); if (!la()) return; h.rotation.y = -Math.PI / 2; jouer(heros, P_HEROS.course, { fondu: .12 }); await aller(X1, -8.5, 1.15); if (la()) h.visible = false; })();
+  },
+};
+async function ouvrirIle() { await chargerIle(); afficherVue('ile'); }
+$('ongletIle').onclick = ouvrirIle;
+
 function afficherVue(v) {
   if (v !== 'aventure' && mode === 'aventure' && enCours) {
     const avant = fini; fini = true;
@@ -6662,22 +6781,23 @@ function afficherVue(v) {
   if (v !== 'aventure') musique(MUS_PAGE[v] || null); else { musique(null, .6); tampon('combat'); tampon('boss'); }
   const plein = v === 'accueil' || v === 'profils';
   document.body.classList.toggle('plein-ecran', plein); document.body.classList.toggle('mode-av', v === 'aventure'); document.body.classList.toggle('mode-page', PAGES_ENC.includes(v));
-  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletGrimoire', 'grimoire'], ['ongletVillage', 'village'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
+  for (const [o, n] of [['ongletVest', 'vestiaire'], ['ongletMagasin', 'magasin'], ['ongletForge', 'forge'], ['ongletSorciere', 'sorciere'], ['ongletTalents', 'talents'], ['ongletDefis', 'defis'], ['ongletGrimoire', 'grimoire'], ['ongletVillage', 'village'], ['ongletIle', 'ile'], ['ongletAv', 'aventure']]) $(o).classList.toggle('actif', v === n);
   $('vueAccueil').hidden = !plein; $('vueVest').hidden = v !== 'vestiaire'; $('vueAv').hidden = v !== 'aventure';
-  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire'; $('vueVillage').hidden = v !== 'village'; zone.classList.toggle('au-village', v === 'village');
+  $('vueForge').hidden = v !== 'forge'; $('vueTalents').hidden = v !== 'talents'; $('vueMagasin').hidden = v !== 'magasin'; $('vueSorciere').hidden = v !== 'sorciere'; $('vueDefis').hidden = v !== 'defis'; $('vueGrimoire').hidden = v !== 'grimoire'; $('vueVillage').hidden = v !== 'village'; $('vueIle').hidden = v !== 'ile'; $('uiIle').hidden = v !== 'ile'; zone.classList.toggle('au-village', v === 'village');
   if (v !== 'defis') quitterDefis();
   if (v !== 'village') quitterVillage();
+  if (ile) ile.fermerAlbum(); if (v !== 'ile' && ile) ile.quitter(); if (compa && v !== 'aventure') retirerCompagnon();
   if (v !== 'forge') quitterForge();
   if (v !== 'magasin') quitterMagasin();
   if (v !== 'sorciere') quitterHutte();
   if (v !== 'talents' && v !== 'grimoire' && cercle) scene.remove(cercle);
   $('ecranTitre').hidden = v !== 'accueil'; $('ecranProfils').hidden = v !== 'profils';
-  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', grimoire: 'cadreGrimoire', village: 'cadreVillage', defis: 'cadreDefis', aventure: 'cadreAv' }[v]).appendChild(zone);
+  $({ accueil: 'cadreAccueil', profils: 'cadreAccueil', vestiaire: 'cadreVest', magasin: 'cadreMagasin', forge: 'cadreForge', sorciere: 'cadreSorciere', talents: 'cadreTalents', grimoire: 'cadreGrimoire', village: 'cadreVillage', defis: 'cadreDefis', ile: 'cadreIle', aventure: 'cadreAv' }[v]).appendChild(zone);
   partEncadre = .43; cacherProche = false; zone.classList.remove('en-defi', 'tour', 'ascension');
   zone.classList.toggle('vestiaire', PAGES_ENC.includes(v)); zone.classList.toggle('plein', plein);
   zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere', 'defis'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere', 'village'].includes(v));
   if (plein) {
-    quitterAventure(); decor('foret', true); installerTableau();
+    quitterAventure(); decor('accueil', true); installerTableau();
     if (heros) heros.racine.visible = false;
     vueCam = VUES.accueil;
     if (v === 'profils') { profilASupprimer = null; formulaireOuvert = false; afficherProfils(); }
@@ -6689,7 +6809,7 @@ function afficherVue(v) {
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
       heros.racine.visible = true;
       heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .5; jouer(heros, poseRepos(heros));
-      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire(); annoncerTenue();
+      vueCam = vuePage('vestiaire'); paneVest = null; afficherVestiaire(); annoncerTenue(); compagnonVestiaire();
     } else if (v === 'magasin') {
       quitterAventure(); decor('marais', true); if (heros) heros.racine.visible = false; achatAConfirmer = null;
       vueCam = vuePage('magasin'); entrerMagasin();
@@ -6710,10 +6830,13 @@ function afficherVue(v) {
       heros.racine.visible = true; heros.racine.position.set(0, 0, 0); heros.racine.rotation.y = .3; jouer(heros, poseRepos(heros));
       scene.add(construireCercle()); vueCam = vuePage('talents'); gloireAConfirmer = null; afficherGrimoire();
     } else if (v === 'village') {
-      quitterAventure(); decor('village', true);
+      quitterAventure(); decor(rue, true);
       if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
-      heros.racine.visible = true; heros.racine.position.set(X_HEROS_V, 0, .35); heros.racine.rotation.y = .45; jouer(heros, poseRepos(heros));
+      heros.racine.visible = true; placerHerosRue(); if (rue === 'quartier') musiqueRue();
       vueCam = VUES.village; entrerVillage();
+    } else if (v === 'ile') {
+      quitterAventure(); if (!heros || pvH <= 0) { pvH = 1; installerHeros(); }
+      ile.entrer();
     } else if (v === 'defis') {
       quitterAventure(); decor('foret', true); if (heros) heros.racine.visible = false;
       entrerDefis(); vueCam = vuePage('defis');
@@ -6772,6 +6895,58 @@ $('choixAscenseur').onclick = e => { if (e.target.id === 'choixAscenseur') ferme
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('choixAscenseur').classList.contains('visible')) { fermerAscenseur(); e.stopPropagation(); } }, true);
 $('partir').onclick = choisirAventure;
 
+// ================= Le compagnon du héros (0.60.0, règles dans ile/compagnon.js) =================
+// Une petite créature de l'île suit le héros (etat.compagnon). Une fois par région, un clic (ou la touche C) et elle aide : feu, eau, plante, glace ou étoile.
+let compa = null, jetonCompa = 0; // { id, c : la créature 3D, infos, pret, bouclier, critique }
+function retirerCompagnon() { jetonCompa++; if (compa) ile.O.retirer(compa.c); compa = null; $('btnCompagnon').hidden = true; }
+async function installerCompagnon(x, z, taille = .92) { // rend le compagnon, ou null s'il n'y en a pas
+  retirerCompagnon(); if (!etat.compagnon || !etat.ile) return null; const j = jetonCompa, m = mode;
+  try { await chargerIle(); const infos = ile.compagnon(etat.compagnon); if (!infos) return null; const c = await ile.creerCompagnon(infos.id, taille); if (j !== jetonCompa || mode !== m) { ile.O.retirer(c); return null; } c.racine.position.set(x, 0, z); compa = { id: infos.id, c, infos, pret: true, bouclier: 0, critique: false }; majCompagnon(); return compa; }
+  catch (e) { console.warn('compagnon', e); return null; }
+}
+function majCompagnon() {
+  const b = $('btnCompagnon'); b.hidden = !(compa && mode === 'aventure' && enCours); if (b.hidden) return; const I = compa.infos;
+  b.className = 'btn-compagnon' + (compa.pret ? '' : ' use'); b.style.setProperty('--f', I.couleur); b.innerHTML = '<img alt=""><span><b></b><small></small></span>'; const im = b.querySelector('img'); im.src = I.image; im.style.filter = I.filtre;
+  b.querySelector('b').textContent = compa.pret ? I.pouvoir.icone + ' ' + I.pouvoir.nom : compa.bouclier ? '🌿 Bouclier : ' + compa.bouclier : compa.critique ? '⭐ Coup critique prêt!' : 'Se repose'; b.querySelector('small').textContent = compa.pret ? 'Touche C' : 'De retour à la prochaine région'; b.title = I.nom + ' : ' + I.pouvoir.texte(I.rang); b.setAttribute('aria-label', b.title);
+}
+function pouvoirCompagnon() {
+  if (!compa || !compa.pret || mode !== 'aventure' || !enCours || fini || phase !== 'combat' || !monstre) return; const { c, infos: I } = compa, v = I.pouvoir.valeur(I.rang), O = ile.O, p = torse(heros), haut = p.clone().add(new THREE.Vector3(0, 1.1, 0)), C = ile.couleursDe(compa.id);
+  compa.pret = false; const vise = () => ({ racine: monstre.racine, h: 1.7, r: monstre.rayon || 1, pivot: { position: { y: 0 } }, flash: 0 });
+  if (I.famille === 'feu') O.attaquer(c, vise(), .8).then(() => { if (!fini && enCours && monstre) effetElementaire('feu', stats().degats * v, 1); });
+  else if (I.famille === 'glace') O.attaquer(c, vise(), .8).then(() => { if (fini || !enCours) return; for (const m of vivants()) { m.geleFin = Math.max(m.geleFin || 0, maintenant + v); if (!m.glace) m.glace = blocGlace(m); eclatGlace(torse(m), true); } son('glaceImpact', true); if (monstre) texte(torse(monstre).add(new THREE.Vector3(0, 1, 0)), 'Gelé! ' + v + ' s', '#bfefff', true); });
+  else {
+    O.geste(c, 'joie'); etincelles(p, [0xffffff, ...C], 34, 3.2); onde(heros.racine.position, C[1], 2.4);
+    if (I.famille === 'eau') { const s = stats(), g = Math.min(s.pvMax - pvH, Math.round(s.pvMax * v)); pvH += g; texte(haut, '+' + Math.round(g) + ' PV', '#8affb8', true); son('potion'); majBarres(); }
+    if (I.famille === 'plante') { compa.bouclier = v; texte(haut, 'Bouclier de feuilles!', '#b4ec7a', true); son('enchante'); }
+    if (I.famille === 'etoile') { compa.critique = 1 + v; texte(haut, 'Vœu d’étoile!', '#ffe27a', true); son('enchante'); }
+  }
+  etat.stats.compagnon = (etat.stats.compagnon || 0) + 1; majCompagnon();
+}
+function compagnonNouvelleRegion() { if (!compa) return; compa.pret = true; majCompagnon(); }
+function animerCompagnon(dt) {
+  if (!compa || !heros) return; const c = compa.c, p = c.racine.position; ile.O.animer(dt);
+  if (mode === 'aventure') { // il trotte derrière le héros
+    const but = heros.racine.position.x - 1.25, d = but - p.x, marche = phase === 'marche' || Math.abs(d) > .25; p.x += Math.max(-dt * 6, Math.min(dt * 6, d)); if (!compa.ph) compa.ph = 0;
+    if (marche && pvH > 0) { compa.ph += dt * 9; c.saut = Math.abs(Math.sin(compa.ph)) * c.h * .2; compa.trotte = true; } else if (compa.trotte) { c.saut = 0; compa.trotte = false; }
+  }
+}
+$('btnCompagnon').onclick = e => { e.stopPropagation(); pouvoirCompagnon(); };
+addEventListener('keydown', e => { if (mode === 'aventure' && !e.repeat && (e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); pouvoirCompagnon(); } });
+// La case du vestiaire : quel petit accompagne le héros?
+async function remplirCompagnon(em) {
+  $('titreObjets').textContent = '🐾 Compagnon'; em.innerHTML = '<p class="expl">Un petit de l’île des dompteurs peut suivre ton héros dans l’aventure. Une fois par région, il l’aide!</p>'; await chargerIle(); if (paneVest !== 'compagnon' || mode !== 'vestiaire') return;
+  const l = ile.candidats(), choisir_ = id => { etat.compagnon = id; sauver(); son(id ? 'enchante' : 'piece'); compagnonVestiaire().then(k => { if (k) ile.O.geste(k.c, 'joie'); }); afficherVestiaire(); };
+  const carte = (cls, html, f) => { const b = elt('button', 'objet avec-ico ' + cls, html); b.onclick = f; em.appendChild(b); return b; };
+  carte(etat.compagnon ? '' : 'actif', '<span class="vide">🐾</span><b>Personne</b><small>Ton héros part tout seul</small>', () => choisir_(''));
+  for (const c of l.sort((a, b) => b.pret - a.pret || b.rang - a.rang)) {
+    const b = carte(c.id === etat.compagnon ? 'actif' : '', '<img alt=""><b></b><small></small><em class="calc"></em>', () => choisir_(c.id)); const im = b.querySelector('img'); im.src = c.image; im.style.filter = c.filtre;
+    b.querySelector('b').textContent = c.nom; b.querySelector('small').textContent = c.pouvoir.icone + ' ' + c.pouvoir.texte(Math.max(1, c.rang)); b.querySelector('.calc').textContent = c.pret ? 'Amitié : médaille ' + (/^[ao]/.test(c.medaille.nom) ? 'd’' : 'de ') + c.medaille.nom : '🔒 Il faut la médaille d’argent (encore ' + c.reste + ' d’amitié)'; b.disabled = !c.pret;
+  }
+  if (!l.some(c => c.pret)) em.appendChild(elt('p', 'expl', l.length ? 'L’amitié grandit quand la créature part en expédition avec toi, ou quand tu lui donnes une friandise.' : 'Va d’abord te faire des amis sur l’île!'));
+  const b = elt('button', 'objet vers-magasin', '<b>🏝️ Aller sur l’île</b><small>pour apprivoiser des créatures</small>'); b.onclick = () => ouvrirIle(); em.appendChild(b);
+}
+const compagnonVestiaire = async () => { const k = await installerCompagnon(-.74, .62, .56); if (k) k.c.tour = -.35; return k; };
+
 // ================= Grimoire : bestiaire, trophées et étoiles de gloire (0.54.0) =================
 // etat.stats compte ce qui se passe en jeu; les trophées et les médailles du bestiaire donnent des étoiles de gloire,
 // qui achètent des récompenses (titres, auras, cadres de profil, petits objets). Les étoiles gagnées se recalculent
@@ -6787,6 +6962,9 @@ const BESTIAIRE = (() => { // une carte par nom de monstre, dans l'ordre des ré
 const TOUS_BOSS = BESTIAIRE.filter(b => b.boss).map(b => b.nom);
 const totalVaincus = () => Object.values(etat.stats.vaincus).reduce((a, b) => a + b, 0);
 const niveauMedaille = nom => MEDAILLES.filter(m => (etat.stats.vaincus[nom] || 0) >= m.n).length;
+// Les trophées de l'île lisent la sauvegarde directement : etat.ile n'existe pas avant la première visite, et le module de l'île n'est peut-être pas chargé.
+const GARDIENS_ILE = ['brasier', 'tortulagon', 'bosquison', 'mammogivre', 'stellagon'], RARES_ILE = ['vaporel', 'lunamaree', 'comelion', 'perceneige'];
+const amisIle = () => { const C = (etat.ile || {}).creatures || {}; return Object.keys(C).filter(id => C[id] && C[id].libre); }, statIle = k => ((etat.ile || {}).stats || {})[k] || 0;
 const Tr = (id, famille, icone, nom, texte, etoiles, but, secret = false) => ({ id, famille, icone, nom, texte, etoiles, but, secret });
 const TROPHEES = [
   Tr('premier', 'Combat', '⚔️', 'Premier monstre', 'Vaincre un monstre', 1, s => [totalVaincus(), 1]),
@@ -6823,6 +7001,25 @@ const TROPHEES = [
   Tr('genereux', 'Village', '💛', 'Grand cœur', 'Donner 25 or au village', 4, s => [Math.floor(s.dons / 10000), 25]),
   Tr('macon', 'Village', '👷', 'Ami du maçon', 'Réussir 10 questions du maçon', 4, s => [s.macon, 10]),
   Tr('villageFini', 'Village', '🏘️', 'Le village renaît', 'Les 6 bâtiments du village au niveau 5', 10, s => [Object.keys(BATIMENTS).reduce((t, b) => t + niveauBat(b), 0), 30]),
+  Tr('quartier', 'Village', '🏡', 'Un toit pour tous', 'Les 5 habitats du quartier des créatures au niveau 5', 8, s => [Object.keys(HABITATS).reduce((t, h) => t + niveauBat(h), 0), 25]),
+  Tr('amis10', 'Île des dompteurs', '🐾', 'Dix amis', 'Avoir 10 créatures au camp', 2, s => [amisIle().length, 10]),
+  Tr('amis20', 'Île des dompteurs', '🐾', 'Toute une famille', 'Avoir 20 créatures au camp', 4, s => [amisIle().length, 20]),
+  Tr('amisTous', 'Île des dompteurs', '📖', 'Album complet', 'Avoir les 29 créatures au camp', 8, s => [amisIle().length, 29]),
+  Tr('gardiensIle', 'Île des dompteurs', '🛡️', 'Les cinq gardiens', 'Devenir ami avec les 5 gardiens', 5, s => [amisIle().filter(id => GARDIENS_ILE.includes(id)).length, 5]),
+  Tr('raresIle', 'Île des dompteurs', '🌈', 'Perles rares', 'Devenir ami avec les 4 créatures rares', 6, s => [amisIle().filter(id => RARES_ILE.includes(id)).length, 4]),
+  Tr('eveil1', 'Île des dompteurs', '🌟', 'Premier éveil', 'Éveiller une créature', 2, s => [amisIle().filter(id => etat.ile.creatures[id].eveil).length, 1]),
+  Tr('eveilTous', 'Île des dompteurs', '🌟', 'Tout le monde debout!', 'Éveiller 25 créatures', 10, s => [amisIle().filter(id => etat.ile.creatures[id].eveil).length, 25]),
+  Tr('scintille', 'Île des dompteurs', '✨', 'Amis pour la vie', 'Gagner une médaille d’amitié de cristal', 3, s => [Math.floor(Math.max(0, ...amisIle().map(id => etat.ile.creatures[id].amitie || 0))), 48]),
+  Tr('brumaro', 'Île des dompteurs', '🌤️', 'Plus jamais seul', 'Libérer Brumaro au cœur de la brume', 8, s => [etat.ile && etat.ile.finale ? 1 : 0, 1]),
+  Tr('calculsIle', 'Île des dompteurs', '🧮', 'La voix du dompteur', 'Donner 500 bonnes réponses sur l’île', 3, s => [statIle('bonnes'), 500]),
+  Tr('enigmesIle', 'Île des dompteurs', '🧩', 'Tête de sphinx', 'Réussir 15 énigmes avec 3 étoiles', 4, s => [statIle('enigmes'), 15]),
+  Tr('demandesIle', 'Île des dompteurs', '📜', 'Toujours là pour toi', 'Répondre à 20 demandes du camp', 4, s => [statIle('demandes'), 20]),
+  Tr('expeditions', 'Île des dompteurs', '🧭', 'Grand explorateur', 'Finir 50 expéditions', 4, s => [statIle('expeditions'), 50]),
+  Tr('navireIle', 'Île des dompteurs', '⛵', 'Le plus beau des navires', 'Construire le navire au complet', 3, s => [etat.ile ? etat.ile.cercle || 1 : 1, 3]),
+  Tr('dompteur30', 'Île des dompteurs', '🎖️', 'Maître dompteur', 'Atteindre le niveau 30 de dompteur', 6, s => [etat.ile ? etat.ile.niveau || 1 : 1, 30]),
+  Tr('tempete10', 'Île des dompteurs', '🌪️', 'Face à la tempête', 'Atteindre la vague 10 de la tempête sans fin', 4, s => [((etat.ile || {}).tempete || {}).record || 0, 10]),
+  Tr('tempete25', 'Île des dompteurs', '🌪️', 'Plus fort que le vent', 'Atteindre la vague 25 de la tempête sans fin', 8, s => [((etat.ile || {}).tempete || {}).record || 0, 25]),
+  Tr('compagnon20', 'Île des dompteurs', '🤝', 'Duo inséparable', 'Ton compagnon aide ton héros 20 fois', 3, s => [s.compagnon || 0, 20]),
   Tr('echo3', 'Pouvoirs', '🔊', 'Écho, écho, écho', '3 Échos dans un même combat', 2, s => [s.echosMax, 3], true),
   Tr('chouette3', 'Pouvoirs', '🦉', 'Mini-monstres', 'La chouette rapetisse un groupe de 3 monstres', 2, s => [s.chouette3, 1], true),
   Tr('ange', 'Pouvoirs', '😇', 'Sauvé par un ange', 'Un Ange gardien te sauve pendant un combat de boss', 2, s => [s.angeBoss, 1], true),
@@ -6838,6 +7035,9 @@ const RECOMPENSES = [
   { id: 'titre_fractions', type: 'titre', nom: 'Maître des fractions', cout: 8, req: () => aTrophee('eleveMelusine'), reqTexte: 'trophée « Élève de Mélusine »' },
   { id: 'titre_boss', type: 'titre', nom: 'Tueur de boss', cout: 10, req: () => aTrophee('tousBoss'), reqTexte: 'trophée « Chasseur de boss »' },
   { id: 'titre_donjon', type: 'titre', nom: 'Légende du donjon', cout: 15, req: () => aTrophee('donjon50'), reqTexte: 'trophée « Étage 50 »' },
+  { id: 'titre_ami', type: 'titre', nom: 'Ami des créatures', cout: 5, req: () => aTrophee('amis10'), reqTexte: 'trophée « Dix amis »' },
+  { id: 'titre_brume', type: 'titre', nom: 'Chasseur de brume', cout: 10, req: () => aTrophee('brumaro'), reqTexte: 'trophée « Plus jamais seul »' },
+  { id: 'titre_dompteur', type: 'titre', nom: 'Maître dompteur', cout: 14, req: () => aTrophee('dompteur30'), reqTexte: 'trophée « Maître dompteur »' },
   { id: 'aura_lucioles', type: 'aura', icone: '✨', nom: 'Lucioles', cout: 8 },
   { id: 'aura_flocons', type: 'aura', icone: '❄️', nom: 'Flocons', cout: 10 },
   { id: 'aura_flammes', type: 'aura', icone: '🔥', nom: 'Flammes douces', cout: 14 },
@@ -6990,7 +7190,7 @@ function afficherGrimoire() {
   $('etoilesInfo').textContent = '(' + milliers(gagnees) + ' gagnées en tout' + (titreGloire() ? ' · ' + nomClasse(choix.heros) + ' « ' + titreGloire() + ' »' : '') + ')';
   const nbVus = BESTIAIRE.filter(b => s.vaincus[b.nom]).length, nbTr = TROPHEES.filter(t => g.trophees[t.id]).length;
   const ong = $('ongletsGrimoire'); ong.innerHTML = '';
-  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['recompenses', '🎁 Récompenses']]) {
+  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['album', '🐾 Album'], ['recompenses', '🎁 Récompenses']]) {
     const b = elt('button', id === ongletGrimoire ? 'actif' : '', txt); b.onclick = () => { ongletGrimoire = id; gloireAConfirmer = null; afficherGrimoire(); $('contenuGrimoire').closest('.encadre').scrollTop = 0; }; ong.appendChild(b);
   }
   const box = $('contenuGrimoire'); box.innerHTML = '';
@@ -7008,6 +7208,11 @@ function afficherGrimoire() {
       c.title = n ? b.nom + ' — vaincu ' + n + ' fois' + (med < 3 ? ' (prochaine médaille à ' + MEDAILLES[med].n + ')' : '') : 'Pas encore vaincu';
       box.lastChild.appendChild(c);
     }
+  } else if (ongletGrimoire === 'album') { // les créatures de l'île (0.60.0) : le livre est dans ile/album.js
+    box.appendChild(elt('p', 'expl', 'Toutes les créatures de l’île des dompteurs, dans un grand livre illustré.'));
+    const c = elt('button', 'g-album', '<b>📖 Ouvrir l’album</b><small>…</small>'); box.appendChild(c); c.disabled = true;
+    chargerIle().then(() => { if (!c.isConnected) return; const A = ile.compteAlbum(); c.disabled = false; c.onclick = () => { son('piece'); ile.ouvrirAlbum(); }; c.querySelector('small').textContent = A.amis + (A.amis > 1 ? ' amis' : ' ami') + ' sur ' + A.total + ' · ' + A.eveils + (A.eveils > 1 ? ' éveils' : ' éveil') + ' sur ' + A.eveilsTotal; }).catch(() => { if (c.isConnected) c.querySelector('small').textContent = 'L’album ne s’ouvre pas. Ferme le jeu et rouvre-le.'; });
+    const b = elt('button', 'g-album autre', '<b>🏝️ Aller sur l’île</b><small>pour rencontrer des créatures</small>'); b.onclick = () => ouvrirIle(); box.appendChild(b);
   } else if (ongletGrimoire === 'trophees') {
     let fam = '';
     for (const t of TROPHEES) {
@@ -7079,7 +7284,7 @@ const VUE_VILLAGE = VUES.village = { pos: new THREE.Vector3(0, 2.75, 14.2), cibl
 const PAS_VILLAGE = 7.6, UNITE_VILLAGE = .0072, Z_VILLAGE = -1.75, X_HEROS_V = -2.35;
 const fumeeEn = (...l) => l;
 const imageNiveau = n => n < 2 ? 1 : n < 4 ? 2 : 3;
-const SITES = [ // dans l'ordre du chemin; la statue est au milieu; fumee : [x, y] de la cheminée dans l'image 2 puis 3 (0-1)
+const SITES_VILLAGE = [ // dans l'ordre du chemin; la statue est au milieu; fumee : [x, y] de la cheminée dans l'image 2 puis 3 (0-1)
   { id: 'taverne', verbe: 'La taverne', fumee: fumeeEn([.75, 1], [.735, .92]) },
   { id: 'ecole', verbe: 'L’école' }, // nouvelle école en pierre (0.55.2), sans cheminée
   { id: 'marche', verbe: 'Le marché' },
@@ -7088,16 +7293,25 @@ const SITES = [ // dans l'ordre du chemin; la statue est au milieu; fumee : [x, 
   { id: 'forge', verbe: 'La forge', fumee: fumeeEn([.75, 1], [.735, 1]) },
   { id: 'tour', verbe: 'La tour de guet' },
 ];
+const SITES_QUARTIER = [ // la deuxième rue (0.60.0) : les habitats des créatures, puis le navire qui mène à l'île
+  { id: 'nid', verbe: 'Le nid de braise', fumee: fumeeEn([.5, 1], [.5, .9]) },
+  { id: 'lagon', verbe: 'Le lagon' },
+  { id: 'arbre', verbe: 'L’arbre-cabane' },
+  { id: 'igloo', verbe: 'L’igloo de cristal' },
+  { id: 'pavillon', verbe: 'Le pavillon des étoiles' },
+  { id: 'navire', verbe: 'Le navire volant' },
+];
+let rue = 'village', SITES = SITES_VILLAGE;
 const OBJETS_NIVEAU = { // [image, x, hauteur, z devant le bâtiment, retourné]
   1: [['echafaudage', 1.75, 3.2, .35], ['planches', -.9, .85, .7], ['pierres', 2.9, .95, .8], ['brouette', .55, .95, .95], ['caisse', -2.9, .85, .5]],
   3: [['fanions', -2.5, 1.9, .3], ['fanions', 2.5, 1.9, .3, true], ['lanterne', 1.55, 2.1, .7], ['tonneau', 2.65, 1.2, .75]],
   4: [['lanterne', 2.75, 2.2, .6], ['tonneau', -2.95, 1.2, .5]],
   5: [['banniere', -2.75, 2.7, .35], ['banniere', 2.75, 2.7, .35, true], ['bac', 1.75, 1.05, .8], ['lanterne', 3.3, 2.2, .6], ['lanterne', -3.3, 2.2, .4]],
 };
-const niveauBat = id => (banque.village.bat[id] || {}).n || 0;
+const niveauBat = id => ((HABITATS[id] ? banque.village.hab : banque.village.bat)[id] || {}).n || 0, bonusTexte = (id, n) => HABITATS[id] ? HABITATS[id].bonus(n) : texteBonusBat(id, n), iconeBat = id => (HABITATS[id] || BATIMENTS[id]).icone;
 const villageFini = () => Object.keys(BATIMENTS).every(id => niveauBat(id) >= NIV_MAX_BAT);
 const coutStatue = n => Math.round(20 * 1.2 ** n) * 10000;
-const chantierDe = id => id === 'statue' ? banque.village.statue : (banque.village.bat[id] = banque.village.bat[id] || { n: 0, pot: 0, rabais: 0, essais: 0 });
+const chantierDe = id => HABITATS[id] ? (banque.village.hab[id] = banque.village.hab[id] || { n: 0, ess: 0, pot: 0 }) : id === 'statue' ? banque.village.statue : (banque.village.bat[id] = banque.village.bat[id] || { n: 0, pot: 0, rabais: 0, essais: 0 });
 function coutChantier(id) { const c = chantierDe(id); return id === 'statue' ? coutStatue(c.n) : c.n >= NIV_MAX_BAT ? 0 : Math.round(COUTS_BAT[c.n] * (1 - (c.rabais || 0))); }
 const stadeStatue = n => n < 1 ? 0 : n < 4 ? 1 : n < 8 ? 2 : 3;
 let village = null, siteV = 0, jetonV = 0, travauxV = null, questionV = null;
@@ -7107,6 +7321,11 @@ function chargerImagesVillage() {
   const noms = [...Object.keys(BATIMENTS), 'statue'].flatMap(b => [1, 2, 3].map(k => b + '-' + k)).concat(['echafaudage', 'planches', 'pierres', 'brouette', 'caisse', 'fanions', 'lanterne', 'bac', 'tonneau', 'banniere']);
   return texV.pret = Promise.all(noms.map(n => chargeurTex.loadAsync('village/' + n + '.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texV[n] = t; }).catch(e => console.warn('village', n, e))));
 }
+function chargerImagesQuartier() {
+  if (texV.pret2) return texV.pret2; const noms = [...Object.keys(HABITATS).flatMap(b => [1, 2, 3].map(k => [b + '-' + k, 'village/' + b + '-' + k])), ...[1, 2, 3].map(k => ['navire-' + k, 'ile/images/navire-' + k])];
+  return texV.pret2 = Promise.all(noms.map(([n, f]) => chargeurTex.loadAsync(f + '.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texV[n] = t; }).catch(e => console.warn('quartier', n, e))));
+}
+const cercleIle = () => (etat.ile && etat.ile.cercle) || 1;
 let texOmbreV = null;
 function imageV(nom, h, x, z, retourne, ordre) { // une image peinte debout, face à la caméra
   const t = texV[nom]; if (!t) return new THREE.Group();
@@ -7125,6 +7344,7 @@ function groupeSite(id, n) { // le bâtiment (ou la statue) à ce niveau, avec s
     const h = [0, 3.5, 4.5, 5][s] * (1 + .02 * Math.min(14, n - [0, 1, 4, 8][s])), im = imageV('statue-' + s, h, 0, Z_VILLAGE, false, -7);
     g.add(ombreV(im.userData.l || 3, 0, Z_VILLAGE), im); g.userData.corps = im; return g;
   }
+  if (id === 'navire') { const im = imageV('navire-' + n, 4.4, 0, Z_VILLAGE, false, -7), l = im.userData.l || 4; if (n > 1) { im.position.y += .75; g.userData.flotte = im.position.y; } g.add(ombreV(l * .8, 0, Z_VILLAGE), im); g.userData.corps = im; return g; }
   const nom = id + '-' + imageNiveau(n), t = texV[nom], im = imageV(nom, t ? t.image.height * UNITE_VILLAGE : 4, 0, Z_VILLAGE, false, -7);
   g.add(ombreV(im.userData.l || 4, 0, Z_VILLAGE), im); g.userData.corps = im;
   for (const [o, x, h, z, r] of OBJETS_NIVEAU[n] || []) { const m = imageV(o, h, x, Z_VILLAGE + z, r, -6); g.add(ombreV(m.userData.l || 1, x, Z_VILLAGE + z), m); }
@@ -7133,14 +7353,14 @@ function groupeSite(id, n) { // le bâtiment (ou la statue) à ce niveau, avec s
 function jeterGroupe(g) { if (!g) return; g.removeFromParent(); g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
 function poserSite(i, n) { // (re)construit un site à sa place sur le chemin
   const id = SITES[i].id; jeterGroupe(village.sites[i]);
-  const g = groupeSite(id, n === undefined ? (id === 'statue' ? banque.village.statue.n : niveauBat(id)) : n); g.position.x = i * PAS_VILLAGE;
+  const g = groupeSite(id, n === undefined ? (id === 'statue' ? banque.village.statue.n : id === 'navire' ? cercleIle() : niveauBat(id)) : n); g.position.x = i * PAS_VILLAGE;
   village.g.add(g); return village.sites[i] = g;
 }
 const placerVillage = () => { if (village) village.g.position.x = -(defil - village.d0); majDefilPeint(); };
-async function entrerVillage() {
-  demonterPiece(); fermerIris(); const jeton = ++jetonV; travauxV = null; questionV = null;
-  $('encVillage').innerHTML = '<div class="tete-panneau"><h2>🏘️ Le village</h2></div><p class="expl">On prépare le chemin…</p>'; $('uiVillage').classList.add('attend');
-  try { await Promise.all([chargerImagesVillage(), chargerPeint('village')]); } catch (e) { console.warn(e); }
+async function entrerVillage(noir) { // noir : on arrive de l'autre rue, l'écran est encore fermé
+  demonterPiece(); if (!noir) fermerIris(); const jeton = ++jetonV; travauxV = null; questionV = null;
+  $('encVillage').innerHTML = '<div class="tete-panneau"><h2>' + (rue === 'quartier' ? '🐾 Le quartier des créatures' : '🏘️ Le village') + '</h2></div><p class="expl">On prépare le chemin…</p>'; $('uiVillage').classList.add('attend');
+  try { await Promise.all([chargerImagesVillage(), chargerPeint(rue), ...(rue === 'quartier' ? [chargerImagesQuartier(), chargerIle()] : [])]); } catch (e) { console.warn(e); }
   if (jeton !== jetonV || mode !== 'village') return;
   if (village) scene.remove(village.g);
   village = { g: new THREE.Group(), sites: [], d0: 0, t: 0 }; scene.add(village.g);
@@ -7153,7 +7373,16 @@ function quitterVillage() {
   if (heros) for (const k of ['droite', 'gauche']) if (heros.pieces[k]) heros.pieces[k].visible = true;
   $('encVillage').classList.remove('cache'); zone.classList.remove('travaux');
 }
+// Passer d'une rue à l'autre : un rond noir, puis on arrive de l'autre côté de l'arche
+async function changerRue(r, i = 0) {
+  if (r === rue || travauxV || (visiteV && visiteV.g)) return; const j = ++jetonV, versQ = r === 'quartier'; son('porte');
+  if (village) { await iris(versQ ? 92 : 8, 66, false); if (j !== jetonV || mode !== 'village') return; }
+  if (village) { for (const s of village.sites) jeterGroupe(s); scene.remove(village.g); village = null; } poserRue(r, i); decor(rue, true); placerHerosRue(); await entrerVillage(true); if (mode === 'village') { musiqueRue(); iris(30, 66, true); }
+}
+function poserRue(r, i = 0) { rue = r; SITES = r === 'quartier' ? SITES_QUARTIER : SITES_VILLAGE; siteV = Math.min(i, SITES.length - 1); }
+const placerHerosRue = () => { heros.racine.position.set(X_HEROS_V, 0, .35); heros.racine.rotation.y = .45; jouer(heros, poseRepos(heros)); }, musiqueRue = () => musique(rue === 'quartier' ? 'ile-camp' : MUS_PAGE.village);
 async function allerSite(i) { // le héros court jusqu'au bâtiment
+  if (rue === 'village' && i >= SITES.length) return changerRue('quartier', 0); if (rue === 'quartier' && i < 0) return changerRue('village', SITES_VILLAGE.length - 1);
   i = Math.max(0, Math.min(SITES.length - 1, i));
   if (!village || travauxV || visiteV || i === siteV) return;
   const jeton = ++jetonV, d0 = defil, d1 = i * PAS_VILLAGE, dist = Math.abs(d1 - d0), sens = d1 > d0 ? 1 : -1, r0 = heros.racine.rotation.y;
@@ -7170,10 +7399,10 @@ function volute(p) { // petite fumée claire de cheminée
   const f = flammes[flammes.length - 1]; if (f) f.s.material.color.set(0xe6e0d8);
 }
 function animerVillage(dt) {
-  if (!village || (visiteV && visiteV.g)) return; village.t += dt;
+  if (!village || (visiteV && visiteV.g)) return; village.t += dt; for (const g of village.sites) if (g.userData.flotte) g.userData.corps.position.y = g.userData.flotte + .12 * Math.sin(maintenant * 1.1);
   if (village.t < .16) return; village.t = 0;
   village.sites.forEach((g, i) => {
-    const x = g.position.x + village.g.position.x, c = g.userData.corps; if (Math.abs(x) > 9 || !c) return;
+    const x = g.position.x + village.g.position.x, c = g.userData.corps; if (Math.abs(x) > 9 || !c) return; if (SITES[i].id === 'navire') return;
     const n = g.userData.n, F = SITES[i].fumee, k = imageNiveau(n);
     if (F && k > 1 && SITES[i].id !== 'statue' && Math.random() < .55) { const [u, v] = F[k - 2]; volute(new THREE.Vector3(x + (u - .5) * c.userData.l, v * c.userData.h, Z_VILLAGE + .05)); }
     const beau = SITES[i].id === 'statue' ? n >= 8 : n >= NIV_MAX_BAT;
@@ -7198,7 +7427,7 @@ async function construire(i, avant, apres) {
   const html = (cls, h) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = h; zone.appendChild(d); cine.morceaux.push(d); return d; };
   const flash = html('flash-blanc', ''), titreEl = html('titre-classe titre-village', '<small></small><span></span><em></em>');
   titreEl.querySelector('small').textContent = S.verbe; titreEl.querySelector('span').textContent = id === 'statue' ? 'Elle grandit!' : apres >= NIV_MAX_BAT ? '★ Niveau maximum! ★' : 'Niveau ' + apres + '!';
-  titreEl.querySelector('em').textContent = id === 'statue' ? 'Merci à tous les héros!' : BATIMENTS[id].icone + ' ' + texteBonusBat(id, apres) + ' pour toute la famille';
+  titreEl.querySelector('em').textContent = id === 'statue' ? 'Merci à tous les héros!' : iconeBat(id) + ' ' + bonusTexte(id, apres) + ' pour ' + (HABITATS[id] ? 'tous les héros' : 'toute la famille');
   // 1. les travaux
   joieV();
   let coup = 0;
@@ -7286,11 +7515,13 @@ function repondreMacon(id) {
   sauver(); afficherVillage();
 }
 // ---------- le panneau ----------
+const ongletsRue = () => { const l = elt('div', 'v-rues'); for (const [r, t] of [['village', '🏘️ Le village'], ['quartier', '🐾 Le quartier des créatures']]) { const b = bouton(t, r === rue ? 'actif' : '', () => changerRue(r)); b.disabled = !!travauxV; l.appendChild(b); } return l; };
 function afficherVillage() {
+  if (rue === 'quartier') return afficherQuartier();
   const E = $('encVillage'), S = SITES[siteV], id = S.id, V = banque.village, c = chantierDe(id), statue = id === 'statue', B = BATIMENTS[id];
   const haut = E.scrollTop; E.innerHTML = '';
   const total = Object.keys(BATIMENTS).reduce((s, b) => s + niveauBat(b), 0);
-  const t = elt('div', 'tete-panneau'); t.appendChild(elt('h2', '', '🏘️ Le village')); t.appendChild(elt('div', 'tresor', '<span class="monnaie">' + htmlArgent(etat.cuivre) + '</span>')); E.appendChild(t);
+  const t = elt('div', 'tete-panneau'); t.appendChild(elt('h2', '', '🏘️ Le village')); t.appendChild(elt('div', 'tresor', '<span class="monnaie">' + htmlArgent(etat.cuivre) + '</span>')); E.appendChild(t); E.appendChild(ongletsRue());
   const carte = elt('div', 'v-carte');
   SITES.forEach((s, i) => {
     const n = s.id === 'statue' ? V.statue.n : niveauBat(s.id), b = bouton('', 'v-vignette' + (i === siteV ? ' actif' : ''), () => allerSite(i));
@@ -7321,7 +7552,50 @@ function afficherVillage() {
   const dons = Object.entries(V.donateurs).map(([k, d]) => ({ nom: (banque.joueurs[k] || d).nom || 'Héros', couleur: (banque.joueurs[k] || {}).couleur || '#fff', total: d.total })).filter(d => d.total > 0).sort((a, b) => b.total - a.total);
   if (dons.length) { const L = elt('div', 'v-donateurs', '<small>💛 Merci aux bâtisseurs</small>'); for (const d of dons) { const s = elt('span', '', '<b></b> '); s.querySelector('b').textContent = d.nom; s.querySelector('b').style.color = d.couleur; s.append(texteOr(d.total)); L.appendChild(s); } E.appendChild(L); }
   E.scrollTop = haut;
-  $('nomSite').textContent = S.verbe; $('siteAvant').disabled = siteV === 0; $('siteApres').disabled = siteV === SITES.length - 1; $('btnEntrer').hidden = !PIECES[id];
+  majNomSite();
+}
+function majNomSite() { const S = SITES[siteV]; $('nomSite').textContent = S.verbe; $('siteAvant').disabled = rue === 'village' && siteV === 0; $('siteApres').disabled = rue === 'quartier' && siteV === SITES.length - 1; $('btnEntrer').hidden = !PIECES[S.id] && S.id !== 'navire'; $('btnEntrer').innerHTML = S.id === 'navire' ? '🧭 Embarquer' : '🚪 Entrer'; }
+// ---------- le quartier des créatures ----------
+const IMG_ILE = './ile/images/', imgEss = f => '<img class="v-ess" alt="" src="' + IMG_ILE + 'essence-' + f + '.webp">';
+const colIle = () => ile.col(); // la partie du joueur sur l'île (créée au besoin)
+const pretHab = (id, c = chantierDe(id)) => c.n < NIV_MAX_BAT && c.ess >= COUT_HAB[c.n][0] && c.pot >= COUT_HAB[c.n][1];
+function donnerHab(id, quoi, montant) { // quoi : 'ess' (essences de la famille) ou 'or' (cuivre)
+  if (travauxV || visiteV || !joueur() || SITES[siteV].id !== id) return; const c = chantierDe(id), H = HABITATS[id], C = colIle(), V = banque.village; if (c.n >= NIV_MAX_BAT) return; const [ce, co] = COUT_HAB[c.n];
+  montant = quoi === 'ess' ? Math.min(montant, ce - c.ess, C.essences[H.famille]) : Math.min(montant, co - c.pot, etat.cuivre); if (montant <= 0) return;
+  const d = V.donateurs[banque.courant] = V.donateurs[banque.courant] || { total: 0 }; d.nom = joueur().nom;
+  if (quoi === 'ess') { C.essences[H.famille] -= montant; c.ess += montant; d.ess = (d.ess || 0) + montant; } else { etat.cuivre -= montant; c.pot += montant; etat.stats.dons += montant; d.total += montant; }
+  son(quoi === 'ess' ? 'enchante' : 'piece'); etincelles(torse(heros), quoi === 'ess' ? ile.TOUTES[H.famille].couleurs : [0xffd84a, 0xfff2a0], 14, 2.5);
+  if (pretHab(id, c)) { const avant = c.n; c.n++; c.ess = 0; c.pot = 0; etat.stats.chantiers++; sauver(); construire(siteV, avant, c.n); return; }
+  sauver(); afficherVillage();
+}
+function afficherQuartier() {
+  const E = $('encVillage'), S = SITES[siteV], id = S.id, haut = E.scrollTop, C = colIle(), H = HABITATS[id], ids = Object.keys(HABITATS), total = ids.reduce((s, b) => s + niveauBat(b), 0); E.innerHTML = '';
+  const t = elt('div', 'tete-panneau'); t.appendChild(elt('h2', '', '🐾 Le quartier')); t.appendChild(elt('div', 'tresor', '<span class="monnaie">' + htmlArgent(etat.cuivre) + '</span>')); E.appendChild(t); E.appendChild(ongletsRue());
+  E.appendChild(elt('div', 'v-essences', ids.map(b => '<span>' + imgEss(HABITATS[b].famille) + '<b>' + C.essences[HABITATS[b].famille] + '</b></span>').join('')));
+  const carte = elt('div', 'v-carte six'); SITES.forEach((s, i) => {
+    const nav = s.id === 'navire', n = nav ? cercleIle() : niveauBat(s.id), b = bouton('', 'v-vignette' + (i === siteV ? ' actif' : ''), () => allerSite(i));
+    b.innerHTML = '<span><img src="' + (nav ? 'ile/images/navire-' + n : 'village/' + s.id + '-' + imageNiveau(n)) + '.webp" alt=""></span><i>' + (nav ? '🧭 L’île' : '<u class="ok">' + '●'.repeat(n) + '</u>' + '●'.repeat(NIV_MAX_BAT - n)) + '</i>'; b.title = s.verbe; b.setAttribute('aria-label', s.verbe); b.disabled = !!travauxV; carte.appendChild(b);
+  }); E.appendChild(carte); E.appendChild(elt('div', 'v-total', '<div class="v-barre"><i style="width:' + total / 25 * 100 + '%"></i></div><small>Quartier bâti : ' + total + ' / 25 niveaux</small>'));
+  const F = elt('div', 'v-fiche');
+  if (id === 'navire') {
+    F.appendChild(elt('div', 'v-titre', '<b>' + S.verbe + '</b><span>' + ['', 'Abîmé', 'Réparé', 'Magnifique'][cercleIle()] + '</span>'));
+    F.appendChild(elt('p', 'v-texte', 'Il est amarré tout au bout du quartier. C’est lui qui mène à l’île des dompteurs, là où l’on trouve les créatures et leurs essences.')); F.appendChild(bouton('🧭 Embarquer pour l’île', 'principal v-large', () => ouvrirIle())); E.appendChild(F);
+  } else {
+    const c = chantierDe(id), fini = c.n >= NIV_MAX_BAT, [ce, co] = COUT_HAB[c.n] || [0, 0], a = C.essences[H.famille], amis = ile.habitants(H.famille), faite = ile.questionFaite(id);
+    F.appendChild(elt('div', 'v-titre', '<b>' + S.verbe + '</b><span>Niveau ' + c.n + ' / ' + NIV_MAX_BAT + '</span>')); F.appendChild(elt('p', 'v-texte', H.texte));
+    F.appendChild(elt('div', 'v-bonus', '<div><small>Bonus des héros</small><b>' + (c.n ? H.icone + ' ' + H.bonus(c.n) : '—') + '</b></div>' + (fini ? '<div class="max">👑 Terminé!</div>' : '<span>➜</span><div class="apres"><small>Niveau ' + (c.n + 1) + '</small><b>' + H.icone + ' ' + H.bonus(c.n + 1) + '</b></div>')));
+    if (!fini) {
+      const ligne = (nom, a_, b_, html, cls) => elt('div', 'v-caisse', '<div class="v-ligne"><span>' + nom + '</span><b>' + html + '</b></div><div class="v-barre ' + cls + '"><i style="width:' + Math.min(100, a_ / b_ * 100) + '%"></i></div>'), D = (l, quoi) => { const d = elt('div', 'v-dons'); for (const [txt, m, ok] of l) { const b = bouton(txt, 'principal', () => donnerHab(id, quoi, m)); b.disabled = !ok || !!travauxV; d.appendChild(b); } return d; };
+      const me = ce - c.ess, mo = co - c.pot, g = elt('div', 'v-deux'), ge = elt('div'), go = elt('div'); g.append(ge, go); F.appendChild(g); ge.appendChild(ligne(imgEss(H.famille) + ' Essences', c.ess, ce, c.ess + ' / ' + ce, 'ess-' + H.famille)); if (me) ge.appendChild(D([[a >= me ? 'Donner ' + me + ' ' + imgEss(H.famille) : a ? 'Donner mes ' + a + ' ' + imgEss(H.famille) : 'Il en faut encore ' + me, Math.min(me, a), a > 0]], 'ess'));
+      go.appendChild(ligne('🪙 Matériaux', c.pot, co, texteOr(c.pot) + ' / ' + texteOr(co), 'or')); if (mo) go.appendChild(D([...(mo > 5000 && etat.cuivre >= 5000 && etat.cuivre < mo ? [['Donner ' + texteOr(5000), 5000, true]] : []), [etat.cuivre >= mo ? 'Donner ' + texteOr(mo) : 'Il manque ' + texteOr(mo), mo, etat.cuivre >= mo]], 'or'));
+      if (!a && me) F.appendChild(elt('small', 'v-tous', 'Les essences se gagnent sur l’île, dans ' + ile.TOUTES[H.famille].lieu.replace(/^L/, 'l') + '.'));
+    }
+    const h = elt('div', 'v-amis'); h.innerHTML = '<small>' + (!c.n ? 'Dès le niveau 1, tes amis viendront habiter ici.' : amis.length ? 'Ils habitent ici :' : 'Personne n’habite encore ici. Tes futurs amis t’attendent dans ' + ile.TOUTES[H.famille].lieu.replace(/^L/, 'l') + '!') + '</small>' + (c.n ? '<span>' + amis.map(x => '<img alt="' + x.nom + '" title="' + x.nom + '" src="' + x.image + '"' + (x.filtre ? ' style="filter:' + x.filtre + '"' : '') + '>').join('') + '</span>' : ''); F.appendChild(h);
+    if (c.n && amis.length) F.appendChild(elt('p', 'v-jour' + (faite ? ' faite' : ''), faite ? '✔ La question du jour est réussie. Reviens demain!' : '❓ <b>La question du jour</b> t’attend à l’intérieur : elle donne ' + ile.gainJour(c.n) + ' ' + imgEss(H.famille))); E.appendChild(F);
+  }
+  const dons = Object.entries(banque.village.donateurs).map(([k, d]) => ({ nom: (banque.joueurs[k] || d).nom || 'Héros', couleur: (banque.joueurs[k] || {}).couleur || '#fff', n: d.ess || 0 })).filter(d => d.n).sort((a, b) => b.n - a.n);
+  if (dons.length) { const L = elt('div', 'v-donateurs', '<small>💛 Merci aux bâtisseurs</small>'); for (const d of dons) { const s = elt('span', '', '<b></b> '); s.querySelector('b').textContent = d.nom; s.querySelector('b').style.color = d.couleur; s.append(d.n + ' essence' + (d.n > 1 ? 's' : '')); L.appendChild(s); } E.appendChild(L); }
+  E.scrollTop = haut; majNomSite();
 }
 function panneauMacon(id, c) {
   const M = elt('div', 'v-macon'), Q = questionV, essais = c.essais || 0;
@@ -7337,7 +7611,8 @@ function panneauMacon(id, c) {
   else M.appendChild(bouton('🧱 Question du maçon : rabais de ' + (essais ? 5 : 10) + ' %', 'macon', () => { questionV = { q: questionMacon(c.n + 1) }; afficherVillage(); }));
   return M;
 }
-$('ongletVillage').onclick = () => afficherVue('village');
+$('ongletVillage').onclick = () => { if (mode === 'village' && rue === 'quartier') { changerRue('village'); return; } if (mode !== 'village') poserRue('village', rue === 'village' ? siteV : 0); afficherVue('village'); };
+const allerQuartier = () => { if (mode === 'village') { changerRue('quartier'); return; } poserRue('quartier', 0); afficherVue('village'); };
 $('siteAvant').onclick = () => allerSite(siteV - 1); $('siteApres').onclick = () => allerSite(siteV + 1);
 addEventListener('keydown', e => { if (mode !== 'village' || visiteV || (e.target && e.target.tagName === 'INPUT')) return; if (e.key === 'ArrowUp' || (e.key === 'Enter' && document.activeElement === document.body)) { e.preventDefault(); entrerBatiment(); } if (e.key === 'ArrowRight') { e.preventDefault(); allerSite(siteV + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); allerSite(siteV - 1); } });
 
@@ -7357,6 +7632,17 @@ const PIECES = {
     mots: ['Les vitres sont cassées et les ronces ont tout envahi. Quel fouillis!', 'Les premières pousses sortent de terre. Un peu d’eau, un peu de soleil…', 'Une fontaine, des fleurs et des citrouilles géantes : quelle récolte!'] },
   forge: { musique: 'forge', sol: [[.04, .93], [.06, .87], [.16, .89], [.31, .89], [.34, .8], [.85, .795], [.9, .83], [.96, .87], [.96, .93]], feux: [[.497, .555, .75]],
     mots: ['Le four est froid et l’enclume est renversée. Le forgeron a besoin d’aide!', 'Le feu est rallumé! On entend de nouveau le marteau sur l’enclume.', 'Une enclume en or et des armures qui brillent : c’est la forge des légendes!'] },
+  // Les habitats (0.60.0) : nos créatures s'y promènent (ile/quartier.js)
+  nid: { sol: [[.06, .93], [.08, .87], [.17, .84], [.31, .81], [.38, .79], [.62, .79], [.7, .79], [.82, .79], [.85, .85], [.93, .89], [.94, .93]], depart: [.885, .77], arrivee: [.72, .87], feux: [[.5, .69, .55]],
+    mots: ['Le feu est éteint et le toit est percé. Avec quelques essences, on rallumera la lave!', 'La lave est bien chaude et les nids sont en paille fraîche. Bonne nuit, les flammes!', 'Une fontaine de lave et des cristaux de feu : le lit le plus douillet du royaume!'] },
+  lagon: { sol: [[.05, .93], [.07, .87], [.14, .86], [.26, .83], [.5, .81], [.56, .77], [.64, .75], [.8, .75], [.87, .79], [.89, .87], [.95, .9], [.95, .93]],
+    mots: ['Le bassin est presque à sec. Un peu d’eau, et les nageurs reviendront!', 'La cascade coule de nouveau. On entend rire dans l’eau!', 'Des fontaines, des coquillages et un kiosque : c’est un vrai palais sous-marin!'] },
+  arbre: { sol: [[.2, .92], [.24, .87], [.31, .83], [.4, .8], [.62, .79], [.82, .79], [.88, .82], [.86, .87], [.8, .9], [.76, .93], [.28, .93]], depart: [.9, .83], arrivee: [.66, .87],
+    mots: ['Le bois est tout sec et l’escalier est brisé. L’arbre dort en attendant ses amis.', 'Les lits de mousse sont prêts, et il y a des noisettes sur la tablette!', 'Des lumières, des fleurs et des champignons qui brillent : l’arbre fait la fête!'] },
+  igloo: { sol: [[.06, .93], [.09, .89], [.31, .88], [.35, .8], [.5, .77], [.63, .74], [.76, .74], [.78, .87], [.9, .9], [.94, .93]], depart: [.71, .69], arrivee: [.6, .85],
+    mots: ['Il neige à l’intérieur! Il faut boucher les trous avant la nuit.', 'Les couvertures sont chaudes et la glissade est cirée. À qui le tour?', 'Une fontaine de cristal et des flocons au plafond : on dirait un palais des neiges!'] },
+  pavillon: { sol: [[.06, .93], [.06, .88], [.16, .86], [.26, .81], [.4, .81], [.43, .83], [.56, .83], [.59, .79], [.88, .79], [.9, .83], [.94, .87], [.94, .93]], lueurs: [[.5, .6]],
+    mots: ['On voit le ciel par les trous du toit. Pratique pour les étoiles, moins pour la pluie!', 'Le télescope est réparé. Cette nuit, on compte les étoiles!', 'Un ciel peint, des hamacs et une sphère en or : les étoiles viennent dormir ici!'] },
   tour: { sol: [[.05, .93], [.08, .92], [.18, .88], [.42, .865], [.56, .83], [.6, .79], [.74, .79], [.78, .85], [.86, .9], [.95, .93]], lueurs: [[.25, .6], [.63, .55]],
     mots: ['Le télescope est par terre et le toit est percé. On ne voit plus venir les gelées!', 'Le télescope est réparé. Par beau temps, on voit toute la vallée!', 'Une carte magique montre des îles volantes… Qui sait ce qu’on y trouvera?'] },
 };
@@ -7416,13 +7702,13 @@ function monterPiece(V) {
   $('encVillage').classList.add('cache'); zone.classList.add('en-visite'); partEncadre = 0; ajuster(); camera.updateMatrixWorld(true);
   lumierePiece(V.montre); poussierePiece(V.montre); placerPiece();
   const n = niveauBat(V.id); $('nomPiece').textContent = SITES[siteV].verbe + ' · niveau ' + n + ' / ' + NIV_MAX_BAT; motPiece(''); $('aidePiece').classList.add('efface');
-  if (PIECES[V.id].musique) musique(PIECES[V.id].musique);
+  if (HABITATS[V.id]) musique('ile-' + HABITATS[V.id].famille); else if (PIECES[V.id].musique) musique(PIECES[V.id].musique);
 }
 function demonterPiece() {
-  const V = visiteV; visiteV = null; touchesV.clear(); if (!V || !V.g) return;
+  const V = visiteV; visiteV = null; touchesV.clear(); if (ile) ile.quitterHabitat(); if (!V || !V.g) return;
   viderFlammes(); jeterGroupe(V.g); if (V.poussiere) { V.poussiere.geometry.dispose(); V.poussiere.material.dispose(); } camera.remove(V.cam); jeterGroupe(V.cam); for (const t of Object.values(V.tex)) t.dispose(); if (V.lum) rendre(V.lum);
   if (village) village.g.visible = true; if (peint) peint.groupe.visible = true; if (decorGroupe) decorGroupe.visible = true;
-  const R = THEMES.village; lumCiel.color.set(R.lum[0]); lumCiel.groundColor.set(R.lum[1]); lumCiel.intensity = R.lum[2]; soleil.color.set(R.soleil[0]); soleil.intensity = R.soleil[1];
+  const R = THEMES[rue]; lumCiel.color.set(R.lum[0]); lumCiel.groundColor.set(R.lum[1]); lumCiel.intensity = R.lum[2]; soleil.color.set(R.soleil[0]); soleil.intensity = R.soleil[1];
   if (heros) { heros.racine.position.copy(V.pose.pos); heros.racine.rotation.y = V.pose.rot; }
   zone.classList.remove('en-visite'); $('encVillage').classList.remove('cache'); partEncadre = .43;
 }
@@ -7442,7 +7728,7 @@ function tournerPiece(cible, k) { let d = (cible - heros.racine.rotation.y) % (2
 const porteV = id => new THREE.Vector3(PIECES[id].porte || 0, 0, -.75);
 const viderFlammes = () => { for (const f of flammes) f.vie = 0; }; // la fumée du village ne suit pas le héros à l'intérieur, ni le feu dehors
 async function entrerBatiment() {
-  const id = SITES[siteV].id; if (mode !== 'village' || !village || travauxV || visiteV || !PIECES[id] || !heros) return;
+  const id = SITES[siteV].id; if (id === 'navire' && mode === 'village' && !travauxV) { ouvrirIle(); return; } if (mode !== 'village' || !village || travauxV || visiteV || !PIECES[id] || !heros) return;
   const jeton = ++jetonV, P = PIECES[id], k = imageNiveau(niveauBat(id)), vu = etat.visites[id] || 1, V = visiteV = { id, k, montre: Math.min(vu, k), tex: {}, ligne: 1, libre: false };
   const vivant = () => jeton === jetonV && visiteV === V && mode === 'village';
   $('uiVillage').classList.add('attend');
@@ -7458,11 +7744,11 @@ async function entrerBatiment() {
   if (!vivant()) return;
   $('uiVillage').classList.remove('attend'); monterPiece(V); V.marche = false;
   const D = P.depart || [1.06, .915], A = P.arrivee || [.66, .87];
-  poserHeros(...D); h.rotation.y = -1.2; allurePiece(V, true);
+  poserHeros(...D); h.rotation.y = -1.2; allurePiece(V, true); if (HABITATS[id]) ile.preparerHabitat(HABITATS[id].famille, niveauBat(id));
   iris(50, 60, true); await marcheVers(V, ...A, vivant); if (!vivant()) return;
   if (V.montre < k) await transformerPiece(V, vivant); if (!vivant()) return;
   if (etat.visites[id] !== k) { etat.visites[id] = k; sauver(); }
-  motPiece(P.mots[k - 1], 9); V.libre = true; if (!etat.visites.aide) $('aidePiece').classList.remove('efface');
+  motPiece(P.mots[k - 1], 9); V.libre = true; if (HABITATS[id]) ile.entrerHabitat(id, HABITATS[id].famille, niveauBat(id), { sol: P.sol, solPiece, ombre: ombreV, groupe: V.g, dire: motPiece }); if (!etat.visites.aide) $('aidePiece').classList.remove('efface');
 }
 async function transformerPiece(V, vivant) { // la pièce a changé depuis la dernière visite : la ligne de lumière la transforme sous nos yeux
   motPiece('Regarde bien : les travaux sont terminés!'); await pause(1.5); if (!vivant()) return;
@@ -7477,7 +7763,7 @@ async function transformerPiece(V, vivant) { // la pièce a changé depuis la de
   heros.racine.rotation.y = .1; V.marche = null; await Promise.race([jouer(heros, 'Cheer', { une: true }), pause(2.6)]); if (vivant()) { V.marche = true; allurePiece(V, false); }
 }
 async function sortirBatiment() {
-  const V = visiteV; if (!V || !V.g || V.sort) return; V.sort = true; V.libre = false; V.but = null; touchesV.clear();
+  const V = visiteV; if (!V || !V.g || V.sort) return; if (HABITATS[V.id] && ile.questionOuverte()) return; V.sort = true; if (HABITATS[V.id]) ile.fermerHabitat(); V.libre = false; V.but = null; touchesV.clear();
   const jeton = jetonV, vivant = () => jeton === jetonV && visiteV === V, D = PIECES[V.id].depart || [1.06, .915];
   motPiece(''); $('aidePiece').classList.add('efface'); son('porte'); V.marche = null;
   const loin = heros.racine.position.distanceTo(solPiece(...D)) / VIT_PIECE, m = marcheVers(V, ...D, vivant);
@@ -7486,7 +7772,7 @@ async function sortirBatiment() {
   await iris(Math.max(4, Math.min(96, x)), y, false); if (jeton !== jetonV || visiteV !== V) return;
   demonterPiece(); jetonV++; const j2 = jetonV;
   vueCam = VUES.village; camPos.copy(vueCam.pos); camCible.copy(vueCam.cible); camera.position.copy(camPos); camera.lookAt(camCible); ajuster(); afficherVillage();
-  if (MUS_PAGE.village) musique(MUS_PAGE.village);
+  musiqueRue();
   const h = heros.racine, b = h.position.clone(), a = porteV(V.id); h.position.copy(a); jouer(heros, P_HEROS.course, { fondu: 0 }); h.rotation.y = -1.1;
   camera.updateMatrixWorld(true); const [x2, y2] = versEcran(a.clone().add(new THREE.Vector3(0, .9, 0))); iris(x2, y2, true);
   await tween(.75, p => { if (j2 === jetonV && mode === 'village') h.position.lerpVectors(a, b, p); });
@@ -7495,8 +7781,8 @@ async function sortirBatiment() {
 }
 function animerVisite(dt) {
   const V = visiteV; if (!V || !V.g || !heros) return;
-  const P = PIECES[V.id], h = heros.racine;
-  if (V.libre) {
+  const P = PIECES[V.id], h = heros.racine; if (HABITATS[V.id]) ile.animerHabitat(dt, h.position);
+  if (V.libre && !(HABITATS[V.id] && ile.questionOuverte())) {
     let dx = (touchesV.has('ArrowRight') ? 1 : 0) - (touchesV.has('ArrowLeft') ? 1 : 0), dz = (touchesV.has('ArrowDown') ? 1 : 0) - (touchesV.has('ArrowUp') ? 1 : 0);
     if (dx || dz) V.but = null;
     else if (V.but) { dx = V.but.x - h.position.x; dz = V.but.z - h.position.z; }
@@ -7532,7 +7818,7 @@ function surBatiment(e) { // la souris est-elle sur le bâtiment devant le héro
 zone.addEventListener('click', e => {
   if (mode !== 'village' || e.target.closest('button, input')) return;
   if (!visiteV) { if (surBatiment(e)) entrerBatiment(); return; }
-  if (!visiteV.libre) return;
+  if (!visiteV.libre || (HABITATS[visiteV.id] && (ile.questionOuverte() || ile.toucherHabitat(...pointZone(e))))) return;
   const [x, y] = pointZone(e), s = echPiece(), as = camera.aspect / (16 / 9) / s; // écran -> image
   const [u, v] = borneSol(PIECES[visiteV.id].sol, .5 + (x / 100 - .5) * as, Math.max(.56, .5 + (y / 100 - .5) / s)); visiteV.but = solPiece(u, v); visiteV.bloque = 0;
 });
@@ -7542,7 +7828,7 @@ zone.addEventListener('mousemove', e => zone.classList.toggle('batiment-dessous'
 const horloge = new THREE.Clock();
 function boucle() {
   const dt = Math.min(.05, horloge.getDelta()) * (performance.now() < ralentiJusqua ? .3 : 1) * vitesseTest; maintenant += dt; dtCourant = dt;
-  animerAura(dt); animerVillage(dt); animerVisite(dt);
+  animerAura(dt); animerVillage(dt); animerVisite(dt); if (ile) ile.animer(dt);
   for (let i = taches.length - 1; i >= 0; i--) { const k = taches[i], p = Math.min(1, (maintenant - k.t0) / k.dur); k.f(p); if (p >= 1) { taches.splice(i, 1); k.r(); } }
   if (mode === 'aventure' && phase === 'fontaine' && enAttente) validerFontaine();
   const qVisible = mode === 'aventure' && (zone.classList.contains('fontaine') || (phase === 'combat' && !fini));
@@ -7577,7 +7863,7 @@ function boucle() {
     ac.barre.firstChild.style.width = Math.max(0, (ac === monstre ? pvM : ac.pv) / ac.m.pv * 100) + '%';
     ac.barre.classList.toggle('cible', ac === monstre); ac.barre.classList.toggle('gele', !!ac.glace); ac.barre.classList.toggle('feu', !!ac.brule);
   }
-  if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45;
+  if (mode === 'vestiaire' && heros) heros.racine.rotation.y += dt * .45; animerCompagnon(dt);
   if (figurants.length) animerTableau(dt);
   animerForge(dt); animerCercle(dt); animerMagasin(dt); animerHutte(dt); animerDefis(dt); animerPouvoirs(dt);
   if (mode === 'aventure' && monstre && !fini && niveauAv >= 3) for (const ac of vivants()) if (Math.random() < dt * niveauAv * 1.6 / groupe.length) {
@@ -7653,7 +7939,7 @@ function boucle() {
   requestAnimationFrame(boucle);
 }
 
-chargerPeint('foret');
+chargerPeint('accueil'); setTimeout(() => chargerPeint('foret'), 1500);
 decor('foret');
 installerHeros();
 // tenues des rangs 3 et 4 (0.46.0) : chargées après le démarrage, pour ne pas allonger l'attente; le héros change de tenue dès qu'elle est prête
@@ -7679,7 +7965,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, get banque() { return banque; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { get compa() { return compa; }, get amisTitre() { return amisTitre; }, pouvoirCompagnon, chargerIle, ouvrirIle, changerRue, donnerHab, HABITATS, get rue() { return rue; }, get banque() { return banque; }, get ile() { return ile; }, creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
@@ -7688,7 +7974,7 @@ window.__jeu = { creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCo
     const buf = await ctx.startRendering(), d = buf.getChannelData(0); let pk = 0, e = 0, fin = 0;
     for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; e += x * x; if (x > .01) fin = i; }
     return { pic: +pk.toFixed(2), rms: +Math.sqrt(e / Math.max(1, fin)).toFixed(3), duree: +(fin / 44100).toFixed(2) };
-  }, initAudio, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
+  }, initAudio, SONS, get couche() { return pisteMus && pisteMus.vc; }, get piste() { return pisteMus; }, get audio() { return audio; }, get busSons() { return busSons; }, tampon, get pisteMus() { return pisteMus && pisteMus.nom; }, etat, decor, enchanter: (id, r) => { etat.enchant[id] = r; choix.droite = id; habiller(); }, get element() { return elementHeros(); }, allerVers, get region() { return regionId; } };
 }
 </script>
 <div class="bandeau-gloire" id="bandeauGloire" role="status" aria-live="polite"></div>

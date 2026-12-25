@@ -370,3 +370,13 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **`bossDeLaRegion(R)`** remplace le tirage au hasard dans les régions à plusieurs boss (cimetière, citadelle, trône), en aventure et dans le donjon. Ordre : jamais vaincu, puis jamais vaincu avec ce héros, puis le moins récemment vaincu dans cette région (`etat.stats.tourBoss[region]`, mis à jour par `noterVaincu`). Après une défaite, le même boss revient.
 - **Séries** : `serieMax` était calculé avec `serie`, le compteur du coup critique, qui retombe à 0 à chaque critique et à chaque combat (4 au plus) : les trophées étaient impossibles. Nouveau compteur `etat.stats.suite`, remis à 0 seulement par une erreur, même pardonnée par le casque à cornes ou la Série protégée. La fontaine ne compte pas.
 - **Ascenseur** : confirmation au coffre du palier et dans `#choixAscenseur` (`afficherArrets(neuf, demande)`). **Entrée choisit toujours « Non »**, car les enfants la martèlent. `donjon.depense` et `bilanPieces()` : gagné, payé, bourse, à la défaite et dans le message d'abandon.
+
+## 0.60.0 — l'île des dompteurs, quartier des créatures, nouvelle page d'accueil
+
+- **L'île des dompteurs** : deuxième aventure, dans `ile/` (tout est expliqué dans `ile/README.md`). `chargerIle()` charge le module une seule fois; il reçoit les outils du jeu dans un objet `M` (`preparerIle`). La progression est dans `etat.ile`, propre à chaque joueur.
+- **Quartier des créatures** : `changerRue('quartier')`. Le village a maintenant deux rues (`SITES_VILLAGE`, `SITES_QUARTIER`); ▶ après le dernier bâtiment passe à l'autre. `HABITATS` : 5 habitats, payés en essences et en pièces (`banque.village.hab`), avec un bonus pour les héros dans `bonusVillage`.
+- **Compagnon du héros** : `installerCompagnon`, `pouvoirCompagnon`, `animerCompagnon`; règles dans `ile/compagnon.js`. **Renfort** : `RENFORT`.
+- **Grimoire** : onglet Album (`ile.ouvrirAlbum()`), famille de trophées « Île des dompteurs ». Ces trophées lisent `etat.ile` directement, sans charger le module.
+- **Page d'accueil** : décor `accueil` (`python3 scripts/ile/decor_accueil.py` l'assemble avec des plans existants : le château à gauche, le volcan à droite; il ne défile pas). `TABLEAU` : héros et monstres. `DOMPTEURS_TITRE`, `CREATURES_TITRE`, `NAVIRE_TITRE` : ils arrivent dès que l'île est chargée (`installerAmisTitre`), sans retarder le démarrage, et sont retirés quand on quitte l'accueil.
+- **Bogue réglé** : au village, « Entrer » et les flèches ne répondaient pas à la souris (`.hud` a `pointer-events: none`) : `.ui-village button { pointer-events: auto }`.
+
