@@ -3,6 +3,10 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.60.1
+
+- Les récompenses du grimoire, les talents et les étages de l'ascenseur du donjon qui sont encore verrouillés sont revenus à leur place : ils sortaient du cadre.
+
 ## 0.60.0
 
 **Une deuxième aventure : l'île des dompteurs!** 🏝️ L'onglet « Île » est ouvert pour tout le monde.

@@ -7190,7 +7190,7 @@ function afficherGrimoire() {
   $('etoilesInfo').textContent = '(' + milliers(gagnees) + ' gagnées en tout' + (titreGloire() ? ' · ' + nomClasse(choix.heros) + ' « ' + titreGloire() + ' »' : '') + ')';
   const nbVus = BESTIAIRE.filter(b => s.vaincus[b.nom]).length, nbTr = TROPHEES.filter(t => g.trophees[t.id]).length;
   const ong = $('ongletsGrimoire'); ong.innerHTML = '';
-  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['album', '🐾 Album'], ['recompenses', '🎁 Récompenses']]) {
+  for (const [id, txt] of [['bestiaire', '📖 Bestiaire ' + nbVus + '/' + BESTIAIRE.length], ['trophees', '🏆 Trophées ' + nbTr + '/' + TROPHEES.length], ['album', '🦊 Album'], ['recompenses', '🎁 Récompenses']]) {
     const b = elt('button', id === ongletGrimoire ? 'actif' : '', txt); b.onclick = () => { ongletGrimoire = id; gloireAConfirmer = null; afficherGrimoire(); $('contenuGrimoire').closest('.encadre').scrollTop = 0; }; ong.appendChild(b);
   }
   const box = $('contenuGrimoire'); box.innerHTML = '';

@@ -380,3 +380,6 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **Page d'accueil** : décor `accueil` (`python3 scripts/ile/decor_accueil.py` l'assemble avec des plans existants : le château à gauche, le volcan à droite; il ne défile pas). `TABLEAU` : héros et monstres. `DOMPTEURS_TITRE`, `CREATURES_TITRE`, `NAVIRE_TITRE` : ils arrivent dès que l'île est chargée (`installerAmisTitre`), sans retarder le démarrage, et sont retirés quand on quitte l'accueil.
 - **Bogue réglé** : au village, « Entrer » et les flèches ne répondaient pas à la souris (`.hud` a `pointer-events: none`) : `.ui-village button { pointer-events: auto }`.
 
+## 0.60.1 — les styles de l'île restent dans l'île
+
+`ile/ile.css` est chargé dès la page d'accueil depuis la 0.60.0, et ses classes courtes (`.ferme`, `.rangs`) changeaient aussi le grimoire, les talents, la forge et l'ascenseur du donjon. Chaque règle commence maintenant par `:where(#dansIle, #encIle)` (aucune priorité ajoutée, donc la même apparence sur l'île), et les animations par `ile-`. À lancer après un changement de style : `python3 scripts/ile/verifier_styles.py`.
