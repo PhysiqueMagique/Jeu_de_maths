@@ -3,6 +3,21 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.60.0
+
+**Une deuxième aventure : l'île des dompteurs!** 🏝️ L'onglet « Île » est ouvert pour tout le monde.
+
+- **Apprivoise 29 créatures** : une brume étrange les rend tristes. Libère-les avec tes calculs, et elles deviennent tes amies. Dompteuse ou dompteur? C'est toi qui choisis!
+- **Cinq familles, cinq sortes de calculs** : le feu (fractions), l'eau (nombres décimaux), les plantes (nombre manquant), la glace (nombres sous zéro) et les étoiles (pourcentages). Chaque créature a son calcul, sans chrono.
+- **Des expéditions** avec des rencontres, des énigmes, un feu de camp et un coffre. Répare aussi le navire volant!
+- **Tes amies grandissent** : elles gagnent des niveaux, s'éveillent dans une nouvelle forme et, si vous êtes amis pour la vie, elles scintillent.
+- **Un mystère t'attend** au cœur de la brume… et ensuite, une tempête sans fin.
+- **Le quartier des créatures** : une nouvelle rue du village (la flèche à droite). Construis cinq habitats, rends visite à tes créatures et réponds à leur question du jour.
+- **On s'entraide!** Ton héros peut venir aider les créatures sur l'île, et une petite créature peut suivre ton héros dans l'aventure (case « Compagnon » du vestiaire, médaille d'argent d'amitié).
+- **Dans le grimoire** : l'album des créatures, 19 nouveaux trophées et 3 titres.
+- **Une nouvelle page d'accueil** et de la musique toute neuve pour chaque coin de l'île.
+- Au village, les boutons « Entrer » et les flèches répondent maintenant à la souris.
+
 ## 0.59.2
 
 Combat de maths :

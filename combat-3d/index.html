@@ -3720,6 +3720,7 @@ async function attaqueMonstre(mo) {
 }
 async function victoire() {
   journal.push('victoire ' + combat);
+  if (pvH <= 0) { pvH = 1; texte(torse(heros).add(new THREE.Vector3(0, .9, 0)), 'De justesse!', '#ffe27a', true); } // il tombait en même temps que le monstre : il s'en sort avec 1 PV (avant 0.60.0, le combat suivant était perdu d'avance)
   fini = true; vaincus++; monstre.vivant = false; if (monstre.barre) monstre.barre.style.display = 'none';
   const bossC = combatDeBoss();
   if (vaincus > etat.record) etat.record = vaincus;

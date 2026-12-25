@@ -49,7 +49,7 @@ export function creerIle(M) {
   }
   // Le personnage du joueur : placé (ou caché) à chaque page
   function placerMoi(visible, x = 0, z = 0, rot = 0) { if (!visible) { D.retirer(moi); moi = null; return; } if (moi && moi.id !== col().dompteur) { D.retirer(moi); moi = null; } if (!moi) moi = D.creer(col().dompteur); moi.racine.position.set(x, 0, z); moi.racine.rotation.y = rot; moi.pasCible = 0; }
-  function vider() { duo.forEach(D.retirer); duo = []; equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; O.retirer(visiteur); visiteur = null; if (brume) brume.retirer(); brume = null; eteindre(); if (coffre) scene3.remove(coffre); coffre = null; for (const p of perlesVol.splice(0)) scene3.remove(p.m); N.vider(); }
+  function vider() { Q = null; duo.forEach(D.retirer); duo = []; equipe3d.forEach(O.retirer); equipe3d = []; O.retirer(sauvage); sauvage = null; O.retirer(visiteur); visiteur = null; if (brume) brume.retirer(); brume = null; eteindre(); if (coffre) scene3.remove(coffre); coffre = null; for (const p of perlesVol.splice(0)) scene3.remove(p.m); N.vider(); }
   function quitter() { album.fermerAlbum(); if (!actif) return; actif = false; surCarte = false; auto = null; touchesE = null; Q = null; jeton++; cine.arreter(); vider(); placerMoi(false); M.heros(true); E = null; occupe = false; ui().innerHTML = ''; M.zone.classList.remove('en-rencontre'); }
   function scene(theme, vue, cadre) { M.decor(theme, true); M.vue(vue); M.cadre(cadre); enc().classList.toggle('cache', !cadre); M.zone.classList.toggle('en-rencontre', !cadre); }
 
