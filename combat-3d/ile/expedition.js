@@ -1,38 +1,49 @@
 // Une expédition : 6 étapes dans un lieu, à un niveau de 1 à 10. Aucun affichage : se teste avec Node.
 //   1 rencontre · 2 choix entre deux rencontres · 3 énigme du lieu · 4 feu de camp · 5 choix entre deux rencontres · 6 rencontre finale, puis le coffre
 // L'expédition en cours (col.expedition) est en JSON : on peut quitter après n'importe quelle étape et la reprendre plus tard.
-import { FAMILLES, ESPECES, SORTES, ouvert, especeDe } from './creatures.js';
-import { amis, bonusDe, gagnerXp, gagnerXpDompteur, medaille, niveauOuvert, niveauSauvage, rejoindre } from './progres.js';
+import { FAMILLES, ESPECES, SORTES, TOUTES, RARES, ouvert, especesDe, ficheDe } from './creatures.js';
+import { amis, bonusDe, gagnerXp, gagnerXpDompteur, medaille, niveauNotion, niveauOuvert, niveauSauvage, rejoindre } from './progres.js';
 import { creerRencontre, membres, courageDe } from './rencontre.js';
 const F = Object.keys(FAMILLES), auHasard = (l, rnd) => l[Math.floor(rnd() * l.length)];
 export const NOMS_ETAPES = ['Rencontre', 'Rencontre', 'Énigme', 'Feu de camp', 'Rencontre', 'Finale'];
 export const PERLES_LIEU = n => 20 * 1.25 ** (n - 1); // perles d'une expédition complète de niveau n
 const PART = { rencontre: .12, enigme: .2, coffre: .32 };
 // Qui se cache là? Les créatures qui ne sont pas encore nos amies ont trois fois plus de chances. À partir du niveau 4, des visiteuses d'autres familles.
+const ami = (col, id) => !!(col.creatures[id] && col.creatures[id].libre);
 function sauvage(col, lieu, niveau, sortes, rnd, visite = false, eviter = null) {
   const f = visite && niveau >= 4 && rnd() < .7 ? auHasard(F.filter(x => x !== lieu && ouvert(col, x)), rnd) || lieu : lieu;
-  const l = sortes.map(s => especeDe(f, s)).filter(id => id && id !== eviter), poids = l.map(id => col.creatures[id] && col.creatures[id].libre ? 1 : 3); if (!l.length) return especeDe(f, sortes[0]);
+  const l = sortes.flatMap(s => especesDe(f, s, niveau)).filter(id => id !== eviter), poids = l.map(id => ami(col, id) ? 1 : 3); if (!l.length) return especesDe(f, sortes[0])[0];
   let a = rnd() * poids.reduce((s, p) => s + p, 0); for (let i = 0; i < l.length; i++) if ((a -= poids[i]) < 0) return l[i]; return l[l.length - 1];
 }
+// À partir du niveau 7, une créature rare se montre parfois sur un des deux chemins (plus souvent si elle n'est pas encore notre amie), dans un des lieux de ses deux familles
+function rare(col, lieu, n, rnd) { const l = RARES.filter(id => TOUTES[ESPECES[id].famille].familles.includes(lieu) && n >= ESPECES[id].des && rnd() < (ami(col, id) ? .1 : .3)); return l.length ? auHasard(l, rnd) : null; }
+// … et une amie qu'on recroise peut être éveillée : on voit de quoi ont l'air les grandes formes
+const choix = (col, id, niveau, rnd, bonus = null) => { const c = { espece: id, niveau, bonus }; if (niveau >= 7 && ESPECES[id].eveil && ami(col, id) && rnd() < .5) c.eveil = true; return c; };
 const chemins = (col, lieu, n, plus, rnd) => {
-  const a = sauvage(col, lieu, n, ['petit', 'compagnon'], rnd), b = sauvage(col, lieu, n, ['petit', 'compagnon'], rnd, true, a), ami = id => col.creatures[id] && col.creatures[id].libre;
-  const l = [{ espece: a, niveau: n + plus, bonus: null }, { espece: b, niveau: n + plus, bonus: null }];
-  const k = ami(a) && !ami(b) ? 0 : ami(b) && !ami(a) ? 1 : rnd() < .5 ? 0 : 1; l[k].bonus = 'essences'; l[1 - k].bonus = ami(l[1 - k].espece) ? 'perles' : null; return l; // le chemin d'une créature déjà amie rapporte un petit extra
+  const a = sauvage(col, lieu, n, ['petit', 'compagnon'], rnd), b = rare(col, lieu, n, rnd) || sauvage(col, lieu, n, ['petit', 'compagnon'], rnd, true, a);
+  const l = [choix(col, a, n + plus, rnd), choix(col, b, n + plus, rnd)], A = ami(col, a), Z = ami(col, b);
+  const k = A && !Z ? 0 : Z && !A ? 1 : rnd() < .5 ? 0 : 1; l[k].bonus = 'essences'; l[1 - k].bonus = ami(col, l[1 - k].espece) ? 'perles' : null; return l; // le chemin d'une créature déjà amie rapporte un petit extra
 };
 export function creerExpedition(col, lieu, niveau, { rnd = Math.random, village = {} } = {}) {
   niveau = Math.max(1, Math.min(niveauOuvert(col, lieu), niveau)); const eq = membres(col, niveau), max = courageDe(eq, bonusDe(col, village));
-  const gardien = niveau % 5 === 0, premiere = !col.stats.expeditions, fin = premiere ? especeDe(lieu, 'petit') : gardien ? especeDe(lieu, 'gardien') : sauvage(col, lieu, niveau, ['compagnon'], rnd); // la toute première fois, on revoit le même petit à la fin : il devient notre deuxième ami
+  const gardien = niveau % 5 === 0, premiere = !col.stats.expeditions, debut = sauvage(col, lieu, niveau, ['petit'], rnd), fin = premiere ? debut : gardien ? especesDe(lieu, 'gardien')[0] : sauvage(col, lieu, niveau, ['compagnon'], rnd); // la toute première fois, on revoit le même petit à la fin : il devient notre deuxième ami
   return col.expedition = {
     lieu, niveau, etape: 0, equipe: eq.map(c => c.espece), courage: max, courageMax: max, releve: false, chemin: null,
-    etapes: [{ type: 'rencontre', choix: [{ espece: sauvage(col, lieu, niveau, ['petit'], rnd), niveau, bonus: null }] }, { type: 'rencontre', choix: chemins(col, lieu, niveau, 0, rnd) }, { type: 'enigme' }, { type: 'camp' },
-      { type: 'rencontre', choix: chemins(col, lieu, niveau, .15, rnd) }, { type: 'rencontre', finale: true, choix: [{ espece: fin, niveau: niveau + (gardien || premiere ? 0 : .3), bonus: null }] }],
+    etapes: [{ type: 'rencontre', choix: [choix(col, debut, niveau, rnd)] }, { type: 'rencontre', choix: chemins(col, lieu, niveau, 0, rnd) }, { type: 'enigme' }, { type: 'camp' },
+      { type: 'rencontre', choix: chemins(col, lieu, niveau, .15, rnd) }, { type: 'rencontre', finale: true, choix: [choix(col, fin, niveau + (gardien || premiere ? 0 : .3), rnd)] }],
     gains: { perles: 0, essences: {}, xp: 0, niveaux: {}, amis: [], medailles: [] }, bonnes: 0, erreurs: 0,
   };
+}
+// La finale : une seule grande rencontre, au cœur de la brume. On reprend au voile où on était rendu (col.voiles).
+export const VOILES = F;
+export function creerFinale(col, { village = {} } = {}) {
+  if (col.voiles >= VOILES.length) col.voiles = 0; const eq = membres(col, 10), max = courageDe(eq, bonusDe(col, village));
+  return col.expedition = { lieu: 'brume', niveau: 10, finale: true, debut: col.voiles, etape: 0, equipe: eq.map(c => c.espece), courage: max, courageMax: max, releve: false, chemin: null, etapes: [{ type: 'rencontre', finale: true, choix: [{ espece: 'brumaro', niveau: 10, bonus: null }] }], gains: { perles: 0, essences: {}, xp: 0, niveaux: {}, amis: [], medailles: [] }, bonnes: 0, erreurs: 0 };
 }
 export const etapeDe = X => X.etapes[X.etape];
 export const sauvageDe = X => { const e = etapeDe(X); return e.choix.length === 1 ? e.choix[0] : X.chemin === null ? null : e.choix[X.chemin]; };
 export function rencontreDe(col, X, { rnd = Math.random, village = {} } = {}) {
-  const s = sauvageDe(X); return creerRencontre(membres(col, X.niveau, X.equipe), { espece: s.espece, niveau: s.niveau }, { rnd, B: bonusDe(col, village), courage: { reste: X.courage, max: X.courageMax, releve: X.releve } });
+  const s = sauvageDe(X), v = X.finale ? { voiles: VOILES.slice(col.voiles), paliers: Object.fromEntries(F.map(f => [f, niveauNotion(col, f)])) } : {}; return creerRencontre(membres(col, X.niveau, X.equipe), { espece: s.espece, niveau: s.niveau, eveil: s.eveil, ...v }, { rnd, B: bonusDe(col, village), courage: { reste: X.courage, max: X.courageMax, releve: X.releve } });
 }
 // ---------- les gains ----------
 function donnerPerles(col, X, part, B) { const n = Math.max(1, Math.round(PERLES_LIEU(X.niveau) * part * B.perles)); col.perles += n; X.gains.perles += n; return n; }
@@ -45,11 +56,11 @@ const bilanVide = () => ({ perles: 0, essences: {}, xp: 0, niveaux: {}, dompteur
 const plusEssence = (b, f, n) => { b.essences[f] = (b.essences[f] || 0) + n; };
 // Fin d'une rencontre. Retourne le bilan pour l'écran; l'étape avance seulement si la créature est libre.
 export function conclureRencontre(col, X, E, { rnd = Math.random, village = {} } = {}) {
-  const B = E.B, b = bilanVide(), n = X.niveau, S = ESPECES[E.sauvage.espece], libre = E.fini === 'libre', s = sauvageDe(X);
+  const B = E.B, b = bilanVide(), n = X.niveau, S = ficheDe(E.sauvage.espece), libre = E.fini === 'libre', s = sauvageDe(X);
   X.courage = E.courage; X.releve = E.releve; X.bonnes += E.bonnes; X.erreurs += E.erreurs; col.stats.bonnes += E.bonnes; col.stats.erreurs += E.erreurs; col.rencontres++;
   const calculs = E.bonnes + E.erreurs * .25; donnerXp(col, X, calculs * (4 + 2 * n) * .6 + (libre ? (8 + 5 * n) * SORTES[S.sorte].brume : 0), B, b); b.dompteur = gagnerXpDompteur(col, calculs * (4 + 2 * n) * .8 * B.xp);
   if (!libre) { X.fini = 'repli'; return b; }
-  b.perles = donnerPerles(col, X, PART.rencontre * (s.bonus === 'perles' ? 2 : 1), B); plusEssence(b, S.famille, donnerEssences(col, X, S.famille, s.bonus === 'essences' ? 3 : 1, B, rnd));
+  b.perles = donnerPerles(col, X, PART.rencontre * (s.bonus === 'perles' ? 2 : 1), B); { const fs = TOUTES[S.famille].familles; for (const f of fs) plusEssence(b, f, donnerEssences(col, X, f, s.bonus === 'essences' ? (fs.length > 1 ? 2 : 3) : 1, B, rnd)); } // une rare donne des essences de ses deux familles
   for (const id of X.equipe) { const c = col.creatures[id], m = medaille(c), br = (c.jouets || []).includes('brosse') ? [1, 1.5, 2, 3][col.jouets.brosse || 0] : 1; c.amitie = (c.amitie || 0) + br; if (medaille(c) > m) { b.medailles.push([id, medaille(c)]); X.gains.medailles.push([id, medaille(c)]); } }
   const id = E.sauvage.espece, c = col.creatures[id] = col.creatures[id] || { niveau: 1, xp: 0, amitie: 0, jouets: [] }; b.but = SORTES[S.sorte].amitie; b.deja = !!c.libre; c.vu = Math.max(c.vu || 1, niveauSauvage(n));
   if (!c.libre) {
@@ -57,6 +68,13 @@ export function conclureRencontre(col, X, E, { rnd = Math.random, village = {} }
     if (c.amitie >= b.but) { rejoindre(col, id, c.vu); b.rejoint = id; X.gains.amis.push(id); b.lieux = avant.filter(f => ouvert(col, f)); }
   }
   avancer(col, X, b, B, rnd); return b;
+}
+// Fin de la finale (Brumaro libéré, ou l'équipe doit rentrer) : les cristaux allumés le restent.
+export function conclureFinale(col, X, E, { rnd = Math.random, village = {} } = {}) {
+  const B = E.B, b = bilanVide(), libre = E.fini === 'libre'; col.voiles = VOILES.length - E.voiles.length; X.courage = E.courage; X.bonnes += E.bonnes; X.erreurs += E.erreurs; col.stats.bonnes += E.bonnes; col.stats.erreurs += E.erreurs; col.rencontres++;
+  const calculs = E.bonnes + E.erreurs * .25; donnerXp(col, X, calculs * 24 * .6 + (col.voiles - X.debut) * 60, B, b); b.dompteur = gagnerXpDompteur(col, (calculs * 24 * .8 + (libre ? 200 : 0)) * B.xp); X.fini = libre ? 'reussie' : 'repli';
+  if (!libre) return b; b.premiere = !col.finale; col.finale = true; col.voiles = 0; col.stats.expeditions++;
+  b.coffre = { perles: donnerPerles(col, X, b.premiere ? 3 : 1, B), essences: 0, ouvre: 0 }; for (const f of F) plusEssence(b, f, donnerEssences(col, X, f, b.premiere ? 10 : 3, B, rnd)); return b;
 }
 // Énigme : 3 manches, « etoiles » réussies. Feu de camp : le courage remonte, un peu plus si le problème est réussi.
 export function conclureEnigme(col, X, etoiles, { rnd = Math.random, village = {} } = {}) {

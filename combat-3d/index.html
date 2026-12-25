@@ -1681,6 +1681,8 @@ const THEMES = {
     arbres: 'pin', neige: true, feuilles: [0x2f5a50], tronc: 0x4a3c34, buissons: [0xc8dce8], fleurs: [], lum: [0xd0ecf4, 0x6a8aa0, 1.7], soleil: [0xe0fff0, 1.9], particules: { type: 'flocons', couleur: 0xffffff } },
   observatoire: { ciel: ['#b8d4e4', '#fbe8c0', '#fff6e0'], brume: 0xfff0d4, sol: 0xdcc488, arene: 0xeadfc4, cailloux: [0xd8ccb0, 0xc0b090],
     arbres: 'rond', feuilles: [0xd8a848], tronc: 0x9a7a4a, buissons: [0xd0a850], fleurs: [], lum: [0xfffaec, 0xc8a870, 1.7], soleil: [0xfff0cf, 2.1], particules: { type: 'lucioles', couleur: 0xffe08a } },
+  coeur: { ciel: ['#a898d8', '#dccbf0', '#f6e8f6'], brume: 0xe2d4f2, sol: 0xc4b8de, arene: 0xd6cae8, cailloux: [0xa89cc8, 0x8c80b0],
+    arbres: 'cristal', couleursCristal: [0xc8b0f0], tronc: 0x9a8cc0, buissons: [0xc8b8e4], fleurs: [], lum: [0xf4ecff, 0xa090c4, 1.7], soleil: [0xfff0e4, 2], particules: { type: 'lucioles', couleur: 0xfff0ff } },
   etoiles: { ciel: ['#000005', '#0a0a2a', '#2a1a5a'], brume: 0x0a0a2a, sol: 0x1a1a3a, arene: 0x2a2a4a, cailloux: [0x3a3a5a, 0x2a2a4a],
     arbres: 'cristal', couleursCristal: [0xb08cff, 0xfff0a0, 0x8ab8ff], tronc: 0x1a1a3a, buissons: [0x2a2a4a, 0x1a1a3a], fleurs: [0xfff0a0, 0xb08cff], etoiles: true,
     lum: [0xa0a0ff, 0x0a0a1a, 1.3], soleil: [0xd0c0ff, 1.5], particules: { type: 'lucioles', couleur: 0xfff0a0 } },
@@ -1864,7 +1866,7 @@ function animerAmbiance(dt) {
 // Images de JF dans decors/<theme>-loin|moyen|proche.webp (fond déjà retiré). Seulement pendant l'aventure.
 const DECORS_PEINTS = new Set(['village', 'foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines',
   'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone',
-  'plage', 'lanternes', 'recif', 'jardin', 'aurores', 'observatoire']);
+  'plage', 'lanternes', 'recif', 'jardin', 'aurores', 'observatoire', 'coeur']);
 // dist : distance devant la caméra; facteur : vitesse du plan par rapport au chemin; h, bas : en fraction de la hauteur de l'écran
 const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 2.2, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
 const SOL_P = { arriere: -1.9, avant: 9, tuile: 14, largeur: 90 };

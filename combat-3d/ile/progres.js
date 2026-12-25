@@ -1,6 +1,6 @@
 // La progression sur l'île : niveaux, perles, essences, talents, objets, navire. Aucun affichage : se teste avec Node.
 // Règle : les perles sont pour le dompteur, les essences sont pour les créatures. Rien ne simplifie un calcul.
-import { FAMILLES, ESPECES, SORTES, ouvert } from './creatures.js';
+import { FAMILLES, ESPECES, SORTES, TOUTES, ouvert } from './creatures.js';
 export const NIVEAU_MAX = 50, DOMPTEUR_MAX = 30, NIV_LIEU = 10;
 const F = Object.keys(FAMILLES), zero = () => Object.fromEntries(F.map(f => [f, 0]));
 export const xpPour = n => Math.round(9 * n ** 1.35);          // expérience pour passer du niveau n au suivant (créature, 1 à 50)
@@ -11,7 +11,7 @@ export const niveauSauvage = n => Math.max(1, Math.round(4.5 * n - 1.5)); // niv
 // ---------- la collection d'un joueur (etat.ile) ----------
 export const COLLECTION_NEUVE = () => ({
   v: 2, creatures: {}, equipe: [], sentier: Object.fromEntries(F.map(f => [f, 1])), cercle: 1, rencontres: 0,
-  niveau: 1, xp: 0, perles: 0, essences: zero(), talents: {}, equipement: {}, jouets: {}, expedition: null, histoire: false, stats: { expeditions: 0, bonnes: 0, erreurs: 0, enigmes: 0 },
+  niveau: 1, xp: 0, perles: 0, essences: zero(), talents: {}, equipement: {}, jouets: {}, expedition: null, histoire: false, voiles: 0, finale: false, stats: { expeditions: 0, bonnes: 0, erreurs: 0, enigmes: 0 },
 });
 // Complète une vieille sauvegarde. Avant la version 2 (prototype), les créatures allaient de 1 à 10 et choisissaient leur palier.
 export function completer(col) {
@@ -36,6 +36,14 @@ export function gagnerXpDompteur(col, xp) { let n = 0; col.xp += Math.round(xp);
 // ---------- les perles : 10 d'écume = 1 de lune, 10 de lune = 1 de soleil. Gardées en un seul nombre (en perles d'écume). ----------
 export const PERLES = [{ id: 'soleil', nom: 'soleil', vaut: 100 }, { id: 'lune', nom: 'lune', vaut: 10 }, { id: 'ecume', nom: 'écume', vaut: 1 }];
 export const enPerles = v => PERLES.map(p => { const n = Math.floor(v / p.vaut + 1e-9); v -= n * p.vaut; return { ...p, n }; });
+
+// ---------- l'éveil : une créature assez forte prend une nouvelle forme, payée en essences de sa famille ----------
+export const FORCE_EVEIL = .2;
+export function eveilDe(col, id) { // null : pas d'éveil pour elle (ou déjà fait)
+  const e = ESPECES[id], c = col.creatures[id], E = SORTES[e.sorte].eveil; if (!E || !c || !c.libre || c.eveil || (!e.eveil && !e.bientot)) return null;
+  const a = col.essences[e.famille] || 0; return { niveau: E.niveau, essences: E.essences, a, famille: e.famille, assezNiveau: c.niveau >= E.niveau, assezEssences: a >= E.essences, bientot: !e.eveil, pret: !!e.eveil && c.niveau >= E.niveau && a >= E.essences };
+}
+export function eveiller(col, id) { const E = eveilDe(col, id); if (!E || !E.pret) return false; col.essences[E.famille] -= E.essences; col.creatures[id].eveil = true; return true; }
 
 // ---------- les médailles d'amitié (une fois la créature au camp) ----------
 export const MEDAILLES = [{ id: 'pierre', nom: 'pierre', des: 0, force: 0 }, { id: 'bronze', nom: 'bronze', des: 5, force: .02 }, { id: 'argent', nom: 'argent', des: 14, force: .04 }, { id: 'or', nom: 'or', des: 28, force: .06 }, { id: 'cristal', nom: 'cristal', des: 48, force: .1 }];
@@ -103,7 +111,10 @@ export function bonusDe(col, village = {}) {
 // ---------- les trois cercles de brume et le navire ----------
 export const CERCLES = { 1: { nom: 'Le rivage', max: 3 }, 2: { nom: 'Le cœur de l’île', max: 6 }, 3: { nom: 'Les hauteurs', max: 10 } }, PRIX_NAVIRE = { 1: 120, 2: 450 }, LIEUX_POUR_OUVRIR = 4;
 export const niveauOuvert = (col, f) => Math.min(col.sentier[f], CERCLES[col.cercle].max, NIV_LIEU); // le plus haut niveau jouable dans un lieu
+export const niveauNotion = (col, f) => Math.max(1, Math.min(NIV_LIEU, ...TOUTES[f].familles.map(x => col.sentier[x]))); // jusqu'où les calculs d'une famille (ou d'une union) peuvent aller
 export const lieuxFinis = col => F.filter(f => col.sentier[f] > CERCLES[col.cercle].max);
 export const navirePret = col => col.cercle < 3 && lieuxFinis(col).length >= LIEUX_POUR_OUVRIR;
 export function reparerNavire(col) { if (!navirePret(col) || col.perles < PRIX_NAVIRE[col.cercle]) return false; col.perles -= PRIX_NAVIRE[col.cercle]; col.cercle++; return true; }
+// Le cœur de la brume : ouvert quand le niveau 10 est réussi dans 4 lieux. Cinq voiles, un par famille; un cristal allumé le reste, même si on doit rentrer (col.voiles).
+export const finalePrete = col => col.cercle === 3 && lieuxFinis(col).length >= LIEUX_POUR_OUVRIR;
 export { ouvert };

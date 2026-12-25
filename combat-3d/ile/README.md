@@ -5,9 +5,9 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 
 | Fichier | Rôle |
 |---|---|
-| `calculs.js` | Les questions : 5 familles × 10 paliers (Feu = fractions, Eau = nombres décimaux, Plante = nombre manquant, Glace = nombres négatifs, Étoile = pourcentages), images SVG et explications. Aucun affichage. |
+| `calculs.js` | Les questions : 5 familles × 10 paliers (Feu = fractions, Eau = nombres décimaux, Plante = nombre manquant, Glace = nombres négatifs, Étoile = pourcentages) et 4 unions × 10 paliers pour les créatures rares (conversions), images SVG et explications. Aucun affichage. |
 | `enigmes.js` | Les 5 énigmes (une par lieu) et les problèmes du feu de camp, 10 niveaux chacun. Aucun affichage. |
-| `creatures.js` | Familles (chacune est forte contre deux autres, `bat`), sortes (petit, compagnon, gardien) et les 15 espèces. |
+| `creatures.js` | Familles (chacune est forte contre deux autres, `bat`), sortes (petit, compagnon, gardien, rare), les 29 espèces avec leur forme éveillée, les unions (`UNIONS`) et Brumaro. `modeleDe`, `nomDe`, `motsDe` (id, éveillée?) donnent la bonne forme; `forte(a, b)` : la famille a est forte contre b. |
 | `progres.js` | La sauvegarde (`etat.ile`, propre à chaque joueur), les niveaux, les perles, les essences, l'amitié, les talents, la boutique, les cercles et le navire, les bonus du village (`bonusDe`). Aucun affichage. |
 | `expedition.js` | Les 6 étapes d'une expédition, les chemins, les gains. L'expédition en cours est dans `etat.ile.expedition` : on la reprend n'importe quand. Aucun affichage. |
 | `rencontre.js` | Règles d'une rencontre (`REGLES`), force et courage. Aucun affichage. |
@@ -20,7 +20,8 @@ Le dossier est chargé seulement quand on y va (`ouvrirIle()` dans `index.html`)
 | `navire.js` | Le navire volant en 3D : il flotte derrière le camp dès la première réparation, et traverse le ciel au départ d'une expédition. Modèles : `modeles/NavireRepare.json`, `modeles/NavireMagnifique.json`. |
 | `ile.js`, `ile.css` | Le choix du personnage et du premier ami, la carte, le navire, l'expédition (marche, chemins, rencontre, énigme, feu de camp, coffre), le clavier. |
 | `images/carte.webp` | La carte de l'île (16:9). Les points cliquables sont en % de l'image (`carte` dans `FAMILLES`). |
-| `modeles/` | Un fichier par créature : les 15 modèles 3D de Tripo, allégés. |
+| `modeles/` | Un fichier par forme : 53 créatures (15 espèces de départ, 10 nouvelles, 23 formes éveillées, 4 rares, Brumaro), 2 dompteurs, 2 navires. **Chargés au besoin** (`O.assurer`), 18 gardés en mémoire. |
+| `images/portraits/` | Un portrait par forme (192 × 192), refait par `scripts/ile/portraits.py` : les listes s'affichent sans charger de modèle. |
 
 ## Les lieux
 Six décors peints en 3 plans, comme ceux de l'aventure (`decors/<nom>-loin|moyen|proche.webp`, thèmes dans `THEMES` de `index.html`) : `plage` (camp), `lanternes` (Feu), `recif` (Eau), `jardin` (Plante), `aurores` (Glace) et `observatoire` (Étoile). Les deux derniers sont cachés par la brume jusqu'à ce que 3 et 5 amis soient au camp (`amis` dans `FAMILLES`, fonction `ouvert`); l'écran de fin annonce que la brume se lève.
@@ -41,22 +42,36 @@ Défaite : rien n'est perdu, on garde tout ce qu'on a gagné; il manque seulemen
 - **Village** : les 6 bâtiments aident aussi les dompteurs (`M.batiments()` → `bonusDe`).
 - **Première expédition** : on revoit le même petit à la fin, il devient le deuxième ami. Une équipe incomplète a moins de brume et plus de courage.
 
+## L'éveil
+Une amie assez forte prend une nouvelle forme, payée en essences de sa famille (`SORTES[…].eveil`) : petit niveau 15 et 15 essences, compagnon 25 et 25, gardien 35 et 40. Force +20 % (`FORCE_EVEIL`), mêmes calculs. Le bouton est dans la fiche du camp; `pageEveil` joue la transformation. Dans la sauvegarde : `creatures[id].eveil`.
+Faonfeuille et Oursigel n'ont pas encore leur modèle éveillé (`bientot` dans `ESPECES`) : remplacer par `eveil: { nom, modele, mots }` quand Cerfleuri et Oursiberg seront faits.
+À partir du niveau 7, une amie qu'on recroise peut être éveillée.
+
+## Les créatures rares
+Vaporel (Feu + Eau : fraction ↔ virgule), Lunamarée (Eau + Étoile : virgule ↔ pourcentage), Comélion (Étoile + Feu : pourcentage ↔ fraction), Perceneige (Plante + Glace : nombre manquant sous zéro).
+On les croise à partir du niveau 7, dans les lieux de leurs deux familles, sur un des deux chemins (`rare` dans `expedition.js`). Trois rencontres pour les apprivoiser; elles donnent des essences de leurs deux familles. Leur palier de calcul suit le moins avancé des deux lieux (`niveauNotion`).
+Les 10 nouvelles espèces arrivent au niveau 2 (petits) et 3 (compagnons) : champ `des`.
+
+## La finale : le cœur de la brume
+Ouverte quand le niveau 10 est réussi dans 4 lieux (`finalePrete`), au sommet de la carte. Une seule grande rencontre avec Brumaro, un ourson de nuage : **5 voiles, un par famille**. À chaque voile, la brume change de famille et les trois calculs sont ceux de cette famille; l'équipe reprend 18 % de courage. Un cristal allumé le reste (`col.voiles`), même si on doit rentrer.
+Cinématiques `AVANT_COEUR` et `FIN`. Ensuite, Brumaro habite au camp; on peut revoir la fin ou rejouer la finale. Dans la sauvegarde : `voiles`, `finale`.
+
 ## Glace et Étoile
 - Glace : la touche « − » remplace la virgule au clavier; elle met ou enlève le signe. Les images ne montrent que le départ; `corrige` (dans `calculs.js`) est l'image de l'explication, avec la flèche.
 - Étoile : un ciel de 100 cases, puis une barre de 0 % à 100 %.
 
 ## La cinématique de l'arrivée
 Jouée à la première visite (`etat.ile.histoire`), et sur demande : page « Qui es-tu? », « Revoir l'histoire ». 7 scènes, environ une minute; un clic, Entrée ou la barre d'espace passe à la suite, Échap la termine.
-Une histoire est une simple liste de scènes (voir le début de `cinematique.js`) : la grande finale utilisera le même moteur, avec `images/histoire/brumaro-seul` et `fete` (prêtes, pas encore utilisées).
+Une histoire est une simple liste de scènes (voir le début de `cinematique.js`) : la grande finale utilise le même moteur.
 Les tableaux font 1344 × 756. `ile-matin` et `ile-brume` ont le même cadrage : la brume descend de l'un à l'autre.
 
 ## Le navire
 À la réparation (`pageEnvol` dans `ile.js`), la cinématique `ENVOL[cercle]` joue, puis la carte s'ouvre; si le joueur la passe, un petit résumé dit quels niveaux sont ouverts. Un tableau peut avoir un `vol` : l'image du navire qui le traverse. GLB de Tripo sans squelette : `python3 scripts/ile/alleger_modele.py Navire-repare.glb combat-3d/ile/modeles/NavireRepare.json --onde aucune`.
 
 ## Vérifier
-- `node scripts/tester-ile.mjs` : recalcule 200 000 réponses.
+- `node scripts/tester-ile.mjs` : recalcule 360 000 réponses.
 - `node scripts/tester-enigmes.mjs` : vérifie 140 000 énigmes et problèmes.
-- `node scripts/ile/simuler-boucle.mjs` : durée et équilibre avec les vraies règles (à 70 % de bonnes réponses : la fin du niveau 10 après environ 62 expéditions, 1 repli).
+- `node scripts/ile/simuler-boucle.mjs` : durée et équilibre avec les vraies règles (à 70 % de bonnes réponses : finale vers la 62e expédition, premier éveil vers la 15e, tout terminé vers la 133e, 1 repli).
 
 ## Ajouter un modèle de Tripo
 ```
@@ -66,24 +81,26 @@ Il garde une seule texture (1024, WebP), le squelette, et ajoute `_onde` (0 à 1
 GLB de Tripo de 8 000 à 20 000 faces → 340 à 1 150 Ko. Le nom du fichier est celui de `modele` dans `creatures.js`; rien d'autre à changer.
 
 - **Squelette** : petit = aucun; compagnon et gardien = quadrupède. `pattes.js` reconnaît les os par leur nom (`0_Left_Limb_0`, `Head_1`, `Tail_0`…), trouve les pattes d'en avant (les plus proches de la tête) et mesure l'avant du corps. Sans squelette reconnu, la créature sautille comme un petit.
-- **Squelettes refaits** : les noms d'os de Tripo sont trompeurs (la queue d'Écurfeuille s'appelle « Head », une patte d'Astrenard n'a qu'un os). `scripts/ile/squelettes.py` décrit, pour chaque créature, quelles zones de Tripo vont à quel os; `alleger_modele.py` refait alors un squelette propre (4 pattes de 3 os, bassin, poitrine, cou, tête, queue, et au besoin trompe et ailes). Les modèles de Feu gardent celui de Tripo.
+- **Squelette automatique** : `--squelette auto` (`squelettes_auto.py`) trouve les pattes par la forme, puis range les zones de Tripo en tête, queue, ailes… Utilisé pour les 23 quadrupèdes du 24 déc. au soir. `AILLEURS`, `AVANT` et `DERRIERE` y corrigent les cas particuliers.
+- **Squelettes refaits à la main** (les premiers) : les noms d'os de Tripo sont trompeurs (la queue d'Écurfeuille s'appelle « Head », une patte d'Astrenard n'a qu'un os). `scripts/ile/squelettes.py` décrit, pour chaque créature, quelles zones de Tripo vont à quel os; `alleger_modele.py` refait alors un squelette propre (4 pattes de 3 os, bassin, poitrine, cou, tête, queue, et au besoin trompe et ailes). Les modèles de Feu gardent celui de Tripo.
+- **Après un nouveau modèle** : refaire les portraits (`python3 scripts/ile/portraits.py`, avec un serveur à la racine).
 - **Ondulation utilisée** : `haut` pour l'Eau, la Plante et l'Étoile (`--sauf-or` pour les cornes de Stellagon); `aucune` pour Tortulagon et la Glace.
 - **Orientation** : le modèle regarde vers nous (+Z), le corps tourné vers la gauche, comme sur les images. Notre équipe est affichée en miroir.
 - **Couleurs** : `LUMIERE` dans `creature3d.js` (part de la lumière du décor, part de lumière propre). Le Feu éclaire par lui-même, sinon le ciel du volcan le rend trop rouge.
-- **Reliefs provisoires** : `python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json haut` gonfle une image sur fond blanc comme un coussin.
+- **Relief provisoire** (si le modèle n'est pas encore fait) : `python3 scripts/ile/gonfler_image.py image.png combat-3d/ile/modeles/Nom.json haut` gonfle une image sur fond blanc comme un coussin.
 
 ## Images prêtes, pas encore utilisées
 Faites dans Gemini le 24 déc. 2026, détourées par `python3 scripts/ile/decouper_planches.py dossier_des_originaux` (prompts : `PROMPTS-ILE.md` du projet).
-- `decors/quartier-loin|moyen|proche.webp` : le quartier des créatures au village (l'île à l'horizon). `decors/coeur-loin|moyen|proche.webp` : la grande finale, « le cœur de la brume » (5 pierres dressées, un cristal par famille). Thèmes à ajouter dans `THEMES` et `DECORS_PEINTS`.
+- `decors/quartier-loin|moyen|proche.webp` : le quartier des créatures au village (l'île à l'horizon). Thème à ajouter dans `THEMES` et `DECORS_PEINTS`.
 - `images/embleme-<famille>`, `images/friandise-<famille>`, `images/essence-<famille>` : `feu`, `eau`, `plante`, `glace`, `etoile`. `images/perle`.
 - Déjà utilisées : perles, essences, médailles, jouets, friandises, équipement, talents. `images/perle-ecume|lune|soleil` sont faites par code à partir de `perle`. `images/navire-1` : l'épave; `navire-2` et `navire-3` : les mêmes navires qu'en 3D, détourés par `scripts/ile/decouper_navires.py`.
-- `images/etape-rencontre|enigme|camp|coffre|gardien` : le sentier de l'expédition (utilisées). `images/objet-*` (braise, graine, cloche, luge, drapeau, étoiles, coffres, feu de camp) et `images/embleme-vapeur|maree|comete|perceneige|eveil` : prêtes, pas encore utilisées.
+- `images/etape-rencontre|enigme|camp|coffre|gardien` : le sentier de l'expédition (utilisées). `images/objet-*` (braise, graine, cloche, luge, drapeau, étoiles, coffres, feu de camp) et `images/embleme-eveil` : prêtes, pas encore utilisées. `images/embleme-vapeur|maree|comete|perceneige` : dans la fiche des créatures rares.
 - `images/amitie-<rang>` : `pierre`, `bronze`, `argent`, `or`, `cristal`. `images/jouet-<nom>` : `ballon`, `coussin`, `bol`, `brosse`, `cheval`.
 - `images/equipement-<pièce>` : `lunettes`, `foulard`, `sacoche`, `bottes`. `images/talent-<nom>` : `courage`, `bouclier`, `releve`, `elan`, `efficace`, `serie`, `perles`, `essences`, `scintillante`. `images/badge-dompteur` : le niveau du dompteur.
 - `images/album` : l'album ouvert, fond de la page des créatures dans le grimoire.
 
 ## À faire
-Éveil des créatures (nouvelles formes 3D, payées en essences), grande finale au cœur de la brume, compagnon du héros et renfort du héros, demandes du camp, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
+Cerfleuri et Oursiberg (formes éveillées), tempête sans fin après la finale, créatures scintillantes (amitié de cristal), compagnon du héros et renfort du héros, demandes du camp, quartier des créatures au village, grimoire et trophées, sons propres à l'île.
 
 ### Refaire un dompteur
 Le GLB de Tripo (squelette Mixamo, sans animation) reçoit le repos et la marche d'un héros, puis il est allégé :

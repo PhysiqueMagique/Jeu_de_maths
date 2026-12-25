@@ -1,11 +1,12 @@
 # Un GLB de Tripo → le fichier léger du jeu : une seule texture (WebP), pas de cartes PBR, et « _onde » (voir modele_commun.py).
-#   python3 scripts/ile/alleger_modele.py modele.glb combat-3d/ile/modeles/Nom.json [--texture 1024] [--onde feu|haut|aucune]
-# Garde le squelette, les poids et les animations; pour une créature décrite dans squelettes.py, le squelette est refait au propre. Une doublure du même nom est remplacée : rien d'autre à changer dans le jeu.
+#   python3 scripts/ile/alleger_modele.py modele.glb combat-3d/ile/modeles/Nom.json [--texture 1024] [--onde feu|haut|aucune] [--squelette auto]
+# Garde le squelette, les poids et les animations; pour une créature décrite dans squelettes.py, le squelette est refait au propre; « --squelette auto » le refait sans plan écrit (squelettes_auto.py). Une doublure du même nom est remplacée : rien d'autre à changer dans le jeu.
 import sys, json, struct, argparse, io, numpy as np
 from PIL import Image
 from modele_commun import *
 from squelettes import SQUELETTES, refaire
-A = argparse.ArgumentParser(); A.add_argument('glb'); A.add_argument('sortie'); A.add_argument('--texture', type=int, default=1024); A.add_argument('--onde', default='feu', choices=['feu', 'haut', 'aucune']); A.add_argument('--sauf-or', action='store_true'); a = A.parse_args()
+from squelettes_auto import refaire_auto
+A = argparse.ArgumentParser(); A.add_argument('glb'); A.add_argument('sortie'); A.add_argument('--texture', type=int, default=1024); A.add_argument('--onde', default='feu', choices=['feu', 'haut', 'aucune']); A.add_argument('--sauf-or', action='store_true'); A.add_argument('--squelette', choices=['auto']); a = A.parse_args()
 b = open(a.glb, 'rb').read(); L = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + L]); B = b[28 + L:28 + L + struct.unpack('<I', b[20 + L:24 + L])[0]]
 DT = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 def lire(i):
@@ -31,8 +32,9 @@ for me in g['meshes']:
         neuf = {'POSITION': T.accesseur(pos, 'VEC3', 34962, bornes=True), 'NORMAL': T.accesseur(n.astype(np.float32), 'VEC3', 34962), 'TEXCOORD_0': T.accesseur(uv, 'VEC2', 34962)}
         if a.onde == 'feu': im = next(iter(imgs.values()))[1]; on = onde_feu(pos, uv, F.reshape(-1, 3), im); neuf['_ONDE'] = T.accesseur(on, 'SCALAR', 34962); print('onde moyenne', round(float(on.mean()), 3))
         if a.onde == 'haut': neuf['_ONDE'] = T.accesseur(onde_haut(pos) * (sauf_or(pos, uv, F.reshape(-1, 3), next(iter(imgs.values()))[1]) if a.sauf_or else 1), 'SCALAR', 34962) # --sauf-or : les cornes dorées restent droites
-        if nom in SQUELETTES:
-            assert neufs is None, 'un seul maillage attendu'; ns = [g['nodes'][i]['name'].replace('tripo::', '') for i in g['skins'][0]['joints']]; neufs, J2, W2 = refaire(nom, pos, F.reshape(-1, 3), lire(at['JOINTS_0']), lire(at['WEIGHTS_0']), ns)
+        if nom in SQUELETTES or a.squelette:
+            assert neufs is None, 'un seul maillage attendu'; jo = g['skins'][0]['joints']; ns = [g['nodes'][i]['name'].replace('tripo::', '') for i in jo]; pere = {e: i for i, x in enumerate(g['nodes']) for e in x.get('children', [])}
+            neufs, J2, W2 = refaire(nom, pos, F.reshape(-1, 3), lire(at['JOINTS_0']), lire(at['WEIGHTS_0']), ns) if nom in SQUELETTES else refaire_auto(nom, pos, F.reshape(-1, 3), lire(at['JOINTS_0']), lire(at['WEIGHTS_0']), ns, [jo.index(pere[i]) if pere.get(i) in jo else -1 for i in jo])
             neuf['JOINTS_0'] = T.accesseur(J2, 'VEC4', 34962); neuf['WEIGHTS_0'] = T.accesseur(W2, 'VEC4', 34962, normalise=True)
         for k in ('JOINTS_0', 'WEIGHTS_0'):
             if k in at and neufs is None: x = lire(at[k]); neuf[k] = T.accesseur(x, 'VEC4', 34962, normalise=bool(g['accessors'][at[k]].get('normalized')))

@@ -1,20 +1,27 @@
 // Les créatures en 3D : chargement, flammes qui ondulent, gestes faits par code, brume du chaos et attaques de chaque famille.
 // « M » : les outils du jeu (voir ouvrirIle dans index.html).
-import { ESPECES, SORTES, FAMILLES } from './creatures.js';
+import { SORTES, TOUTES, ficheDe, modeleDe } from './creatures.js';
 import { lireSquelette, brancher } from './pattes.js';
 export function outils3d(M) {
   const { THREE, scene, tween, pause, lisse, son } = M;
-  const modeles = {}, vivantes = new Set(); let temps = 0;
+  const modeles = {}, vivantes = new Set(), usage = {}; let temps = 0, coup = 0;
 
-  async function charger(nom) {
-    if (modeles[nom]) return modeles[nom];
+  // Un modèle est chargé quand on en a besoin (il y en a plus de 50) et gardé; au-delà de GARDER, on libère ceux qu'on n'a pas vus depuis longtemps.
+  const GARDER = 18, enCours = {};
+  function charger(nom) { usage[nom] = ++coup; return modeles[nom] ? Promise.resolve(modeles[nom]) : (enCours[nom] ||= lireModele(nom).finally(() => { delete enCours[nom]; })); }
+  function liberer() {
+    const pris = new Set([...vivantes].map(c => c.modele)), l = Object.keys(modeles).filter(n => !pris.has(n)).sort((a, b) => usage[a] - usage[b]);
+    while (l.length && Object.keys(modeles).length > GARDER) { const n = l.shift(); modeles[n].scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); delete modeles[n]; }
+  }
+  async function lireModele(nom) {
     const r = await fetch('./ile/modeles/' + nom + '.json'); if (!r.ok) throw new Error('Créature introuvable : ' + nom);
     const j = await r.json(); for (const x of j.buffers) if (x.uri.startsWith('data:')) x.uri = M.versBlob(x.uri);
     const g = await M.chargeur.parseAsync(JSON.stringify(j), './ile/modeles/'); g.doublure = !!(j.extras && j.extras.doublure);
     const b = new THREE.Box3().setFromObject(g.scene); g.H = b.max.y - b.min.y; g.bas = b.min.y; g.L = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); g.os = lireSquelette(THREE, g.scene);
     return (modeles[nom] = g);
   }
-  const assurer = ids => Promise.all([...new Set(ids.map(id => ESPECES[id].modele))].map(charger));
+  // assurer(['braisille', ['flaminou', true]]) : prêt à créer Braisille et la forme éveillée de Flaminou
+  const assurer = async l => { await Promise.all([...new Set(l.map(x => Array.isArray(x) ? modeleDe(...x) : modeleDe(x)))].map(charger)); liberer(); };
 
   // Ondulation : chaque sommet bouge selon « _onde » (1 aux pointes des flammes, 0 au visage et aux pattes). Voir scripts/ile/modele_commun.py.
   function onduler(mat, H, famille) {
@@ -33,12 +40,13 @@ export function outils3d(M) {
     mat.customProgramCacheKey = () => 'onde-' + (famille === 'feu');
   }
   // Part de la lumière du décor et part de lumière propre : une créature de feu éclaire par elle-même, le ciel rouge du volcan ne la teint presque pas.
-  const LUMIERE = { feu: { decor: .42, propre: .66 }, eau: { decor: .7, propre: .42 }, plante: { decor: .78, propre: .34 }, glace: { decor: .62, propre: .4 }, etoile: { decor: .6, propre: .5 } };
+  const LUMIERE = { feu: { decor: .42, propre: .66 }, eau: { decor: .7, propre: .42 }, plante: { decor: .78, propre: .34 }, glace: { decor: .62, propre: .4 }, etoile: { decor: .6, propre: .5 }, vapeur: { decor: .6, propre: .48 }, maree: { decor: .7, propre: .55 }, comete: { decor: .6, propre: .52 }, perceneige: { decor: .66, propre: .36 }, brume: { decor: .5, propre: .27 } };
+  const lourde = e => e.sorte === 'gardien' || e.sorte === 'coeur';
   const VIOLET = new THREE.Color(0x3b1f58), GRIS = new THREE.Color(), VIOLET2 = new THREE.Color(0x6a3f96);
   // cote : -1 = notre équipe (à gauche, regarde à droite), 1 = sauvage (à droite, regarde à gauche). Les modèles regardent vers nous, le corps tourné vers la gauche :
   // notre équipe est donc vue en miroir. ech : pour une équipe de plusieurs gardiens, un peu plus petits.
-  function creer(id, cote = -1, reduit = 1) {
-    const e = ESPECES[id], g = modeles[e.modele], S = SORTES[e.sorte], L = LUMIERE[e.famille], h = M.H_HEROS * S.taille * reduit;
+  function creer(id, cote = -1, reduit = 1, eveil = false) {
+    const e = ficheDe(id), nomM = modeleDe(id, eveil), g = modeles[nomM], S = SORTES[e.sorte], L = LUMIERE[e.famille], h = M.H_HEROS * S.taille * reduit * (eveil && S.eveil ? S.eveil.taille : 1); usage[nomM] = ++coup;
     const racine = new THREE.Group(), pivot = new THREE.Group(), corps = M.clonerSquelette(g.scene), ech = h / g.H, mats = [];
     corps.position.y = -g.bas * ech; corps.scale.multiplyScalar(ech); let bascule = null;
     if (g.os) { bascule = new THREE.Group(); const p = g.os.pied.clone().multiplyScalar(ech); bascule.position.copy(p); corps.position.sub(p); bascule.add(corps); pivot.add(bascule); } else pivot.add(corps); // bascule : se dresser en gardant les pattes d'en arrière au sol
@@ -48,8 +56,8 @@ export function outils3d(M) {
       const m = new THREE.MeshStandardMaterial({ map, roughness: .9, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: L.propre });
       if (o.geometry.attributes._onde) onduler(m, g.H, e.famille); m.side = o.material.side; o.material = m; o.castShadow = true; o.frustumCulled = false; mats.push(m);
     });
-    if (cote < 0) pivot.scale.x = -1; pivot.rotation.y = -cote * (g.doublure ? .16 : e.sorte === 'gardien' ? .95 : .7);
-    const c = { id, e, cote, racine, pivot, bascule, mats, L, poser: g.os ? brancher(THREE, g.os, corps) : null, axe: g.os && g.os.cote, h, r: h * g.L / g.H / 2, tps: Math.random() * 40, flash: 0, brume: 0, saut: 0, vif: 1, marche: 0, etire: 0, cabre: 0, non: 0, joie: 0, rot0: pivot.rotation.y };
+    if (cote < 0) pivot.scale.x = -1; { const a = g.os ? Math.atan2(g.os.avant.x, g.os.avant.z) : -.47; pivot.rotation.y = cote * (-(.47 + (e.sorte === 'gardien' ? .95 : .7)) - a); } // le modèle regarde plus ou moins vers la gauche : on les tourne tous pareil
+    const c = { id, e, eveil, modele: nomM, lourd: lourde(e), cote, racine, pivot, bascule, mats, L, poser: g.os ? brancher(THREE, g.os, corps) : null, axe: g.os && g.os.cote, h, r: h * g.L / g.H / 2, tps: Math.random() * 40, flash: 0, brume: 0, saut: 0, vif: 1, marche: 0, etire: 0, cabre: 0, non: 0, joie: 0, rot0: pivot.rotation.y };
     scene.add(racine); vivantes.add(c); return c;
   }
   function retirer(c) { if (!c) return; vivantes.delete(c); scene.remove(c.racine); for (const m of c.mats) m.dispose(); }
@@ -62,7 +70,7 @@ export function outils3d(M) {
       const sy = (1 + r) * (c.ecrase || 1), sx = 1 / Math.sqrt(sy);
       c.pivot.scale.set((c.pivot.scale.x < 0 ? -1 : 1) * sx, sy, sx); c.pivot.position.y = bond + c.saut; c.pivot.rotation.z = petit ? .02 * Math.sin(t * 1.3) + (c.penche || 0) : 0;
       c.pivot.rotation.y = c.rot0 + (c.tour || 0); c.flash = Math.max(0, c.flash - dt * 3.2);
-      if (c.poser) { c.poser(dt, { t, marche: c.marche, saut: Math.min(1, c.saut / (c.h * .3)), etire: c.etire, cabre: c.cabre, non: c.non, joie: c.joie, triste: c.brume, lourd: c.e.sorte === 'gardien' }); c.bascule.quaternion.setFromAxisAngle(c.axe, -.5 * c.cabre + .02 * c.marche * Math.sin(t * 9)); }
+      if (c.poser) { c.poser(dt, { t, marche: c.marche, saut: Math.min(1, c.saut / (c.h * .3)), etire: c.etire, cabre: c.cabre, non: c.non, joie: c.joie, triste: c.brume, lourd: c.lourd }); c.bascule.quaternion.setFromAxisAngle(c.axe, -.5 * c.cabre + .02 * c.marche * Math.sin(t * 9)); }
       for (const m of c.mats) {
         if (m.userData.u) { m.userData.u.uT.value += dt * (c.e.famille === 'feu' ? 1 : .55) * c.vif; }
         m.color.copy(GRIS.setScalar(c.L.decor)).lerp(VIOLET2, .7 * c.brume); m.emissive.setScalar(1).lerp(VIOLET, .9 * c.brume);
@@ -73,9 +81,9 @@ export function outils3d(M) {
   }
   // ---------- gestes ----------
   async function geste(c, nom) {
-    const X = Math.PI, pat = !!c.poser, lourd = c.e.sorte === 'gardien';
+    const X = Math.PI, pat = !!c.poser, lourd = c.lourd;
     if (nom === 'joie') {
-      c.joie = 1; if (lourd) { await tween(.9, p => { c.cabre = Math.sin(p * X); }); c.cabre = 0; son(SON[c.e.famille][1]); await tween(.16, p => { c.ecrase = 1 - .07 * Math.sin(p * X); }); } // le gardien se dresse et retombe
+      c.joie = 1; if (lourd) { await tween(.9, p => { c.cabre = Math.sin(p * X); }); c.cabre = 0; son(sonDe(c)[1]); await tween(.16, p => { c.ecrase = 1 - .07 * Math.sin(p * X); }); } // le gardien se dresse et retombe
       for (let k = 0; k < (lourd ? 1 : 2); k++) { await tween(.42, p => { c.saut = Math.sin(p * X) * c.h * (lourd ? .2 : .45); c.cabre = pat ? .35 * Math.sin(p * X * 2) : 0; c.tour = k || lourd ? 0 : p * X * 2 * -c.cote; c.ecrase = 1 + .1 * Math.sin(p * X); }); c.tour = 0; c.cabre = 0; await tween(.12, p => { c.ecrase = 1 - .12 * Math.sin(p * X); }); }
       c.saut = 0; c.ecrase = 1; c.joie = 0;
     }
@@ -96,7 +104,7 @@ export function outils3d(M) {
   const geoGoutte = new THREE.SphereGeometry(.5, 12, 10);
   const geoCristal = new THREE.OctahedronGeometry(.5).scale(.42, 1, .42), geoEtoile = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? .24 : .55; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } return new THREE.ExtrudeGeometry(s, { depth: .12, bevelSize: .05, bevelThickness: .05, bevelSegments: 1 }); })();
   function projectile(f, taille) {
-    const C = FAMILLES[f].couleurs;
+    const C = TOUTES[f].couleurs;
     if (f === 'plante') { const m = new THREE.Mesh(geoFeuille, new THREE.MeshStandardMaterial({ color: C[1 + (Math.random() < .4)], emissive: C[1], emissiveIntensity: .35, side: THREE.DoubleSide, roughness: .8 })); m.scale.setScalar(taille * 1.5); return m; }
     if (f === 'eau') { const m = new THREE.Mesh(geoGoutte, new THREE.MeshStandardMaterial({ color: 0x8fdcff, emissive: 0x2a8ae8, emissiveIntensity: .7, roughness: .12, transparent: true, opacity: .85 })); m.scale.setScalar(taille); return m; }
     if (f === 'glace') { const m = new THREE.Mesh(geoCristal, new THREE.MeshStandardMaterial({ color: 0xd8f6ff, emissive: 0x4ab4f0, emissiveIntensity: .75, roughness: .1, flatShading: true })); m.scale.setScalar(taille * 1.7); return m; }
@@ -104,23 +112,24 @@ export function outils3d(M) {
     return M.sprite(M.TEX_LUEUR, C[1], taille * 2.1);
   }
   const SON = { feu: ['feuLance', 'feuImpact'], eau: ['bulle', 'glaceImpact'], plante: ['fleche', 'flecheTouche'], glace: ['glaceLance', 'glaceImpact'], etoile: ['enchante', 'lumiereImpact'] };
+  const sonDe = c => SON[TOUTES[c.e.famille].familles[0]] || ['ombreLance', 'lumiereImpact'];
   async function attaquer(c, cible, force) { // force : 0 (simple) à 1 (grand coup)
-    const f = c.e.famille, C = FAMILLES[f].couleurs, x0 = c.racine.position.x, n = Math.round(6 + 10 * force);
-    const pat = !!c.poser, lourd = c.e.sorte === 'gardien', X = Math.PI;
+    const fs = TOUTES[c.e.famille].familles, C = TOUTES[c.e.famille].couleurs, x0 = c.racine.position.x, n = Math.round(6 + 10 * force);
+    const pat = !!c.poser, lourd = c.lourd, X = Math.PI;
     if (lourd) { // le gardien se dresse, puis retombe de tout son poids
       await tween(.38, p => { c.cabre = lisse(p); }); tween(.55, p => { c.cabre = p < .4 ? 1 - lisse(p / .4) * 1.12 : -.12 * (1 - lisse((p - .4) / .6)); c.racine.position.x = x0 + .4 * Math.sin(p * X); c.ecrase = 1 - .08 * Math.max(0, Math.sin((p - .35) / .65 * X)); }).then(() => { c.cabre = 0; c.ecrase = 1; c.racine.position.x = x0; });
     } else {
       await tween(.24, p => { c.ecrase = 1 - (pat ? .15 : .24) * lisse(p); c.penche = .1 * lisse(p); c.cabre = pat ? -.18 * lisse(p) : 0; });
       tween(.5, p => { const o = Math.sin(p * X); c.saut = o * c.h * .5; c.racine.position.x = x0 + (pat ? .8 : .55) * o; c.ecrase = pat ? 1 - .15 * (1 - Math.min(1, p * 5)) : .76 + .36 * Math.min(1, p * 4) - .12 * p; c.penche = .1 - .34 * o; c.etire = pat ? o : 0; c.cabre = pat ? .55 * Math.cos(p * X) * Math.min(1, p * 6) : 0; }).then(() => { c.saut = 0; c.ecrase = 1; c.penche = 0; c.etire = 0; c.cabre = 0; c.racine.position.x = x0; });
     }
-    await pause(.2); son(SON[f][0], force > .6); const vols = [];
-    for (let k = 0; k < n; k++) {
-      const a = centre(c, .6).add(new THREE.Vector3(.3, 0, .25)), b = centre(cible, .28 + Math.random() * .45).add(new THREE.Vector3((Math.random() - .5) * cible.r, 0, .3)), o = projectile(f, .2 + .14 * force + Math.random() * .08), haut = .5 + Math.random() * 1.1, dz = (Math.random() - .5) * 1.6; let trace = 0;
+    await pause(.2); son(SON[fs[0]][0], force > .6); const vols = [];
+    for (let k = 0; k < n; k++) { // une créature rare lance les deux éléments à la fois
+      const f = fs[k % fs.length], a = centre(c, .6).add(new THREE.Vector3(.3, 0, .25)), b = centre(cible, .28 + Math.random() * .45).add(new THREE.Vector3((Math.random() - .5) * cible.r, 0, .3)), o = projectile(f, .2 + .14 * force + Math.random() * .08), haut = .5 + Math.random() * 1.1, dz = (Math.random() - .5) * 1.6; let trace = 0;
       o.visible = false; scene.add(o);
       vols.push(pause(k * .035).then(() => { o.visible = true; return tween(.42 + Math.random() * .1, p => { o.position.lerpVectors(a, b, p); o.position.y += Math.sin(p * Math.PI) * haut; o.position.z += Math.sin(p * Math.PI) * dz; if (f === 'plante') o.rotation.set(p * 9 + k, p * 13, k); if (f === 'glace') o.rotation.set(0, p * 9, -1.57 - 1.1 * Math.cos(p * Math.PI)); if (f === 'etoile') o.rotation.set(.3, p * 5 + k, p * 11 + k); trace += M.dt(); if (trace > .028) { trace = 0; M.flamme(o.position, { taille: .2 + .1 * force, vie: .3, couleurs: C, monte: f === 'eau' ? -1 : f === 'glace' ? -.5 : .7 }); } }); })
         .then(() => { scene.remove(o); if (o.material) o.material.dispose(); if (k % 3 === 0) M.etincelles(b, C, 5, 2.6); }));
     }
-    await vols[0]; son(SON[f][1], force > .6); M.eclairLumineux(centre(cible), C[1], 14 + 26 * force, 7, .4); M.onde(new THREE.Vector3(cible.racine.position.x, 0, cible.racine.position.z), C[1], 3 + 3 * force); if (force > .6) M.secouer(.22);
+    await vols[0]; son(SON[fs[fs.length - 1]][1], force > .6); M.eclairLumineux(centre(cible), C[1], 14 + 26 * force, 7, .4); M.onde(new THREE.Vector3(cible.racine.position.x, 0, cible.racine.position.z), C[1], 3 + 3 * force); if (force > .6) M.secouer(.22);
     cible.flash = .55; await Promise.all(vols);
   }
   // ---------- la brume du chaos : des volutes violettes autour de la créature sauvage; il en reste moins à chaque bonne réponse ----------
@@ -152,17 +161,8 @@ export function outils3d(M) {
     }
     await vols[0]; son('ombreImpact', fort); if (fort) M.secouer(.3); await Promise.all([...vols, ...cibles.map(c => geste(c, 'touche'))]);
   }
-  // Portrait d'une créature (image gardée en mémoire) : on la dessine seule, dans une petite scène à part
-  const portraits = {}; let coin = null;
-  function portrait(id) {
-    if (portraits[id] || !modeles[ESPECES[id].modele]) return portraits[id] || '';
-    const T = 192; if (!coin) { coin = { s: new THREE.Scene(), cam: new THREE.PerspectiveCamera(24, 1, .1, 50), rt: new THREE.WebGLRenderTarget(T, T, { samples: 4 }) }; coin.s.add(new THREE.HemisphereLight(0xffffff, 0xc8b8a0, 2.2)); const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(1, 2, 3); coin.s.add(l); }
-    const c = creer(id, 1); vivantes.delete(c); scene.remove(c.racine); coin.s.add(c.racine); const R = Math.max(c.h, c.r * 2) * .56; coin.cam.position.set(0, c.h * .52, R / Math.tan(12 * Math.PI / 180)); coin.cam.lookAt(0, c.h * .5, 0);
-    const av = M.rendu.getRenderTarget(), col = new THREE.Color(), al = M.rendu.getClearAlpha(); M.rendu.getClearColor(col); M.rendu.setRenderTarget(coin.rt); M.rendu.setClearColor(0, 0); M.rendu.clear(); M.rendu.render(coin.s, coin.cam);
-    const px = new Uint8Array(T * T * 4); M.rendu.readRenderTargetPixels(coin.rt, 0, 0, T, T, px); M.rendu.setRenderTarget(av); M.rendu.setClearColor(col, al);
-    const cv = document.createElement('canvas'); cv.width = cv.height = T; const x = cv.getContext('2d'), d = x.createImageData(T, T), g = v => Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055));
-    for (let y = 0; y < T; y++) for (let i = 0; i < T; i++) { const a = ((T - 1 - y) * T + i) * 4, o = (y * T + i) * 4, A = px[a + 3] / 255 || 1; for (let k = 0; k < 3; k++) d.data[o + k] = g(Math.min(1, px[a + k] / 255 / A)); d.data[o + 3] = px[a + 3]; }
-    x.putImageData(d, 0, 0); coin.s.remove(c.racine); c.mats.forEach(m => m.dispose()); return (portraits[id] = cv.toDataURL());
-  }
-  return { assurer, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
+  // Portrait d'une créature : une image toute prête (scripts/ile/portraits.py les refait à partir des modèles), donc rien à charger pour l'afficher
+  const portrait = (id, eveil) => './ile/images/portraits/' + modeleDe(id, eveil) + '.webp';
+  const pret = (id, eveil) => !!modeles[modeleDe(id, eveil)];
+  return { charger, assurer, pret, creer, retirer, animer, geste, aller, surPlace, attaquer, riposter, creerBrume, centre, portrait, vivantes, modeles };
 }

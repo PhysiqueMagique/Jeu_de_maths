@@ -2,18 +2,18 @@
 // Tout avance avec animer(dt), comme le reste du jeu. Un clic, Entrée ou la barre d'espace : la suite. Échap ou « Passer » : la fin.
 //   scène peinte : { image, apres (2e image que la brume dévoile du haut vers le bas), de et a : [x %, y %, zoom] de la caméra, grains : 'mer' | 'lueurs' | 'brume', suite : reste sur l'image d'avant }
 //                   vol : 'navire-2', une image du navire qui traverse le tableau
-//   scène 3D     : { theme, nuit, jouer(T) }       les deux : { texte, musique, son, titre, sousTitre, bouton }
+//   scène 3D     : { theme, nuit, acteurs : [les espèces à charger], jouer(T) }       les deux : { texte, musique, son, titre, sousTitre, bouton }
 import { ESPECES, SORTES } from './creatures.js';
 const auHasard = l => l[Math.floor(Math.random() * l.length)];
 export const ARRIVEE = [
   { image: 'ile-matin', de: [50, 50, 1.02], a: [47, 40, 1.2], grains: 'mer', musique: 'accueil', texte: 'Loin au large, il y a une île où vivent les élémentaires : des créatures de feu, d’eau, de feuilles, de glace et d’étoiles.' },
-  { theme: 'jardin', musique: 'accueil', texte: 'Toute la journée, elles jouent, elles rient et elles comptent les nuages.', async jouer(T) {
+  { theme: 'jardin', acteurs: ['flaminou', 'ecurfeuille', 'pousselin', 'braisille', 'bullou', 'givrou', 'nebulin'], musique: 'accueil', texte: 'Toute la journée, elles jouent, elles rient et elles comptent les nuages.', async jouer(T) {
     const [f, e, ...petits] = [['flaminou', -4.6, -1.5, -1], ['ecurfeuille', -6, -1.2, -1], ['pousselin', -2.1, .9, -1], ['braisille', -.75, 0, -1], ['bullou', .65, .1, 1], ['givrou', 2.05, .8, 1], ['nebulin', .05, 1.45, 1]].map(a => T.acteur(...a));
     (async () => { for (let s = 1; T.vivant(); s = -s) { T.aller(f, 4.4 * s, -1.5, 2.6); await T.pause(.35); await T.aller(e, 3.3 * s, -1.2, 2.6); await T.pause(.4); } })();
     for (let n = 1; T.vivant(); n++) { const c = petits[(n * 2) % petits.length]; T.geste(c, 'joie'); T.dire(c, String(n), '#fff3b0'); await T.pause(.85); }
   } },
   { image: 'ile-matin', apres: 'ile-brume', de: [50, 38, 1.14], a: [50, 52, 1.03], grains: 'brume', musique: 'sorciere', son: 'ombreLance', texte: 'Mais une nuit, une étrange brume est tombée du ciel…' },
-  { theme: 'jardin', nuit: true, musique: 'sorciere', texte: 'C’est la brume du chaos. Elle mélange tout, même les nombres! Et elle rend les créatures très tristes.', async jouer(T) {
+  { theme: 'jardin', nuit: true, acteurs: ['flaminou', 'pousselin', 'bullou'], musique: 'sorciere', texte: 'C’est la brume du chaos. Elle mélange tout, même les nombres! Et elle rend les créatures très tristes.', async jouer(T) {
     const l = [['flaminou', 0, .1, -1], ['pousselin', -2.1, .8, -1], ['bullou', 2, .8, 1]].map(a => T.acteur(...a)); await T.pause(.7);
     for (const c of l) { if (!T.vivant()) return; T.brume(c); await T.pause(.75); }
     for (let k = 0; T.vivant(); k++) { const c = l[k % 3]; T.geste(c, 'non'); T.dire(c, ['7', '½', '−3', '0,4', '?', '25 %', '×', '9'][k % 8], '#e0c0ff'); await T.pause(.8); }
@@ -40,6 +40,20 @@ export const ENVOL = {
     { image: 'ile-brume', vol: 'navire-3', de: [58, 58, 1.22], a: [46, 44, 1.06], grains: 'lueurs', musique: 'talents', son: 'enchante', titre: 'Le navire est magnifique!', sousTitre: 'Les niveaux 7 à 10 sont ouverts partout dans l’île', texte: 'Il monte plus haut que la brume. Les hauteurs de l’île sont à portée d’aile!', bouton: '🗺️ Voir la carte' },
   ],
 };
+// La grande finale : avant de monter au cœur de la brume, puis quand Brumaro est libre
+export const AVANT_COEUR = [
+  { image: 'ile-brume', vol: 'navire-3', de: [50, 62, 1.24], a: [50, 34, 1.08], grains: 'brume', musique: 'talents', texte: 'Le navire magnifique monte, monte… Plus haut que les montagnes. Plus haut que la brume.' },
+  { image: 'brumaro-seul', de: [50, 60, 1], a: [50, 38, 1.22], grains: 'lueurs', musique: 'sorciere', texte: 'Là-haut, sur un nuage, un ourson pleure. Il s’appelle Brumaro.' },
+  { image: 'brumaro-seul', suite: true, de: [50, 38, 1.22], a: [50, 34, 1.6], grains: 'lueurs', musique: 'sorciere', texte: 'Il est tout seul depuis si longtemps… Ses larmes sont tombées sur l’île. C’était ça, la brume du chaos.', bouton: '💛 Allons le consoler!' },
+];
+export const FIN = [
+  { theme: 'coeur', acteurs: ['brumaro'], musique: 'vestiaire', son: 'enchante', texte: 'Brumaro ne pleure plus. Il n’était pas méchant : il avait seulement besoin d’amis.', async jouer(T) {
+    const b = T.acteur('brumaro', .3, -1.9, 1, .9), l = T.equipe(); await T.pause(.7); await T.geste(b, 'joie'); fete(T, l); await T.pause(1.1); for (let k = 0; T.vivant(); k++) { T.dire(b, '💛', '#ffd84a'); T.geste(k % 2 ? b : l[(k / 2) % Math.max(1, l.length) | 0] || b, 'joie'); await T.pause(1.3); }
+  } },
+  { image: 'ile-brume', apres: 'ile-matin', de: [50, 40, 1.12], a: [50, 52, 1.02], grains: 'lueurs', musique: 'accueil', son: 'lumiereImpact', texte: 'Alors, la brume s’est levée. Partout sur l’île, les nombres ont repris leur place.' },
+  { image: 'fete', de: [50, 60, 1.3], a: [50, 50, 1.02], grains: 'lueurs', musique: 'victoire', texte: 'Ce soir-là, toute l’île a fait la fête. Et Brumaro a reçu le premier câlin de sa vie.' },
+  { image: 'fete', suite: true, de: [50, 50, 1.02], a: [50, 48, 1.08], grains: 'lueurs', musique: 'accueil', son: 'enchante', titre: 'Merci!', sousTitre: 'L’île des élémentaires est libre', texte: '« Chaque bonne réponse était une lumière dans la brume. »', bouton: '🏝️ Retour sur l’île' },
+];
 export function creerCinematique({ M, O, D, N, el, bt, THREE, boite, scene, vider, equipe = () => [], dompteur = () => null }) {
   const VUE = { pos: new THREE.Vector3(0, 2.05, 8.6), cible: new THREE.Vector3(0, .62, 0) }, IMG = './ile/images/histoire/', lisse = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let C = null, sortie = null; const images = {};
@@ -49,11 +63,11 @@ export function creerCinematique({ M, O, D, N, el, bt, THREE, boite, scene, vide
   function theatre() {
     const moi = C, tour = C.tour = {}, vivant = () => C === moi && moi.tour === tour, si = f => (...a) => vivant() ? f(...a) : Promise.resolve();
     return { vivant, pause: M.pause, geste: si(O.geste), aller: si(O.aller),
-      acteur(id, x, z, cote) { const c = O.creer(id, cote); c.racine.position.set(x, 0, z); moi.acteurs.push(c); return c; },
+      acteur(id, x, z, cote, reduit = 1) { const c = O.creer(id, cote, reduit); c.racine.position.set(x, 0, z); moi.acteurs.push(c); return c; },
       dire: si((c, t, couleur) => { M.texte(O.centre(c, 1.05).add(new THREE.Vector3((Math.random() - .5) * .5, 0, 0)), t, couleur, true); return Promise.resolve(); }),
       // pour le navire : l'équipe du joueur et son personnage, placés autour; éclats dorés, sable soulevé, envol
       equipe() { // le plus gros à droite, un peu derrière, pour bien voir le navire au milieu
-        const P = [[2.8, 0], [-2.6, .5], [1.6, 1.4]], t = id => SORTES[ESPECES[id].sorte].taille, l = equipe().slice(0, 3).sort((a, b) => t(b) - t(a)).map((id, i) => { const [x, z] = P[i], c = O.creer(id, x < 0 ? -1 : 1, ESPECES[id].sorte === 'gardien' ? .68 : .8); c.racine.position.set(x, 0, z); moi.acteurs.push(c); return c; }); const d = dompteur(); if (d) { moi.heros = D.creer(d); moi.heros.racine.position.set(-1.2, 0, .9); moi.heros.racine.rotation.y = .3; } return l; },
+        const P = [[2.8, 0], [-2.6, .5], [1.6, 1.4]], t = ([id]) => SORTES[ESPECES[id].sorte].taille, l = equipe().slice(0, 3).sort((a, b) => t(b) - t(a)).map(([id, eveil], i) => { const [x, z] = P[i], c = O.creer(id, x < 0 ? -1 : 1, ESPECES[id].sorte === 'gardien' ? .68 : .8, eveil); c.racine.position.set(x, 0, z); moi.acteurs.push(c); return c; }); const d = dompteur(); if (d) { moi.heros = D.creer(d); moi.heros.racine.position.set(-1.2, 0, .9); moi.heros.racine.rotation.y = .3; } return l; },
       joie: () => vivant() && moi.heros && D.geste(moi.heros, 'joie'), son: si(n => { M.son(n); }), lisser: si((d, f) => M.tween(d, k => { if (vivant()) f(lisse(k)); })),
       navire(cercle, o) { const n = vivant() && N.creer(cercle, o); if (n) moi.navires.push(n); return n; }, oter: N.retirer, volerVers: si((n, a, d) => { M.tween(d * .5, k => { n.roulis = -.03 - .07 * lisse(k); }); return N.aller(n, a, d, k => k * k * (1.6 - .6 * k)); }),
       eclat: si((n, combien) => { const p = n.racine.position, v = new THREE.Vector3(); for (let i = 0; i < combien; i++) { v.set(p.x + (Math.random() - .5) * n.h * 1.1, p.y + Math.random() * n.h, p.z + 1); M.etincelles(v.clone(), [0xfff3b0, 0xffd24a, 0xffffff], 2, 1.8); } M.eclairLumineux(v.set(p.x, p.y + n.h * .5, p.z + 2), 0xffe08a, 30, 9, .6); }),
@@ -106,8 +120,8 @@ export function creerCinematique({ M, O, D, N, el, bt, THREE, boite, scene, vide
     C = { S, i: 0, t: 0, d: 9, boite: B, toile: el('div', 'cine-toile'), pinceau: cv.getContext('2d'), points: [], grains: null, voileY: 0, l: [], acteurs: [], brumes: [], navires: [], heros: null, tour: {}, texte: el('p', 'cine-texte'), voile: el('div', 'cine-voile'), suite: bt('▸', 'cine-suite', () => suivant()), pret: false };
     const moi = C, passer = bt('Passer ⏭', 'cine-passer', () => finir(true)); C.suite.setAttribute('aria-label', 'La suite'); C.voile.style.opacity = 1; C.texte.setAttribute('aria-live', 'polite');
     B.append(el('div', 'cine-nuit'), C.toile, cv, C.voile, el('div', 'cine-bande haut'), el('div', 'cine-bande bas'), C.texte, C.suite, passer); B.onclick = ev => { if (!ev.target.closest('button')) suivant(); };
-    cv.height = 540; cv.width = Math.round(540 * Math.max(.6, B.clientWidth / Math.max(1, B.clientHeight))); scene(S.find(s => s.theme).theme, VUE, 0);
-    const fin = new Promise(ok => { C.ok = ok; }); await Promise.all([...S.flatMap(s => [s.image, s.apres]).filter(Boolean).map(charger), ...S.filter(s => s.theme).map(s => M.prechargerDecor(s.theme))]);
+    cv.height = 540; cv.width = Math.round(540 * Math.max(.6, B.clientWidth / Math.max(1, B.clientHeight))); { const t = S.find(s => s.theme); if (t) scene(t.theme, VUE, 0); }
+    const fin = new Promise(ok => { C.ok = ok; }); await Promise.all([...S.flatMap(s => [s.image, s.apres]).filter(Boolean).map(charger), ...S.filter(s => s.theme).map(s => M.prechargerDecor(s.theme)), O.assurer([...S.flatMap(s => s.acteurs || []), ...equipe()])]);
     if (C === moi && !C.fini) { cv.width = Math.round(540 * Math.max(.6, B.clientWidth / Math.max(1, B.clientHeight))); montrer(0); M.tween(1.2, k => { if (!moi.fini) moi.voile.style.opacity = 1 - k; }); } return fin;
   }
   function animer(dt) {
