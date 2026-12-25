@@ -3,6 +3,30 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.59.2
+
+Combat de maths :
+
+- **Les boss viennent à tour de rôle** au cimetière hanté, à la citadelle de l'ombre et au trône du chaos. Un boss que tu n'as jamais vaincu passe en premier : parfait pour compléter le Bestiaire!
+- **Les trophées « Série de 10, 25 et 50 » fonctionnent enfin.** La série continue d'un monstre à l'autre et d'une aventure à l'autre. Seule une erreur la remet à zéro.
+- **L'ascenseur du donjon demande une confirmation** avant de prendre tes pièces d'or, et la fin d'une partie montre ce que tu as gagné, ce que tu as payé et ce qu'il y a dans ta bourse.
+
+## 0.59.1
+
+- L'espace parent est maintenant sur l'écran d'accueil, en bas à gauche.
+
+## 0.59.0
+
+- **Une seule fenêtre à la fois** : si le jeu est déjà ouvert et qu'on le relance, la fenêtre ouverte revient à l'avant. Deux fenêtres pouvaient effacer les progrès l'une de l'autre.
+- **Copies de secours** : le jeu garde les 20 dernières copies de la sauvegarde (une par demi-heure de jeu au plus). Si la sauvegarde est abîmée, il reprend la plus récente tout seul.
+- **Espace parent**, protégé par un code, sur la page « Qui joue? ».
+
+## 0.58.2
+
+Combat de maths :
+
+- **Plus de pièces perdues!** Quand on appuyait sur Entrée (ou qu'on cliquait) tout de suite après « Victoire! », on passait au monstre suivant sans recevoir le trésor. Les pièces vont maintenant dans la bourse dès que le monstre est vaincu, en aventure comme dans le donjon sans fin. Tu peux donc continuer aussi vite que tu veux.
+
 ## 0.58.1
 
 Combat de maths :

@@ -86,6 +86,8 @@
   .arret button { min-height: 44px; font-weight: 800; } .arret button.payer { background: #ffd84a; color: #2a1c00; border-color: #fff2b0; } .arret button.payer:disabled { opacity: .55; }
   .arret.ferme .rond { color: #c8c8d4; background: radial-gradient(circle at 35% 30%, #7a7a8a, #4a4a58 60%, #2c2c38); border-color: #8a8a9a; box-shadow: none; }
   .arret.ferme b { color: #d4d6e4; } .arret .cadenas { color: #d4d6e4; font-size: .92rem; text-align: right; max-width: 15em; }
+  .arret small b { display: inline; font-size: inherit; color: #ffd84a; }
+  .arret.demande { background: #3a2f12; box-shadow: 0 0 0 2px #ffd84a; } .arret .oui-non { display: flex; gap: 8px; }
   .arret.neuf { animation: arretNeuf 1.4s ease-out; } @keyframes arretNeuf { 0% { box-shadow: 0 0 0 3px #fff, 0 0 60px 20px #ffd84a; background: #ffe89a; } 100% { box-shadow: 0 0 0 0 #ffd84a00; } }
   .portes-asc { --ouvert: 1; position: absolute; inset: 0; z-index: 8; overflow: hidden; pointer-events: none; } .portes-asc[hidden] { display: none; }
   .portes-asc i { position: absolute; top: 0; bottom: 0; width: 50.2%; background: repeating-linear-gradient(90deg, #ffffff0a 0 2px, transparent 2px 9%), linear-gradient(180deg, #7a6236, #a88a4c 40%, #6a5228); box-shadow: inset 0 0 0 10px #4b391b, inset 0 0 0 14px #d8b45c, inset 0 0 90px #000a; }
@@ -507,6 +509,7 @@
   @keyframes appel { 0%, 100% { box-shadow: 0 6px 0 #8a5208, 0 10px 26px #000a, 0 0 0 0 #ffd84a66; } 50% { box-shadow: 0 6px 0 #8a5208, 0 10px 26px #000a, 0 0 0 14px #ffd84a00; } }
   .indice-entree { color: #ffffffb0; font-size: .85rem; font-weight: 700; text-shadow: 0 1px 3px #000; margin-bottom: max(5vh, 18px); animation: apparait .6s 1s both; }
   .ancienne { position: absolute; right: 14px; bottom: 14px; min-height: 36px; font-size: .9rem; font-weight: 700; background: #141623b3; border: 1px solid #ffffff44; color: #e8e6f0; backdrop-filter: blur(4px); }
+  .ancienne.parent { right: auto; left: 14px; }
   .note-ancienne { position: absolute; right: 14px; bottom: 58px; background: #141623e6; border: 1px solid #ffffff33; border-radius: 8px; padding: .4em .8em; font-size: .85rem;
     opacity: 0; transform: translateY(6px); transition: .25s; pointer-events: none; }
   .note-ancienne.visible { opacity: 1; transform: none; }
@@ -531,6 +534,20 @@
   .tete-profils { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-bottom: 12px; }
   .tete-profils h2 { margin: 0; font-family: "Cinzel Decorative", Georgia, serif; font-size: clamp(22px, 3.4vw, 34px); color: var(--or); text-shadow: 0 2px 0 #5a3206; }
   .tete-profils .retour { justify-self: start; min-height: 36px; font-size: .9rem; }
+  /* Menu parent (0.59.0) */
+  .choix-aventure .panneau-parent { width: min(100%, 560px); }
+  .panneau-parent form { display: flex; flex-direction: column; gap: 12px; }
+  .panneau-parent p { margin: 0; color: var(--doux); font-size: .95rem; }
+  .panneau-parent label { display: flex; flex-direction: column; gap: 4px; font-weight: 800; }
+  .panneau-parent input[type=password], .panneau-parent input[type=number] { font: inherit; font-size: 1.2rem; font-weight: 700; padding: .4em .6em; border-radius: 8px; border: 2px solid #ffffff33; background: #141623; color: var(--texte); width: 100%; box-sizing: border-box; }
+  .panneau-parent input:focus { outline: none; border-color: var(--or); }
+  .panneau-parent .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .panneau-parent .qui { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; }
+  .panneau-parent .qui label { flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: #23273d; border: 2px solid transparent; cursor: pointer; }
+  .panneau-parent .qui label:has(:checked) { border-color: var(--or); background: #2e2a1c; }
+  .panneau-parent .qui b { flex: 1; overflow-wrap: anywhere; } .panneau-parent .qui small { color: #c9a8ff; font-weight: 800; }
+  .panneau-parent .avis { min-height: 1.4em; color: #ffb070; font-weight: 700; } .panneau-parent .avis.ok { color: #b9ffc2; }
+  .panneau-parent .bas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
   .liste-profils { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .profil { position: relative; --c: #f5c542; }
   .profil > .choisir { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 8px 12px; border-radius: 14px;
@@ -837,6 +854,7 @@
       <button class="jouer" id="jouer">Jouer</button>
       <div class="indice-entree">ou appuie sur Entrée</div>
       <button class="ancienne" id="ancienne">Ancienne version du jeu</button>
+      <button class="ancienne parent" id="btnParent">🔒 Parent</button>
       <div class="note-ancienne" id="noteAncienne">L’ancienne version sera accessible dans l’application.</div>
     </div>
     <div class="ecran-profils" id="ecranProfils" hidden>
@@ -1237,7 +1255,7 @@ if (banque.version < 8) { // version 8 (0.35.0) : refonte de l'équipement; les 
   banque.version = 8; enregistrerBanque();
 }
 // Grimoire (0.54.0) : ce que le jeu compte, et ce que le grimoire garde
-const STATS_NEUVES = () => ({ vaincus: {}, bonnes: 0, extremes: 0, serieMax: 0, sansFaute: 0, boss: {}, regions: {}, ingredients: {}, echosMax: 0, sansDegats: 0, bossIntact: 0, bossPeuPv: 0, chouette3: 0, angeBoss: 0, etoilesAchevent: 0, records: 0, dons: 0, chantiers: 0, macon: 0 });
+const STATS_NEUVES = () => ({ vaincus: {}, bonnes: 0, extremes: 0, serieMax: 0, suite: 0, tourBoss: {}, sansFaute: 0, boss: {}, regions: {}, ingredients: {}, echosMax: 0, sansDegats: 0, bossIntact: 0, bossPeuPv: 0, chouette3: 0, angeBoss: 0, etoilesAchevent: 0, records: 0, dons: 0, chantiers: 0, macon: 0 });
 const GRIMOIRE_NEUF = () => ({ trophees: {}, achats: {}, depense: 0, potions: 0, titre: '', aura: '', cadre: '' });
 var grimoirePret = false; // devient vrai à la fin du chargement : avant, sauver() ne vérifie pas les trophées
 const PARTIE_NEUVE = () => ({ cuivre: 0, possede: ['', '1H_Sword', '2H_Staff'], heros: 'Knight', equip: {}, record: 0, niveauAventure: 1, enchant: {}, xp: 0, xpTotal: 0, niveauDebloque: 1, talents: {}, materiaux: {}, amelio: {}, defis: {}, ressources: {}, visites: {} });
@@ -1522,11 +1540,17 @@ function statsMonstreBase(m, n, boss = false) {
   if (boss) return { ...m, nom, base: m.nom, boss: true, echelle: 1.45 * (1 + .035 * L) * (m.grand || 1), pv: Math.round(m.pv * f * 1.5), degats: Math.round(m.degats * fd * 1.35), delai: Math.max(4.5, m.delai + 1 + bd - .2 * (n - 1) - .2 * L) };
   return { ...m, nom, base: m.nom, echelle: 1 + .035 * L, pv: Math.round(m.pv * f), degats: Math.round(m.degats * fd), delai: Math.max(3.5, m.delai + bd - .2 * (n - 1) - .2 * L) };
 }
+// Quand une région a plusieurs boss (cimetière, citadelle, trône), ils viennent à tour de rôle (0.59.2; avant : au hasard) :
+// d'abord un boss jamais vaincu, puis un boss jamais vaincu avec ce héros, puis celui qu'on a vaincu ici il y a le plus longtemps
+function bossDeLaRegion(R) {
+  if (R.boss.length < 2 || R.enfants.length) return R.boss[0];
+  const s = etat.stats, tour = s.tourBoss[regionId] || [], rang = b => [s.vaincus[b.nom] ? 1 : 0, (s.boss[b.nom] || {})[choix.heros] ? 1 : 0, tour.indexOf(b.nom)];
+  return R.boss.map(b => [b, rang(b)]).sort(([, a], [, b]) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0][0];
+}
 function monstreDuCombat(n) {
   const R = REGIONS[regionId];
   if (donjon ? donjon.etage % 10 === 0 : kRegion === COMBATS_PAR_REGION) { // donjon : un boss tous les 10 étages
-    const b = R.boss.length > 1 && R.enfants.length === 0 ? R.boss[Math.floor(Math.random() * R.boss.length)] : R.boss[0];
-    return statsMonstre(b, n, true);
+    return statsMonstre(bossDeLaRegion(R), n, true);
   }
   return statsMonstre(R.monstres[(kRegion - 1) % R.monstres.length], n);
 }
@@ -3672,6 +3696,9 @@ async function victoire() {
   const bossC = combatDeBoss();
   if (vaincus > etat.record) etat.record = vaincus;
   noterVaincu(monstre); noterVictoire(bossC);
+  // les pièces vont dans la bourse dès la victoire (0.58.2) : le coffre n'est que l'animation, et Entrée peut la sauter
+  const base = bossC ? 40 + 5 * combat : 10 + 1.5 * combat, gainOr = Math.round(base * MULT_OR[niveauAv - 1] * (1 + stats().orPct) * (donjon ? 1.25 : 1));
+  etat.cuivre += gainOr; orCible = orAventure + gainOr; // sauver() suit, avec l'expérience
   { // expérience
     const s = stats(), gainXp = Math.round((2 + combat) * (bossC ? 3 : 1) * MULT_XP[niveauAv - 1] * (1 + s.xpPct) * multXpDonjon());
     etat.xp = (etat.xp || 0) + gainXp; etat.xpTotal = (etat.xpTotal || 0) + gainXp; xpAventure += gainXp; sauver();
@@ -3696,8 +3723,7 @@ async function victoire() {
   $('titreVictoire').classList.add('visible');
   attenteSuite = true;
   const corps = monstre; await tween(.6, p => mats.forEach(x => x.opacity = 1 - p)); corps.racine.visible = false;
-  const s = stats(), base = bossC ? 40 + 5 * combat : 10 + 1.5 * combat;
-  if (attenteSuite) coffre(Math.round(base * MULT_OR[niveauAv - 1] * (1 + s.orPct) * (donjon ? 1.25 : 1)));
+  if (attenteSuite) coffre(gainOr);
 }
 
 // ---------- Coffre au trésor et pièces d'or ----------
@@ -3844,9 +3870,7 @@ majBoutonsSon();
 addEventListener('pointerdown', () => initAudio(), { once: true });
 addEventListener('keydown', () => initAudio(), { once: true });
 async function coffre(gain) {
-  const jeton = ++jetonCoffre;
-  orCible = orAventure + gain;
-  etat.cuivre += gain; sauver(); // les pièces vont tout de suite dans la bourse permanente
+  const jeton = ++jetonCoffre; // gain est déjà dans la bourse (voir victoire)
   const c = modeles.Coffre.scene.clone(true); materiauxPropres(c);
   const couvercle = c.getObjectByName('chest_gold_lid');
   const x = monstre ? monstre.xMaison : X_MONSTRE;
@@ -3955,14 +3979,19 @@ function coffrePalier(fait) { // tous les 10 étages : ingrédients des mondes 2
     const montrer = haut => { // l'ascenseur : l'arrêt suivant se débloque ici ou avant la prochaine partie
       const e = arretMax() + 10, offert = e <= fait + 1, assez = etat.cuivre >= prixArret(e);
       const note = !offert ? '' : '<br><br>🔼 L’ascenseur peut maintenant s’arrêter à l’<b>étage ' + e + '</b> : ' + (assez ? 'tu pourras repartir d’ici!' : 'il coûte ' + texteArgent(prixArret(e)) + '. Tu pourras le débloquer avant ta prochaine partie.');
-      montrerMessage(haut + note, [['Continuer', r, true], ...(offert && assez ? [['🔼 Débloquer l’étage ' + e + ' (' + texteArgent(prixArret(e)) + ')', () => { debloquerArret(e); afficherOr(false); montrer('<b>🔼 L’étage ' + e + ' est débloqué!</b><br>À ta prochaine partie, tu pourras partir d’ici.'); }]] : [])]);
+      const payer = () => { debloquerArret(e); montrer('<b>🔼 L’étage ' + e + ' est débloqué!</b><br>À ta prochaine partie, tu pourras partir d’ici.<br>Dans ta bourse : ' + texteArgent(etat.cuivre)); };
+      // Entrée choisit « Non » : les enfants la martèlent
+      montrerMessage(haut + note, [['Continuer', r, true], ...(offert && assez ? [['🔼 Débloquer l’étage ' + e + ' (' + texteArgent(prixArret(e)) + ')', () => montrerMessage('<b>🔼 Débloquer cet étage?</b><br>' + questionArret(e), [['Non, je garde mes pièces', () => montrer(haut), true], ['Oui, débloquer', payer]])]] : [])]);
     };
     montrer('<b>🎁 Coffre du palier ' + fait + '!</b><br>' + lignes.join(' · ') + '<br>' + htmlRessource('clou', '+' + res) + ' ' + htmlRessource('goutte', '+' + res));
   });
 }
+const questionArret = e => 'Débloquer l’étage ' + e + ' coûte <b>' + texteArgent(prixArret(e)) + '</b>. Il te restera ' + texteArgent(etat.cuivre - prixArret(e)) + '.'; // (0.59.2)
+// Les pièces à la fin d'une partie du donjon : gagnées, dépensées pour l'ascenseur, et ce qu'il y a dans la bourse (0.59.2)
+const bilanPieces = () => 'Trésor gagné : ' + texteArgent(Math.max(orAventure, orCible)) + (donjon && donjon.depense ? '<br>Payé pour l’ascenseur : ' + texteArgent(donjon.depense) : '') + '<br>Dans ta bourse : ' + texteArgent(etat.cuivre);
 function debloquerArret(e) { // vrai si l'arrêt a été payé
   if (e !== arretMax() + 10 || etat.cuivre < prixArret(e)) return false;
-  etat.cuivre -= prixArret(e); etat.donjon.ascenseur = e; sauver(); son('colonne'); son('ding'); return true;
+  etat.cuivre -= prixArret(e); etat.donjon.ascenseur = e; if (donjon) donjon.depense = (donjon.depense || 0) + prixArret(e); sauver(); son('colonne'); son('ding'); return true;
 }
 // Le choix de l'étage de départ (carte « Donjon sans fin » et fin de partie). annule : quoi faire si le joueur ferme sans choisir
 let annuleAsc = null, achatAsc = false;
@@ -3971,7 +4000,7 @@ function fermerAscenseur(choisi) {
   $('choixAscenseur').classList.remove('visible'); const f = annuleAsc; annuleAsc = null; if (choisi) return;
   if (f) f(); else if (achatAsc && mode !== 'aventure') afficherVue(mode); // la bourse de la page a changé
 }
-function afficherArrets(neuf = 0) {
+function afficherArrets(neuf = 0, demande = 0) { // demande : l'étage dont on confirme l'achat
   const g = $('arretsAsc'), max = arretMax(), rec = etat.donjon.record || 0, suivant = max + 10, haut = Math.max(suivant, Math.floor((rec - 1) / 10) * 10 + 1);
   $('bourseAsc').innerHTML = 'Dans ta bourse : ' + (htmlPrix(etat.cuivre) || '0 pièce') + ' · Ton record : étage <b>' + rec + '</b>'; g.innerHTML = '';
   for (let e = haut; e >= 1; e -= 10) {
@@ -3981,11 +4010,15 @@ function afficherArrets(neuf = 0) {
     r.querySelector('small').textContent = 'Monstres de niveau ' + etageVersNiveau(e) + (e > 20 ? ' (+' + 6 * (e - 20) + ' % de PV)' : '') + (sautes ? ' · ' + sautes + ' bonus au départ' : '');
     if (ouvert) { const b = bouton('▲ Partir d’ici', 'monter' + (e === (etat.donjon.depart || 1) ? ' choisi principal' : ''), () => partirDonjon(e)); r.appendChild(b); }
     else if (e === suivant && atteint) {
-      const manque = prixArret(e) - etat.cuivre, b = bouton('🔓 Débloquer ' + htmlPrix(prixArret(e)), 'payer', () => { if (debloquerArret(e)) { achatAsc = true; afficherArrets(e); } });
-      b.disabled = manque > 0; r.appendChild(b); if (manque > 0) r.querySelector('small').textContent = 'Il te manque ' + texteArgent(manque);
+      const manque = prixArret(e) - etat.cuivre, b = bouton('🔓 Débloquer ' + htmlPrix(prixArret(e)), 'payer', () => afficherArrets(0, e));
+      if (demande === e) {
+        r.classList.add('demande'); r.querySelector('small').innerHTML = questionArret(e); const d = elt('div', 'oui-non'); r.appendChild(d);
+        d.appendChild(bouton('Oui, débloquer', 'payer', () => { if (debloquerArret(e)) { achatAsc = true; afficherArrets(e); } })); d.appendChild(bouton('Non', 'non', () => afficherArrets()));
+      } else { b.disabled = manque > 0; r.appendChild(b); if (manque > 0) r.querySelector('small').textContent = 'Il te manque ' + texteArgent(manque); }
     } else r.appendChild(elt('span', 'cadenas', '🔒 ' + (atteint ? 'Débloque d’abord l’étage ' + suivant : 'Atteins l’étage ' + e + ' (' + htmlPrix(prixArret(e)) + ')')));
     g.appendChild(r);
   }
+  const non = g.querySelector('.non'); if (non) non.focus();
 }
 function partirDonjon(e) {
   etat.donjon.depart = e; etat.dernierDonjon = true; sauver(); fermerAscenseur(true); $('choixAventure').classList.remove('visible');
@@ -4209,7 +4242,7 @@ function finDonjon() {
   if (!donjon) return; const e = donjon.etage, rec = etat.donjon.record || 0, nouveau = donjon.nouveauRecord || (donjon.recordAvant === 0 && e > 0);
   sauver(); majEtage();
   montrerMessage('<b>🏰 Le donjon t’a arrêté à l’étage ' + e + '!</b>' + (nouveau ? '<br><b>🏆 Nouveau record!</b>' : '<br>Ton record : étage ' + rec) +
-    '<br>Monstres vaincus : ' + vaincus + '<br>Trésor gagné : ' + texteArgent(orAventure) + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() +
+    '<br>Monstres vaincus : ' + vaincus + '<br>' + bilanPieces() + '<br>Expérience gagnée : ' + milliers(xpAventure) + ' XP (tu en as ' + milliers(etat.xp) + ')' + texteIngredients() +
     '<br>Améliore tes talents et ton équipement, puis reviens monter plus haut! 💪',
     [['Retour à la base', () => afficherVue('vestiaire'), true], rec >= 11 ? ['🔼 Recommencer le donjon', () => ouvrirAscenseur(finDonjon)] : ['Recommencer le donjon', () => nouveauDonjon(1)]]);
 }
@@ -4706,6 +4739,62 @@ function activerProfil(id) {
   majPuceProfil();
   afficherVue('vestiaire');
 }
+// --- Espace parent (0.59.0) : ajouter des pièces d'or ou de l'expérience à un profil, à partir de l'écran d'accueil seulement ---
+// Un seul code, le même pour tout le monde (0.59.1, choix de JF). Majuscules et minuscules sont acceptées.
+const CODE_PARENT = 'euler', ESSAIS_MAX = 5, ATTENTE_PARENT = 60000;
+delete banque.parent; // le code choisi par le joueur dans la 0.59.0
+let essaisParent = 0, bloqueParent = 0;
+function pageParent(html, envoyer) { // une page du menu : un formulaire, un avis et ses boutons
+  const P = $('pageParent'); P.innerHTML = '<form autocomplete="off" novalidate>' + html + '</form>';
+  const f = P.firstChild, avis = (t, ok = false) => { const a = f.querySelector('.avis'); a.textContent = t; a.classList.toggle('ok', ok); };
+  f.onsubmit = e => { e.preventDefault(); envoyer(f, avis); };
+  f.querySelector('.fermer').onclick = fermerParent;
+  const i = f.querySelector('input:not([type=radio])'); if (i) i.focus();
+  return f;
+}
+function ouvrirParent() { $('menuParent').classList.add('visible'); demanderCodeParent(); }
+function fermerParent() { $('menuParent').classList.remove('visible'); $('pageParent').innerHTML = ''; $('jouer').focus({ preventScroll: true }); }
+function demanderCodeParent() {
+  pageParent('<label>Code des parents<input type="password" name="code" maxlength="30" autocomplete="off"></label><p class="avis" role="status"></p>' +
+    '<div class="bas"><button type="button" class="fermer">Annuler</button><button class="principal">Ouvrir</button></div>', (f, avis) => {
+    const reste = Math.ceil((bloqueParent - Date.now()) / 1000), code = f.code.value.trim().toLowerCase(); f.code.value = ''; f.code.focus();
+    if (reste > 0) { avis('Trop d’essais. Attends encore ' + reste + ' s.'); return; }
+    if (!code) return;
+    if (code === CODE_PARENT) { essaisParent = 0; donsParent(); return; }
+    son('erreur');
+    if (++essaisParent >= ESSAIS_MAX) { essaisParent = 0; bloqueParent = Date.now() + ATTENTE_PARENT; avis('Trop d’essais. Attends une minute.'); } else avis('Ce n’est pas le bon code.');
+  });
+}
+function donsParent(message = '', choisi = banque.courant) {
+  const ids = Object.keys(banque.joueurs).sort((a, b) => banque.joueurs[a].creeLe - banque.joueurs[b].creeLe);
+  if (!ids.includes(choisi)) choisi = ids[0];
+  const f = pageParent((ids.length ? '<fieldset class="qui" aria-label="Profil"></fieldset><div class="deux"><label>Pièces d’or à ajouter<input type="number" name="or" step="1" placeholder="0"></label><label>Expérience à ajouter<input type="number" name="xp" step="1" placeholder="0"></label></div>' +
+    '<p>Un nombre négatif en enlève (par exemple −5).</p>' : '<p>Il n’y a pas encore de profil.</p>') +
+    '<p class="avis" role="status"></p><div class="bas"><button type="button" class="fermer">Fermer</button>' + (ids.length ? '<button class="principal">Ajouter</button>' : '') + '</div>', (f, avis) => {
+    const lireN = c => c.validity.badInput ? NaN : c.value === '' ? 0 : Number(c.value), or = lireN(f.or), xp = lireN(f.xp), id = f.querySelector('.qui :checked').value;
+    if (![or, xp].every(Number.isInteger)) { avis('Écris des nombres entiers.'); return; }
+    if (Math.abs(or) > 10000 || Math.abs(xp) > 10000000) { avis('Ce nombre est trop grand.'); return; }
+    if (!or && !xp) { avis('Écris combien de pièces d’or ou d’expérience ajouter.'); f.or.focus(); return; }
+    donnerParent(id, or * 10000, xp); son('piece');
+    const j = banque.joueurs[id]; donsParent('C’est fait! ' + j.nom + ' a maintenant ' + texteArgent(j.jeu.cuivre) + ' et ' + milliers(j.jeu.xp) + ' XP.', id);
+  });
+  for (const id of ids) {
+    const j = banque.joueurs[id], jeu = j.jeu || {}, l = elt('label', '', '<input type="radio" name="qui"><b></b><span class="monnaie">' + htmlArgent(jeu.cuivre || 0) + '</span><small>✦ ' + milliers(jeu.xp) + ' XP</small>');
+    l.querySelector('b').textContent = j.nom; const c = l.querySelector('input'); c.value = id; c.checked = id === choisi; f.querySelector('.qui').appendChild(l);
+  }
+  if (message) { const a = f.querySelector('.avis'); a.textContent = message; a.classList.add('ok'); }
+}
+function donnerParent(id, cuivre, xp) {
+  const j = banque.joueurs[id], ici = id === banque.courant, jeu = ici ? etat : j.jeu = j.jeu || PARTIE_NEUVE(); // le profil actif vit dans « etat »
+  for (const [k, n] of [['cuivre', cuivre], ['xp', xp], ['xpTotal', xp]]) jeu[k] = Math.max(0, (jeu[k] || 0) + n);
+  if (ici) sauver(); else enregistrerBanque();
+}
+$('btnParent').onclick = ouvrirParent;
+$('menuParent').onclick = e => { if (e.target.id === 'menuParent') fermerParent(); };
+addEventListener('keydown', e => { // les touches restent dans le menu
+  if (!$('menuParent').classList.contains('visible') || e.key === 'F11') return;
+  if (e.key === 'Escape') { e.preventDefault(); fermerParent(); } e.stopPropagation();
+}, true);
 function majPuceProfil() {
   const j = joueur(); if (!j) return;
   $('puceProfil').style.setProperty('--c', j.couleur);
@@ -6608,7 +6697,7 @@ $('ongletIle').onclick = ouvrirIle;
 function afficherVue(v) {
   if (v !== 'aventure' && mode === 'aventure' && enCours) {
     const avant = fini; fini = true;
-    montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).', [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue(v); }]]);
+    montrerMessage('Quitter l’aventure? Tu perdras ta série de combats (tes pièces sont gardées).<br>' + bilanPieces(), [['Rester', () => { fini = avant; }, true], ['Quitter', () => { enCours = false; afficherVue(v); }]]);
     return;
   }
   mode = v; pageCourante = v; cacherMessage(); $('portesAsc').hidden = true;
@@ -6850,7 +6939,7 @@ function noterVaincu(ac) {
   const s = etat.stats, avant = s.vaincus[nom] || 0; s.vaincus[nom] = avant + 1;
   const m = MEDAILLES.find(x => x.n === avant + 1);
   if (m) annoncerGloire(m.icone + ' Médaille ' + m.nom + ' : ' + nom, '+' + m.etoiles + ' ⭐');
-  if (ac.m.boss) { s.boss[nom] = s.boss[nom] || {}; s.boss[nom][choix.heros] = 1; }
+  if (ac.m.boss) { s.boss[nom] = s.boss[nom] || {}; s.boss[nom][choix.heros] = 1; s.tourBoss[regionId] = (s.tourBoss[regionId] || []).filter(x => x !== nom).concat(nom); }
   if (sourceCoup === 'etoiles') s.etoilesAchevent++;
 }
 function noterVictoire(bossC) { // à la fin d'un combat gagné
@@ -6862,8 +6951,9 @@ function noterVictoire(bossC) { // à la fin d'un combat gagné
 }
 function noterReponse(bonne, extreme) {
   const s = etat.stats; if (!s) return;
-  if (bonne) { s.bonnes++; if (extreme) s.extremes++; s.serieMax = Math.max(s.serieMax, serie); }
-  else erreursAv++;
+  // « suite » : bonnes réponses de suite, d'un monstre et d'une aventure à l'autre (0.59.2). « serie » ne convient pas : elle retombe à 0 à chaque coup critique
+  if (bonne) { s.bonnes++; if (extreme) s.extremes++; s.serieMax = Math.max(s.serieMax, ++s.suite); }
+  else { erreursAv++; s.suite = 0; }
 }
 function potionSiBesoin() { // potion du donjon, achetée dans le grimoire
   if (!donjon || !donjon.potion || pvH <= 0 || pvH >= stats().pvMax * .3) return;
@@ -7666,6 +7756,12 @@ window.__jeu = { ouvrirIle, get ile() { return ile; }, creerActeur, jouer, piece
     <p class="aide-av">À quel étage veux-tu commencer?<br><span id="bourseAsc"></span></p>
     <div class="arrets" id="arretsAsc"></div>
     <div class="bas-av"><button id="annulerAsc">Annuler</button></div>
+  </div>
+</div>
+<div class="choix-aventure" id="menuParent" role="dialog" aria-modal="true" aria-labelledby="titreParent">
+  <div class="panneau-av panneau-parent">
+    <h2 id="titreParent">🔒 Espace parent</h2>
+    <div id="pageParent"></div>
   </div>
 </div>
 </body>

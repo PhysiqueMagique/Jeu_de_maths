@@ -353,3 +353,20 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 - **`ROT_ARME_HEROINE`** (les deux héros) : l'épée et la hache ont maintenant un angle de garde (`repos`), comme le bâton (0,7 → 0,8 : il touchait le bord du chapeau de mage). Nouveau : `touche`, pour `Hit_A` et `Block` (la main est près du menton, l'arme traversait la tête).
 - **`MOULINET`** : pendant les 29 premiers % d'un clip `…Melee_Attack…`, l'arme fait un tour complet par le bas et par derrière. `majPrise(ac, nom, vitesse)` suit la vitesse du clip; un jeton annule le mouvement si un autre geste commence.
 - Marges mesurées entre l'arme et la tête, le casque ou le bouclier, pour les 8 tenues et les armes des paliers 1 et 4 : positives en garde avec le casque de métal et le chapeau de mage. Reste : l'arbalète touche un peu la tête pendant la joie.
+
+## 0.58.2 — pièces données dès la victoire
+
+- `victoire()` ajoute les pièces à `etat.cuivre` et règle `orCible` en même temps que l'expérience, avant l'animation de la défaite du monstre. `coffre(gain)` n'est plus que l'animation. Avant, `attenteSuite` devenait vrai 0,6 s avant l'appel de `coffre()` : Entrée ou un clic pendant ce temps faisait perdre les pièces.
+
+## 0.59.0 — une seule fenêtre, copies de secours, espace parent
+
+- **Une seule fenêtre** : plugin `tauri-plugin-single-instance` (premier plugin de `main.rs`). Avant, une deuxième fenêtre réécrivait progres.json avec sa vieille copie en mémoire.
+- **Copies de secours** (`src-tauri/src/sauvegarde.rs`, testé par `cargo test`) : `Documents\Jeu de maths\copies de secours\progres-AAAA-MM-JJ-HHhMMmSS.json`. Avant chaque écriture, si la dernière copie a au moins 30 minutes, progres.json est copié; on garde les 20 plus récentes. `lire_progres` : fichier illisible → mis de côté (`progres-illisible-….json`) et remplacé par la dernière copie lisible. Pour revenir en arrière à la main : fermer le jeu, copier la copie voulue à la place de progres.json.
+- **Espace parent** (revu dans la 0.59.1) : bouton « 🔒 Parent » de l'écran d'accueil seulement (`ouvrirParent`). Un seul code pour tout le monde, `CODE_PARENT` dans `index.html` : JF sait que le dépôt est public et l'accepte. Ne pas l'écrire dans NOUVEAUTES.md, que les enfants lisent dans le jeu. 5 mauvais essais → une minute d'attente (en mémoire seulement). `donnerParent(id, cuivre, xp)` ajoute ou enlève des pièces et de l'XP, jamais sous 0; le profil actif passe par `etat` et `sauver()`.
+- Une écriture refusée par Windows reste silencieuse (choix de JF : un avertissement ferait paniquer les enfants). La victoire suivante réécrit tout.
+
+## 0.59.2 — boss à tour de rôle, trophées de série, confirmation de l'ascenseur
+
+- **`bossDeLaRegion(R)`** remplace le tirage au hasard dans les régions à plusieurs boss (cimetière, citadelle, trône), en aventure et dans le donjon. Ordre : jamais vaincu, puis jamais vaincu avec ce héros, puis le moins récemment vaincu dans cette région (`etat.stats.tourBoss[region]`, mis à jour par `noterVaincu`). Après une défaite, le même boss revient.
+- **Séries** : `serieMax` était calculé avec `serie`, le compteur du coup critique, qui retombe à 0 à chaque critique et à chaque combat (4 au plus) : les trophées étaient impossibles. Nouveau compteur `etat.stats.suite`, remis à 0 seulement par une erreur, même pardonnée par le casque à cornes ou la Série protégée. La fontaine ne compte pas.
+- **Ascenseur** : confirmation au coffre du palier et dans `#choixAscenseur` (`afficherArrets(neuf, demande)`). **Entrée choisit toujours « Non »**, car les enfants la martèlent. `donjon.depense` et `bilanPieces()` : gagné, payé, bourse, à la défaite et dans le message d'abandon.
