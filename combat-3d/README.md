@@ -387,3 +387,10 @@ Crédits et licences : voir [CREDITS.md](CREDITS.md).
 ## 0.60.2 — les cinématiques de l'île réparées
 
 La 0.60.1 limitait les styles à `#dansIle`, mais les cinématiques (`.cine`) sont ajoutées dans son parent, `#uiIle` : elles n'avaient plus aucun style. La portée est maintenant `:where(#uiIle, #encIle)`. Après un changement dans `ile.css`, rejouer aussi la première visite (nouveau profil, onglet « Île ») : le vérificateur ne voit pas si une règle ne touche plus rien.
+
+## 0.60.3 — les étoiles et la cloche à la souris
+
+- **50 étoiles** : `col` valait 20, qui ne divise pas 50, et le jeu se rabattait sur 4 colonnes (13 rangées, « Vérifier » hors de l'écran). `colonnesCiel()` choisit toujours un diviseur.
+- **Souris** : `#dansIle > * { pointer-events: none }` l'emportait sur `.ui-ile .enigme { pointer-events: auto }` depuis le début de l'île. Seuls les boutons répondaient : ni les étoiles, ni la cloche, ni le défilement d'un bilan. La règle est maintenant `:where(#dansIle) > *`.
+- **Filet de sécurité** : `tenir(boite)` réduit une énigme qui dépasserait de son panneau.
+- **Contrôle** : `python3 scripts/ile/verifier_panneaux.py` ouvre 15 000 énigmes et questions à 5 tailles de fenêtre et vérifie que rien ne dépasse et que tout se clique. Les essais précédents répondaient au clavier : ils ne voyaient pas ces bogues.

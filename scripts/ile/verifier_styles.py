@@ -3,7 +3,7 @@ une règle comme « .ferme { position: absolute } » déplacerait les récompens
 Usage : python3 scripts/ile/verifier_styles.py   (depuis la racine du dépôt)"""
 import re, sys
 t = re.sub(r'/\*.*?\*/', '', open('combat-3d/ile/ile.css', encoding='utf-8').read(), flags=re.S)
-OK = re.compile(r'#dansIle|#uiIle|#encIle|\.ui-ile|\.encadre-ile|\.album-(ile|l)\b|:where\(#uiIle, #encIle\) ')
+OK = re.compile(r'#dansIle|:where\(#dansIle\) > |#uiIle|#encIle|\.ui-ile|\.encadre-ile|\.album-(ile|l)\b|:where\(#uiIle, #encIle\) ')
 index = open('combat-3d/index.html', encoding='utf-8').read(); fautes = []; pile = []; pre = ''
 def couper(s):
     p = 0; o = ''; r = []

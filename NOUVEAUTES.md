@@ -3,6 +3,11 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.60.3
+
+- **La constellation** : le ciel de 50 étoiles entre maintenant dans l'écran, et on peut toucher les étoiles avec la souris (ou les allumer en glissant).
+- **La cloche de plongée** : on peut la glisser avec la souris.
+
 ## 0.60.2
 
 - La vidéo du début de l'île (et celles du navire et du cœur de la brume) fonctionne de nouveau.

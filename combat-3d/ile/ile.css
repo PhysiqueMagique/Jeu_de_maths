@@ -4,7 +4,9 @@
 .ui-ile { position: absolute; inset: 0; z-index: 7; container-type: size; pointer-events: none; }
 .ui-ile[hidden] { display: none; }
 #dansIle { position: absolute; inset: 0; font-size: clamp(10px, 1.42cqw, 26px); }
-#dansIle > * { pointer-events: none; } #dansIle button { pointer-events: auto; font-size: 1em; min-height: 2.4em; border-radius: .6em; }
+/* La scène reste cliquable entre les panneaux. :where = aucune priorité : un panneau qui dit « auto » (énigme, question, bilan) reçoit la souris. Avant la 0.60.3, #dansIle l'emportait :
+   on ne pouvait ni toucher les étoiles, ni glisser la cloche, ni faire défiler un bilan. */
+:where(#dansIle) > * { pointer-events: none; } .ui-ile .question-ile { pointer-events: auto; } .ui-ile .enigme, .ui-ile .question-ile { user-select: none; } #dansIle button { pointer-events: auto; font-size: 1em; min-height: 2.4em; border-radius: .6em; }
 #dansIle .fr, #encIle .fr { font-size: .8em; }
 .ui-ile .trou { display: inline-block; min-width: 1.25em; padding: 0 .2em; border: .1em dashed currentColor; border-radius: .3em; line-height: 1.15; text-align: center; }
 .ui-ile .barre { position: absolute; top: 2.4%; width: 27%; padding: .5em .75em .6em; background: #141623e0; border: 2px solid #ffffff22; border-radius: .8em; color: #f3f1ea; }

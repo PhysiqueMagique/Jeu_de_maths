@@ -2,6 +2,10 @@
 import { verifier, operer, frTexte } from './enigmes.js';
 import { fra } from './calculs.js';
 const nb = x => String(Math.round(x * 1000) / 1000).replace('.', ',').replace('-', '−'), signe = x => (x < 0 ? '−' : '+') + ' ' + Math.abs(x);
+// Le ciel de la constellation : des rangées qui tombent juste (10 par rangée quand on peut : 1 colonne = 10 % du ciel).
+export const colonnesCiel = t => t === 25 ? 5 : t > 50 && t % 20 === 0 ? 20 : [10, 8, 9, 6, 7, 5].find(c => t % c === 0) || 10;
+// Filet de sécurité : si le contenu dépasse du panneau, on le réduit jusqu'à ce qu'il entre (rien ne sort de l'écran, « Vérifier » reste visible).
+export function tenir(boite) { boite.style.fontSize = ''; for (let k = .95; k > .45 && boite.scrollHeight > boite.clientHeight + 1; k -= .05) boite.style.fontSize = k.toFixed(2) + 'em'; }
 export function jouerEnigme({ el, bt, son, boite, F, tween, clavier }, E, manche, etoiles) {
   return new Promise(fini => {
     let essais = 0, bloque = false, solution = false, reponse = null, dessiner = () => {}, touches = () => false, avant = null; // avant : une animation à jouer avant de vérifier
@@ -16,7 +20,7 @@ export function jouerEnigme({ el, bt, son, boite, F, tween, clavier }, E, manche
       if (v.bon) return reussi(); essais++; son('erreur'); bloque = false; if (essais >= 2) return montrer(); dire(v.indice + ' <b>Essaie encore une fois!</b>', 'non');
     }
     function reussi() { bloque = true; son('ding'); boite.append(el('div', 'bravo-t', ['Bravo!', 'Super!', 'Génial!', 'Exactement!'][Math.floor(Math.random() * 4)])); setTimeout(() => fermer(true), 900); }
-    function montrer() { solution = true; zone.innerHTML = ''; zone.append(el('div', 'q-corr', '<b>Voici comment faire</b>' + E.etapes.map(s => '<p>' + s + '</p>').join(''))); dire(''); pied.innerHTML = ''; ok.textContent = 'Compris! ➜'; pied.append(ok); ok.focus({ preventScroll: true }); }
+    function montrer() { solution = true; zone.innerHTML = ''; zone.append(el('div', 'q-corr', '<b>Voici comment faire</b>' + E.etapes.map(s => '<p>' + s + '</p>').join(''))); dire(''); pied.innerHTML = ''; ok.textContent = 'Compris! ➜'; pied.append(ok); tenir(boite); ok.focus({ preventScroll: true }); }
     function fermer(r) { clavier(null); boite.classList.remove('visible'); fini(r); }
     clavier(ev => { if (ev.key === 'Enter' && !ev.repeat && (pied.contains(ok) || solution)) { valider(); return true; } return !solution && !bloque && touches(ev.key); });
 
@@ -44,7 +48,7 @@ export function jouerEnigme({ el, bt, son, boite, F, tween, clavier }, E, manche
         passe.push(l); const n = { v, i: Math.min(a.i, x.i), t: (passe.length > 1 ? '' : '') + a.v + ' ' + (op === '-' ? '−' : op) + ' ' + x.v + ' = ' + v }; l = l.filter(y => y !== a && y !== x).concat(n).sort((p, q) => p.i - q.i); a = n; op = null; son('piece'); dessiner(); if (v === E.cible) reussi(); };
       dessiner = () => { g.innerHTML = ''; l.forEach(x => g.append(bt('<b>' + x.v + '</b>', 'graine' + (x === a ? ' pris' : '') + (x.t ? ' poussee' : ''), () => choisir(x)))); o.innerHTML = ''; for (const s of E.ops) { const b = bt(s === '-' ? '−' : s, op === s ? 'pris' : '', () => { if (bloque || a === null) return dire('Choisis d’abord un nombre.', ''); op = op === s ? null : s; dessiner(); }); o.append(b); }
         h.innerHTML = passe.length ? l.filter(x => x.t).map(x => x.t).join(' &nbsp;·&nbsp; ') : 'Touche un nombre, une opération, puis un autre nombre.'; annuler.disabled = !passe.length; };
-      const annuler = bt('↩ Annuler', '', () => { if (!passe.length || bloque) return; l = passe.pop(); a = op = null; dire(''); dessiner(); }), aide = bt('Montre-moi', '', () => { if (!bloque && !solution) montrer(); }); zone.append(g, o, h); pied.append(annuler, aide);
+      const annuler = bt('↩ Annuler', '', () => { if (!passe.length || bloque) return; l = passe.pop(); a = op = null; dire(''); dessiner(); }), aide = bt('Montre-moi', '', () => { if (!bloque && !solution) montrer(); }); zone.append(g, o, h); pied.append(annuler, aide); setTimeout(() => tenir(boite));
       touches = c => { const s = { '*': '×', x: '×', '/': '÷', '+': '+', '-': '-' }[c]; if (s && E.ops.includes(s)) { o.children[E.ops.indexOf(s)].click(); return true; } if (c === 'Backspace') { annuler.click(); return true; } return false; }; dessiner(); return;
     }
     if (E.type === 'glissade') {
@@ -59,13 +63,13 @@ export function jouerEnigme({ el, bt, son, boite, F, tween, clavier }, E, manche
       touches = k => { const i = +k - 1; if (l.children[i]) { l.children[i].click(); return true; } return false; }; dessiner();
     }
     if (E.type === 'constellation') {
-      let n = E.deja; const ciel = el('div', 'ciel'), c = el('div', 'e-calcul'), col = E.total === 25 ? 5 : E.total % 10 ? (E.total % 8 ? (E.total % 6 ? 7 : 6) : 8) : E.total > 40 ? 20 : 10; ciel.style.setProperty('--col', E.total % col ? 4 : col); for (let i = 0; i < E.total; i++) { const s = el('i', '', '★'); s.dataset.i = i; ciel.append(s); }
+      let n = E.deja; const ciel = el('div', 'ciel'), c = el('div', 'e-calcul'), col = colonnesCiel(E.total); ciel.style.setProperty('--col', col); for (let i = 0; i < E.total; i++) { const s = el('i', '', '★'); s.dataset.i = i; ciel.append(s); }
       const regle = v => { n = Math.max(E.deja, Math.min(E.total, v)); dire(''); dessiner(); }; dessiner = () => { [...ciel.children].forEach((s, i) => { s.className = i < E.deja ? 'deja' : i < n ? 'allumee' : ''; }); c.textContent = n + ' étoile' + (n > 1 ? 's' : '') + ' allumée' + (n > 1 ? 's' : '') + ' sur ' + E.total; };
       const pointe = ev => { const s = document.elementFromPoint(ev.clientX, ev.clientY); if (s && s.parentNode === ciel) return +s.dataset.i; return -1; }; let sens = 0;
       ciel.onpointerdown = ev => { if (bloque) return; const i = pointe(ev); if (i < 0) return; ciel.setPointerCapture(ev.pointerId); regle(i + 1 === n ? i : i + 1); sens = 1; }; ciel.onpointermove = ev => { if (!sens) return; const i = pointe(ev); if (i >= 0 && i + 1 !== n) regle(i + 1); }; ciel.onpointerup = ciel.onpointercancel = () => { sens = 0; };
       const bs = el('div', 'e-cotes'); bs.append(bt('−', '', () => regle(n - 1)), bt('+', '', () => regle(n + 1))); bs.children[0].setAttribute('aria-label', 'Une étoile de moins'); bs.children[1].setAttribute('aria-label', 'Une étoile de plus'); zone.append(ciel, bs, c); reponse = () => n;
       touches = k => { if (k === 'ArrowRight' || k === '+') regle(n + 1); else if (k === 'ArrowLeft' || k === '-') regle(n - 1); else return false; return true; }; dessiner();
     }
-    pied.append(ok);
+    pied.append(ok); tenir(boite);
   });
 }
