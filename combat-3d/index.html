@@ -500,7 +500,7 @@
   .scene.plein { aspect-ratio: auto; height: 100%; border-radius: 0; box-shadow: none; }
   .scene.plein .hud { display: none; }
   .voile { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(#0b0d1ccc, #0b0d1a33 34%, #0000 55%, #0b0d1a55 82%, #0b0d1acc), radial-gradient(ellipse at 50% 60%, #0000 45%, #05060d88); }
+    background: radial-gradient(46% 34% at 50% 16%, #1c2450a0, #1c245060 55%, #0000), linear-gradient(#1c245040, #0000 34%, #0000 78%, #0b0d1a66); }
   .ecran-titre, .ecran-profils { position: absolute; inset: 0; }
   .ecran-titre { display: flex; flex-direction: column; align-items: center; pointer-events: none; padding-top: max(3vh, 14px); text-align: center; }
   .ecran-titre[hidden], .ecran-profils[hidden] { display: none; }
@@ -864,7 +864,7 @@
         <button class="principal" id="btnMaj">Mettre à jour</button>
       </div>
       <div class="titre-jeu"><span class="sur">Combat de</span><span class="maths">Maths</span></div>
-      <p class="devise">Résous les calculs, terrasse les monstres!</p>
+      <p class="devise">Résous les calculs, terrasse les monstres, apprivoise les créatures!</p>
       <button class="jouer" id="jouer">Jouer</button>
       <div class="indice-entree">ou appuie sur Entrée</div>
       <button class="ancienne" id="ancienne">Ancienne version du jeu</button>
@@ -1730,6 +1730,8 @@ const THEMES = {
     arbres: 'rond', feuilles: [0xd8a848], tronc: 0x9a7a4a, buissons: [0xd0a850], fleurs: [], lum: [0xfffaec, 0xc8a870, 1.7], soleil: [0xfff0cf, 2.1], particules: { type: 'lucioles', couleur: 0xffe08a } },
   coeur: { ciel: ['#a898d8', '#dccbf0', '#f6e8f6'], brume: 0xe2d4f2, sol: 0xc4b8de, arene: 0xd6cae8, cailloux: [0xa89cc8, 0x8c80b0],
     arbres: 'cristal', couleursCristal: [0xc8b0f0], tronc: 0x9a8cc0, buissons: [0xc8b8e4], fleurs: [], lum: [0xf4ecff, 0xa090c4, 1.7], soleil: [0xfff0e4, 2], particules: { type: 'lucioles', couleur: 0xfff0ff } },
+  accueil: { ciel: ['#a8d8e8', '#ffe8c0', '#eef0d0'], brume: 0xf2e8cc, sol: 0x9dbb5e, arene: 0xd8b684, cailloux: [0xc4b294, 0xa89880],
+    arbres: 'rond', feuilles: [0x6f9a4a], tronc: 0x7a5233, buissons: [0x86ab55], fleurs: [0xffd84a, 0xffffff, 0xff9ab0], lum: [0xfff6e4, 0x8a9a5a, 1.7], soleil: [0xffe9c0, 2.4] },
   quartier: { ciel: ['#9fd0ea', '#f6e6c4', '#eef0d0'], brume: 0xeae8cc, sol: 0x9dbb5e, arene: 0xd8b684, cailloux: [0xc4b294, 0xa89880],
     arbres: 'rond', feuilles: [0x6f9a4a], tronc: 0x7a5233, buissons: [0x86ab55], fleurs: [0xffd84a, 0xffffff, 0xff9ab0], lum: [0xfff6e4, 0x8a9a5a, 1.65], soleil: [0xfff0cf, 2.3] },
   etoiles: { ciel: ['#000005', '#0a0a2a', '#2a1a5a'], brume: 0x0a0a2a, sol: 0x1a1a3a, arene: 0x2a2a4a, cailloux: [0x3a3a5a, 0x2a2a4a],
@@ -1915,14 +1917,14 @@ function animerAmbiance(dt) {
 // Images de JF dans decors/<theme>-loin|moyen|proche.webp (fond déjà retiré). Seulement pendant l'aventure.
 const DECORS_PEINTS = new Set(['village', 'foret', 'marais', 'neige', 'champignons', 'jungle', 'desert', 'volcan', 'cimetiere', 'ruines',
   'automne', 'cristaux', 'nuages', 'toxique', 'citadelle', 'faille', 'etoiles', 'obsidienne', 'trone',
-  'plage', 'lanternes', 'recif', 'jardin', 'aurores', 'observatoire', 'coeur', 'quartier']);
+  'plage', 'lanternes', 'recif', 'jardin', 'aurores', 'observatoire', 'coeur', 'quartier', 'accueil']);
 // dist : distance devant la caméra; facteur : vitesse du plan par rapport au chemin; h, bas : en fraction de la hauteur de l'écran
 const PLANS_PEINTS = { loin: { dist: 100, facteur: .07, h: 1, bas: .16, ordre: -30 }, moyen: { dist: 90, facteur: .45, h: .74, ordre: -20 }, proche: { dist: 2.2, facteur: 1.35, h: 1.25, bas: -.08, ordre: 50 } };
 const SOL_P = { arriere: -1.9, avant: 9, tuile: 14, largeur: 90 };
 const MARCHE = { distance: 13, duree: 3.8 };
 const texPeintes = {}, chargeurTex = new THREE.TextureLoader();
 let peint = null, defil = 0;
-const PLANS_THEME = { village: { proche: { h: .78, bas: -.15 } }, quartier: { proche: { h: .78, bas: -.15 } } }; // réglages propres à un décor (le village : un avant-plan plus bas, qui ne cache pas le héros)
+const PLANS_THEME = { village: { proche: { h: .78, bas: -.15 } }, quartier: { proche: { h: .78, bas: -.15 } }, accueil: { loin: { bas: .08 }, moyen: { h: 1, bas: .1 }, proche: { h: .92, bas: -.12 } } }; // réglages propres à un décor (le village : un avant-plan plus bas, qui ne cache pas le héros)
 const planPeint = (theme, nom) => ({ ...PLANS_PEINTS[nom], ...((PLANS_THEME[theme] || {})[nom]) });
 function chargerPeint(theme) {
   if (!DECORS_PEINTS.has(theme)) return Promise.resolve();
@@ -1931,7 +1933,7 @@ function chargerPeint(theme) {
   T.pret = Promise.all(Object.keys(PLANS_PEINTS).map(nom => new Promise(ok => {
     const t = chargeurTex.load('./decors/' + theme + '-' + nom + '.webp', tex => {
       T.ratio = tex.image.width / tex.image.height;
-      if (nom === 'proche') T.herbe = couleurDuBas(tex.image, .93, 1);
+      if (nom === 'proche' && theme !== 'accueil') T.herbe = couleurDuBas(tex.image, .93, 1);
       if (nom === 'moyen') T.herbeLoin = couleurDuBas(tex.image, .86, .95);
       ok();
     }, undefined, () => ok());
@@ -2059,7 +2061,7 @@ function placerPeint() {
   peint.unite = (proj(new THREE.Vector3(1, 0, 0)).x - proj(new THREE.Vector3(0, 0, 0)).x) / 2 * camera.aspect;
   const tanv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ratio = texPeintes[peint.theme].ratio;
   for (const nom of Object.keys(PLANS_PEINTS)) { const P = planPeint(peint.theme, nom);
-    const m = peint.plans[nom], bas = nom === 'moyen' ? peint.yArriere - .1 * P.h : P.bas, H = 2 * P.dist * tanv;
+    const m = peint.plans[nom], bas = P.bas ?? peint.yArriere - .1 * P.h, H = 2 * P.dist * tanv;
     m.scale.set(H * camera.aspect, H * P.h, 1);
     m.position.set(0, (bas + P.h / 2 - .5) * H, -P.dist);
     m.material.map.repeat.x = camera.aspect / (P.h * ratio);
@@ -2069,7 +2071,7 @@ function majDefilPeint() {
   if (!peint) return;
   const ratio = texPeintes[peint.theme].ratio;
   peint.sol.material.map.offset.x = defil / SOL_P.tuile;
-  for (const nom of Object.keys(PLANS_PEINTS)) { const P = planPeint(peint.theme, nom); peint.plans[nom].material.map.offset.x = defil * (peint.unite || .1) * P.facteur / (P.h * ratio); }
+  for (const nom of Object.keys(PLANS_PEINTS)) { const P = planPeint(peint.theme, nom); const t = peint.plans[nom].material.map; t.offset.x = peint.theme === 'accueil' ? (1 - t.repeat.x) / 2 : defil * (peint.unite || .1) * P.facteur / (P.h * ratio); } // l'accueil ne défile pas : le château reste à gauche, l'île à droite
 }
 // Le héros court sur le chemin : le décor défile et les acteurs posés dans le monde (monstre vaincu, prochain monstre) aussi
 const corpsMarche = [];
@@ -4654,18 +4656,25 @@ function texteBonusDefis(id) {
 
 // ================= Accueil et profils =================
 VUES.accueil = { pos: new THREE.Vector3(0, 1.7, 9.4), cible: new THREE.Vector3(0, 2.05, 0) };
+// La page d'accueil (0.60.0) : les quatre héros au centre, les monstres de l'aventure à gauche, les créatures de l'île à droite, sous le château et le volcan.
 const TABLEAU = [ // les personnages de l'écran titre
-  { m: 'Chevalier', x: -.9, z: 1.3, rot: .32, repos: 'Idle', gestes: ['1H_Melee_Attack_Slice_Diagonal', 'Cheer', 'Block'],
+  { m: 'Chevalier2', x: -1.8, z: 1.35, rot: .3, repos: 'Idle', gestes: ['1H_Melee_Attack_Slice_Diagonal', 'Cheer', 'Block'],
     equip: { tete: 'Knight_Helmet', cape: 'Knight_Cape', droite: '1H_Sword', gauche: 'Round_Shield' } },
-  { m: 'Heroine', x: .9, z: 1.3, rot: -.32, repos: 'GardeLibre', gestes: ['Spellcast_Shoot', 'Cheer'],
+  { m: 'Heroine2', x: -.6, z: 1.75, rot: .06, repos: 'GardeLibre', gestes: ['Spellcast_Shoot', 'Cheer'],
     equip: { droite: '2H_Staff', gauche: 'Spellbook_open' } },
-  { m: 'Skeleton_Warrior', x: -4.4, z: -1.6, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
-  { m: 'Crapaud', x: -2.75, z: .3, rot: .7, echelle: 1.05, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] }, // 0.43.0 : les monstres Tripo
-  { m: 'Yeti', x: 4.4, z: -1.8, rot: -.8, echelle: 1.3, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] },
-  { m: 'q_Flying_Dragon', x: 2.7, z: -.4, rot: -.7, taille: .8, vol: 1.3, gestes: ['Headbutt', 'Punch'] },
+  { m: 'Skeleton_Warrior', x: -5.5, z: .7, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
+  { m: 'Crapaud', x: -3.75, z: .1, rot: .6, echelle: 1.0, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] }, // 0.43.0 : les monstres Tripo
+  { m: 'Yeti', x: -5.35, z: -2.2, rot: .6, echelle: 1.35, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] },
+  { m: 'q_Flying_Dragon', x: -7.4, z: -5, rot: .75, taille: .7, vol: 3.75, gestes: ['Headbutt', 'Punch'] },
 ];
+// Ils arrivent quelques instants après, quand les fichiers de l'île sont lus (sans allonger le démarrage)
+const DOMPTEURS_TITRE = [{ id: 'dompteuse', x: .6, z: 1.75, rot: -.06 }, { id: 'dompteur', x: 1.8, z: 1.35, rot: -.3 }];
+const CREATURES_TITRE = [ // cote 1 : elles regardent vers la gauche
+  { id: 'stellagon', x: 5.2, z: -2.3, taille: 1.35 }, { id: 'flaminou', x: 3.65, z: .1, taille: 1.1 }, { id: 'frimousse', x: 5.35, z: .75, taille: .95 },
+  { id: 'bullou', x: 2.95, z: 1.9, taille: .8 }, { id: 'pousselin', x: 4.25, z: 1.75, taille: .8 }, { id: 'braisille', x: -3.1, z: 2, taille: .8, cote: -1 }];
+const NAVIRE_TITRE = { x: 8.3, y: 4.5, z: -9, taille: 2.6, cap: .35 };
 const MODELES_TITRE = TABLEAU.map(t => t.m).concat(['Skeleton_Blade']);
-let figurants = [], prochainGeste = 2;
+let figurants = [], prochainGeste = 2, amisTitre = null, jetonTitre = 0; // amisTitre : { dompteurs, creatures, navire } une fois l'île chargée
 function installerTableau() {
   if (figurants.length) return;
   for (const t of TABLEAU) {
@@ -4680,23 +4689,42 @@ function installerTableau() {
     jouer(ac, ac.repos, { fondu: 0 }); ac.mixer.update(Math.random() * 2);
     figurants.push(ac);
   }
+  installerAmisTitre();
 }
-function retirerTableau() { for (const ac of figurants) scene.remove(ac.racine); figurants = []; scene.fog.near = 22; scene.fog.far = 48; }
+async function installerAmisTitre() {
+  if (amisTitre) return; const j = ++jetonTitre, la = () => j === jetonTitre && ['accueil', 'profils'].includes(mode);
+  try {
+    await chargerIle(); const { O, D, N } = ile, A = { dompteurs: [], creatures: [], navire: null }; if (!la()) return; amisTitre = A;
+    const surgir = async (racine, f) => { racine.scale.setScalar(.001); await tween(.45, p => { racine.scale.setScalar(Math.max(.001, 1 + 1.9 * (p - 1) ** 3 + .9 * (p - 1) ** 2)); }); racine.scale.setScalar(1); if (f) f(); };
+    for (const d of DOMPTEURS_TITRE) { await D.charger(d.id); if (!la()) return; const p = D.creer(d.id); p.racine.position.set(d.x, 0, d.z); p.racine.rotation.y = d.rot; A.dompteurs.push(p); surgir(p.racine); }
+    for (const c of CREATURES_TITRE) { await O.assurer([[c.id, false]]); if (!la()) return; const p = O.creer(c.id, c.cote || 1, c.taille); p.brille = false; p.racine.position.set(c.x, 0, c.z); A.creatures.push(p); surgir(p.racine); }
+    await N.charger(3); if (la()) A.navire = N.creer(3, NAVIRE_TITRE);
+  } catch (e) { console.warn('accueil', e); }
+}
+function retirerAmisTitre() { jetonTitre++; if (!amisTitre) return; const { O, D, N } = ile, A = amisTitre; amisTitre = null; A.dompteurs.forEach(D.retirer); A.creatures.forEach(O.retirer); N.retirer(A.navire); }
+async function gesteAmi() { // sans bruit : la page d'accueil reste calme
+  const { D } = ile, A = amisTitre; if (Math.random() < .35 && A.dompteurs.length) { const d = choisirIn(A.dompteurs); if (d.occupe) return; d.occupe = true; await D.geste(d, Math.random() < .6 ? 'joie' : 'montre'); d.occupe = false; return; }
+  const c = A.creatures.length && choisirIn(A.creatures); if (!c || c.occupe) return; c.occupe = true; c.joie = 1; const fois = c.lourd ? 1 : 2;
+  for (let k = 0; k < fois; k++) { await tween(c.lourd ? .8 : .42, p => { const o = Math.sin(p * Math.PI); if (c.lourd) c.cabre = o; else { c.saut = o * c.h * .4; c.cabre = c.poser ? .3 * Math.sin(p * Math.PI * 2) : 0; } }); } c.cabre = c.saut = c.joie = 0; c.occupe = false;
+}
+function retirerTableau() { retirerAmisTitre(); for (const ac of figurants) scene.remove(ac.racine); figurants = []; scene.fog.near = 22; scene.fog.far = 48; }
 function animerTableau(dt) {
   for (const ac of figurants) {
     ac.mixer.update(dt);
     if (ac.t.vol) ac.racine.position.y = ac.t.vol + Math.sin(maintenant * 1.6 + ac.t.x) * .12;
   }
+  if (amisTitre) { ile.O.animer(dt); ile.D.animer(dt); ile.N.animer(dt); }
   prochainGeste -= dt;
   if (prochainGeste <= 0 && figurants.length) {
-    prochainGeste = 1.6 + Math.random() * 1.8;
+    prochainGeste = 1.2 + Math.random() * 1.5; if (amisTitre && Math.random() < .5) { gesteAmi(); prochainGeste = Math.min(prochainGeste, 1.6); } else {
     const ac = figurants[Math.floor(Math.random() * figurants.length)];
     if (!ac.occupe) { ac.occupe = true; jouer(ac, choisirIn(ac.t.gestes), { une: true }).then(() => { ac.occupe = false; jouer(ac, ac.repos, { fondu: .3 }); }); }
+    }
   }
   // la caméra se balance doucement; recul sur écran étroit
   const asp = camera.aspect || 1.6, z = Math.max(13, 11.5 / asp), ampl = Math.min(1.2, asp * .7);
   VUES.accueil.pos.set(Math.sin(maintenant * .18) * ampl, 2.0 + Math.sin(maintenant * .13) * .15, z);
-  VUES.accueil.cible.set(0, 2.35 + (z - 13) * .12, 0);
+  VUES.accueil.cible.set(0, 2.12 + (z - 13) * .12, 0);
   scene.fog.near = z + 6; scene.fog.far = z + 30;
 }
 const choisirIn = l => l[Math.floor(Math.random() * l.length)];
@@ -6768,7 +6796,7 @@ function afficherVue(v) {
   zone.classList.toggle('vestiaire', PAGES_ENC.includes(v)); zone.classList.toggle('plein', plein);
   zone.classList.toggle('pnj', ['forge', 'magasin', 'sorciere', 'defis'].includes(v)); zone.classList.toggle('large', ['forge', 'magasin', 'sorciere', 'village'].includes(v));
   if (plein) {
-    quitterAventure(); decor('foret', true); installerTableau();
+    quitterAventure(); decor('accueil', true); installerTableau();
     if (heros) heros.racine.visible = false;
     vueCam = VUES.accueil;
     if (v === 'profils') { profilASupprimer = null; formulaireOuvert = false; afficherProfils(); }
@@ -7910,7 +7938,7 @@ function boucle() {
   requestAnimationFrame(boucle);
 }
 
-chargerPeint('foret');
+chargerPeint('accueil'); setTimeout(() => chargerPeint('foret'), 1500);
 decor('foret');
 installerHeros();
 // tenues des rangs 3 et 4 (0.46.0) : chargées après le démarrage, pour ne pas allonger l'attente; le héros change de tenue dès qu'elle est prête
@@ -7936,7 +7964,7 @@ afficherVue('accueil');
 chargerTenues();
 requestAnimationFrame(boucle);
 grimoirePret = true; verifierGrimoire(true);
-window.__jeu = { get compa() { return compa; }, pouvoirCompagnon, chargerIle, ouvrirIle, changerRue, donnerHab, HABITATS, get rue() { return rue; }, get banque() { return banque; }, get ile() { return ile; }, creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
+window.__jeu = { get compa() { return compa; }, get amisTitre() { return amisTitre; }, pouvoirCompagnon, chargerIle, ouvrirIle, changerRue, donnerHab, HABITATS, get rue() { return rue; }, get banque() { return banque; }, get ile() { return ile; }, creerActeur, jouer, pieceSeule, coffre, tirerFleche, nettoyerCoffre, get defil() { return defil; }, set defil(v) { defil = v; majDefilPeint(); }, ouvrirAscenseur, nouveauDonjon, get donjon() { return donjon; }, get bonusActifs() { return bonusActifs; }, coffrePalier, chargerEtat, entrerBatiment, sortirBatiment, PIECES, get visiteV() { return visiteV; }, get village() { return village; }, lireStats: () => stats(), allerSite, donner, construire, afficherVillage, repondreMacon, questionMacon, get questionV() { return questionV; }, get travauxV() { return travauxV; }, get garderobe() { return garderobe; }, afficherGrimoire, portraitsBetes: () => portraitsBetes, annoncerGloire, set ongletGrimoire(v) { ongletGrimoire = v; }, get donjon() { return donjon; }, donjonTest: () => { donjonDemande = true; }, etageTest: n => { donjon.etage = n; preparerEtage(); kRegion = ((n - 1) % 5) + 1; }, get xpAv() { return xpAventure; }, recordsDonjon, DEFIS, MODELES_ARMES, THREE, camera, compo, scene, porter, modeles, chouetteIci: () => { chouetteCible = kRegion; chouetteCibleRegion = regionId; }, armesAuSol: () => scene.children.filter(o => o.userData.tombee).length, D, defis: { lancerAscension, changerEtape, commencerDefi, repondreDefi, saisirDefi, suiteDefi, finirDefi, afficherDefis }, stats: () => stats(), get reponse() { return q.reponse; }, get q() { return q; }, get phase() { return phase; }, get pvH() { return pvH; }, prendreBonus: i => bonusProposes && prendreBonus(bonusProposes[i]), setTemps: v => { if (monstre) monstre.t = v; }, setPvM: v => pvM = v, pvGroupe: v => { for (const a of groupe) a.pv = v; pvM = v; }, setPvH: v => pvH = v,
   setSerie: v => serie = v, get serie() { return serie; }, get gardes() { return gardesTalent; }, get phase() { return phase; }, get heros() { return heros; }, setVitesse: v => vitesseTest = v, journal, get monstre() { return monstre; }, get groupe() { return groupe; }, iconeTest: (id, r) => { ROT_ICONE[id] = r; for (const k in icones) delete icones[k]; return iconeObjet(id); }, effet: (el, d) => effetElementaire(el, d, stats().elemForce), get stats() { return stats(); }, setCombat: v => combat = v, setK: v => kRegion = v,
   get fini() { return fini; }, sonHorsLigne: async (n, ...a) => { // rend un son hors ligne et mesure son niveau
     const vrai = [audio, busSons, busMusique, reverbe, bruitBuf], ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
