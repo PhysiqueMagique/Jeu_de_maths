@@ -419,3 +419,12 @@ Il reste les anciens modèles Quaternius pour les champignons, le désert, la ju
 - **Teintes** : `repeindre` recolore d'après la clarté de la peinture (multiplier par une teinte la salissait). `force` (0,72 par défaut) se règle dans la fiche du monstre.
 - **Portraits du bestiaire** : `portraitsModeles` note le modèle de chaque portrait. Si le modèle a changé, le vieux portrait est jeté et `refairePortraits` le refait à l'ouverture du bestiaire.
 - **Essai** : `scripts/jouer_tout_seul.py` joue des aventures et le donjon au complet. Tous les chemins ont été joués, les 91 monstres ont été vus, sans erreur.
+
+## 0.62.1 — les boss visibles en entier
+
+Aux niveaux élevés, jusqu'à 70 % de la tête d'un boss passait sous son panneau de vie, ou sortait de l'écran (déjà vrai avec le Roi crapaud et le Yéti au niveau 4).
+
+- **Panneau** : `.scene.combat-boss .bloc.d` est au centre (sous l'étage dans le donjon). La classe est posée par `installerGroupe`.
+- **`cadrer`** (appelé par `creerMonstre`) projette la silhouette de repos du modèle (`silhouette`, calculée une fois) avec la caméra de combat : la taille diminue tant que le haut dépasse `HAUT_BOSS` (3,5 % de l'écran) ou `HAUT_MONSTRE` (17,5 %, sous le panneau), puis le monstre est avancé s'il dépasse à droite. Un nouveau modèle, même très grand, est donc cadré tout seul.
+- Les petites barres de vie suivent le vrai sommet du monstre (`ac.sommet`).
+- **Contrôle** : `scripts/verifier_cadrage.py` mesure les 91 monstres seuls, en groupe et en boss, à plusieurs niveaux.

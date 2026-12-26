@@ -3,6 +3,11 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.62.1
+
+- **On voit enfin la tête des boss!** Leur barre de vie est maintenant au centre de l'écran, et ils tiennent en entier dans l'image, des pieds jusqu'aux cornes.
+- Les monstres volants et les plus grands monstres ne passent plus derrière leur barre de vie.
+
 ## 0.62.0
 
 **20 nouveaux monstres dans l'aventure!** 👻🐉
