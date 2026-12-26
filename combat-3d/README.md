@@ -407,3 +407,15 @@ Bouton « 🎬 Vidéos » au camp (`pageVideos` dans `ile/ile.js`) et « 🎬 Re
 - **Piège** : l'AnimationMixer ne réécrit pas un os dont la pose n'a pas changé. Pour calculer un clip image par image, remettre tous les os à leur pose de base à chaque image.
 - **Hutte** : Mélusine est peinte en couleurs claires, la lumière du chaudron la brûlait : couleur à 62 %, lueur propre à 0,16.
 - **`vivre(ac)`** : au repos, ils dansent toutes les 9 à 18 secondes (forge et hutte).
+
+## 0.62.0 — 20 nouveaux monstres
+
+Tous les monstres de la forêt, du marais, des montagnes, du volcan et du cimetière sont des modèles Tripo (dessins : `references/monstres/`). Les mondes 2 et 3 et le donjon les reprennent, teintés. **Les noms n'ont pas changé** : le grimoire compte les victoires par nom.
+Il reste les anciens modèles Quaternius pour les champignons, le désert, la jungle et Crapaudin.
+
+- **Deux jambes** (13) : dans `MONSTRES_TRIPO`, avec les animations du Crapaud (`ALIAS_TRIPO`). `hauteur` comprend la coiffe; garder 1,06 au plus pour un boss, sinon sa tête passe sous son panneau de vie. `clair` assombrit un personnage tout blanc.
+- **`arme: 'lame'` ou `'baton'`** : `gardeArmee` place le bras droit au repos (arme devant lui, réglages dans `GARDES`) et garde les bras baissés quand il est touché.
+- **Sans squelette** (7) : dans `PETITS`. `preparerPetit` met la maille à 1 de haut dans un nœud `corps`; `gestesPetit` calcule les gestes selon le `genre` : `gelee`, `saut`, `fantome` ou `ailes`. Les ailes sont une forme cible (morph) : `ailes: [x, y]` dit où elles commencent. L'attaque et le sort touchent à 0,42 du geste, comme `attaqueMonstre` l'attend.
+- **Teintes** : `repeindre` recolore d'après la clarté de la peinture (multiplier par une teinte la salissait). `force` (0,72 par défaut) se règle dans la fiche du monstre.
+- **Portraits du bestiaire** : `portraitsModeles` note le modèle de chaque portrait. Si le modèle a changé, le vieux portrait est jeté et `refairePortraits` le refait à l'ouverture du bestiaire.
+- **Essai** : `scripts/jouer_tout_seul.py` joue des aventures et le donjon au complet. Tous les chemins ont été joués, les 91 monstres ont été vus, sans erreur.

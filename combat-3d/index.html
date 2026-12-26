@@ -1440,21 +1440,29 @@ const PROFILS = {
   Blob:   { q: true, taille: .78, repos: 'Idle', course: 'Walk', recul: ['Walk', -1.8], attaque: 'Bite_Front', sort: 'Jump', touche: 'HitRecieve', mort: 'Death' },
   Flying: { q: true, taille: .72, vol: .1, repos: 'Flying_Idle', course: 'Fast_Flying', recul: ['Fast_Flying', -1], attaque: 'Headbutt', sort: 'Punch', touche: 'HitReact', mort: 'Death' },
 };
-const profil = m => m.startsWith('q_Big') ? PROFILS.Big : m.startsWith('q_Blob') ? PROFILS.Blob : m.startsWith('q_Flying') ? PROFILS.Flying : PROFILS.kaykit;
+// Petits monstres Tripo, sans squelette (0.62.0) : leurs gestes sont calculés par preparerPetit.
+// genre : gelee (s'écrase et s'étire), saut (sautille), fantome (flotte), ailes (vole; ailes : [x, y] du départ de l'aile, en fractions de la demi-largeur et de la hauteur)
+const PETITS = {
+  GeleeVerte: { genre: 'gelee', taille: .78 }, GeleeEpineuse: { genre: 'gelee', taille: .84 }, GeleeRose: { genre: 'gelee', taille: .84 },
+  Pigeon: { genre: 'saut', taille: .82 }, Fantome: { genre: 'fantome', taille: .84, vol: .12, clair: .8 }, FantomeCrane: { genre: 'fantome', taille: .88, vol: .12 },
+  Gargouille: { genre: 'ailes', taille: .7, vol: .4, ailes: [.6, .62] },
+};
+for (const P of Object.values(PETITS)) Object.assign(P, { q: true, repos: 'Idle', course: 'Walk', recul: ['Walk', -1.4], attaque: 'Attaque', sort: 'Sort', touche: 'Touche', mort: 'Mort' });
+const profil = m => PETITS[m] ? PETITS[m] : m.startsWith('q_Big') ? PROFILS.Big : m.startsWith('q_Blob') ? PROFILS.Blob : m.startsWith('q_Flying') ? PROFILS.Flying : PROFILS.kaykit;
 const PAL = { boue: [0xe8cf9a, 0x9a6a34, 0x4e3218], feu: [0xfff3b0, 0xffa22e, 0xe0401a], ombre: [0xf4dcff, 0xb070ff, 0x5a1fb8], vert: [0xe8ffd0, 0x7aff5a, 0x1f9a3a], glace: [0xffffff, 0x9fe0ff, 0x3a7ad8] };
 const M = (m, nom, pv, degats, delai, x = {}) => ({ m, nom, pv, degats, delai, ...x });
 // L'arbre des régions : la forêt d'abord, puis 2 choix, puis 2 autres selon le premier choix, puis le cimetière
 const REGIONS = {
   foret: { nom: 'La forêt des pins', theme: 'foret', desc: 'Des squelettes', enfants: ['marais', 'neige'],
-    monstres: [M('Skeleton_Minion', 'Squelette', 62, 9, 6.5, { droite: 'Skeleton_Blade' }), M('Skeleton_Rogue', 'Squelette voleur', 72, 10, 6, { droite: 'Skeleton_Blade' }),
-      M('Skeleton_Warrior', 'Squelette guerrier', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A' }), M('Skeleton_Mage', 'Squelette mage', 82, 12, 6.5, { droite: 'Skeleton_Staff', magie: true })],
-    boss: [M('Skeleton_Warrior', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 0 })] },
+    monstres: [M('Squelette', 'Squelette', 62, 9, 6.5, { droite: 'Skeleton_Blade' }), M('SqueletteVoleur', 'Squelette voleur', 72, 10, 6, { droite: 'Skeleton_Blade' }),
+      M('SqueletteGuerrier', 'Squelette guerrier', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A' }), M('SqueletteMage', 'Squelette mage', 82, 12, 6.5, { droite: 'Skeleton_Staff', magie: true })],
+    boss: [M('RoiSquelette', 'Roi squelette', 100, 12, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 0 })] },
   marais: { nom: 'Le marais gluant', theme: 'marais', desc: 'Gelées, grenouilles et orcs', enfants: ['champignons', 'jungle'],
-    monstres: [M('q_Blob_GreenSpikyBlob', 'Gelée épineuse', 85, 11, 6.5), M('q_Blob_GreenBlob', 'Gelée verte', 70, 10, 6.5), M('q_Blob_PinkBlob', 'Gelée rose', 75, 11, 6.5), M('q_Big_Orc', 'Orc des marais', 105, 13, 7, { arme: true })],
+    monstres: [M('GeleeEpineuse', 'Gelée épineuse', 85, 11, 6.5), M('GeleeVerte', 'Gelée verte', 70, 10, 6.5), M('GeleeRose', 'Gelée rose', 75, 11, 6.5), M('OrcDesMarais', 'Orc des marais', 105, 13, 7, { arme: true })],
     boss: [M('Crapaud', 'Roi crapaud', 110, 13, 7, { magie: true, boue: true, sonSort: 'bulle', aura: 0x7aff5a, grand: 1.18 })] }, // 0.43.0 : le crapaud chevalier devient le boss
   neige: { nom: 'Les montagnes enneigées', theme: 'neige', desc: 'Yétis et créatures des glaces', enfants: ['desert', 'volcan'],
-    monstres: [M('q_Big_Yeti', 'Petit yéti', 85, 11, 6.5), M('q_Flying_Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('q_Big_Birb', 'Oiseau bleu', 85, 12, 6.5),
-      M('q_Big_BlueDemon', 'Diablotin des glaces', 95, 12, 6.5, { arme: true, magie: true, couleurs: PAL.glace })],
+    monstres: [M('PetitYeti', 'Petit yéti', 85, 11, 6.5), M('Pigeon', 'Pigeon des neiges', 65, 10, 5.5), M('OiseauBleu', 'Oiseau bleu', 85, 12, 6.5),
+      M('Diablotin', 'Diablotin des glaces', 95, 12, 6.5, { arme: true, magie: true, couleurs: PAL.glace })],
     boss: [M('Yeti', 'Yéti des cimes', 115, 14, 7, { magie: true, boue: 'neige', sonSort: 'esquive', aura: 0x9fe0ff, grand: 1.18 })] }, // 0.43.0 : le yéti Tripo devient le boss
   champignons: { nom: 'La forêt des champignons', theme: 'champignons', desc: 'Champignons, abeilles et sorciers', enfants: ['cimetiere'],
     monstres: [M('q_Blob_Mushnub', 'Champignon', 85, 12, 6), M('q_Flying_Armabee', 'Abeille', 75, 12, 5.5), M('q_Blob_Wizard', 'Sorcier', 90, 13, 6, { magie: true, couleurs: PAL.ombre }),
@@ -1468,60 +1476,60 @@ const REGIONS = {
       M('q_Big_Cactoro', 'Cactus bandit', 105, 14, 6.5)],
     boss: [M('q_Big_Cactoro', 'El Gran Cactoro', 125, 15, 7, { aura: 0xffd060 })] },
   volcan: { nom: 'Le volcan des dragons', theme: 'volcan', desc: 'Dragons et démons', enfants: ['cimetiere'],
-    monstres: [M('q_Flying_Goleling', 'Gargouille', 85, 13, 5.5), M('q_Flying_Dragon', 'Bébé dragon', 90, 13, 6, { magie: true, couleurs: PAL.feu }), M('q_Big_Demon', 'Démon', 110, 14, 6.5, { arme: true })],
-    boss: [M('q_Flying_Dragon_Evolved', 'Dragon de lave', 125, 16, 7, { magie: true, couleurs: PAL.feu, aura: 0xff6a1a })] },
+    monstres: [M('Gargouille', 'Gargouille', 85, 13, 5.5), M('BebeDragon', 'Bébé dragon', 90, 13, 6, { magie: true, couleurs: PAL.feu }), M('Demon', 'Démon', 110, 14, 6.5, { arme: true })],
+    boss: [M('DragonDeLave', 'Dragon de lave', 125, 16, 7, { magie: true, couleurs: PAL.feu, aura: 0xff6a1a })] },
   cimetiere: { nom: 'Le cimetière hanté', theme: 'cimetiere', desc: 'Fantômes et morts-vivants', enfants: [],
-    monstres: [M('q_Flying_Ghost', 'Fantôme', 95, 14, 6, { magie: true, couleurs: PAL.ombre }), M('q_Big_Orc_Skull', 'Orc squelette', 120, 15, 6.5, { arme: true }),
-      M('q_Flying_Ghost_Skull', 'Fantôme crâne', 105, 15, 6), M('Skeleton_Mage', 'Squelette mage', 100, 15, 6, { droite: 'Skeleton_Staff', magie: true })],
-    boss: [M('q_Big_Orc_Skull', 'Seigneur crâne', 130, 16, 7, { arme: true, aura: 0xb35cff }), M('q_Flying_Ghost_Skull', 'Grand spectre', 130, 16, 7, { aura: 0x7ad0ff }),
-      M('Skeleton_Warrior', 'Roi squelette', 130, 16, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 3 })] },
+    monstres: [M('Fantome', 'Fantôme', 95, 14, 6, { magie: true, couleurs: PAL.ombre }), M('OrcSquelette', 'Orc squelette', 120, 15, 6.5, { droite: 'Skeleton_Axe' }),
+      M('FantomeCrane', 'Fantôme crâne', 105, 15, 6), M('SqueletteMage', 'Squelette mage', 100, 15, 6, { droite: 'Skeleton_Staff', magie: true })],
+    boss: [M('OrcSquelette', 'Seigneur crâne', 130, 16, 7, { droite: 'Skeleton_Axe', aura: 0xb35cff }), M('FantomeCrane', 'Grand spectre', 130, 16, 7, { aura: 0x7ad0ff }),
+      M('RoiSquelette', 'Roi squelette', 130, 16, 7, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', yeux: 0xff3a20, aura: 0xff5a3a, larbins: 3 })] },
   // ======== Monde 2 : les Terres d'ombre (aventure 5 à 9) — mêmes modèles, nouvelles couleurs ========
   ruines: { monde: 2, nom: 'Les ruines oubliées', theme: 'ruines', desc: 'Gardiens de pierre et pillards', enfants: ['automne', 'cristaux'],
-    monstres: [M('Skeleton_Rogue', 'Pillard des ruines', 100, 13, 6, { droite: 'Skeleton_Blade', teinte: 0xc8a060 }), M('q_Flying_Goleling', 'Gargouille de pierre', 110, 13, 6, { teinte: 0xa8a8a8 }),
+    monstres: [M('SqueletteVoleur', 'Pillard des ruines', 100, 13, 6, { droite: 'Skeleton_Blade', teinte: 0xc8a060 }), M('Gargouille', 'Gargouille de pierre', 110, 13, 6, { teinte: 0xa8a8a8 }),
       M('q_Blob_Wizard', 'Mage des ruines', 105, 14, 6, { magie: true, couleurs: PAL.glace, teinte: 0x6aa0ff }), M('q_Big_Dino', 'Dino fossile', 125, 15, 6.5, { teinte: 0x9a8a6a })],
-    boss: [M('q_Big_Demon', 'Colosse des ruines', 140, 17, 7, { arme: true, teinte: 0xd0b070, aura: 0xffd060, larbins: 0 })] },
+    boss: [M('Demon', 'Colosse des ruines', 140, 17, 7, { arme: true, teinte: 0xd0b070, aura: 0xffd060, larbins: 0 })] },
   automne: { monde: 2, nom: 'La forêt d’automne', theme: 'automne', desc: 'Frelons, ours et singes roux', enfants: ['nuages', 'toxique'],
     monstres: [M('q_Big_Monkroose', 'Singe roux', 110, 14, 5.5, { teinte: 0xd0602a }), M('q_Flying_Armabee', 'Frelon d’automne', 100, 14, 5.5, { teinte: 0xff8a20 }),
-      M('q_Blob_Mushnub', 'Champignon rouge', 115, 14, 6, { teinte: 0xc04020 }), M('q_Big_Birb', 'Hibou d’automne', 120, 15, 6, { teinte: 0xb06030 })],
-    boss: [M('q_Big_Yeti', 'Grand ours d’automne', 145, 17, 7, { teinte: 0x8a4a20, aura: 0xff8a2e })] },
+      M('q_Blob_Mushnub', 'Champignon rouge', 115, 14, 6, { teinte: 0xc04020 }), M('OiseauBleu', 'Hibou d’automne', 120, 15, 6, { teinte: 0xb06030, force: .86 })],
+    boss: [M('PetitYeti', 'Grand ours d’automne', 145, 17, 7, { teinte: 0x8a4a20, force: .92, aura: 0xff8a2e })] },
   cristaux: { monde: 2, nom: 'La caverne de cristal', theme: 'cristaux', desc: 'Créatures de cristal', enfants: ['nuages', 'toxique'],
-    monstres: [M('Skeleton_Minion', 'Squelette de cristal', 105, 14, 6, { droite: 'Skeleton_Blade', teinte: 0x9fe0ff, lueur: .5 }),
-      M('q_Blob_GreenSpikyBlob', 'Hérisson de cristal', 115, 14, 6, { teinte: 0x60d0ff, lueur: .4 }), M('q_Flying_Hywirl', 'Esprit de cristal', 110, 15, 6, { magie: true, couleurs: PAL.glace, teinte: 0xa0f0ff, lueur: .6 }),
-      M('q_Big_BlueDemon', 'Diablotin de cristal', 125, 15, 6.5, { arme: true, magie: true, couleurs: PAL.glace, teinte: 0x80e0ff, lueur: .4 })],
+    monstres: [M('Squelette', 'Squelette de cristal', 105, 14, 6, { droite: 'Skeleton_Blade', teinte: 0x9fe0ff, lueur: .5 }),
+      M('GeleeEpineuse', 'Hérisson de cristal', 115, 14, 6, { teinte: 0x60d0ff, lueur: .4 }), M('q_Flying_Hywirl', 'Esprit de cristal', 110, 15, 6, { magie: true, couleurs: PAL.glace, teinte: 0xa0f0ff, lueur: .6 }),
+      M('Diablotin', 'Diablotin de cristal', 125, 15, 6.5, { arme: true, magie: true, couleurs: PAL.glace, teinte: 0x80e0ff, lueur: .4 })],
     boss: [M('q_Big_MushroomKing', 'Roi de cristal', 150, 18, 7, { arme: true, teinte: 0x7ad8ff, lueur: .5, aura: 0x7ad8ff, larbins: 0 })] },
   nuages: { monde: 2, nom: 'Le royaume des nuages', theme: 'nuages', desc: 'Créatures du ciel', enfants: ['citadelle'],
-    monstres: [M('q_Flying_Pigeon', 'Pigeon céleste', 105, 14, 5.5, { teinte: 0xfff0ff }), M('q_Flying_Alpaking', 'Alpaga des nuages', 115, 15, 5.5, { teinte: 0xffffff }),
-      M('q_Blob_PinkBlob', 'Gelée de nuage', 120, 15, 6, { teinte: 0xffc8ff }), M('q_Flying_Ghost', 'Esprit du ciel', 115, 16, 6, { magie: true, couleurs: PAL.glace, teinte: 0xfff8e0, lueur: .4 })],
-    boss: [M('q_Flying_Dragon_Evolved', 'Dragon céleste', 155, 18, 7, { magie: true, couleurs: PAL.glace, teinte: 0xf0f0ff, aura: 0xffffff })] },
+    monstres: [M('Pigeon', 'Pigeon céleste', 105, 14, 5.5, { teinte: 0xfff0ff }), M('q_Flying_Alpaking', 'Alpaga des nuages', 115, 15, 5.5, { teinte: 0xffffff }),
+      M('GeleeRose', 'Gelée de nuage', 120, 15, 6, { teinte: 0xffc8ff }), M('Fantome', 'Esprit du ciel', 115, 16, 6, { magie: true, couleurs: PAL.glace, teinte: 0xfff8e0, lueur: .4 })],
+    boss: [M('DragonDeLave', 'Dragon céleste', 155, 18, 7, { magie: true, couleurs: PAL.glace, teinte: 0xf0f0ff, force: .86, aura: 0xffffff })] },
   toxique: { monde: 2, nom: 'Le marécage toxique', theme: 'toxique', desc: 'Gelées, crapauds et mutants', enfants: ['citadelle'],
-    monstres: [M('q_Blob_GreenBlob', 'Gelée toxique', 110, 15, 6, { teinte: 0xa0ff40, lueur: .4 }), M('q_Big_Frog', 'Crapaud empoisonné', 120, 15, 6, { teinte: 0x9a40d0 }),
+    monstres: [M('GeleeVerte', 'Gelée toxique', 110, 15, 6, { teinte: 0xa0ff40, lueur: .4 }), M('q_Big_Frog', 'Crapaud empoisonné', 120, 15, 6, { teinte: 0x9a40d0 }),
       M('q_Big_Alien', 'Mutant', 115, 16, 6, { magie: true, couleurs: PAL.vert, teinte: 0x80ff60 }), M('q_Blob_Cactoro', 'Ronce venimeuse', 125, 16, 6, { teinte: 0x6a3aa0 })],
-    boss: [M('q_Big_Orc', 'Ogre des marécages', 155, 18, 7, { arme: true, teinte: 0x7acc30, aura: 0x9aff4a, larbins: 0 })] },
+    boss: [M('OrcDesMarais', 'Ogre des marécages', 155, 18, 7, { arme: true, teinte: 0x7acc30, aura: 0x9aff4a, larbins: 0 })] },
   citadelle: { monde: 2, nom: 'La citadelle de l’ombre', theme: 'citadelle', desc: 'Chevaliers noirs et nécromanciens', enfants: [],
-    monstres: [M('Skeleton_Warrior', 'Chevalier noir', 130, 16, 6.5, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x4a2a6a, yeux: 0xb070ff }),
-      M('q_Big_Orc_Skull', 'Crâne d’ombre', 135, 17, 6.5, { arme: true, teinte: 0x6a3aa0 }), M('q_Flying_Ghost_Skull', 'Spectre d’ombre', 125, 17, 6, { teinte: 0x8a5aff, lueur: .5 }),
-      M('Skeleton_Mage', 'Nécromancien', 120, 17, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, yeux: 0x9aff4a })],
-    boss: [M('q_Big_Demon', 'Seigneur de l’ombre', 165, 19, 7, { arme: true, teinte: 0x5a2a8a, aura: 0xb35cff, larbins: 0 }),
-      M('q_Flying_Dragon_Evolved', 'Dragon d’ombre', 165, 19, 7, { magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, aura: 0x8a5aff })] },
+    monstres: [M('SqueletteGuerrier', 'Chevalier noir', 130, 16, 6.5, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x4a2a6a, yeux: 0xb070ff }),
+      M('OrcSquelette', 'Crâne d’ombre', 135, 17, 6.5, { droite: 'Skeleton_Axe', teinte: 0x6a3aa0 }), M('FantomeCrane', 'Spectre d’ombre', 125, 17, 6, { teinte: 0x8a5aff, lueur: .5 }),
+      M('SqueletteMage', 'Nécromancien', 120, 17, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, yeux: 0x9aff4a })],
+    boss: [M('Demon', 'Seigneur de l’ombre', 165, 19, 7, { arme: true, teinte: 0x5a2a8a, aura: 0xb35cff, larbins: 0 }),
+      M('DragonDeLave', 'Dragon d’ombre', 165, 19, 7, { magie: true, couleurs: PAL.ombre, teinte: 0x3a1a5a, force: .58, aura: 0x8a5aff })] },
   // ======== Monde 3 : le Royaume du chaos (aventure 10) ========
   faille: { monde: 3, nom: 'La faille ardente', theme: 'faille', desc: 'Les gardiens de la faille', enfants: ['etoiles', 'obsidienne'],
-    monstres: [M('q_Big_BlueDemon', 'Diable du chaos', 130, 17, 6, { arme: true, magie: true, couleurs: PAL.feu, teinte: 0xff3030 }), M('q_Flying_Goleling', 'Gargouille de feu', 125, 17, 5.5, { teinte: 0xff4a20, lueur: .5 }),
+    monstres: [M('Diablotin', 'Diable du chaos', 130, 17, 6, { arme: true, magie: true, couleurs: PAL.feu, teinte: 0xff3030 }), M('Gargouille', 'Gargouille de feu', 125, 17, 5.5, { teinte: 0xff4a20, lueur: .5 }),
       M('q_Blob_Ninja', 'Ninja du chaos', 125, 18, 5.5, { teinte: 0x2a2a2a }), M('q_Big_Tribal', 'Guerrier du chaos', 140, 18, 6, { teinte: 0xb02020 })],
-    boss: [M('q_Big_Yeti', 'Bête du chaos', 170, 20, 7, { teinte: 0x6a0a0a, lueur: .3, aura: 0xff3030 })] },
+    boss: [M('PetitYeti', 'Bête du chaos', 170, 20, 7, { teinte: 0x6a0a0a, force: .92, lueur: .3, aura: 0xff3030 })] },
   etoiles: { monde: 3, nom: 'La mer d’étoiles', theme: 'etoiles', desc: 'Voyageurs des étoiles', enfants: ['trone'],
     monstres: [M('q_Big_Alien', 'Voyageur des étoiles', 135, 18, 6, { magie: true, couleurs: PAL.ombre, teinte: 0xc0a0ff }), M('q_Flying_Hywirl', 'Comète vivante', 130, 18, 5.5, { teinte: 0xfff0a0, lueur: .8 }),
-      M('q_Flying_Ghost', 'Fantôme cosmique', 135, 18, 6, { magie: true, couleurs: PAL.glace, teinte: 0x8080ff, lueur: .5 }), M('q_Blob_Wizard', 'Astromage', 135, 19, 6, { magie: true, couleurs: PAL.ombre, teinte: 0x4040c0 })],
-    boss: [M('q_Flying_Dragon_Evolved', 'Dragon des étoiles', 175, 20, 7, { magie: true, couleurs: PAL.glace, teinte: 0x6060ff, lueur: .4, aura: 0x8a8aff })] },
+      M('Fantome', 'Fantôme cosmique', 135, 18, 6, { magie: true, couleurs: PAL.glace, teinte: 0x8080ff, lueur: .5 }), M('q_Blob_Wizard', 'Astromage', 135, 19, 6, { magie: true, couleurs: PAL.ombre, teinte: 0x4040c0 })],
+    boss: [M('DragonDeLave', 'Dragon des étoiles', 175, 20, 7, { magie: true, couleurs: PAL.glace, teinte: 0x6060ff, lueur: .4, aura: 0x8a8aff })] },
   obsidienne: { monde: 3, nom: 'Les terres d’obsidienne', theme: 'obsidienne', desc: 'Golems et drakes de lave', enfants: ['trone'],
-    monstres: [M('Skeleton_Warrior', 'Squelette d’obsidienne', 140, 18, 6, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x202028, yeux: 0xff6a1a }),
-      M('q_Big_Cactoro', 'Golem d’obsidienne', 145, 19, 6.5, { teinte: 0x302030 }), M('q_Big_Demon', 'Démon d’obsidienne', 145, 19, 6, { arme: true, teinte: 0x401010 }),
-      M('q_Flying_Dragon', 'Drake de lave', 135, 19, 6, { magie: true, couleurs: PAL.feu, teinte: 0x602010, lueur: .4 })],
+    monstres: [M('SqueletteGuerrier', 'Squelette d’obsidienne', 140, 18, 6, { droite: 'Skeleton_Axe', gauche: 'Skeleton_Shield_Large_A', teinte: 0x202028, yeux: 0xff6a1a }),
+      M('q_Big_Cactoro', 'Golem d’obsidienne', 145, 19, 6.5, { teinte: 0x302030 }), M('Demon', 'Démon d’obsidienne', 145, 19, 6, { arme: true, teinte: 0x401010, force: .6 }),
+      M('BebeDragon', 'Drake de lave', 135, 19, 6, { magie: true, couleurs: PAL.feu, teinte: 0x602010, lueur: .4 })],
     boss: [M('q_Big_MushroomKing', 'Roi d’obsidienne', 180, 21, 7, { arme: true, teinte: 0x301020, aura: 0xff8a2e, larbins: 0 })] },
   trone: { monde: 3, nom: 'Le trône du chaos', theme: 'trone', desc: 'L’empereur du chaos vous attend', enfants: [],
-    monstres: [M('q_Big_Orc_Skull', 'Garde du trône', 150, 20, 6, { arme: true, teinte: 0x8a0a0a }), M('q_Flying_Ghost_Skull', 'Spectre rouge', 140, 20, 5.5, { teinte: 0xff2a2a, lueur: .5 }),
-      M('Skeleton_Mage', 'Archimage du chaos', 140, 21, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.feu, teinte: 0x8a0a2a, yeux: 0xffd040 }), M('q_Big_Demon', 'Démon suprême', 155, 21, 6, { arme: true, teinte: 0xff4a00 })],
-    boss: [M('q_Flying_Dragon_Evolved', 'Dragon du chaos', 190, 22, 7, { magie: true, couleurs: PAL.feu, teinte: 0x300000, lueur: .3, aura: 0xff2a2a }),
-      M('q_Big_Demon', 'Empereur du chaos', 190, 22, 7, { arme: true, teinte: 0xffd040, lueur: .3, aura: 0xffd040, larbins: 0 })] },
+    monstres: [M('OrcSquelette', 'Garde du trône', 150, 20, 6, { droite: 'Skeleton_Axe', teinte: 0x8a0a0a }), M('FantomeCrane', 'Spectre rouge', 140, 20, 5.5, { teinte: 0xff2a2a, lueur: .5 }),
+      M('SqueletteMage', 'Archimage du chaos', 140, 21, 6, { droite: 'Skeleton_Staff', magie: true, couleurs: PAL.feu, teinte: 0x8a0a2a, yeux: 0xffd040 }), M('Demon', 'Démon suprême', 155, 21, 6, { arme: true, teinte: 0xff4a00 })],
+    boss: [M('DragonDeLave', 'Dragon du chaos', 190, 22, 7, { magie: true, couleurs: PAL.feu, teinte: 0x300000, force: .58, lueur: .3, aura: 0xff2a2a }),
+      M('Demon', 'Empereur du chaos', 190, 22, 7, { arme: true, teinte: 0xffd040, lueur: .3, aura: 0xffd040, larbins: 0 })] },
 };
 const COMBATS_PAR_REGION = 5;
 // Trois mondes : l'aventure change de monstres et de décors aux niveaux 5 et 10
@@ -2116,7 +2124,11 @@ const peintActif = () => !!peint;
 const MODELES_TRIPO = ['Heroine', 'Chevalier', 'Heroine2', 'Chevalier2']; // 2 : tenues du rang 1 (Apprentie, Écuyer), 0.42.0
 // Monstres Tripo (squelette Mixamo, profil « kaykit ») : chargés avec leur région, puis préparés comme les héros. hauteur : × H_HEROS.
 // joie : bras ouverts dans le geste de victoire, comme les héros (brasOuverts); mains : part du poing fermé (1 : poing, .3 : main détendue)
-const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 }, Yeti: { hauteur: 1.15 }, Grognak: { hauteur: 1.15, joie: true }, Melusine: { hauteur: 1.15, joie: true, mains: .3 } }; // 0.61.0 : le forgeron et la sorcière
+const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 }, Yeti: { hauteur: 1.15 }, Grognak: { hauteur: 1.15, joie: true }, Melusine: { hauteur: 1.15, joie: true, mains: .3 },
+  // 0.62.0 : les monstres des cinq premières régions (hauteur × H_HEROS, coiffe comprise)
+  Squelette: { hauteur: 1, arme: 'lame' }, SqueletteVoleur: { hauteur: .95, arme: 'lame' }, SqueletteGuerrier: { hauteur: 1.03, arme: 'lame' }, SqueletteMage: { hauteur: 1.08, arme: 'baton' }, RoiSquelette: { hauteur: 1.05, arme: 'lame' },
+  BebeDragon: { hauteur: .95 }, Demon: { hauteur: 1.06 }, DragonDeLave: { hauteur: 1.06 }, OrcSquelette: { hauteur: 1.06, arme: 'lame' }, OrcDesMarais: { hauteur: 1.06 },
+  PetitYeti: { hauteur: 1, clair: .8 }, OiseauBleu: { hauteur: 1 }, Diablotin: { hauteur: .95 } }; // 0.61.0 : le forgeron et la sorcière
 const chargeur = new GLTFLoader();
 const modeles = {}, enCharge = {};
 const txtCharge = document.getElementById('chargement');
@@ -2157,8 +2169,8 @@ const REGLAGE_ARMES = {
   Arbalete3: { arbalete: true, taille: 1.2, avant: [-1, 0, 0] }, Arbalete4: { arbalete: true, taille: 1.25, avant: [-1, 0, 0] },
 };
 const ARMES_DEPART = Object.values(MODELES_ARMES).map(l => l[0]); // le 1er modèle de chaque arme est chargé au départ, les autres juste après
-const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'CasqueMetal', 'CasqueCornes', 'Bouclier', 'Livre', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'Grognak', 'Melusine', 'q_Big_Frog'];
+const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); if (PETITS[n]) preparerPetit(n); })));
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'CasqueMetal', 'CasqueCornes', 'Bouclier', 'Livre', 'Crapaud', 'Yeti', 'Gargouille', 'Grognak', 'Melusine', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2188,7 +2200,7 @@ const ALIAS_TRIPO = {
   Crapaud: { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Hit_A: ['touche', 0, 1.2], HitReact: ['touche', 0, 1.2], HitRecieve: ['touche', 0, 1.2],
     Death_A: ['mourir'], Spellcast_Shoot: ['coup_epee', .2, 1.5] },
 };
-ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud;
+for (const n of ['Yeti', 'Squelette', 'SqueletteVoleur', 'SqueletteGuerrier', 'SqueletteMage', 'RoiSquelette', 'BebeDragon', 'Demon', 'DragonDeLave', 'OrcSquelette', 'OrcDesMarais', 'PetitYeti', 'OiseauBleu', 'Diablotin']) ALIAS_TRIPO[n] = ALIAS_TRIPO.Crapaud;
 ALIAS_TRIPO.Grognak = { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Jump: ['victoire'], Cheer: ['victoire'], Wave: ['danse'], Hit_A: ['touche', 0, 1.2], HitReact: ['touche', 0, 1.2] };
 ALIAS_TRIPO.Melusine = { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Spellcast_Shoot: ['tir'], Jump: ['victoire'], Cheer: ['victoire'], Wave: ['danse'], Hit_A: ['touche'], HitReact: ['touche'] };
 for (const k of [2, 3, 4]) { ALIAS_TRIPO['Heroine' + k] = ALIAS_TRIPO.Heroine; ALIAS_TRIPO['Chevalier' + k] = ALIAS_TRIPO.Chevalier; } // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
@@ -2327,6 +2339,23 @@ function gestesMarteau(g) {
   g.animations = g.animations.filter(c => c.name !== 'Weapon'); g.animations.push(new THREE.AnimationClip('Weapon', M.duree, [...Object.entries(val).map(([k, v]) => new THREE.QuaternionKeyframeTrack(k, temps, v)), new THREE.VectorKeyframeTrack(h.name, [0], [...h.values.slice(0, 3)]), ...poing]));
   mix2.stopAllAction(); mix2.uncacheRoot(sc); for (const [o, p, q] of garde) { o.position.copy(p); o.quaternion.copy(q); } sc.updateMatrixWorld(true);
 }
+// Un monstre armé tient son arme devant lui au repos (dans la pose de Tripo, elle était cachée dans son dos), et un coup reçu ne lève pas les bras :
+// l'arme passerait devant le visage. Le poing est placé à partir de l'épaule, en longueurs de bras.
+const GARDES = { lame: { poing: [-.2, -.72, .5], manche: [-.12, .62, .78], coude: [-1, -.4, -.5] }, baton: { poing: [-.32, -.66, .72], manche: [-.2, 1, .42], coude: [-1, -.5, -.4] } };
+function gardeArmee(g, sc, genre) {
+  const V = THREE.Vector3, clip = n => g.animations.find(c => c.name === n), os = []; sc.traverse(o => { if (o.isBone) os.push([o, o.position.clone(), o.quaternion.clone()]); });
+  const mix = new THREE.AnimationMixer(sc), P = n => sc.getObjectByName('mixamorigRight' + n).getWorldPosition(new V()), piste = b => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', [0], b.quaternion.toArray());
+  mix.clipAction(clip('Idle')).play(); mix.setTime(0); sc.updateMatrixWorld(true);
+  const noms = ['Shoulder', 'Arm', 'ForeArm', 'Hand'], gauche = noms.map(n => piste(sc.getObjectByName('mixamorigLeft' + n)));
+  const S = P('Arm'), L = P('ForeArm').distanceTo(S) + P('Hand').distanceTo(P('ForeArm')), G = GARDES[genre];
+  brasVers(sc, 'Right', { poing: G.poing.map((v, i) => S.getComponent(i) + v * L), manche: G.manche, coude: G.coude });
+  const droite = noms.map(n => piste(sc.getObjectByName('mixamorigRight' + n)));
+  mix.stopAllAction(); mix.uncacheRoot(sc); for (const [o, p, q] of os) { o.position.copy(p); o.quaternion.copy(q); } sc.updateMatrixWorld(true);
+  for (const c of g.animations) {
+    const pistes = /Idle/.test(c.name) ? droite : /^(Hit|Block)/.test(c.name) ? [...droite, ...gauche] : null; if (!pistes) continue;
+    const pris = new Set(pistes.map(t => t.name)); c.tracks = c.tracks.filter(t => !pris.has(t.name)).concat(pistes.map(t => t.clone()));
+  }
+}
 function preparerTripo(nomModele) {
   const g = modeles[nomModele]; if (!g || g.pret) return; g.pret = true; g.tripo = true;
   const sc = g.scene, b = new THREE.Box3().setFromObject(sc), ech = H_HEROS * ((MONSTRES_TRIPO[nomModele] || {}).hauteur || .9) / (b.max.y - b.min.y);
@@ -2397,7 +2426,7 @@ function preparerTripo(nomModele) {
     o.add(f);
   }
   for (const n in sauve) sc.getObjectByName(n).quaternion.copy(sauve[n]);
-  sc.traverse(o => { if (o.isMesh) { const m = o.material; m.metalnessMap = null; m.metalness = 0; m.roughness = Math.max(m.roughness, .8); m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; m.needsUpdate = true; } }); // peinture mate, comme les autres modèles
+  sc.traverse(o => { if (o.isMesh) { const m = o.material; m.metalnessMap = null; m.metalness = 0; m.roughness = Math.max(m.roughness, .8); m.emissiveMap = m.map; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .28; const cl = (MONSTRES_TRIPO[nomModele] || {}).clair; if (cl) { m.color.setScalar(cl); m.emissiveIntensity = .2; } m.needsUpdate = true; } }); // peinture mate, comme les autres modèles; clair : un personnage tout blanc brûlait dans la neige
   const hanches = sc.getObjectByName('mixamorigHips').position, src = {};
   for (const c of g.animations) {
     src[c.name] = c;
@@ -2413,6 +2442,7 @@ function preparerTripo(nomModele) {
   const nomsPoing = new Set(poing.map(t => t.name));
   for (const c of g.animations) c.tracks = c.tracks.filter(t => !nomsPoing.has(t.name)).concat(poing.map(t => t.clone()));
   g.animations = Object.entries({ ...ALIAS_HEROINE, ...(ALIAS_TRIPO[nomModele] || {}) }).filter(([, [s]]) => src[s]).map(([nom, [s, de = 0, a = 99, vit = 1]]) => sous(src[s], nom, de, a, vit));
+  if ((MONSTRES_TRIPO[nomModele] || {}).arme) gardeArmee(g, sc, MONSTRES_TRIPO[nomModele].arme);
   if (!MONSTRES_TRIPO[nomModele] || MONSTRES_TRIPO[nomModele].joie) for (const c of g.animations) if (c.name === 'Cheer' || c.name === 'Jump') brasOuverts(sc, c);
   // garde sans bouclier (livre, lanterne, torche…) : le bras gauche est baissé (BAISSE_BRAS_HEROINE) pour tenir l'objet à la taille,
   // au lieu de le lever devant le visage comme un bouclier; la main garde son orientation pour que l'objet reste droit
@@ -2438,8 +2468,75 @@ function preparerTripo(nomModele) {
   }
   if (nomModele === 'Grognak') gestesMarteau(g);
 }
+// Un petit monstre Tripo est une seule maille. On la met à 1 de haut, les pieds à 0, dans un nœud « corps » que les gestes déplacent, penchent et écrasent.
+// Les ailes sont une forme cible (morph) : 1 = aile levée, −1 = aile baissée.
+function preparerPetit(nom) {
+  const g = modeles[nom], P = PETITS[nom]; if (!g || g.pret) return; g.pret = true;
+  g.scene.updateMatrixWorld(true); const mailles = []; g.scene.traverse(o => { if (o.isMesh) mailles.push(o); });
+  const b = new THREE.Box3().setFromObject(g.scene), t = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 1 / t.y;
+  const racine = new THREE.Group(), corps = new THREE.Group(); corps.name = 'corps'; racine.add(corps);
+  mailles.forEach((o, i) => {
+    const geo = o.geometry.clone().applyMatrix4(o.matrixWorld).translate(-c.x, -b.min.y, -c.z).scale(k, k, k), m = new THREE.Mesh(geo, o.material); m.name = 'maille' + i; corps.add(m);
+    o.material.emissive = new THREE.Color(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = P.clair ? .14 : .2; if (P.clair) o.material.color.setScalar(P.clair); o.material.roughness = P.genre === 'gelee' ? .45 : .85; o.material.metalness = 0;
+    if (P.ailes) {
+      const p = geo.attributes.position, d = new Float32Array(p.count * 3), x0 = P.ailes[0] * t.x * k / 2, y0 = P.ailes[1];
+      for (let j = 0; j < p.count; j++) { const x = p.getX(j), y = p.getY(j), s = Math.sign(x), r = Math.abs(x) - x0; if (r <= 0) continue;
+        const a = .62 * Math.min(1, r / .08), dy = y - y0; d[j * 3] = s * (r * Math.cos(a) - dy * Math.sin(a) - r); d[j * 3 + 1] = r * Math.sin(a) + dy * Math.cos(a) - dy; }
+      geo.morphAttributes.position = [new THREE.Float32BufferAttribute(d, 3)]; geo.morphTargetsRelative = true; m.updateMorphTargets();
+    }
+  });
+  g.scene = racine; g.hauteur = 1; g.bas = 0; g.animations = gestesPetit(P, mailles.length);
+}
+// Chaque geste donne, au temps u (0 à 1) : y, z (déplacement), px (penché en avant), pz (sur le côté), ry (tourné), e (étiré en hauteur, le volume reste le même), s (taille), a (ailes).
+// L'attaque et le sort touchent à 0,42 de leur durée (attaqueMonstre).
+function gestesPetit(P, nMailles) {
+  const S = Math.sin, PI2 = Math.PI * 2, L = (u, ...pts) => { let i = 0; while (i < pts.length - 2 && u > pts[i + 1][0]) i++; const [u0, a] = pts[i], [u1, b] = pts[i + 1], t = Math.min(1, Math.max(0, (u - u0) / (u1 - u0))); return a + (b - a) * t * t * (3 - 2 * t); };
+  const gigue = (u, u0, n, f) => u < u0 ? 0 : f * S((u - u0) / (1 - u0) * PI2 * n) * (1 - (u - u0) / (1 - u0)) ** 1.5; // tremblement qui s'éteint
+  const G = P.genre, mou = G === 'gelee' ? 1 : .4;
+  const vol = (u, n) => P.ailes ? { a: S(u * PI2 * n) * .9 } : {};
+  const D = {
+    gelee: {
+      Idle: [2.2, u => ({ e: 1 + .05 * S(u * PI2 * 2), pz: .035 * S(u * PI2) })],
+      Walk: [.5, u => ({ y: .2 * S(u * Math.PI), e: L(u, [0, .82], [.2, 1.14], [.75, 1.06], [1, .82]) })],
+    },
+    saut: {
+      Idle: [3.2, u => ({ e: 1 + .018 * S(u * PI2 * 3), pz: L(u, [0, 0], [.3, 0], [.34, .16], [.55, .16], [.59, -.12], [.8, -.12], [.84, 0], [1, 0]), ry: L(u, [0, 0], [.3, 0], [.34, .12], [.55, .12], [.59, -.2], [.8, -.2], [.84, 0], [1, 0]) })],
+      Walk: [.42, u => ({ y: .16 * S(u * Math.PI), e: L(u, [0, .93], [.25, 1.05], [.75, 1.03], [1, .93]), px: .12, pz: .05 * S(u * PI2) })],
+    },
+    fantome: {
+      Idle: [3, u => ({ y: .05 * S(u * PI2), pz: .06 * S(u * PI2 + 1), ry: .1 * S(u * PI2), e: 1 + .025 * S(u * PI2 * 2) })],
+      Walk: [.8, u => ({ y: .06 * S(u * PI2), px: .3, pz: .08 * S(u * PI2), e: 1.05 })],
+    },
+    ailes: {
+      Idle: [1.5, u => ({ y: .06 * S(u * PI2 * 2 + 2.2), pz: .04 * S(u * PI2), ...vol(u, 2) })],
+      Walk: [.5, u => ({ y: .05 * S(u * PI2 + 2.2), px: .3, ...vol(u, 2) })],
+    },
+  }[G];
+  D.Attaque = [.95, G === 'fantome' || G === 'ailes'
+    ? u => ({ z: L(u, [0, 0], [.26, -.22], [.42, .55], [.55, .5], [1, 0]), y: L(u, [0, 0], [.26, .2], [.42, .02], [1, 0]), px: L(u, [0, 0], [.26, -.35], [.42, .55], [.6, .3], [1, 0]), e: L(u, [0, 1], [.26, .94], [.42, 1.12], [.6, .95], [1, 1]), ...(P.ailes ? { a: L(u, [0, 0], [.26, 1], [.42, -1], [.7, .4], [1, 0]) } : {}) })
+    : u => ({ z: L(u, [0, 0], [.24, -.1], [.42, .5], [.55, .45], [.85, 0], [1, 0]), y: L(u, [0, 0], [.24, 0], [.34, .3], [.44, .05], [.55, 0], [.7, .12], [.85, 0], [1, 0]), px: L(u, [0, 0], [.24, -.16], [.42, .4], [.6, .05], [1, 0]), e: L(u, [0, 1], [.24, 1 - .3 * mou], [.36, 1 + .26 * mou], [.46, 1 - .24 * mou], [.62, 1.06], [.86, .95], [1, 1]) })];
+  D.Sort = [1.15, G === 'fantome' || G === 'ailes'
+    ? u => ({ y: L(u, [0, 0], [.3, .28], [.46, .2], [1, 0]), ry: G === 'fantome' ? L(u, [0, 0], [.42, PI2], [1, PI2]) : 0, px: L(u, [0, 0], [.3, -.2], [.42, .25], [1, 0]), e: L(u, [0, 1], [.3, .95], [.42, 1.12], [1, 1]), ...vol(u, 3) })
+    : u => ({ e: L(u, [0, 1], [.28, 1 - .34 * mou], [.42, 1 + .3 * mou], [.6, .96], [1, 1]) + gigue(u, .5, 2, .05), y: L(u, [0, 0], [.3, 0], [.42, .14], [.55, 0], [1, 0]) })];
+  D.Touche = [.5, u => ({ z: L(u, [0, 0], [.2, -.16], [1, 0]), px: L(u, [0, 0], [.2, -.3], [.6, .08], [1, 0]), e: L(u, [0, 1], [.18, 1 - .2 * mou], [.45, 1 + .12 * mou], [1, 1]), pz: gigue(u, .1, 2, .12), ...(P.ailes ? { a: L(u, [0, 0], [.2, 1], [1, 0]) } : {}) })];
+  D.Mort = G === 'gelee' ? [1.1, u => ({ e: L(u, [0, 1], [.18, 1.22], [.5, .3], [.62, .42], [.8, .16], [1, .2]), pz: gigue(u, 0, 2, .1) })] // elle fond
+    : G === 'fantome' ? [1.2, u => ({ y: L(u, [0, 0], [.25, -.05], [1, .75]), ry: L(u, [0, 0], [1, PI2 * 1.5]), s: L(u, [0, 1], [.25, 1.12], [1, .03]), pz: gigue(u, 0, 2, .2) })] // il s'envole en fumée
+    : [1.1, u => ({ px: L(u, [0, 0], [.12, .12], [.55, -1.5], [.72, -1.32], [.88, -1.5], [1, -1.5]), y: L(u, [0, 0], [.2, .12], [.55, .3 - (P.vol || 0) / (P.taille || 1)], [1, .3 - (P.vol || 0) / (P.taille || 1)]), z: L(u, [0, 0], [.55, .1], [1, .1]), ...(P.ailes ? { a: L(u, [0, 0], [.4, 1], [1, .6]) } : {}) })]; // il tombe sur le dos
+  const q = new THREE.Quaternion(), eu = new THREE.Euler();
+  return Object.entries(D).map(([nom, [duree, f]]) => {
+    const N = Math.round(duree * 30), T = [], pos = [], rot = [], ech = [], ai = [];
+    for (let i = 0; i <= N; i++) {
+      const v = { y: 0, z: 0, px: 0, pz: 0, ry: 0, e: 1, s: 1, a: 0, ...f(i / N) }, l = Math.min(1.75, 1 / Math.sqrt(v.e));
+      T.push(i * duree / N); pos.push(0, v.y, v.z); q.setFromEuler(eu.set(v.px, v.ry, v.pz, 'YXZ')); rot.push(q.x, q.y, q.z, q.w); ech.push(v.s * l, v.s * v.e, v.s * l); ai.push(v.a);
+    }
+    const pistes = [new THREE.VectorKeyframeTrack('corps.position', T, pos), new THREE.QuaternionKeyframeTrack('corps.quaternion', T, rot), new THREE.VectorKeyframeTrack('corps.scale', T, ech)];
+    if (P.ailes) for (let i = 0; i < nMailles; i++) pistes.push(new THREE.NumberKeyframeTrack('maille' + i + '.morphTargetInfluences[0]', T, ai));
+    return new THREE.AnimationClip(nom, duree, pistes);
+  });
+}
 MODELES_TRIPO.forEach(preparerTripo);
 for (const n of Object.keys(MONSTRES_TRIPO)) if (modeles[n]) preparerTripo(n); // monstres Tripo de l'écran titre
+for (const n of Object.keys(PETITS)) if (modeles[n]) preparerPetit(n);
 
 // Garde-robe : toutes les pièces rigides accrochées aux os, prises dans tous les héros
 const OS_EQUIP = new Set(['head', 'chest', 'handslotr', 'handslotl']);
@@ -2877,6 +2974,15 @@ function installerGroupe(liste) {
 }
 const vivants = () => groupe.filter(a => a.vivant);
 const combatDeBoss = () => groupe.some(a => a.m.boss);
+// Les modèles Tripo sont peints : multiplier par une teinte les salit (un dragon de basalte ne devient jamais blanc). On les repeint donc d'après leur clarté.
+function repeindre(mat, teinte, force) {
+  const u = { uPeint: { value: new THREE.Color(teinte) }, uForce: { value: force } };
+  mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
+    sh.fragmentShader = 'uniform vec3 uPeint; uniform float uForce;\nvec3 repeint(vec3 c) { const vec3 K = vec3(.2126, .7152, .0722); float l = pow(max(dot(c, K), 0.), .4545); vec3 g = pow(max(c, 0.), vec3(.4545)), p = pow(uPeint, vec3(.4545)); float clair = dot(p, K); l = l * 1.12 + (1. - l) * .62 * clair * clair; return pow(mix(g, p * l, uForce), vec3(2.2)); }\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = repeint(diffuseColor.rgb);')
+      .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\ntotalEmissiveRadiance *= repeint(texture2D(emissiveMap, vEmissiveMapUv).rgb);\n#endif'); };
+  mat.customProgramCacheKey = () => 'repeint'; mat.needsUpdate = true;
+}
 function creerMonstre(m) {
   const P = profil(m.m);
   const monstre = creerActeur(m.m); monstre.P = P;
@@ -2887,13 +2993,20 @@ function creerMonstre(m) {
   monstre.base = (P.vol || 0) * (m.echelle || 1);
   monstre.hTorse = P.q ? h * .5 : 1.25 * ech;
   const [px, pz] = m.pos || [X_MONSTRE + (monstre.rayon - 1) * .8, 0];
-  monstre.racine.position.set(px, monstre.base, pz); monstre.racine.rotation.y = -Math.PI / 2 + ANGLE;
+  monstre.racine.position.set(px, monstre.base, pz); monstre.racine.rotation.y = -Math.PI / 2 + ANGLE + (PETITS[m.m] ? .3 : 0); // les petits, tout ronds, se tournent un peu plus vers nous
   monstre.xMaison = monstre.racine.position.x;
   if (m.droite) porter(monstre, 'droite', 'handslotr', m.droite);
   if (m.gauche) porter(monstre, 'gauche', 'handslotl', m.gauche);
   const nc = NIV_COUL[niveauAv] || 0, yeux = m.yeux || (niveauAv >= 4 ? nc : 0);
+  const peint = estTripo(monstre) || !!PETITS[m.m], dansArme = o => { for (let p = o; p; p = p.parent) if (p === monstre.pieces.droite || p === monstre.pieces.gauche) return true; return false; };
   if (m.teinte || niveauAv >= 3) monstre.racine.traverse(o => {
     if (!o.isMesh || !o.material.color || /Eyes/.test(o.name)) return;
+    if (peint) { // modèle Tripo : sa propre lumière garde sa peinture (sans elle, il serait terne au niveau 3 et plus)
+      if (m.teinte && dansArme(o)) return;
+      if (m.teinte) repeindre(o.material, m.teinte, m.force || .72);
+      if (m.lueur && o.material.emissiveMap) { const t = new THREE.Color(m.teinte); o.material.emissiveIntensity += m.lueur * .5 * (1 - .85 * (t.r * .21 + t.g * .72 + t.b * .07)); } // une teinte claire qui brille en plus serait toute blanche
+      memoriserLueur(o); return;
+    }
     if (m.teinte) o.material.color.lerp(new THREE.Color(m.teinte), .55);
     if (m.lueur) { o.material.emissive = new THREE.Color(m.teinte); o.material.emissiveIntensity = m.lueur * .6; }
     else if (niveauAv >= 3) { o.material.emissive = new THREE.Color(nc); o.material.emissiveIntensity = Math.min(.1, .0125 * (niveauAv - 2)); }
@@ -4720,10 +4833,10 @@ const TABLEAU = [ // les personnages de l'écran titre
     equip: { tete: 'Knight_Helmet', cape: 'Knight_Cape', droite: '1H_Sword', gauche: 'Round_Shield' } },
   { m: 'Heroine2', x: -.6, z: 1.75, rot: .06, repos: 'GardeLibre', gestes: ['Spellcast_Shoot', 'Cheer'],
     equip: { droite: '2H_Staff', gauche: 'Spellbook_open' } },
-  { m: 'Skeleton_Warrior', x: -5.5, z: .7, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'Cheer'], equip: { droite: 'Skeleton_Blade' } },
+  { m: 'SqueletteGuerrier', x: -5.5, z: .7, rot: .8, repos: 'Idle_Combat', gestes: ['1H_Melee_Attack_Chop', 'HitReact'], equip: { droite: 'Skeleton_Axe' } },
   { m: 'Crapaud', x: -3.75, z: .1, rot: .6, echelle: 1.0, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] }, // 0.43.0 : les monstres Tripo
   { m: 'Yeti', x: -5.35, z: -2.2, rot: .6, echelle: 1.35, repos: 'Idle', gestes: ['Spellcast_Shoot', 'HitReact'] },
-  { m: 'q_Flying_Dragon', x: -7.4, z: -5, rot: .75, taille: .7, vol: 3.75, gestes: ['Headbutt', 'Punch'] },
+  { m: 'Gargouille', x: -7.1, z: -5, rot: .75, taille: .85, vol: 3.75, gestes: ['Attaque', 'Sort'] },
 ];
 // Ils arrivent quelques instants après, quand les fichiers de l'île sont lus (sans allonger le démarrage)
 const DOMPTEURS_TITRE = [{ id: 'dompteuse', x: .6, z: 1.75, rot: -.06 }, { id: 'dompteur', x: 1.8, z: 1.35, rot: -.3 }];
@@ -4731,7 +4844,7 @@ const CREATURES_TITRE = [ // cote 1 : elles regardent vers la gauche
   { id: 'stellagon', x: 5.2, z: -2.3, taille: 1.35 }, { id: 'flaminou', x: 3.65, z: .1, taille: 1.1 }, { id: 'frimousse', x: 5.35, z: .75, taille: .95 },
   { id: 'bullou', x: 2.95, z: 1.9, taille: .8 }, { id: 'pousselin', x: 4.25, z: 1.75, taille: .8 }, { id: 'braisille', x: -3.1, z: 2, taille: .8, cote: -1 }];
 const NAVIRE_TITRE = { x: 8.3, y: 4.5, z: -9, taille: 2.6, cap: .35 };
-const MODELES_TITRE = TABLEAU.map(t => t.m).concat(['Skeleton_Blade']);
+const MODELES_TITRE = TABLEAU.map(t => t.m).concat(['Skeleton_Axe']);
 let figurants = [], prochainGeste = 2, amisTitre = null, jetonTitre = 0; // amisTitre : { dompteurs, creatures, navire } une fois l'île chargée
 function installerTableau() {
   if (figurants.length) return;
@@ -7173,6 +7286,28 @@ function potionSiBesoin() { // potion du donjon, achetée dans le grimoire
 // ---------- portraitsBetes du bestiaire : pris pendant le combat, gardés pour tous les profils ----------
 const CLE_PORTRAITS = 'combat3d-portraitsBetes';
 let portraitsBetes = {}; try { portraitsBetes = JSON.parse(localStorage.getItem(CLE_PORTRAITS) || '{}') || {}; } catch { portraitsBetes = {}; }
+// Quand un monstre change de modèle (0.62.0), son vieux portrait est jeté, puis refait à la prochaine visite du bestiaire.
+const CLE_PMODELES = 'combat3d-portraitsModeles', FICHE_BETE = {};
+for (const R of Object.values(REGIONS)) for (const m of [...R.monstres, ...R.boss]) if (!FICHE_BETE[m.nom]) FICHE_BETE[m.nom] = m;
+let portraitsModeles = {}; try { portraitsModeles = JSON.parse(localStorage.getItem(CLE_PMODELES) || '{}') || {}; } catch { portraitsModeles = {}; }
+for (const nom of Object.keys(portraitsBetes)) { const f = FICHE_BETE[nom], avant = portraitsModeles[nom]; if (f && avant !== f.m && (avant || !f.m.startsWith('q_'))) delete portraitsBetes[nom]; }
+let portraitsEnCours = false;
+async function refairePortraits() { // les monstres déjà vaincus qui n'ont pas de portrait
+  if (portraitsEnCours) return; portraitsEnCours = true;
+  try {
+    for (const b of BESTIAIRE) {
+      const f = FICHE_BETE[b.nom]; if (mode !== 'grimoire') break;
+      if (portraitsBetes[b.nom] || !etat.stats.vaincus[b.nom]) continue;
+      try { await assurer([f.m]); } catch { continue; }
+      if (mode !== 'grimoire') break;
+      const ac = creerMonstre({ ...f, base: f.nom }); ac.m = { base: f.nom }; ac.vivant = true; ac.mixer.update(.4); capturerPortrait(ac);
+      scene.remove(ac.racine); if (ac.aura) { scene.remove(ac.aura); ac.aura.geometry.dispose(); ac.aura.material.dispose(); }
+      const c = [...document.querySelectorAll('.g-bete')].find(x => x.dataset.nom === b.nom), img = portraitsBetes[b.nom];
+      if (c && img) { const d = c.querySelector('.g-portrait'); d.innerHTML = '<img alt="">'; d.firstChild.src = img; }
+      await new Promise(r => setTimeout(r, 30));
+    }
+  } finally { portraitsEnCours = false; }
+}
 function capturerPortrait(ac) {
   const nom = ac && ac.m && ac.m.base; if (!nom || portraitsBetes[nom] || !ac.racine || !ac.racine.parent || !ac.vivant) return;
   const r = ac.racine, parent = r.parent, p0 = r.position.clone(), q0 = r.quaternion.clone(), s0 = r.scale.clone();
@@ -7184,8 +7319,8 @@ function capturerPortrait(ac) {
     const pivot = new THREE.Group(); pivot.add(r); r.position.sub(c); pivot.scale.setScalar(3 / Math.max(t.x, t.y, t.z));
     rendIcone.s.add(pivot); rendIcone.r.render(rendIcone.s, rendIcone.c); rendIcone.s.remove(pivot); pivot.remove(r);
     const cv = document.createElement('canvas'); cv.width = cv.height = 112; cv.getContext('2d').drawImage(rendIcone.r.domElement, 0, 0, 112, 112);
-    portraitsBetes[nom] = cv.toDataURL('image/webp', .8);
-    try { localStorage.setItem(CLE_PORTRAITS, JSON.stringify(portraitsBetes)); } catch {}
+    portraitsBetes[nom] = cv.toDataURL('image/webp', .8); if (FICHE_BETE[nom]) portraitsModeles[nom] = FICHE_BETE[nom].m;
+    try { localStorage.setItem(CLE_PORTRAITS, JSON.stringify(portraitsBetes)); localStorage.setItem(CLE_PMODELES, JSON.stringify(portraitsModeles)); } catch {}
   } catch (e) { console.warn('portrait', nom, e); }
   if (r.parent !== parent) parent.add(r);
   r.position.copy(p0); r.quaternion.copy(q0); r.scale.copy(s0); r.updateMatrixWorld(true);
@@ -7259,7 +7394,7 @@ function afficherGrimoire() {
     for (const b of BESTIAIRE) {
       if (b.region !== region) { region = b.region; box.appendChild(elt('h3', 'g-region', REGIONS[region].nom)); box.appendChild(elt('div', 'g-grille')); }
       const n = s.vaincus[b.nom] || 0, med = niveauMedaille(b.nom), c = elt('div', 'g-bete' + (n ? ' vu' : '') + (b.boss ? ' boss' : '') + (med ? ' m' + med : ''));
-      const img = portraitsBetes[b.nom];
+      const img = portraitsBetes[b.nom]; c.dataset.nom = b.nom;
       c.innerHTML = '<div class="g-portrait">' + (img ? '<img alt="">' : '<span>?</span>') + '</div><b></b><small></small>';
       if (img) c.querySelector('img').src = img;
       c.querySelector('b').textContent = n ? b.nom : '???';
@@ -7267,6 +7402,7 @@ function afficherGrimoire() {
       c.title = n ? b.nom + ' — vaincu ' + n + ' fois' + (med < 3 ? ' (prochaine médaille à ' + MEDAILLES[med].n + ')' : '') : 'Pas encore vaincu';
       box.lastChild.appendChild(c);
     }
+    refairePortraits();
   } else if (ongletGrimoire === 'album') { // les créatures de l'île (0.60.0) : le livre est dans ile/album.js
     box.appendChild(elt('p', 'expl', 'Toutes les créatures de l’île des dompteurs, dans un grand livre illustré.'));
     const c = elt('button', 'g-album', '<b>📖 Ouvrir l’album</b><small>…</small>'); box.appendChild(c); c.disabled = true;

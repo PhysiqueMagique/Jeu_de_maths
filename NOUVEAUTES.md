@@ -3,6 +3,18 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.62.0
+
+**20 nouveaux monstres dans l'aventure!** 👻🐉
+
+- **La forêt** : des squelettes endormis si longtemps que la forêt a poussé dessus. L'un porte un pot de fleurs, un autre un chapeau de gland. Et leur roi a des bois de cerf!
+- **Le marais** : trois gelées (une gentille, une grognonne et une rêveuse) et un orc avec une grenouille sur la tête.
+- **Les montagnes** : un petit yéti en tuque, un pigeon en lunettes de ski, un gros oiseau bleu et un diablotin des glaces.
+- **Le volcan** : une gargouille grognonne, un bébé dragon à peine sorti de son œuf, un démon de lave et le grand **Dragon de lave**.
+- **Le cimetière** : un fantôme en bonnet de nuit, un fantôme crâne et un orc squelette.
+- Dans les autres mondes et dans le donjon, ils reviennent sous d'autres couleurs. Trouveras-tu l'ours d'automne et le dragon céleste?
+- **Le grimoire** refait tout seul le portrait des monstres que tu as déjà vaincus.
+
 ## 0.61.0
 
 **Mélusine et Grognak font peau neuve!** 🧪🔨
