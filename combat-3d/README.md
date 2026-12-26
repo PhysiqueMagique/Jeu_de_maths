@@ -398,3 +398,12 @@ La 0.60.1 limitait les styles à `#dansIle`, mais les cinématiques (`.cine`) so
 ## 0.60.4 — revoir les vidéos de l'île
 
 Bouton « 🎬 Vidéos » au camp (`pageVideos` dans `ile/ile.js`) et « 🎬 Revoir la vidéo » dans la fenêtre du navire. `VIDEOS` : les 5 cinématiques, avec `vue(col)` qui dit si l'histoire est rendue là (rien n'est ajouté à la sauvegarde, donc une vidéo manquée est offerte aussi). `revoir(v, apres, bouton)` joue la vidéo sans rien changer à la partie. Une nouvelle cinématique : l'ajouter à `VIDEOS`.
+
+## 0.61.0 — Mélusine et Grognak
+
+- **Modèles** : `Melusine.json` et `Grognak.json` (Tripo, dessins dans `references/monstres/`, fabrication dans `modeles/source/monstres/`), dans `MONSTRES_TRIPO` et `ALIAS_TRIPO`, chargés au départ. Ils remplacent le mage KayKit et `q_Big_Orc` à la forge, à la hutte, à la page des défis et dans les tours. `q_Big_Orc` reste un monstre du marais.
+- **`MONSTRES_TRIPO`** : `joie: true` applique `brasOuverts` à `Cheer` et `Jump`; `mains` ferme les doigts en partie (0 : ouverts, 1 : poing).
+- **Marteau de Grognak** : `marteauGrognak()` (géométrie simple, main gauche). `gestesMarteau(g)` calcule les gestes au chargement avec `brasVers` (bras à deux os) : le marteau reste sur l'épaule au repos, en dansant et quand il est touché, et le clip `Weapon` lève puis abat le marteau. Réglages dans `MARTEAU` (poing, direction du manche et coude, en mètres du jeu; `coup` : moment de l'impact, lu par `animationForge`). Le marteau passe devant puis au-dessus de sa tête, jamais à travers.
+- **Piège** : l'AnimationMixer ne réécrit pas un os dont la pose n'a pas changé. Pour calculer un clip image par image, remettre tous les os à leur pose de base à chaque image.
+- **Hutte** : Mélusine est peinte en couleurs claires, la lumière du chaudron la brûlait : couleur à 62 %, lueur propre à 0,16.
+- **`vivre(ac)`** : au repos, ils dansent toutes les 9 à 18 secondes (forge et hutte).

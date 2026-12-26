@@ -3,6 +3,15 @@
 Chaque section est affichée dans le bandeau « Nouvelle version disponible » du jeu.
 Ajouter la nouvelle section en haut, avec le même numéro que dans `src-tauri/tauri.conf.json`.
 
+## 0.61.0
+
+**Mélusine et Grognak font peau neuve!** 🧪🔨
+
+- **Mélusine**, la sorcière, a maintenant de belles taches de rousseur vertes, des champignons sur son chapeau et un tablier plein d'éclaboussures de potion.
+- **Grognak**, le forgeron, a une grande crête turquoise, des rayures de tigre et un gros marteau de cuivre. Regarde-le frapper quand il améliore ton arme!
+- On les voit aussi aux tours des défis… et si tu attends un peu, ils se mettent à danser.
+- **Bientôt** : de nouveaux monstres dans les régions de l'aventure!
+
 ## 0.60.4
 
 - **Les vidéos de l'île** 🎬 : un nouveau bouton au camp permet de revoir l'arrivée sur l'île, l'envol du navire et toutes les autres vidéos déjà débloquées, même celles que tu as manquées.

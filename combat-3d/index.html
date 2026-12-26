@@ -2115,7 +2115,8 @@ const peintActif = () => !!peint;
 // ils donnent la taille de référence (H_HEROS), toutes les pièces d'équipement (garde-robe) et Mélusine.
 const MODELES_TRIPO = ['Heroine', 'Chevalier', 'Heroine2', 'Chevalier2']; // 2 : tenues du rang 1 (Apprentie, Écuyer), 0.42.0
 // Monstres Tripo (squelette Mixamo, profil « kaykit ») : chargés avec leur région, puis préparés comme les héros. hauteur : × H_HEROS.
-const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 }, Yeti: { hauteur: 1.15 } };
+// joie : bras ouverts dans le geste de victoire, comme les héros (brasOuverts); mains : part du poing fermé (1 : poing, .3 : main détendue)
+const MONSTRES_TRIPO = { Crapaud: { hauteur: 1.05 }, Yeti: { hauteur: 1.15 }, Grognak: { hauteur: 1.15, joie: true }, Melusine: { hauteur: 1.15, joie: true, mains: .3 } }; // 0.61.0 : le forgeron et la sorcière
 const chargeur = new GLTFLoader();
 const modeles = {}, enCharge = {};
 const txtCharge = document.getElementById('chargement');
@@ -2157,7 +2158,7 @@ const REGLAGE_ARMES = {
 };
 const ARMES_DEPART = Object.values(MODELES_ARMES).map(l => l[0]); // le 1er modèle de chaque arme est chargé au départ, les autres juste après
 const assurer = liste => Promise.all(liste.map(n => chargerModele(n).then(() => { if (MONSTRES_TRIPO[n]) preparerTripo(n); })));
-const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'CasqueMetal', 'CasqueCornes', 'Bouclier', 'Livre', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'q_Big_Orc', 'q_Big_Frog'];
+const DEPART = [...Object.keys(CLASSES), ...MODELES_TRIPO, ...modelesRegion('foret'), 'Skeleton_Mage', 'Skeleton_Blade', 'Skeleton_Axe', 'Skeleton_Shield_Large_A', 'Skeleton_Staff', 'Coffre', 'Piece', 'Fleche', ...ARMES_DEPART, 'Cape1', 'ChapeauMage', 'CasqueMetal', 'CasqueCornes', 'Bouclier', 'Livre', 'Skeleton_Warrior', 'Crapaud', 'Yeti', 'q_Flying_Dragon', 'Grognak', 'Melusine', 'q_Big_Frog'];
 let charges = 0;
 const uniques = [...new Set(DEPART)];
 try {
@@ -2188,6 +2189,8 @@ const ALIAS_TRIPO = {
     Death_A: ['mourir'], Spellcast_Shoot: ['coup_epee', .2, 1.5] },
 };
 ALIAS_TRIPO.Yeti = ALIAS_TRIPO.Crapaud;
+ALIAS_TRIPO.Grognak = { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Jump: ['victoire'], Cheer: ['victoire'], Wave: ['danse'], Hit_A: ['touche', 0, 1.2], HitReact: ['touche', 0, 1.2] };
+ALIAS_TRIPO.Melusine = { Idle: ['idle'], Idle_Combat: ['idle'], '2H_Melee_Idle': ['idle'], Spellcast_Shoot: ['tir'], Jump: ['victoire'], Cheer: ['victoire'], Wave: ['danse'], Hit_A: ['touche'], HitReact: ['touche'] };
 for (const k of [2, 3, 4]) { ALIAS_TRIPO['Heroine' + k] = ALIAS_TRIPO.Heroine; ALIAS_TRIPO['Chevalier' + k] = ALIAS_TRIPO.Chevalier; } // les tenues ont les mêmes animations que leur héros // mêmes animations pour les monstres sur deux jambes
 const estTripo = ac => !!(ac && modeles[ac.nom] && modeles[ac.nom].tripo);
 const BAISSE_BRAS_HEROINE = .8; // bras gauche baissé dans la garde sans bouclier (radians)
@@ -2276,6 +2279,54 @@ function brasOuverts(sc, clip) {
   sc.updateMatrixWorld(true);
   clip.tracks = clip.tracks.filter(t => !val[t.name]).concat(Object.entries(val).map(([n, v]) => new THREE.QuaternionKeyframeTrack(n, temps, v)));
 }
+// ----- Grognak (0.61.0) : il tient son marteau de la main gauche, du côté de la caméra, posé sur l'épaule; le coup de marteau est calculé ici.
+// Cotes en mètres du jeu, dans la pose de repos (il regarde vers +Z, sa gauche est vers +X) : poing = où va le poing, manche = vers où pointe la tête du marteau.
+const MARTEAU = window.__marteau || {
+  repos: { poing: [.66, 1.42, .4], manche: [-.04, .72, -.7], coude: [.8, -.5, -.3] },
+  leve: { poing: [.86, 2.12, -.12], manche: [.05, .75, -.65], coude: [1, .1, -.2] },
+  frappe: { poing: [.3, .92, .9], manche: [-.18, -.68, 1], coude: [.9, .3, .1] },
+  duree: 1.15, coup: .58, // coup : moment de l'impact (part du geste)
+};
+function brasVers(sc, cote, C) { // place le bras (deux os), puis tourne la main pour que le manche pointe dans la bonne direction
+  const V = THREE.Vector3, Q = THREE.Quaternion, o = n => sc.getObjectByName('mixamorig' + cote + n), pm = x => x.getWorldPosition(new V()), qm = x => x.getWorldQuaternion(new Q());
+  const tourner = (os, R) => { os.quaternion.copy(qm(os.parent).invert().multiply(R).multiply(qm(os))); os.updateMatrixWorld(true); };
+  const S = pm(o('Arm')), a = pm(o('ForeArm')).distanceTo(S), b = pm(o('Hand')).distanceTo(pm(o('ForeArm'))), T = new V(...C.poing), d = T.clone().sub(S), L = Math.min(d.length(), (a + b) * .995); d.normalize();
+  const x = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - x * x)), pole = new V(...C.coude); pole.addScaledVector(d, -pole.dot(d)).normalize();
+  const E = S.clone().addScaledVector(d, x).addScaledVector(pole, h), W = S.clone().addScaledVector(d, L);
+  tourner(o('Arm'), new Q().setFromUnitVectors(pm(o('ForeArm')).sub(S).normalize(), E.clone().sub(S).normalize()));
+  tourner(o('ForeArm'), new Q().setFromUnitVectors(pm(o('Hand')).sub(pm(o('ForeArm'))).normalize(), W.clone().sub(pm(o('ForeArm'))).normalize()));
+  const f = sc.getObjectByName(cote === 'Left' ? 'handslotl' : 'handslotr'), y = new V(0, 1, 0).applyQuaternion(qm(f)); tourner(o('Hand'), new Q().setFromUnitVectors(y, new V(...C.manche).normalize()));
+}
+function gestesMarteau(g) {
+  const V = THREE.Vector3, Q = THREE.Quaternion, sc = g.scene, M = MARTEAU, clip = n => g.animations.find(c => c.name === n), os = []; sc.traverse(o => { if (o.isBone) os.push(o); });
+  const garde = os.map(o => [o, o.position.clone(), o.quaternion.clone()]), mix = new THREE.AnimationMixer(sc); mix.clipAction(clip('Idle')).play();
+  const bras = ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map(n => sc.getObjectByName('mixamorigLeft' + n));
+  const debut = () => { mix.setTime(0); sc.updateMatrixWorld(true); };
+  // au repos (et quand il danse ou qu'il est surpris), le bras gauche garde sa pose : le marteau reste sur l'épaule
+  debut(); brasVers(sc, 'Left', M.repos); const pose = bras.map(b => [b.name + '.quaternion', b.quaternion.toArray()]);
+  for (const n of ['Idle', 'Idle_Combat', '2H_Melee_Idle', 'Wave', 'Hit_A', 'HitReact']) { const c = clip(n); if (c) c.tracks = c.tracks.filter(t => !pose.some(([k]) => k === t.name)).concat(pose.map(([k, q]) => new THREE.QuaternionKeyframeTrack(k, [0], q))); }
+  mix.stopAllAction(); mix.uncacheRoot(sc); const mix2 = new THREE.AnimationMixer(sc); mix2.clipAction(clip('Idle')).play(); mix2.setTime(0); const base = os.map(o => [o, o.quaternion.clone(), o.position.clone()]);
+  // le coup : il lève le marteau en se cambrant, puis l'abat sur l'enclume en se penchant
+  const N = Math.round(M.duree * 30), temps = [], val = {}, melange = (A, B, t, bosse = 0) => A.map((v, i) => v + (B[i] - v) * t + (Array.isArray(bosse) ? bosse[i] * 4 * t * (1 - t) : 0));
+  const lien = (A, B, t, bosse) => ({ poing: melange(A.poing, B.poing, t, bosse), manche: melange(A.manche, B.manche, t), coude: melange(A.coude, B.coude, t) });
+  const K = M.coup, doux = t => t * t * (3 - 2 * t);
+  for (let n = 0; n <= N; n++) {
+    const u = n / N; temps.push(n / 30); for (const [o, q, p] of base) { o.quaternion.copy(q); o.position.copy(p); } sc.updateMatrixWorld(true); // (le mélangeur ne réécrit pas une pose qui n'a pas changé)
+    let C, penche;
+    if (u < K - .14) { const t = doux(u / (K - .14)); C = lien(M.repos, M.leve, t, [.12, 0, .1]); penche = -.16 * t; }
+    else if (u < K) { const t = ((u - K + .14) / .14) ** 1.6; C = lien(M.leve, M.frappe, t, [.22, .2, .6]); C.manche = melange(M.leve.manche, M.frappe.manche, t, [.25, .55, .9]); penche = -.16 + .84 * t; }
+    else if (u < K + .14) { const t = Math.sin((u - K) / .14 * Math.PI); C = lien(M.frappe, M.leve, .1 * t); penche = .68 - .06 * t; }
+    else { const t = doux((u - K - .14) / (1 - K - .14)); C = lien(M.frappe, M.repos, t, [.2, .75, .1]); C.manche = melange(M.frappe.manche, M.repos.manche, t, [.1, .55, .45]); penche = .68 * (1 - t); }
+    for (const [b, p] of [['Spine', .3], ['Spine1', .35], ['Spine2', .35], ['Head', -.45]]) { // le dos se penche, la tête continue de regarder l'enclume
+      const o = sc.getObjectByName('mixamorig' + b); o.quaternion.copy(o.parent.getWorldQuaternion(new Q()).invert().multiply(new Q().setFromAxisAngle(new V(1, 0, 0), penche * p)).multiply(o.getWorldQuaternion(new Q()))); o.updateMatrixWorld(true);
+    }
+    brasVers(sc, 'Left', C);
+    for (const o of os) if (!/Hand(Thumb|Index|Middle|Ring|Pinky)|_End/.test(o.name)) { const l = val[o.name + '.quaternion'] = val[o.name + '.quaternion'] || [], q = o.quaternion.toArray(), m = l.length; if (m && q[0] * l[m - 4] + q[1] * l[m - 3] + q[2] * l[m - 2] + q[3] * l[m - 1] < 0) for (let j = 0; j < 4; j++) q[j] = -q[j]; l.push(...q); }
+  }
+  const h = clip('Idle').tracks.find(t => t.name === 'mixamorigHips.position'), poing = clip('Idle').tracks.filter(t => /Hand(Thumb|Index|Middle|Ring|Pinky)/.test(t.name)).map(t => t.clone());
+  g.animations = g.animations.filter(c => c.name !== 'Weapon'); g.animations.push(new THREE.AnimationClip('Weapon', M.duree, [...Object.entries(val).map(([k, v]) => new THREE.QuaternionKeyframeTrack(k, temps, v)), new THREE.VectorKeyframeTrack(h.name, [0], [...h.values.slice(0, 3)]), ...poing]));
+  mix2.stopAllAction(); mix2.uncacheRoot(sc); for (const [o, p, q] of garde) { o.position.copy(p); o.quaternion.copy(q); } sc.updateMatrixWorld(true);
+}
 function preparerTripo(nomModele) {
   const g = modeles[nomModele]; if (!g || g.pret) return; g.pret = true; g.tripo = true;
   const sc = g.scene, b = new THREE.Box3().setFromObject(sc), ech = H_HEROS * ((MONSTRES_TRIPO[nomModele] || {}).hauteur || .9) / (b.max.y - b.min.y);
@@ -2292,7 +2343,7 @@ function preparerTripo(nomModele) {
   // Avant : rotation autour de l'axe X local de chaque phalange. Chez Tripo, cet axe est la normale de la paume : les doigts pivotaient
   // de côté, dans le plan de la main, au lieu de se replier (doigts tordus, main ouverte). Maintenant : axe de flexion mesuré dans la pose de repos,
   // perpendiculaire au doigt et à la normale de la paume (côté du pouce), le même pour les 3 phalanges d'un doigt.
-  const V = THREE.Vector3, poingQ = {}, AN = window.__poing || POING;
+  const V = THREE.Vector3, poingQ = {}, AN = window.__poing || POING, ferme = (MONSTRES_TRIPO[nomModele] || {}).mains || 1;
   {
     const P = o => o.getWorldPosition(new V()), avant = {};
     sc.traverse(o => { if (o.isBone && /Hand(Thumb|Index|Middle|Ring|Pinky)\d/.test(o.name)) avant[o.name] = o.quaternion.clone(); });
@@ -2308,7 +2359,7 @@ function preparerTripo(nomModele) {
         if (d === 'Thumb') axe.copy(P(B('Middle1')).sub(P(main)).normalize()).multiplyScalar(cote === 'Right' ? 1 : -1).lerp(axe, AN.penche || 0).normalize(); // le pouce se rabat par-dessus les doigts
         for (let k = 1; k <= 3; k++) {
           const o = B(d + k); if (!o) continue;
-          const ang = d === 'Thumb' ? AN.pouce[k - 1] : AN.doigts[k - 1] * (AN.facteur && AN.facteur[d] || 1);
+          const ang = ferme * (d === 'Thumb' ? AN.pouce[k - 1] : AN.doigts[k - 1] * (AN.facteur && AN.facteur[d] || 1));
           const qm = o.getWorldQuaternion(new THREE.Quaternion()).invert();
           o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axe.clone().applyQuaternion(qm).normalize(), ang));
           o.updateMatrixWorld(true); poingQ[o.name] = o.quaternion.clone();
@@ -2362,7 +2413,7 @@ function preparerTripo(nomModele) {
   const nomsPoing = new Set(poing.map(t => t.name));
   for (const c of g.animations) c.tracks = c.tracks.filter(t => !nomsPoing.has(t.name)).concat(poing.map(t => t.clone()));
   g.animations = Object.entries({ ...ALIAS_HEROINE, ...(ALIAS_TRIPO[nomModele] || {}) }).filter(([, [s]]) => src[s]).map(([nom, [s, de = 0, a = 99, vit = 1]]) => sous(src[s], nom, de, a, vit));
-  if (!MONSTRES_TRIPO[nomModele]) for (const c of g.animations) if (c.name === 'Cheer' || c.name === 'Jump') brasOuverts(sc, c);
+  if (!MONSTRES_TRIPO[nomModele] || MONSTRES_TRIPO[nomModele].joie) for (const c of g.animations) if (c.name === 'Cheer' || c.name === 'Jump') brasOuverts(sc, c);
   // garde sans bouclier (livre, lanterne, torche…) : le bras gauche est baissé (BAISSE_BRAS_HEROINE) pour tenir l'objet à la taille,
   // au lieu de le lever devant le visage comme un bouclier; la main garde son orientation pour que l'objet reste droit
   if (src.garde) {
@@ -2385,6 +2436,7 @@ function preparerTripo(nomModele) {
     const baisse = Object.entries(fixe).map(([b, q]) => new THREE.QuaternionKeyframeTrack('mixamorigLeft' + b + '.quaternion', [0], q.toArray()));
     g.animations.push(new THREE.AnimationClip('GardeLibre', -1, src.garde.tracks.filter(t => !noms.has(t.name)).map(t => t.clone()).concat(baisse)));
   }
+  if (nomModele === 'Grognak') gestesMarteau(g);
 }
 MODELES_TRIPO.forEach(preparerTripo);
 for (const n of Object.keys(MONSTRES_TRIPO)) if (modeles[n]) preparerTripo(n); // monstres Tripo de l'écran titre
@@ -2750,6 +2802,11 @@ function jouer(ac, nom, { une = false, fondu = .18, vitesse = 1 } = {}) {
   a.fadeIn(fondu).play(); ac.courante = a;
   if (!une) return Promise.resolve();
   return new Promise(r => { const f = e => { if (e.action === a) { ac.mixer.removeEventListener('finished', f); r(); } }; ac.mixer.addEventListener('finished', f); });
+}
+function vivre(ac) { // de temps en temps, un personnage au repos fait un petit pas de danse (Grognak et Mélusine)
+  if (ac.danseA === undefined || ac.courante !== ac.actions.Idle) { ac.danseA = maintenant + 9 + Math.random() * 9; return; }
+  if (maintenant < ac.danseA) return;
+  ac.danseA = undefined; const w = ac.actions.Wave; jouer(ac, 'Wave', { une: true, fondu: .3 }).then(() => { if (ac.courante === w) jouer(ac, 'Idle', { fondu: .4 }); });
 }
 const duree = (ac, nom) => ac.actions[nom] ? ac.actions[nom].getClip().duration : .5;
 
@@ -5004,8 +5061,7 @@ function construireForge() {
   boite(1.6, .1, .1, bois, -.6, 1.6, -1.9); boite(.1, 1.6, .1, bois, -1.35, .8, -1.9); boite(.1, 1.6, .1, bois, .15, .8, -1.9);
   for (const [k, id] of [[0, '1H_Axe'], [1, 'Knife'], [2, '2H_Sword']]) if (garderobe[id]) { const a = garderobe[id].clone(true); a.position.set(-1.1 + k * .5, 1.05, -1.85); a.rotation.z = Math.PI; g.add(a); }
   // le forgeron
-  const orc = creerActeur('q_Big_Orc'); orc.P = profil('q_Big_Orc');
-  orc.racine.scale.setScalar(H_HEROS * 1.15 / modeles.q_Big_Orc.hauteur); orc.racine.position.set(1.25, 0, -.1); orc.racine.rotation.y = -1.15;
+  const orc = creerOrc(); orc.racine.position.set(1.12, 0, -.08); orc.racine.rotation.y = -1.15;
   g.add(orc.racine); jouer(orc, 'Idle');
   standForge(g, bois, pierre, fonte);
   const lum = new THREE.PointLight(0xff7a2a, 14, 7, 1.6); lum.position.set(BRASERO.x, .9, BRASERO.z); g.add(lum);
@@ -5060,7 +5116,7 @@ function entrerForge() {
 function quitterForge() { if (forge) scene.remove(forge.g); clearInterval(parole); }
 function animerForge(dt) {
   if (!forge || !forge.g.parent) return;
-  forge.orc.mixer.update(dt);
+  forge.orc.mixer.update(dt); if (!forgeOccupee) vivre(forge.orc);
   forge.lum.intensity = 12 + Math.sin(maintenant * 13) * 2 + Math.random() * 3;
   if (Math.random() < dt * 30) flamme(BRASERO.clone().add(aleaDir(.3).setY(.25)), { v: new THREE.Vector3((Math.random() - .5) * .3, 1 + Math.random(), (Math.random() - .5) * .3), taille: .32 + Math.random() * .2, vie: .55, couleurs: PALETTES.feu, monte: 1 });
   if (Math.random() < dt * 3) flamme(BRASERO.clone().add(aleaDir(.3).setY(.5)), { v: new THREE.Vector3(0, 1.8, 0).add(aleaDir(.4)), taille: .05, vie: 1.4, couleurs: [0xffe0a0, 0xff8a2e, 0xff5a10], monte: .2 });
@@ -5119,14 +5175,14 @@ async function animationForge(id) {
   a.userData.flotte = false; const y0 = a.position.y, ry = a.rotation.y % (Math.PI * 2);
   await tween(.35, q => { a.position.y = y0 + (HAUT_ENCLUME + .1 - y0) * lisse(q); a.rotation.set(0, ry * (1 - q), Math.PI / 2 * q); });
   // trois coups de marteau
-  const d = duree(orc, 'Weapon');
+  const d = duree(orc, 'Weapon'), coup = MARTEAU.coup;
   for (let k = 0; k < 3; k++) {
     jouer(orc, 'Weapon', { une: true, fondu: .08, vitesse: 1.25 });
-    await pause(d * .45 / 1.25);
+    await pause(d * coup / 1.25);
     son('coup'); metalTinte(); etincelles(haut, [0xffffff, 0xffd060, 0xff8a2e], 22 + k * 8, 3.5 + k);
     eclairLumineux(haut, 0xffb060, 16 + k * 6, 4, .25); secousse = Math.max(secousse, .12 + k * .06);
     a.traverse(x => { if (x.isMesh && x.material.emissive) { x.material.emissive.set(0xff6a20); x.material.emissiveIntensity = 1 + k * .8; } });
-    await pause(d * .55 / 1.25 - .05);
+    await pause(d * (1 - coup) / 1.25 - .05);
   }
   jouer(orc, 'Idle', { fondu: .3 });
   // l'arme s'élève et se transforme
@@ -5446,8 +5502,8 @@ function construireHutte() {
   const louche = new THREE.Group(), manche = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .8 }));
   manche.position.y = .55; louche.add(manche); louche.rotation.z = .35; louche.position.set(CHAUDRON.x, grand.y - .05, CHAUDRON.z); g.add(louche);
   // la sorcière : la mage, verdâtre, avec chapeau et cape violets
-  const s = creerSorciere();
-  s.racine.position.set(1.35, 0, -.25); s.racine.rotation.y = -.55; g.add(s.racine); jouer(s, 'Idle');
+  const s = creerSorciere(); s.racine.traverse(o => { if (o.isMesh) { o.material.color.setScalar(.62); o.material.emissiveIntensity = .16; } }); // elle est peinte en couleurs claires : la lumière du chaudron la ferait briller
+  s.racine.position.set(1.42, 0, -.3); s.racine.rotation.y = -.4; g.add(s.racine); jouer(s, 'Idle');
   const lum = new THREE.PointLight(0x6aff7a, 10, 6, 1.6); lum.position.set(CHAUDRON.x, 1.4, CHAUDRON.z); g.add(lum);
   const lumAmb = new THREE.PointLight(0xb070ff, 5, 9, 1.4); lumAmb.position.set(0, 3.2, -1); g.add(lumAmb);
   hutte = { g, s, grand, petits, louche, lum, bouteilles, bougies, objet: null };
@@ -5468,7 +5524,7 @@ function entrerHutte() {
 function quitterHutte() { if (hutte) scene.remove(hutte.g); }
 function animerHutte(dt) {
   if (!hutte || !hutte.g.parent) return;
-  hutte.s.mixer.update(dt);
+  hutte.s.mixer.update(dt); if (!sorciereOccupee) vivre(hutte.s);
   const G = hutte.grand, ag = sorciereOccupee ? 3 : 1;
   hutte.lum.color.copy(G.couleur); hutte.lum.intensity = 9 + Math.sin(maintenant * 5) * 1.5 + Math.random() * 1.5 * ag;
   G.liquide.material.color.copy(G.couleur); G.liquide.material.emissive.copy(G.couleur);
@@ -6089,14 +6145,8 @@ VUES.defis = { pos: new THREE.Vector3(0, 2.25, 9.3), cible: new THREE.Vector3(0,
 const POS_TUTEUR = { Knight: new THREE.Vector3(-1.3, 0, .1), Mage: new THREE.Vector3(1.3, 0, .1) };
 let terrain = null;
 const D = { cine: null, st: null, decor: null, apercu: null, vues: null, tuteur: null, n: 0, etape: 'accueil', q: null, k: 0, bons: 0, erreurs: 0, saisie: [''], champ: 0, choisi: null, gain: null, exemple: null };
-function creerSorciere() { // la mage, verdâtre, avec chapeau et cape violets
-  const s = creerActeur('Mage'); s.P = P_HEROS;
-  s.racine.traverse(o => { if (o.isMesh && o.material.color) o.material.color.lerp(new THREE.Color(0x6ac85a), .5); });
-  for (const [k, os, id, c] of [['tete', 'head', 'Mage_Hat', 0x3a1a5a], ['cape', 'chest', 'Mage_Cape', 0x2a1a3a]]) if (garderobe[id]) {
-    const p = garderobe[id].clone(true); materiauxPropres(p); p.traverse(x => { if (x.isMesh) x.material.color.lerp(new THREE.Color(c), .7); });
-    s.racine.getObjectByName(os).add(p);
-  }
-  return s;
+function creerSorciere() { // Mélusine : modèle Tripo (0.61.0), avec son chapeau
+  const s = creerActeur('Melusine'); s.P = P_HEROS; return s;
 }
 function construireTerrain() {
   if (terrain) return terrain;
@@ -6186,9 +6236,18 @@ function acteurHerosDefi(id, nom = modeleHeros(id)) {
   ac.repos = ac.actions.GardeLibre && !/Shield/.test(eq.gauche || '') ? 'GardeLibre' : 'Idle';
   jouer(ac, ac.repos, { fondu: 0 }); return ac;
 }
+function marteauGrognak() { // un gros marteau de forge, tête d'acier cerclée de cuivre; unités de la fente de la main (le manche suit Y)
+  const g = new THREE.Group(), bois = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: .85 }), acier = new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: .45, metalness: .55 }), cuivre = new THREE.MeshStandardMaterial({ color: 0xc8793e, roughness: .4, metalness: .6 });
+  const mettre = (geo, m, x, y, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, 0); o.rotation.z = rz; o.castShadow = true; g.add(o); return o; };
+  mettre(new THREE.CylinderGeometry(.05, .045, 1.35, 10), bois, 0, .32); mettre(new THREE.SphereGeometry(.075, 12, 8), cuivre, 0, -.36);
+  mettre(new THREE.CylinderGeometry(.2, .2, .56, 14), acier, 0, 1.02, Math.PI / 2);
+  for (const x of [-.24, .24]) mettre(new THREE.CylinderGeometry(.235, .235, .1, 14), cuivre, x, 1.02, Math.PI / 2);
+  mettre(new THREE.CylinderGeometry(.075, .075, .12, 10), cuivre, 0, 1.26);
+  return g;
+}
 function creerOrc() {
-  const orc = creerActeur('q_Big_Orc'); orc.P = profil('q_Big_Orc');
-  orc.racine.scale.setScalar(H_HEROS * 1.15 / modeles.q_Big_Orc.hauteur); return orc;
+  const orc = creerActeur('Grognak'); orc.P = profil('q_Big_Orc'); // profil : façon de bouger, pas le modèle
+  const m = marteauGrognak(); orc.racine.getObjectByName('handslotl').add(m); orc.pieces.gauche = m; return orc;
 }
 function construireSceneTour(id) {
   const g = new THREE.Group(), tour = construireTour(id); tour.position.copy(POS_TOUR); g.add(tour);
